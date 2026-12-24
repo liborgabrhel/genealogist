@@ -20,7 +20,9 @@ alike, by a link, a form, Back and Forward.
 - **Without it** `@view-transition` in the head does (`app/actions/document.tsx`).
 - `app/actions/public/styles/motion.css` has the look of both.
 
-Neither happens when the system asks for less motion, nor in a browser that cannot do it.
+The design gives the look and the lengths, 150 ms for a page and 300 ms for a theme (10d, 01h). A page
+that keeps its address, such as a form with its errors, comes at once, and so does everything when the
+system asks for less motion or the browser cannot fade.
 
 ## What follows
 
@@ -34,7 +36,8 @@ Neither happens when the system asks for less motion, nor in a browser that cann
   stylesheets have come, and with the rule in one of them the fade was left out about every other time.
 - **`<link rel="expect">` holds the first paint until the page is whole.** Without it the old page fades
   into an empty one. A page that would be sent in parts on purpose has to move it.
-- Firefox fades only with the script; it has no fades between documents.
+- **Without the script the theme takes the short length**, because the browser cannot tell it from
+  another page. Firefox has no fades between documents, so there it changes at once.
 
 ## Turned down
 

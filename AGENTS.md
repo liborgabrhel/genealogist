@@ -41,6 +41,9 @@ the IDE; use Write only for new files.
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in
   (`log 0002`).
+- **A page fades into the next one**, and a theme into the other: with the script by `fadePage()` in
+  `app/actions/public/`, without it by the rule in `app/actions/document.tsx`. `motion.css` has the
+  look of both. Read `log 0007` before giving anything a `view-transition-name`.
 - **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
   form is parsed and validated beside its controller (`person-form.ts`), never in a page.
 - **A date** may say less than a day, or be a span, and is one text in a form, a `DateField` that
