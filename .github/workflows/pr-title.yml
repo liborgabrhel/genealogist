@@ -1,7 +1,7 @@
 name: PR title
 
-# A PR into main is squashed with the PR title as the commit subject, so the title is what lands
-# in main's history, whatever the branch's own commits say.
+# A feature or fix PR into dev is squashed with the PR title as the commit subject, so the title is
+# what lands in dev's history, whatever the branch's own commits say.
 #
 # A workflow of its own so that `edited` (a title fix) re-runs only this check. No checkout and no
 # third-party action: the title is in the event payload, and it reaches the script through `env`
@@ -9,7 +9,7 @@ name: PR title
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
     types: [opened, edited, synchronize, reopened]
 
 permissions:
@@ -26,9 +26,17 @@ jobs:
       - name: The title is the squash subject, so it reads like one
         env:
           TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+
+          # A release (dev → main) is titled `release: <date> — <theme>` and lands as a merge commit
+          # (docs/_branching-model.md).
+          if [[ "$BASE" == main ]]; then
+            types="${types}|release"
+          fi
+
           pattern="^(${types})(\([a-z0-9,/-]+\))?!?: .+"
 
           if [[ "$TITLE" =~ $pattern ]]; then
@@ -40,7 +48,7 @@ jobs:
           echo
           echo "    $TITLE"
           echo
-          echo "The title lands in main's history as the squash subject, so it has to read like"
-          echo "a commit, e.g. 'feat(persons): sort the list by birth year'."
+          echo "The title lands in ${BASE}'s history, so it has to read like a commit,"
+          echo "e.g. 'feat(persons): sort the list by birth year'."
           echo "Types: ${types//|/, }."
           exit 1

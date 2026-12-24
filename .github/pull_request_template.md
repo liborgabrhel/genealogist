@@ -1,3 +1,6 @@
+<!-- Default template, for feature/fix → dev. Release → main: --template release.md, hotfix → main:
+     --template hotfix.md. See docs/_branching-model.md -->
+
 ## Summary
 
 <!-- One line: what this PR does. -->
