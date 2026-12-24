@@ -9,7 +9,7 @@ import {
 import { FieldInput } from "../field-input/component.tsx"
 import { Field } from "../field/component.tsx"
 import { choosePrecision, isPressed } from "./choose-precision.ts"
-import { describeDate } from "./describe-date.ts"
+import { type DateDescription, describeDate } from "./describe-date.ts"
 
 type Props = {
   /** The `FieldLabel`. */
@@ -35,6 +35,7 @@ const dateFieldStyle = css({
   gridTemplateColumns: "minmax(0, 1fr)",
   gap: "var(--space-2)",
   width: "100%",
+  containerType: "inline-size",
   // Without a script the text is all there is, and it can say everything.
   "@media (scripting: none)": { "& > :not(:first-child)": { display: "none" } },
 })
@@ -98,7 +99,10 @@ const descriptionStyle = css({
     backgroundColor: "var(--warning-tint)",
     color: "var(--warning-text)",
   },
-  "&:empty": { visibility: "hidden" },
+  // The longest question takes three lines in a narrow column.
+  "@container (width < 14.5rem)": { minHeight: "calc(3lh + 22px)" },
+  // Not hidden, or a screen reader would miss the sentence that comes back.
+  "&:empty": { backgroundColor: "transparent" },
 })
 
 /**
@@ -109,7 +113,8 @@ const descriptionStyle = css({
 export function DateField(handle: Handle<Props>) {
   const descriptionId = `date-field-${handle.id}`
   let input: HTMLInputElement
-  let text = handle.props.defaultValue ?? ""
+  let { defaultValue } = handle.props
+  let text = defaultValue ?? ""
   let typed = text
   let isLeft = false
   let question: string | undefined
@@ -121,14 +126,23 @@ export function DateField(handle: Handle<Props>) {
     if (readDateSpan(text) !== undefined) settledErrors = handle.props.errors
   }
 
+  /** Takes over a text that came to the control without a key pressed here. */
+  function readInput() {
+    if (input.value === text) return
+    isLeft = false
+    question = undefined
+    typed = input.value
+    setText(typed)
+    void handle.update()
+  }
+
   function choose(precision: DatePrecision) {
     const choice = choosePrecision(typed, text, precision)
-    if (choice === undefined) return
     question = undefined
-    if ("text" in choice) {
+    if (choice !== undefined && "text" in choice) {
       setText(choice.text)
       input.value = text
-    } else {
+    } else if (choice !== undefined) {
       // The focus comes first: leaving the field is what takes a question away.
       input.focus()
       input.setSelectionRange(...choice.selection)
@@ -138,14 +152,23 @@ export function DateField(handle: Handle<Props>) {
     void handle.update()
   }
 
+  function describe(errors: string[] | undefined): DateDescription {
+    if (question !== undefined) return { isWarning: false, lines: [question] }
+    // An error of the server already says how the text was read.
+    if (errors?.length) return { isWarning: false, lines: [] }
+    return describeDate(text, isLeft)
+  }
+
   return () => {
-    const { children, defaultValue, name } = handle.props
+    const { children, name } = handle.props
+    if (handle.props.defaultValue !== defaultValue) {
+      // The runtime keeps the field when a link leads to the same form of another record.
+      defaultValue = handle.props.defaultValue
+      handle.queueTask(readInput)
+    }
     const errors =
       handle.props.errors === settledErrors ? undefined : handle.props.errors
-    const { isWarning, lines } =
-      question === undefined
-        ? describeDate(text, isLeft)
-        : { isWarning: false, lines: [question] }
+    const { isWarning, lines } = describe(errors)
 
     return (
       <div mix={dateFieldStyle}>
@@ -158,10 +181,7 @@ export function DateField(handle: Handle<Props>) {
               ref((node) => {
                 input = node
                 // Somebody may have typed before the script came, or the browser put a text back.
-                if (input.value === text) return
-                typed = input.value
-                setText(typed)
-                void handle.update()
+                readInput()
               }),
               on("input", () => {
                 // Once left, a text that cannot be read is wrong until it can be.
@@ -172,6 +192,8 @@ export function DateField(handle: Handle<Props>) {
                 void handle.update()
               }),
               on("blur", () => {
+                // Another window took the focus, and gives it back to the field.
+                if (document.activeElement === input) return
                 isLeft = true
                 question = undefined
                 void handle.update()
@@ -199,8 +221,9 @@ export function DateField(handle: Handle<Props>) {
           mix={descriptionStyle}
           role="status"
         >
-          {/* An error of the server speaks alone. */}
-          {!errors?.length && lines.map((line) => <div key={line}>{line}</div>)}
+          {lines.map((line) => (
+            <div key={line}>{line}</div>
+          ))}
         </div>
       </div>
     )

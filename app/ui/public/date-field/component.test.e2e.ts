@@ -95,7 +95,7 @@ describe("the field of a date", () => {
   })
 
   it("keeps a refused date until it can be read, then saves it", async (testContext) => {
-    const { input, page, readSentence } = await openEvent(testContext)
+    const { input, page, press, readSentence } = await openEvent(testContext)
     await page.getByLabel("Jméno").fill("Marie")
     await page.getByLabel("Příjmení", { exact: true }).fill("Zkušební")
     await page.getByLabel("Název").fill("Zkušební sňatek")
@@ -120,6 +120,14 @@ describe("the field of a date", () => {
     await input.fill("31. 2. 1923")
     await save.click()
     await error.waitFor()
+
+    // The sentence is silent beside an error, but a button still says what it needs.
+    await input.fill("1948–1940")
+    await save.click()
+    await page.getByText("Konec je před začátkem").waitFor()
+    assert.equal(await readSentence(), "")
+    await press("celé datum")
+    assert.match(await readSentence(), /^U začátku chybí den a měsíc\./)
 
     await input.fill("2. 1923")
     await save.click()
