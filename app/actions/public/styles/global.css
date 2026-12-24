@@ -13,6 +13,8 @@
 
 @import "./type.css";
 
+@import "./motion.css";
+
 @layer base {
   * {
     box-sizing: border-box;

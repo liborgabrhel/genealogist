@@ -36,8 +36,12 @@ const messageStyle = css({
     "--message-line": "var(--danger-text)",
   },
 
-  '&[data-stay="short"]': { animation: "message-leave 300ms ease-in 4s both" },
-  '&[data-stay="long"]': { animation: "message-leave 300ms ease-in 10s both" },
+  '&[data-stay="short"]': {
+    animation: "message-leave var(--motion-long) var(--ease-leave) 4s both",
+  },
+  '&[data-stay="long"]': {
+    animation: "message-leave var(--motion-long) var(--ease-leave) 10s both",
+  },
   "&:hover, &:focus-within": {
     "--message-clock": "paused",
     animationPlayState: "paused",

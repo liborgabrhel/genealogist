@@ -1,0 +1,32 @@
+/* The motion of the design (01h). Something new takes one of these and never a value of its own. */
+
+:root {
+  /* What happens over and over: another page, the thumb of a switch. */
+  --motion-short: 150ms;
+  /* What happens seldom or by itself: the other theme, a message that leaves. */
+  --motion-long: 300ms;
+  --ease-change: ease;
+  --ease-leave: ease-in;
+}
+
+/*
+ * One page fades into another where it stands, and so does one theme into the other (10d). What is
+ * the same on both does not change on the way, so the panel stands still without a name of its own.
+ * That needs one length for the old and the new. The group has it too, or the page would stay a
+ * picture, which takes no press, until the browser's own 250 ms are over.
+ */
+
+:root {
+  --fade-length: var(--motion-short);
+}
+
+:root:active-view-transition-type(theme) {
+  --fade-length: var(--motion-long);
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--fade-length);
+  animation-timing-function: var(--ease-change);
+}
