@@ -23,6 +23,8 @@ import { type PhotoValues } from "./photo-form.ts"
 import { PhotoType } from "./public/photo-type.tsx"
 
 type Props = {
+  /** The database refused the photo, not the form. */
+  canRetry?: boolean
   errors?: FieldErrors
   /** The persons a photo can be linked to. */
   persons: PersonListItem[]
@@ -33,7 +35,7 @@ type Props = {
 
 export function AddPhotoPage(handle: Handle<Props>) {
   return () => {
-    const { errors = {}, persons, types, values } = handle.props
+    const { canRetry, errors = {}, persons, types, values } = handle.props
     const control = (name: "name" | "description" | "note") => ({
       name,
       defaultValue: values?.[name],
@@ -49,6 +51,7 @@ export function AddPhotoPage(handle: Handle<Props>) {
             <Form
               id="add-photo"
               action={routes.photos.create.href()}
+              canRetry={canRetry}
               encType="multipart/form-data"
               errors={errors[""]}
             >

@@ -6,10 +6,16 @@ import { createGenealogist, type Genealogist } from "../genealogist.server.ts"
 import { type FakeArchive } from "./fake-archive.ts"
 import { writeArchive } from "./write-archive.server.ts"
 
-/** The app on an archive in memory, whose database can be locked from outside. */
+/**
+ * What is wrong with the database: `locked` refuses every write, `unreadable` every read as well,
+ * and `broken` lacks a table that every page asks for.
+ */
+export type DatabaseTrouble = "locked" | "unreadable" | "broken"
+
+/** The app on an archive in memory, whose database can be troubled from outside. */
 export type FakeGenealogist = Genealogist & {
-  /** Refuses the app every write until it is called with `false`. */
-  lock(isLocked: boolean): void
+  /** Puts the last trouble right and causes this one, or none. */
+  trouble(trouble: DatabaseTrouble | undefined): void
 }
 
 /**
@@ -22,7 +28,8 @@ export async function createFakeGenealogist(
   archive: FakeArchive,
   nodeEnv: string | undefined
 ): Promise<FakeGenealogist> {
-  const path = `file:genealogist-${randomUUID()}?mode=memory&cache=shared`
+  const name = `genealogist-${randomUUID().slice(0, 8)}.sqlite`
+  const path = `file:${name}?mode=memory&cache=shared`
   const app = await createGenealogist({
     DATABASE_PATH: path,
     NODE_ENV: nodeEnv,
@@ -38,18 +45,32 @@ export async function createFakeGenealogist(
     await connection.close()
   }
 
-  const locker = new DatabaseSync(path)
+  const troublemaker = new DatabaseSync(path)
+  let current: DatabaseTrouble | undefined
 
   return {
     async close() {
-      locker.close()
+      troublemaker.close()
       await app.close()
     },
     fetch: (request) => app.fetch(request),
-    lock(isLocked) {
-      if (isLocked === locker.isTransaction) return
+    trouble(trouble) {
+      if (trouble === current) return
+      if (troublemaker.isTransaction) troublemaker.exec("ROLLBACK")
+      if (current === "broken") {
+        troublemaker.exec("ALTER TABLE photos_away RENAME TO photos")
+      }
+      current = trouble
+
       // An open write transaction is what another program using the file would hold.
-      locker.exec(isLocked ? "BEGIN IMMEDIATE" : "ROLLBACK")
+      if (trouble === "locked") troublemaker.exec("BEGIN IMMEDIATE")
+      if (trouble === "unreadable") {
+        // In memory a changed schema keeps the other connections from reading too.
+        troublemaker.exec("BEGIN IMMEDIATE; CREATE TABLE trouble (id TEXT)")
+      }
+      if (trouble === "broken") {
+        troublemaker.exec("ALTER TABLE photos RENAME TO photos_away")
+      }
     },
   }
 }

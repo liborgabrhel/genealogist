@@ -3,8 +3,11 @@ import { css } from "remix/component"
 export type ButtonLook = {
   /** 32, 40 or 48 px high. */
   size?: "small" | "medium" | "large"
-  /** A page has one `primary`. `danger` is for deleting. */
-  variant?: "primary" | "secondary" | "quiet" | "danger"
+  /**
+   * A page has one `primary`, or a `failure` when it says what went wrong (10c). `danger` is for
+   * deleting.
+   */
+  variant?: "primary" | "secondary" | "quiet" | "danger" | "failure"
 }
 
 /** What `buttonStyle` reads, for every element drawn as a button. */
@@ -125,6 +128,13 @@ export const buttonStyle = css({
       "--button-line": "transparent",
       "--button-text": "var(--text-inverse)",
     },
+  },
+
+  '&[data-variant="failure"]': {
+    "--button-fill": "var(--danger)",
+    "--button-line": "transparent",
+    "--button-text": "var(--text-inverse)",
+    "&:hover": { "--button-fill": "var(--danger-pressed)" },
   },
 
   "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },

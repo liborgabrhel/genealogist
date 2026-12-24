@@ -1,0 +1,43 @@
+import { css } from "remix/component"
+
+import { getMessage } from "../../middleware/take-message.ts"
+import { AppMessage } from "./app-message.tsx"
+
+const messagesStyle = css({
+  position: "fixed",
+  insetInline: 0,
+  bottom: "var(--space-6)",
+  zIndex: 3,
+  display: "flex",
+  justifyContent: "center",
+  padding: "0 var(--space-4)",
+  // Beside a message the page can still be pressed.
+  pointerEvents: "none",
+  // Over the page, not over the panel.
+  "@media (width >= 48rem)": { left: "232px" },
+})
+
+/**
+ * Where the app says what it has just done (10c). Both regions are on every page, empty too: a
+ * screen reader reads only what comes into a region it already knows.
+ */
+export function AppMessages() {
+  return () => {
+    const message = getMessage()
+    const isFailure = message?.tone === "danger"
+    return (
+      <div mix={messagesStyle}>
+        <div role="status">
+          {message !== undefined && !isFailure && (
+            <AppMessage message={message} />
+          )}
+        </div>
+        <div role="alert">
+          {message !== undefined && isFailure && (
+            <AppMessage message={message} />
+          )}
+        </div>
+      </div>
+    )
+  }
+}

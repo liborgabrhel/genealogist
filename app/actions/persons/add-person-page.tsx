@@ -23,6 +23,8 @@ import { type PersonValues } from "./person-form.ts"
 import { NewEvents } from "./public/new-events.tsx"
 
 type Props = {
+  /** The database refused the person, not the form. */
+  canRetry?: boolean
   errors?: FieldErrors
   /** The events a person can be linked to. */
   events: EventListItem[]
@@ -44,7 +46,7 @@ const eventsStyle = css({
 
 export function AddPersonPage(handle: Handle<Props>) {
   return () => {
-    const { errors = {}, events, values } = handle.props
+    const { canRetry, errors = {}, events, values } = handle.props
     const control = (name: TextField) => ({
       name,
       defaultValue: values?.[name],
@@ -60,6 +62,7 @@ export function AddPersonPage(handle: Handle<Props>) {
             <Form
               id="add-person"
               action={routes.persons.create.href()}
+              canRetry={canRetry}
               errors={errors[""]}
             >
               <FieldColumns>

@@ -1,27 +1,44 @@
 import * as assert from "remix/assert"
 import { after, before, describe, it } from "remix/test"
 
-import { startTestApp } from "../test-app.server.ts"
+import { createFakeGenealogist } from "../fake/fake-genealogist.server.ts"
+import { NOVOTNY_FAMILY } from "../fake/novotny-family.ts"
+import { type Genealogist } from "../genealogist.server.ts"
 
 describe("the pages", () => {
-  let app: Awaited<ReturnType<typeof startTestApp>>
+  let genealogist: Genealogist
+  const app = {
+    get: (path: string) =>
+      genealogist.fetch(
+        new Request(new URL(path, "http://localhost"), {
+          headers: { Accept: "text/html" },
+        })
+      ),
+  }
 
   before(async () => {
-    app = await startTestApp()
+    genealogist = await createFakeGenealogist(NOVOTNY_FAMILY, "test")
   })
 
-  after(() => app.close())
+  after(() => genealogist.close())
 
   const pages = [
     ["/", "Přehled"],
-    ["/tree/any", "Rodokmen"],
-    ["/tree/any/detail/other", "Rodokmen"],
+    ["/tree/anna-novakova", "Rodokmen"],
+    ["/tree/anna-novakova/detail/anna-novakova", "Rodokmen"],
     ["/persons", "Osoby"],
     ["/persons/add-person", "Přidat osobu"],
-    ["/persons/edit-person/any", "Upravit osobu"],
+    ["/persons/edit-person/anna-novakova", "Upravit osobu"],
     ["/photos", "Fotky"],
     ["/photos/add-photo", "Nahrát fotku"],
-    ["/photos/edit-photo/any", "Upravit fotku"],
+    ["/photos/edit-photo/anna-svatebni-portret", "Upravit fotku"],
+  ] as const
+
+  const missing = [
+    ["/tree/any", "Osoba neexistuje", "/persons"],
+    ["/tree/anna-novakova/detail/any", "Osoba neexistuje", "/persons"],
+    ["/persons/edit-person/any", "Osoba neexistuje", "/persons"],
+    ["/photos/edit-photo/any", "Fotka neexistuje", "/photos"],
   ] as const
 
   /** The titles of the page that the skip link leads to. */
@@ -39,6 +56,24 @@ describe("the pages", () => {
       assert.deepEqual(readTitles(await response.text()), [title])
     })
   }
+
+  for (const [path, title, list] of missing) {
+    it(`leads from ${path} back to the list`, async () => {
+      const response = await app.get(path)
+      const page = await response.text()
+
+      assert.equal(response.status, 404)
+      assert.deepEqual(readTitles(page), [title])
+      assert.match(page, /Záznam <code>any<\/code> byl smazán/)
+      assert.match(page, new RegExp(`<a href="${list}">Zpět na seznam`))
+    })
+  }
+
+  it("shortens a long id to its two ends", async () => {
+    const page = await app.get("/persons/edit-person/cm5xq2v8k0000356oh1zt904")
+
+    assert.match(await page.text(), /<code>cm5x…904<\/code>/)
+  })
 
   it("answers an unknown address with a 404 page", async () => {
     const response = await app.get("/nope")

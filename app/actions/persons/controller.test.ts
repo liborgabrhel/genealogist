@@ -26,6 +26,11 @@ describe("adding a person", () => {
 
     assert.equal(response.status, 303)
     assert.equal(response.headers.get("Location"), "/persons")
+    const [cookie = ""] = (response.headers.get("Set-Cookie") ?? "").split(";")
+    assert.match(
+      await (await app.get("/persons", { Cookie: cookie })).text(),
+      /Uloženo — nová osoba Marie Nováková/
+    )
     assert.match(await (await app.get("/persons")).text(), /Marie Nováková/)
 
     const form = await (await app.get("/persons/add-person")).text()

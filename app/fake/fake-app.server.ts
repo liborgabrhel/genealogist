@@ -2,12 +2,15 @@ import { setTimeout as wait } from "node:timers/promises"
 
 import { html } from "remix/html-template"
 
-import { renderError } from "../actions/error-page.tsx"
 import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
+import { type Message, redirectWithMessage } from "../utils/message.ts"
 import { drawControlsPage } from "./controls-page.ts"
 import { EMPTY_ARCHIVE, type FakeArchive } from "./fake-archive.ts"
-import { createFakeGenealogist } from "./fake-genealogist.server.ts"
+import {
+  createFakeGenealogist,
+  type DatabaseTrouble,
+} from "./fake-genealogist.server.ts"
 import { createLargeArchive } from "./large-archive.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 
@@ -20,6 +23,9 @@ import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 export const CONTROLS_PATH = "/_fake"
 
 const DEFAULT_SLOW_ANSWER = 3000
+
+/** Shaped as an id of the app, and nobody's. */
+const MISSING_ID = "cm5xq2v8k0000356oh1zt904"
 
 const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
@@ -35,8 +41,37 @@ const TROUBLES = [
   { key: "none", label: "Answers as it should" },
   { key: "slow", label: "Answers slowly" },
   { key: "locked", label: "Cannot save, the database is locked" },
-  { key: "failing", label: "Fails on every page" },
+  { key: "unreadable", label: "Cannot read the database either" },
+  { key: "broken", label: "Fails on every page, a table is missing" },
 ] as const
+
+const MESSAGES = [
+  {
+    key: "saved",
+    label: "Saved",
+    message: {
+      text: "Uloženo — 3 změny v osobě Anna Nováková",
+      tone: "info",
+    },
+  },
+  {
+    key: "deleted",
+    label: "Deleted, with a way back",
+    message: {
+      action: { label: "Vrátit", path: `${CONTROLS_PATH}/undo` },
+      text: "Josef Novotný smazán",
+      tone: "success",
+    },
+  },
+  {
+    key: "failed",
+    label: "Failed",
+    message: {
+      text: "Nahrání selhalo — soubor je větší než 50 MB",
+      tone: "danger",
+    },
+  },
+] as const satisfies readonly { key: string; label: string; message: Message }[]
 
 type ArchiveKey = (typeof ARCHIVES)[number]["key"]
 type Trouble = (typeof TROUBLES)[number]["key"]
@@ -67,7 +102,7 @@ export async function createFakeApp(options: Options): Promise<Genealogist> {
     const previous = app
     app = next
     archiveKey = key
-    app.lock(trouble === "locked")
+    app.trouble(toDatabaseTrouble(trouble))
     await previous.close()
   }
 
@@ -86,8 +121,20 @@ export async function createFakeApp(options: Options): Promise<Genealogist> {
       const chosen = formData.get("trouble")
       if (!isOneOf(TROUBLES, chosen)) return badRequest("Unknown trouble")
       trouble = chosen
-      app.lock(trouble === "locked")
+      app.trouble(toDatabaseTrouble(trouble))
       return backToControls()
+    }
+    if (pathname === `${CONTROLS_PATH}/message`) {
+      const chosen = formData.get("message")
+      const choice = MESSAGES.find(({ key }) => key === chosen)
+      if (choice === undefined) return badRequest("Unknown message")
+      return redirectWithMessage(routes.persons.index.href(), choice.message)
+    }
+    if (pathname === `${CONTROLS_PATH}/undo`) {
+      return redirectWithMessage(routes.persons.index.href(), {
+        text: "Uloženo — vrácená osoba Josef Novotný",
+        tone: "info",
+      })
     }
     return notFound()
   }
@@ -103,18 +150,18 @@ export async function createFakeApp(options: Options): Promise<Genealogist> {
         return answerControls(request, pathname)
       }
 
-      if (!PAGE_PARTS.has(request.headers.get("Sec-Fetch-Dest") ?? "")) {
-        if (trouble === "slow") await wait(slowAnswer)
-        if (trouble === "failing") {
-          // As in production, where nobody is told what went wrong.
-          return renderError(new Error("The fake app fails"), {
-            isDevelopment: false,
-          })
-        }
-      }
+      const isPagePart = PAGE_PARTS.has(
+        request.headers.get("Sec-Fetch-Dest") ?? ""
+      )
+      if (trouble === "slow" && !isPagePart) await wait(slowAnswer)
       return app.fetch(request)
     },
   }
+}
+
+/** The troubles that are the database's. */
+function toDatabaseTrouble(trouble: Trouble): DatabaseTrouble | undefined {
+  return trouble === "none" || trouble === "slow" ? undefined : trouble
 }
 
 function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
@@ -150,6 +197,16 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
         </ul>
       </section>
       <section>
+        <h2>Messages</h2>
+        <p>
+          What the app says after an action, on the list of persons. Only the
+          first one has an action of the app behind it so far.
+        </p>
+        <ul>
+          ${drawChoices("message", MESSAGES)}
+        </ul>
+      </section>
+      <section>
         <h2>Pages</h2>
         <p>
           <a href="${routes.home.href()}">Home</a> ·
@@ -169,15 +226,27 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >the file of a photo</a
           >.
         </p>
+        <p>
+          Records that do not exist:
+          <a href="${routes.persons.edit.href({ personId: MISSING_ID })}"
+            >a person</a
+          >,
+          <a href="${routes.photos.edit.href({ photoId: MISSING_ID })}"
+            >a photo</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: MISSING_ID })}"
+            >a tree</a
+          >.
+        </p>
       </section>`
   )
 }
 
 /** One button for each choice, the current one disabled. */
 function drawChoices(
-  name: "archive" | "trouble",
+  name: "archive" | "message" | "trouble",
   choices: readonly { key: string; label: string }[],
-  current: string
+  current?: string
 ) {
   return choices.map(({ key, label }) => {
     const isCurrent = key === current

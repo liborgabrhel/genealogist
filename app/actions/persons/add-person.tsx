@@ -1,4 +1,3 @@
-import { redirect } from "remix/response/redirect"
 import { createAction } from "remix/router"
 
 import {
@@ -7,6 +6,8 @@ import {
   listEvents,
 } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
+import { redirectWithMessage } from "../../utils/message.ts"
+import { refuseSave } from "../refuse-save.ts"
 import { AddPersonPage } from "./add-person-page.tsx"
 import { parsePersonForm, readPersonValues } from "./person-form.ts"
 
@@ -22,23 +23,33 @@ export const submitPersonForm = createAction(
   routes.persons.create,
   async ({ database, formData, render }) => {
     const { errors, person } = parsePersonForm(formData)
+    let isRefused = false
 
     if (person !== undefined) {
       const missing = await findMissingEvents(database, person.eventsToConnect)
       if (missing.length === 0) {
-        await createPerson(database, person)
-        return redirect(routes.persons.index.href(), 303)
+        const refusal = await refuseSave(() => createPerson(database, person))
+        if (refusal === undefined) {
+          return redirectWithMessage(routes.persons.index.href(), {
+            text: `Uloženo — nová osoba ${person.firstName} ${person.lastName}`,
+            tone: "info",
+          })
+        }
+        errors[""] = [refusal]
+        isRefused = true
+      } else {
+        errors[""] = ["Některá z vybraných událostí už neexistuje"]
       }
-      errors[""] = ["Některá z vybraných událostí už neexistuje"]
     }
 
     return render(
       <AddPersonPage
+        canRetry={isRefused}
         errors={errors}
         events={await listEvents(database)}
         values={readPersonValues(formData)}
       />,
-      { status: 400 }
+      { status: isRefused ? 503 : 400 }
     )
   }
 )

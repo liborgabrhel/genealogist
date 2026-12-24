@@ -4,6 +4,7 @@ import {
   DEFAULT_DATABASE_PATH,
   migrateDatabase,
   openDatabase,
+  readDatabaseName,
 } from "./data/database.server.ts"
 import { createAppRouter } from "./router.ts"
 
@@ -36,6 +37,8 @@ export async function createGenealogist(
   const router = createAppRouter({
     assets,
     database: connection.database,
+    databaseName: readDatabaseName(DATABASE_PATH || DEFAULT_DATABASE_PATH),
+    isDevelopment: NODE_ENV === "development",
     isLogging: NODE_ENV !== "test",
   })
 

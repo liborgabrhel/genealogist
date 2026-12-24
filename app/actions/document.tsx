@@ -4,6 +4,7 @@ import { getContext } from "remix/middleware/async-context"
 
 import { getPageAssets } from "../assets.ts"
 import { AppBody } from "../ui/app-body/component.tsx"
+import { AppMessages } from "../ui/app-messages/component.tsx"
 import { AppPanel } from "../ui/app-panel/component.tsx"
 import { SkipLink } from "../ui/skip-link/component.tsx"
 import { PRELOADED_FONTS } from "../utils/preload-fonts.ts"
@@ -52,6 +53,8 @@ export function Document(handle: Handle<Props>) {
         </head>
         <body>
           <SkipLink />
+          {/* Early on, so that a keyboard reaches a message before it leaves. */}
+          <AppMessages />
           <AppPanel />
           <AppBody>{children}</AppBody>
         </body>

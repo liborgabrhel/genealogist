@@ -78,7 +78,9 @@ describe("the fake app", () => {
     testContext.mock.method(console, "error", () => {})
     await choose("trouble", "locked")
 
-    assert.equal((await addPerson("Odmítnutá")).status, 500)
+    const refused = await addPerson("Odmítnutá")
+    assert.equal(refused.status, 503)
+    assert.match(await refused.text(), /databázi používá jiný program/)
     assert.match(await read("/persons"), /Anna Nováková/)
 
     await choose("trouble", "none")
@@ -90,15 +92,38 @@ describe("the fake app", () => {
     await choose("trouble", "locked")
     await choose("archive", "empty")
 
-    assert.equal((await addPerson("Odmítnutá")).status, 500)
+    assert.equal((await addPerson("Odmítnutá")).status, 503)
   })
 
-  it("fails on every page, but not on its scripts", async () => {
-    await choose("trouble", "failing")
+  it("cannot read the database, until it can again", async (testContext) => {
+    testContext.mock.method(console, "error", () => {})
+    await choose("trouble", "unreadable")
+    assert.match(await read("/persons"), /Databáze není dostupná/)
 
-    const page = await send("/persons")
-    assert.equal(page.status, 500)
-    assert.match(await page.text(), /Nastala neočekávaná chyba/)
+    await choose("trouble", "locked")
+    assert.match(await read("/persons"), /Anna Nováková/)
+  })
+
+  it("leaves a message on the list of persons", async () => {
+    const response = await choose("message", "failed")
+
+    assert.equal(response.headers.get("Location"), "/persons")
+    assert.match(
+      response.headers.get("Set-Cookie") ?? "",
+      /^genealogist-message=/
+    )
+    assert.equal((await choose("message", "other")).status, 400)
+  })
+
+  it("fails on every page, but not on its scripts", async (testContext) => {
+    testContext.mock.method(console, "error", () => {})
+    await choose("trouble", "broken")
+
+    for (const path of ["/", "/persons", "/persons/add-person", "/photos"]) {
+      const page = await send(path)
+      assert.equal(page.status, 500)
+      assert.match(await page.text(), /Nastala neočekávaná chyba/)
+    }
 
     const script = await send("/favicon.ico", {
       headers: { "Sec-Fetch-Dest": "script" },
