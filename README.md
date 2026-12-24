@@ -21,6 +21,7 @@ The app runs on `http://localhost:3000` and updates the page as you edit.
 | Command                                      | What it does                              |
 | -------------------------------------------- | ----------------------------------------- |
 | `npm run dev`                                | Development server with HMR               |
+| `npm run app:fake`                           | The app on made-up data, see below        |
 | `npm start`                                  | The same server in production mode        |
 | `npm test`                                   | Tests (`remix test`)                      |
 | `npm run typecheck`                          | TypeScript                                |
@@ -29,6 +30,12 @@ The app runs on `http://localhost:3000` and updates the page as you edit.
 | `npm run doctor`                             | Checks the project against Remix's layout |
 | `npm run routes`                             | Lists the routes and who answers them     |
 | `npm run db:status`, `:migrate`, `:rollback` | The state of the migrations, by hand      |
+
+### The fake app
+
+`npm run app:fake` runs the app on a made-up family in memory, so a page can be tried without
+touching a real archive. The page of controls at `http://127.0.0.1:44510/_fake` changes the data
+and lets the app answer slowly, fail, or find its database locked. `PORT` changes the port.
 
 ## Configuration
 
@@ -62,6 +69,7 @@ an SVG or an HTML page included, is downloaded, because it could run a script.
 - `app/actions/`: a controller for each group of routes, with its pages and forms
 - `app/ui/`: shared components
 - `app/data/`: the database, the tables and the queries
+- `app/fake/`: the fake app and its made-up archives
 - `public/` inside `app/`: the only code the browser may load
 - `public/` in the root: static files served as they are
 
