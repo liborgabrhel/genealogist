@@ -28,7 +28,6 @@ export function AddPhotoPage(handle: Handle<Props>) {
   return () => {
     const { errors = {}, persons, types, values } = handle.props
     const field = (name: "name" | "description" | "note") => ({
-      id: `add-photo-${name}`,
       name,
       defaultValue: values?.[name],
       errors: errors[name],
@@ -71,7 +70,6 @@ export function AddPhotoPage(handle: Handle<Props>) {
                   type="file"
                   accept="image/*"
                   required
-                  id="add-photo-file"
                   name="file"
                   errors={errors["file"]}
                 />

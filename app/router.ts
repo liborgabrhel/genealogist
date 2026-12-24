@@ -18,7 +18,7 @@ import resourcesController from "./actions/resources/controller.ts"
 import treeController from "./actions/tree/controller.tsx"
 import { serveAssets } from "./assets.ts"
 import { loadDatabase } from "./middleware/database.ts"
-import { refuseLargeForms } from "./middleware/refuse-large-forms.ts"
+import { refuseForms } from "./middleware/refuse-forms.ts"
 import { routes } from "./routes.ts"
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url))
@@ -54,7 +54,7 @@ export function createAppRouter(dependencies: Dependencies) {
     defaultHandler: renderNotFound,
     /*
      * The order matters: `cop()` refuses a form sent from another site before its body is read,
-     * files are answered before anything a page needs, and `refuseLargeForms()` catches what
+     * files are answered before anything a page needs, and `refuseForms()` answers what
      * `formData()` throws below it.
      */
     middleware: [
@@ -68,7 +68,7 @@ export function createAppRouter(dependencies: Dependencies) {
       loadDatabase(database),
       asyncContext(),
       render({ assets }),
-      refuseLargeForms(),
+      refuseForms(MAX_FILE_SIZE),
       formData({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }),
     ],
   })

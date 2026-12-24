@@ -9,7 +9,6 @@ type Props = {
   defaultChecked?: boolean
   defaultValue?: string
   errors?: string[]
-  id: string
   label: string
   name: string
   required?: boolean
@@ -18,7 +17,8 @@ type Props = {
 
 export function Input(handle: Handle<Props>) {
   return () => {
-    const { errors, id, label, required, ...rest } = handle.props
+    const { errors, label, required, ...rest } = handle.props
+    const id = `input-${handle.id}`
     const errorsId = `${id}-errors`
     return (
       <section mix={fieldStyle}>

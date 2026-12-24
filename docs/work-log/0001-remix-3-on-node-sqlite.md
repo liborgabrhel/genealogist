@@ -23,6 +23,12 @@ TypeScript sources, so there is no build.
 - A calendar date, such as an event's, is stored as `YYYY-MM-DD` text, a moment as UTC ISO text.
 - Pages are HTML from the server and the forms work without a script. Only the repeated event
   fields and the choice of a photo's type are hydrated.
+- The forms differ from the old ones in three things. Spaces around a text are trimmed, and a text of
+  spaces alone counts as empty. A field left empty is reported by the browser first, one at a time.
+  A person's _Is Alive_ starts checked.
+- An address is matched to the letter: `/persons/` and `/Persons` are not `/persons`, and answer 404.
+- `app/actions/public/fetch-page.ts` hands Remix's `run()` a server error as a page that is drawn. By
+  default it would throw, and the person would see the old page under the new address.
 - The tables start empty: there was no database to carry over. A `data.db` made by the Prisma schema
   cannot be opened by this app.
 

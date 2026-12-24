@@ -1,6 +1,6 @@
 import { type Database, inList } from "remix/data-table"
 
-import { transaction } from "./database.server.ts"
+import { runTransaction } from "./database.server.ts"
 import { newRow } from "./new-row.ts"
 import {
   events,
@@ -36,12 +36,15 @@ export type NewPerson = {
   eventsToConnect: string[]
 }
 
-export function listPersons(database: Database): Promise<PersonListItem[]> {
+export function listPersons(
+  database: Database,
+  firstBy: "first_name" | "last_name"
+): Promise<PersonListItem[]> {
   return database
     .query(persons)
     .select("id", "first_name", "last_name")
-    .orderBy("last_name")
-    .orderBy("first_name")
+    .orderBy(firstBy)
+    .orderBy(firstBy === "last_name" ? "first_name" : "last_name")
     .all()
 }
 
@@ -68,9 +71,9 @@ export function createPerson(
   database: Database,
   person: NewPerson
 ): Promise<void> {
-  return transaction(database, async (tx) => {
+  return runTransaction(database, async (transaction) => {
     const personRow = newRow()
-    await tx.create(persons, {
+    await transaction.create(persons, {
       ...personRow,
       first_name: person.firstName,
       last_name: person.lastName,
@@ -87,14 +90,14 @@ export function createPerson(
       ...newRow(),
       ...event,
     }))
-    if (newEvents.length > 0) await tx.createMany(events, newEvents)
+    if (newEvents.length > 0) await transaction.createMany(events, newEvents)
 
     const eventIds = [
       ...newEvents.map((event) => event.id),
       ...person.eventsToConnect,
     ]
     if (eventIds.length > 0) {
-      await tx.createMany(
+      await transaction.createMany(
         personEvents,
         eventIds.map((id) => ({ person_id: personRow.id, event_id: id }))
       )

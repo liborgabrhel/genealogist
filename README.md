@@ -9,7 +9,7 @@ directly, so there is no build step.
 
 ## Development
 
-Node.js 26 or newer is required.
+Node.js 26.6 or newer is required.
 
 ```bash
 npm install
@@ -44,8 +44,17 @@ per change. The app applies pending migrations when it starts. A migration that
 has run is never edited; a change is a new one. `app/data/tables.ts` describes the
 tables for typed queries, and a test holds it to the migrations.
 
+The `db:*` commands open the database named in `.env`, like the app. `db:rollback`
+asks nothing: it reverts the newest migration together with what its tables hold.
+
 Photos and documents are stored in the database, so its file is the whole archive.
 Back it up while the app runs with `sqlite3 db/genealogist.sqlite ".backup copy.sqlite"`.
+
+## Files
+
+A photo may have at most 50 MB; a larger one comes back with the form. AVIF, GIF,
+JPEG, PNG, WebP and PDF files open in the browser at their address. Anything else,
+an SVG or an HTML page included, is downloaded, because it could run a script.
 
 ## Layout
 

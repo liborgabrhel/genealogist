@@ -41,6 +41,58 @@ describe("adding a photo", () => {
     assert.match(await response.text(), /File must be an image/)
   })
 
+  it("refuses a new type without a name", async () => {
+    const form = photoForm("image/png")
+    form.set("typeToCreate.name", " ")
+    const response = await app.post("/photos/add-photo", form)
+
+    assert.equal(response.status, 400)
+    assert.match(
+      await response.text(),
+      /aria-invalid[^>]*typeToCreate|typeToCreate\.name"[^>]*aria-invalid/
+    )
+    assert.match(await (await app.get("/photos")).text(), /No photos found/)
+  })
+
+  it("returns the form with the reason when the file is over the limit", async () => {
+    const form = photoForm("image/png")
+    form.set(
+      "file",
+      new File([new Uint8Array(50 * 1024 * 1024 + 1)], "velká.png", {
+        type: "image/png",
+      })
+    )
+    const response = await app.post("/photos/add-photo", form)
+
+    assert.equal(response.status, 413)
+    // Without HTML, the script on the page would show nothing.
+    assert.match(response.headers.get("Content-Type") ?? "", /^text\/html/)
+    assert.match(await response.text(), /File must be at most 50 MB/)
+  })
+
+  it("takes a person chosen twice once, and lists persons by first name", async () => {
+    for (const [firstName, lastName] of [
+      ["Zuzana", "Adamová"],
+      ["Adam", "Zeman"],
+    ] as const) {
+      await app.post(
+        "/persons/add-person",
+        new URLSearchParams({ firstName, lastName })
+      )
+    }
+    const page = await (await app.get("/photos/add-photo")).text()
+    const [, personId = ""] =
+      /<option value="([^"]+)">Adam Zeman/.exec(page) ?? []
+    assert.ok(page.indexOf("Adam Zeman") < page.indexOf("Zuzana Adamová"))
+
+    const form = photoForm("image/png")
+    form.append("personsToConnect", personId)
+    form.append("personsToConnect", personId)
+    const response = await app.post("/photos/add-photo", form)
+
+    assert.equal(response.status, 303)
+  })
+
   it("refuses a form without a file and a type that already exists", async () => {
     await app.post("/photos/add-photo", photoForm("image/png"))
     const taken = await app.post("/photos/add-photo", photoForm("image/png"))
@@ -51,6 +103,6 @@ describe("adding a photo", () => {
     assert.equal(taken.status, 400)
     assert.match(await taken.text(), /This type already exists/)
     assert.equal(missing.status, 400)
-    assert.match(await missing.text(), /id="add-photo-file-errors"><div>Req/)
+    assert.match(await missing.text(), /<div>Required<\/div>/)
   })
 })

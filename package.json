@@ -13,9 +13,9 @@
     "format:check": "oxfmt . --check",
     "doctor": "remix doctor",
     "routes": "remix routes",
-    "db:status": "remix db status",
-    "db:migrate": "remix db migrate",
-    "db:rollback": "remix db rollback",
+    "db:status": "node --env-file-if-exists=.env node_modules/.bin/remix db status",
+    "db:migrate": "node --env-file-if-exists=.env node_modules/.bin/remix db migrate",
+    "db:rollback": "node --env-file-if-exists=.env node_modules/.bin/remix db rollback",
     "claude:skills:link": "sh ./scripts/link-claude-skills.sh"
   },
   "dependencies": {
@@ -30,6 +30,6 @@
     "typescript": "7.1.2"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.6.0"
   }
 }

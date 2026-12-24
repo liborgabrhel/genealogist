@@ -1,7 +1,7 @@
 import { type Database, inList } from "remix/data-table"
 
 import { slugify } from "../utils/slugify.ts"
-import { transaction } from "./database.server.ts"
+import { runTransaction } from "./database.server.ts"
 import { newRow } from "./new-row.ts"
 import {
   personPhotos,
@@ -79,17 +79,17 @@ export async function createPhoto(
   // Read before the transaction, which holds every other write while it is open.
   const content = await photo.file.bytes()
 
-  await transaction(database, async (tx) => {
+  await runTransaction(database, async (transaction) => {
     const photoRow = newRow()
     let typeId: string | null = null
     if (photo.type !== null && "id" in photo.type) typeId = photo.type.id
     if (photo.type !== null && "name" in photo.type) {
       const typeRow = { ...newRow(), name: photo.type.name }
-      await tx.create(photoTypes, typeRow)
+      await transaction.create(photoTypes, typeRow)
       typeId = typeRow.id
     }
 
-    await tx.create(photos, {
+    await transaction.create(photos, {
       ...photoRow,
       name: photo.name,
       description: photo.description,
@@ -102,7 +102,7 @@ export async function createPhoto(
     })
 
     if (photo.personsToConnect.length > 0) {
-      await tx.createMany(
+      await transaction.createMany(
         personPhotos,
         photo.personsToConnect.map((id) => ({
           person_id: id,

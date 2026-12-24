@@ -2,6 +2,7 @@ import { html } from "remix/html-template"
 import { createHtmlResponse } from "remix/response/html"
 
 import { type AppContext } from "../router.ts"
+import { Page } from "../ui/page/component.tsx"
 import { Document } from "./document.tsx"
 
 /** Answers an address no route matches. */
@@ -14,10 +15,28 @@ export function renderNotFound(
   }
   return context.render(
     <Document>
-      <h1>404</h1>
-      <p>The requested page could not be found.</p>
+      <Page>
+        <h1>404</h1>
+        <p>The requested page could not be found.</p>
+      </Page>
     </Document>,
     { status: 404 }
+  )
+}
+
+/** Answers a form that could not be read, whose page cannot show what was typed either. */
+export function renderRefusedForm(
+  context: Pick<AppContext, "render">,
+  options: { message: string; status: number }
+) {
+  return context.render(
+    <Document>
+      <Page>
+        <h1>The form was not saved</h1>
+        <p>{options.message}</p>
+      </Page>
+    </Document>,
+    { status: options.status }
   )
 }
 

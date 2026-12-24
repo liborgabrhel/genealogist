@@ -5,14 +5,14 @@ import { controlStyle, fieldStyle } from "../field-style.ts"
 import { Label } from "../label/component.tsx"
 
 type Props = Omit<ElementProps<"textarea">, "id" | "mix"> & {
-  id: string
   label: string
   errors?: string[]
 }
 
 export function TextArea(handle: Handle<Props>) {
   return () => {
-    const { errors, id, label, required, ...rest } = handle.props
+    const { errors, label, required, ...rest } = handle.props
+    const id = `text-area-${handle.id}`
     const errorsId = `${id}-errors`
     return (
       <section mix={fieldStyle}>

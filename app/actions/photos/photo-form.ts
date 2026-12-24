@@ -6,6 +6,7 @@ import {
   type PhotoTypeChoice,
 } from "../../data/photos.server.ts"
 import {
+  chosenIds,
   type FieldErrors,
   optionalText,
   readText,
@@ -28,7 +29,8 @@ const photoForm = formSchema.object({
   name: formSchema.field(requiredText),
   description: formSchema.field(optionalText),
   typeToConnect: formSchema.field(optionalText),
-  typeToCreate: formSchema.field(optionalText, { name: "typeToCreate.name" }),
+  // Sent only while a new type is being named, which then needs its name.
+  "typeToCreate.name": formSchema.field(schema.optional(requiredText)),
   file: formSchema.file(
     schema
       // A file input nobody filled in sends an empty file.
@@ -43,7 +45,7 @@ const photoForm = formSchema.object({
       )
   ),
   note: formSchema.field(optionalText),
-  personsToConnect: formSchema.fields(schema.array(schema.string())),
+  personsToConnect: formSchema.fields(chosenIds),
 })
 
 /** Reads the form: the photo it describes, or what is wrong with it by the field's name. */
@@ -54,12 +56,17 @@ export function parsePhotoForm(formData: FormData): {
   const parsed = schema.parseSafe(photoForm, formData)
   if (!parsed.success) return { errors: toFieldErrors(parsed.issues) }
 
-  const { file, typeToConnect, typeToCreate, ...rest } = parsed.value
+  const {
+    file,
+    typeToConnect,
+    "typeToCreate.name": newTypeName,
+    ...rest
+  } = parsed.value
   if (file === undefined) return { errors: { file: ["Required"] } }
 
   // The page shows one of the two fields at a time, the new type's in place of the select.
   let type: PhotoTypeChoice = null
-  if (typeToCreate !== null) type = { name: typeToCreate }
+  if (newTypeName !== undefined) type = { name: newTypeName }
   else if (typeToConnect !== null) type = { id: typeToConnect }
 
   return { errors: {}, photo: { ...rest, file, type } }

@@ -16,7 +16,9 @@ export const PhotoType = clientEntry(
   import.meta.url,
   function PhotoType(handle: Handle<Props>) {
     let isCreating =
-      handle.props.types.length === 0 || handle.props.newTypeName !== ""
+      handle.props.types.length === 0 ||
+      handle.props.newTypeName !== "" ||
+      handle.props.errors["typeToCreate.name"] !== undefined
 
     const toggle = () =>
       on<HTMLButtonElement, "click">("click", () => {
@@ -37,7 +39,7 @@ export const PhotoType = clientEntry(
           <Input
             label="Type Name"
             type="text"
-            id="add-photo-typeToCreate"
+            required
             name="typeToCreate.name"
             defaultValue={newTypeName}
             errors={errors["typeToCreate.name"]}

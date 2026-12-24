@@ -7,7 +7,13 @@ const port = Number.parseInt(process.env.PORT || "3000", 10)
 const isHmr = process.env.REMIX_NODE_HMR === "1"
 
 const app = await createGenealogist(process.env)
-const server = await serve({ port, trustProxy: isHmr, fetch: app.fetch })
+const server = await serve({
+  port,
+  // In development only the proxy on this machine asks; the network must not reach past it.
+  hostname: isHmr ? "127.0.0.1" : undefined,
+  trustProxy: isHmr,
+  fetch: app.fetch,
+})
 
 if (isHmr) {
   const { emitServerReady } = await import("remix/node-hmr/runtime")

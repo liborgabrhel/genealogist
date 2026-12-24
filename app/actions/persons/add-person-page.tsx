@@ -31,7 +31,6 @@ export function AddPersonPage(handle: Handle<Props>) {
   return () => {
     const { errors = {}, events, values } = handle.props
     const field = (name: TextField) => ({
-      id: `add-person-${name}`,
       name,
       defaultValue: values?.[name],
       errors: errors[name],
@@ -73,7 +72,6 @@ export function AddPersonPage(handle: Handle<Props>) {
                 <Input
                   label="Is Alive"
                   type="checkbox"
-                  id="add-person-isAlive"
                   name="isAlive"
                   defaultChecked={values?.isAlive ?? true}
                 />

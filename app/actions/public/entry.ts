@@ -3,9 +3,13 @@ import {
   importModule,
   preloadShim,
 } from "remix/multiple-import-maps-polyfill"
-import { run } from "remix/component"
+import { defaultResolveFrame, run } from "remix/component"
+
+import { fetchPage } from "./fetch-page.ts"
 
 const app = run({
+  resolveFrame: (src, options) =>
+    defaultResolveFrame(src, options, { fetch: fetchPage }),
   async loadModule(moduleUrl, exportName) {
     let mod = await importModule(moduleUrl)
     let Component = mod[exportName]

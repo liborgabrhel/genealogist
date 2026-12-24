@@ -24,7 +24,8 @@ export const routes = route({
   },
 
   resources: {
-    document: get("/resources/documents/:fileName"),
+    // A `:fileName` would end at the dot before the extension.
+    document: get("/resources/documents/*fileName"),
     photo: get("/resources/photos/:photoId"),
   },
 })

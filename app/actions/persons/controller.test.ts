@@ -34,11 +34,13 @@ describe("adding a person", () => {
     const [, eventId = ""] = /<option value="([^"]+)"/.exec(form) ?? []
     const linked = await app.post(
       "/persons/add-person",
-      new URLSearchParams({
-        firstName: "Jan",
-        lastName: "Novák",
-        eventsToConnect: eventId,
-      })
+      new URLSearchParams([
+        ["firstName", "Jan"],
+        ["lastName", "Novák"],
+        // One event sent twice is one link.
+        ["eventsToConnect", eventId],
+        ["eventsToConnect", eventId],
+      ])
     )
     assert.equal(linked.status, 303)
   })
@@ -57,7 +59,7 @@ describe("adding a person", () => {
 
     assert.equal(response.status, 400)
     assert.match(page, /value="Marie"/)
-    assert.match(page, /id="add-person-lastName-errors"><div>Required/)
+    assert.match(page, /<div>Required<\/div>/)
     assert.match(page, /Enter a valid date/)
     assert.match(await (await app.get("/persons")).text(), /No persons found/)
   })

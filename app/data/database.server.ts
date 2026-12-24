@@ -7,7 +7,10 @@ import { type Database } from "remix/data-table"
 import { loadMigrations } from "remix/data-table/migrations/node"
 import { createSqliteDatabase } from "remix/data-table/sqlite"
 
-/** The same default `remix.json` gives `remix db`, so the CLI and the app open one file. */
+/**
+ * The same default `remix.json` gives `remix db`. The `db:*` scripts read `.env` as `dev` and
+ * `start` do, so the CLI and the app open one file.
+ */
 export const DEFAULT_DATABASE_PATH = "./db/genealogist.sqlite"
 
 const MIGRATIONS_DIRECTORY = fileURLToPath(
@@ -60,7 +63,7 @@ const queues = new WeakMap<Database, Promise<unknown>>()
  * The app has one connection, and SQLite refuses a second `BEGIN` on it while another transaction
  * waits on an `await`, so every write goes through here.
  */
-export function transaction<T>(
+export function runTransaction<T>(
   database: Database,
   run: (transaction: Database) => Promise<T>
 ): Promise<T> {

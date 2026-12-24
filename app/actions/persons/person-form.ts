@@ -3,6 +3,7 @@ import * as formSchema from "remix/data-schema/form-data"
 
 import { type NewEvent, type NewPerson } from "../../data/persons.server.ts"
 import {
+  chosenIds,
   type FieldErrors,
   optionalText,
   readText,
@@ -40,7 +41,7 @@ const personForm = formSchema.object({
   ethnicity: formSchema.field(optionalText),
   religiousAffiliation: formSchema.field(optionalText),
   note: formSchema.field(optionalText),
-  eventsToConnect: formSchema.fields(schema.array(schema.string())),
+  eventsToConnect: formSchema.fields(chosenIds),
 })
 
 const eventForm = schema.object({

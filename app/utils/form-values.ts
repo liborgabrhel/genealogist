@@ -15,6 +15,11 @@ export const optionalText = schema
   .defaulted(schema.string(), "")
   .transform((value) => value.trim() || null)
 
+/** The ids chosen in a list; one sent twice is still one choice. */
+export const chosenIds = schema
+  .array(schema.string())
+  .transform((ids) => [...new Set(ids)])
+
 /** What the browser sent for a text field, to draw the form with it again. */
 export function readText(formData: FormData, name: string): string {
   const value = formData.get(name)
