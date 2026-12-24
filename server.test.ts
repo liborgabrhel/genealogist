@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { once } from "node:events"
-import { connect } from "node:net"
+import { connect, createServer, type AddressInfo } from "node:net"
 import { networkInterfaces } from "node:os"
 import { createInterface } from "node:readline"
 import { fileURLToPath } from "node:url"
@@ -20,8 +20,8 @@ describe("the production server", () => {
     await hasExited
   })
 
-  /** Starts `server.ts` on a free port, with a database in memory, and resolves with the port. */
-  async function start(host?: string): Promise<number> {
+  /** Starts `server.ts` on the port, with a database in memory, and resolves once it listens. */
+  async function start(port: number, host?: string): Promise<void> {
     const { HOST: _host, REMIX_NODE_HMR: _hmr, ...inherited } = process.env
     server = spawn(
       process.execPath,
@@ -33,43 +33,71 @@ describe("the production server", () => {
           ...(host === undefined ? {} : { HOST: host }),
           DATABASE_PATH: ":memory:",
           NODE_ENV: "production",
-          PORT: "0",
+          PORT: String(port),
         },
         stdio: ["ignore", "pipe", "inherit"],
       }
     )
 
     for await (const line of createInterface({ input: server.stdout! })) {
-      const port = /^Server listening on .*:(\d+)$/.exec(line)?.[1]
-      if (port) return Number(port)
+      if (line.startsWith("Server listening on ")) return
     }
     throw new Error("The server ended before it listened")
   }
 
   it("answers this computer alone", async () => {
-    const port = await start()
+    // `::1` stands in for the network on a computer that is not connected to one.
+    const others = ["::1", ...networkAddresses()]
+    const port = await findSilentPort(others)
+    await start(port)
 
     assert.ok(await isAnswering("127.0.0.1", port))
-    // `::1` stands in for the network on a computer that is not connected to one.
-    for (const address of ["::1", ...networkAddresses()]) {
-      assert.ok(!(await isAnswering(address, port)), address)
-    }
+    assert.deepEqual(await findAnswering(others, port), [])
   })
 
   it("takes an empty HOST for none", async () => {
-    const port = await start("")
+    const port = await findSilentPort(["::1"])
+    await start(port, "")
 
     assert.ok(await isAnswering("127.0.0.1", port))
     assert.ok(!(await isAnswering("::1", port)))
   })
 
   it("listens where HOST says", async () => {
-    const port = await start("::1")
+    const port = await findSilentPort(["::1"])
+    await start(port, "::1")
 
     assert.ok(await isAnswering("::1", port))
     assert.ok(!(await isAnswering("127.0.0.1", port)))
   })
 })
+
+/**
+ * A port free on `127.0.0.1` where none of the addresses answers either. The system gives out a port
+ * free on one address alone, and another program may hold the same one on the next.
+ */
+async function findSilentPort(addresses: string[]): Promise<number> {
+  for (;;) {
+    const probe = createServer().listen(0, "127.0.0.1")
+    await once(probe, "listening")
+    const { port } = probe.address() as AddressInfo
+    probe.close()
+    await once(probe, "close")
+
+    if ((await findAnswering(addresses, port)).length === 0) return port
+  }
+}
+
+/** Asked at once, because a firewall may leave each of them without an answer until the timeout. */
+async function findAnswering(
+  addresses: string[],
+  port: number
+): Promise<string[]> {
+  const answers = await Promise.all(
+    addresses.map((address) => isAnswering(address, port))
+  )
+  return addresses.filter((_address, index) => answers[index])
+}
 
 /** The addresses other computers would reach this one at. */
 function networkAddresses(): string[] {
