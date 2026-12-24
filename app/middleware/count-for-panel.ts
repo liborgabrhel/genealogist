@@ -11,7 +11,7 @@ import {
 /** Draws a page once the numbers in its panel are known. */
 type RenderPage = (...page: Parameters<RenderFunction>) => Promise<Response>
 
-const recordCountsKey = createContextKey<RecordCounts>()
+const recordCountsKey = createContextKey<RecordCounts | undefined>(undefined)
 
 /**
  * Reads the numbers of the panel whenever a page is drawn. An answer that is no page, such as each
@@ -35,11 +35,7 @@ export function countForPanel(database: Database): Middleware<{
   }
 }
 
-/** The numbers for the page that is being drawn. */
-export function getRecordCounts(): RecordCounts {
-  const recordCounts = getContext().get(recordCountsKey)
-  if (recordCounts === undefined) {
-    throw new Error("countForPanel() must run before a page is drawn.")
-  }
-  return recordCounts
+/** The numbers for the page that is being drawn; the page of an error may have none. */
+export function getRecordCounts(): RecordCounts | undefined {
+  return getContext().get(recordCountsKey)
 }

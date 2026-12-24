@@ -2,7 +2,7 @@ import {
   clientEntry,
   css,
   type Handle,
-  on,
+  type NavigationEvent,
   ref,
   type RemixNode,
 } from "remix/component"
@@ -37,43 +37,54 @@ export const SubmitButton = clientEntry(
     let isSent = false
     let isWaiting = false
 
+    async function follow(event: NavigationEvent, signal: AbortSignal) {
+      isSent = true
+      const timer = setTimeout(() => {
+        isWaiting = true
+        void handle.update()
+      }, WAIT_DELAY)
+      try {
+        await event.finished
+      } catch {
+        // The page says what went wrong; here only the wait ends.
+      }
+      clearTimeout(timer)
+      if (signal.aborted) return
+      isSent = false
+      isWaiting = false
+      void handle.update()
+    }
+
     return () => {
       const { children, waitingLabel } = handle.props
       return (
         <>
           <Button
             isWaiting={isWaiting}
-            mix={[
-              ref((button, signal) => {
-                // The runtime follows a form only after every listener has let its submit through.
-                document.addEventListener(
-                  "submit",
-                  (event) => {
-                    if (isSent && event.target === button.form) {
-                      event.preventDefault()
-                    }
-                  },
-                  { signal }
-                )
-              }),
-              on("rmx:navigation", async (event, signal) => {
-                isSent = true
-                const timer = setTimeout(() => {
-                  isWaiting = true
-                  void handle.update()
-                }, WAIT_DELAY)
-                try {
-                  await event.finished
-                } catch {
-                  // The page says what went wrong; here only the wait ends.
-                }
-                clearTimeout(timer)
-                if (signal.aborted) return
-                isSent = false
-                isWaiting = false
-                void handle.update()
-              }),
-            ]}
+            mix={ref((button, signal) => {
+              // The runtime follows a form only after every listener has let its submit through.
+              document.addEventListener(
+                "submit",
+                (event) => {
+                  if (isSent && event.target === button.form) {
+                    event.preventDefault()
+                  }
+                },
+                { signal }
+              )
+              // On the form, because another button in it can send it too. A link in it, such as
+              // _Zrušit_, sends nothing.
+              button.form?.addEventListener(
+                "rmx:navigation",
+                (event) => {
+                  const navigation = event as NavigationEvent
+                  if (navigation.element === button.form) {
+                    void follow(navigation, signal)
+                  }
+                },
+                { signal }
+              )
+            })}
             type="submit"
             variant="primary"
             waitingLabel={waitingLabel}

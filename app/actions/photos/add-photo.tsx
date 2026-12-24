@@ -1,4 +1,3 @@
-import { redirect } from "remix/response/redirect"
 import { createAction } from "remix/router"
 
 import { listPersons } from "../../data/persons.server.ts"
@@ -11,6 +10,8 @@ import {
 import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
+import { redirectWithMessage } from "../../utils/message.ts"
+import { refuseSave } from "../refuse-save.ts"
 import { AddPhotoPage } from "./add-photo-page.tsx"
 import {
   parsePhotoForm,
@@ -35,8 +36,19 @@ export const submitPhotoForm = createAction(
     if (photo !== undefined) {
       Object.assign(errors, await findConflictErrors(context, photo))
       if (Object.keys(errors).length === 0) {
-        await createPhoto(database, photo)
-        return redirect(routes.photos.index.href(), 303)
+        const refusal = await refuseSave(() => createPhoto(database, photo))
+        if (refusal === undefined) {
+          return redirectWithMessage(routes.photos.index.href(), {
+            text: `Uloženo — nová fotka ${photo.name}`,
+            tone: "info",
+          })
+        }
+        return renderPhotoForm(context, {
+          canRetry: true,
+          errors: { "": [refusal] },
+          status: 503,
+          values: readPhotoValues(formData),
+        })
       }
     }
 
@@ -58,11 +70,17 @@ export function refuseLargePhoto(context: PageContext, limit: string) {
 
 async function renderPhotoForm(
   { database, render }: PageContext,
-  options: { errors?: FieldErrors; status: number; values?: PhotoValues }
+  options: {
+    canRetry?: boolean
+    errors?: FieldErrors
+    status: number
+    values?: PhotoValues
+  }
 ) {
-  const { errors, status, values } = options
+  const { canRetry, errors, status, values } = options
   return render(
     <AddPhotoPage
+      canRetry={canRetry}
       errors={errors}
       persons={await listPersons(database, "first_name")}
       types={await listPhotoTypes(database)}

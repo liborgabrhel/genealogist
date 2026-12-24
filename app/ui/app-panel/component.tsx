@@ -49,7 +49,7 @@ export function AppPanel() {
               Přehled
             </PanelItem>
             <PanelItem
-              count={counts.persons}
+              count={counts?.persons}
               href={routes.persons.index.href()}
             >
               <IconUsers />
@@ -57,7 +57,7 @@ export function AppPanel() {
             </PanelItem>
           </PanelGroup>
           <PanelGroup label="Materiál">
-            <PanelItem count={counts.photos} href={routes.photos.index.href()}>
+            <PanelItem count={counts?.photos} href={routes.photos.index.href()}>
               <IconImage />
               Fotky
             </PanelItem>

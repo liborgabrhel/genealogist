@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs"
-import { dirname } from "node:path"
+import { basename, dirname } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
 
@@ -48,6 +48,11 @@ export function openDatabase(path: string): OpenDatabase {
     },
     database,
   }
+}
+
+/** The name of the file, for a page to say. SQLite takes a path or a `file:` address of one. */
+export function readDatabaseName(path: string): string {
+  return basename(path.replace(/^file:/, "").replace(/\?.*$/, ""))
 }
 
 /** Applies every pending migration; the app calls it before its first request. */

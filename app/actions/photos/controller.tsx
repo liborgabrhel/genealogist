@@ -1,11 +1,12 @@
 import { createController } from "remix/router"
 
-import { listPhotos } from "../../data/photos.server.ts"
+import { isPhotoKnown, listPhotos } from "../../data/photos.server.ts"
 import { routes } from "../../routes.ts"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { Document } from "../document.tsx"
+import { renderMissingRecord } from "../missing-record.tsx"
 import { openPhotoForm, submitPhotoForm } from "./add-photo.tsx"
 import { PhotosPage } from "./photos-page.tsx"
 
@@ -18,7 +19,13 @@ export default createController(routes.photos, {
     add: openPhotoForm,
     create: submitPhotoForm,
 
-    edit({ render }) {
+    async edit({ database, params, render }) {
+      if (!(await isPhotoKnown(database, params.photoId))) {
+        return renderMissingRecord(
+          { render },
+          { id: params.photoId, kind: "photo" }
+        )
+      }
       return render(
         <Document title="Upravit fotku">
           <Page>
