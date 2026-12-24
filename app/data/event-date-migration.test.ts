@@ -113,6 +113,11 @@ describe("the migration that adds the precision of dates", () => {
     }
   })
 
+  it("stores no other day in place of one that never was", () => {
+    const span = readDateSpan("31. 2. 1923")!
+    assert.throws(() => toSpanColumns(span), RangeError)
+  })
+
   it("refuses a date that is not what its precision says", async () => {
     const { database } = connection
     await migrateDatabase(database)

@@ -7,14 +7,18 @@ import {
 /** A date in the database: the first day of what is known, and how much of it is known. */
 type DateColumns = { date: string | null; precision: DatePrecision }
 
+/** @throws {RangeError} When the calendar does not have the day, instead of storing another one. */
 export function toDateColumns(date: PartialDate): DateColumns {
   if (date.year === undefined) return { date: null, precision: date.precision }
-  const month = "month" in date ? date.month : 1
-  const day = "day" in date ? date.day : 1
-  return {
-    date: Temporal.PlainDate.from({ year: date.year, month, day }).toString(),
-    precision: date.precision,
-  }
+  const firstDay = Temporal.PlainDate.from(
+    {
+      year: date.year,
+      month: "month" in date ? date.month : 1,
+      day: "day" in date ? date.day : 1,
+    },
+    { overflow: "reject" }
+  )
+  return { date: firstDay.toString(), precision: date.precision }
 }
 
 export function fromDateColumns({ date, precision }: DateColumns): PartialDate {

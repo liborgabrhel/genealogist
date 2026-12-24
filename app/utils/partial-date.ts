@@ -56,25 +56,29 @@ export function writeAge(
   birth: PartialDate,
   { start, end }: DateSpan
 ): string | undefined {
-  const known = [start, end].filter((date) => date?.year !== undefined)
-  const ages = known.map((date) => countYears(birth, date as PartialDate))
-  const first = ages[0]
-  const last = ages.at(-1)
-  if (first === undefined || last === undefined) return undefined
+  const ages: { count: number; text: string }[] = []
+  for (const date of [start, end]) {
+    if (date === null || date.year === undefined) continue
+    const count = countYears(birth, date)
+    if (count === undefined) return undefined
+    const isEstimated = isEstimate(birth) || isEstimate(date)
+    ages.push({ count, text: `${isEstimated ? "~" : ""}${count}` })
+  }
+  // An estimated end may come before the start.
+  const [first, last] = ages.toSorted((one, other) => one.count - other.count)
+  if (first === undefined) return undefined
 
-  const write = (count: number, isEstimated: boolean) =>
-    `${isEstimated ? "~" : ""}${count}`
-  const areEstimated = known.map(
-    (date) => isEstimate(birth) || isEstimate(date!)
-  )
-  if (end !== null && known.length === 1) {
-    const age = write(first, areEstimated[0]!)
-    return `${start.year === undefined ? "do" : "od"} ${age} ${first === 1 ? "roku" : "let"}`
+  if (last === undefined) {
+    if (end === null) return `${first.text} ${nameYears(first.count)}`
+    const side = start.year === undefined ? "do" : "od"
+    return `${side} ${first.text} ${first.count === 1 ? "roku" : "let"}`
   }
-  if (first === last) {
-    return `${write(first, areEstimated.includes(true))} ${nameYears(first)}`
+  if (first.count === last.count) {
+    const { text } =
+      first.text === last.text ? first : { text: `~${first.count}` }
+    return `${text} ${nameYears(first.count)}`
   }
-  return `${write(first, areEstimated[0]!)}–${write(last, areEstimated[1]!)} ${nameYears(last)}`
+  return `${first.text}–${last.text} ${nameYears(last.count)}`
 }
 
 function countYears(birth: PartialDate, date: PartialDate): number | undefined {

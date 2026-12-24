@@ -30,6 +30,9 @@ of 14 December 2026. The browser reads the shape of the text and the server says
 - The order of 15b, a bare year after the whole dates of that year, is made in JavaScript
   (`compareDateSpans`). A list that is read in pages needs it in SQL first.
 - The columns and the modules know nothing of events: a photo takes the first pair, a residence both.
+  `dateSpan` and the hint of `DateField` always take an end, so a form for a single date has to refuse one.
+- Whether a death comes before a birth is for `isReversed` to say. `compareDateSpans` puts a bare year
+  after the whole dates of that year, which is an order for a list and not in time.
 - `Temporal` can go to the browser once the browser floor has it. The lint rule in `.oxlintrc.json`
   goes then.
 - The browser goes on checking a form first (`log 0003`). A half-typed date is now sent as it stands and

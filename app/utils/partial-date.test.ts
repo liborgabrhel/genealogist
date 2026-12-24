@@ -84,6 +84,7 @@ describe("an age", () => {
     assert.equal(age(BIRTH, "okolo 1940 – 1948"), "~6–14 let")
     assert.equal(age(BIRTH, "1940 – okolo 1948"), "6–~14 let")
     assert.equal(age(BIRTH, "1940 – okolo 1940"), "~6 let")
+    assert.equal(age(BIRTH, "1940–1938?"), "~4–6 let")
   })
 
   it("is counted in the right words", () => {
