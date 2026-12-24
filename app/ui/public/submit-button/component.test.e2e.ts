@@ -49,6 +49,19 @@ describe("the button that sends a form", () => {
     assert.deepEqual(saves, ["/persons/add-person"])
   })
 
+  it("does not say that it saves when the form is left", async (testContext) => {
+    const { page, saves } = await openForm(testContext, "slow")
+
+    await page.getByRole("link", { name: "Zrušit" }).click()
+    // Past the 300 ms of the wait, and before the slow answer.
+    await page.waitForTimeout(700)
+    assert.equal(await page.getByLabel("Jméno").inputValue(), "Marie")
+    assert.equal(await page.locator('[aria-busy="true"]').count(), 0)
+
+    await page.getByRole("heading", { level: 1, name: "Osoby" }).waitFor()
+    assert.deepEqual(saves, [])
+  })
+
   it("comes back after a refused save, and another button is guarded too", async (testContext) => {
     testContext.mock.method(console, "error", () => {})
     const { chooseTrouble, page, saves } = await openForm(testContext, "locked")

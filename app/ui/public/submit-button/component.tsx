@@ -72,10 +72,16 @@ export const SubmitButton = clientEntry(
                 },
                 { signal }
               )
-              // On the form, because another button in it can send it too.
+              // On the form, because another button in it can send it too. A link in it, such as
+              // _Zrušit_, sends nothing.
               button.form?.addEventListener(
                 "rmx:navigation",
-                (event) => void follow(event as NavigationEvent, signal),
+                (event) => {
+                  const navigation = event as NavigationEvent
+                  if (navigation.element === button.form) {
+                    void follow(navigation, signal)
+                  }
+                },
                 { signal }
               )
             })}

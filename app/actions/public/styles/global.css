@@ -22,7 +22,7 @@
     accent-color: var(--accent-solid);
   }
 
-  /* Nor under a message that stands over the foot of the page. */
+  /* Nor under a message over the foot of the page. One that left by itself keeps the room. */
   html:has([data-message]:not([hidden])) {
     scroll-padding-bottom: 96px;
   }
