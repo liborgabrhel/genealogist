@@ -12,7 +12,7 @@ const fieldsetStyle = css({
   gridTemplateRows: "auto",
   justifyItems: "start",
   alignItems: "start",
-  gap: "24px",
+  gap: "var(--space-6)",
   width: "100%",
   '&[data-columns="1"]': { gridTemplateColumns: "1fr" },
   '&[data-columns="2"]': { gridTemplateColumns: "repeat(2, 1fr)" },

@@ -1,4 +1,4 @@
-import { type Handle } from "remix/component"
+import { css, type Handle } from "remix/component"
 
 import { type PersonListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
@@ -19,7 +19,7 @@ export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
           </PageHeader>
           <PageBody>
             {persons.length > 0 ? (
-              <ul>
+              <ul mix={css({ font: "var(--type-name)" })}>
                 {persons.map((person) => (
                   <li key={person.id}>
                     {person.first_name} {person.last_name}
