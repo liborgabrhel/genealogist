@@ -1,5 +1,7 @@
 import { column, table, type TableRow } from "remix/data-table"
 
+import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
+
 /*
  * The tables as `db/migrations` creates them. The SQL there is the source of truth and
  * `tables.test.ts` holds these descriptions to it.
@@ -125,6 +127,9 @@ export const events = table({
     place: column.text().nullable(),
     note: column.text().nullable(),
     ...timestamps,
+    date_precision: column.enum(DATE_PRECISIONS),
+    end_date: column.text().nullable(),
+    end_date_precision: column.enum(DATE_PRECISIONS).nullable(),
   },
 })
 

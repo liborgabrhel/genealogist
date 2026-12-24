@@ -8,6 +8,7 @@ import { Field } from "./component.tsx"
 
 /** The field of a surname, drawn with the given props. */
 async function draw(props: {
+  describedBy?: string
   errors?: string[]
   hint?: string
   isRequired?: boolean
@@ -55,6 +56,16 @@ describe("a field", () => {
 
     assert.equal(field.isInvalid, "true")
     assert.equal(field.note, "|Vyplň příjmení.|")
+  })
+
+  it("adds what else describes the control after the note", async () => {
+    const other = { describedBy: "other" }
+
+    assert.match(
+      (await draw({ ...other, hint: "Podle matriky." })).describedBy ?? "",
+      /^field-\S+-note other$/
+    )
+    assert.equal((await draw(other)).describedBy, "other")
   })
 
   it("points at nothing when there is nothing to say", async () => {

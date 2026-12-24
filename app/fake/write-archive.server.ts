@@ -1,5 +1,6 @@
 import { type Database } from "remix/data-table"
 
+import { toSpanColumns } from "../data/date-columns.ts"
 import { newRow } from "../data/new-row.ts"
 import {
   documents,
@@ -18,6 +19,7 @@ import {
   relationshipTypes,
   residences,
 } from "../data/tables.ts"
+import { type DateSpan, readDateSpan } from "../utils/public/date-text.ts"
 import { type FakeArchive } from "./fake-archive.ts"
 import { drawFakePdf } from "./fake-pdf.ts"
 import { drawFakePicture } from "./fake-picture.ts"
@@ -32,6 +34,12 @@ function idOf(ids: Map<string, string>, name: string): string {
   const id = ids.get(name)
   if (id === undefined) throw new Error(`Nothing is named "${name}".`)
   return id
+}
+
+function readDate(text: string): DateSpan {
+  const date = readDateSpan(text)
+  if (date === undefined) throw new Error(`"${text}" is not a date.`)
+  return date
 }
 
 /** Writes a described archive into an empty, migrated database. */
@@ -59,7 +67,7 @@ export async function writeArchive(
     ...newRow(),
     name: event.name,
     type: event.type,
-    date: event.date,
+    ...toSpanColumns(readDate(event.date)),
     place: event.place ?? null,
     note: event.note ?? null,
   }))

@@ -117,7 +117,5 @@ export function createLargeArchive(): FakeArchive {
 }
 
 function calendarDay(year: number, seed: number): string {
-  const month = String((seed % 12) + 1).padStart(2, "0")
-  const day = String((seed % 28) + 1).padStart(2, "0")
-  return `${year}-${month}-${day}`
+  return `${(seed % 28) + 1}. ${(seed % 12) + 1}. ${year}`
 }

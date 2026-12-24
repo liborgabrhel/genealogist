@@ -1,6 +1,9 @@
 import { type Database, inList } from "remix/data-table"
 
+import { compareDateSpans } from "../utils/partial-date.ts"
+import { type DateSpan } from "../utils/public/date-text.ts"
 import { runTransaction } from "./database.server.ts"
+import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
 import { newRow } from "./new-row.ts"
 import {
   events,
@@ -12,12 +15,12 @@ import {
 
 export type PersonListItem = Pick<PersonRow, "id" | "first_name" | "last_name">
 
-export type EventListItem = Pick<EventRow, "id" | "name" | "date">
+export type EventListItem = Pick<EventRow, "id" | "name"> & { date: DateSpan }
 
 export type NewEvent = {
   name: string
   type: string
-  date: string | null
+  date: DateSpan
   place: string | null
   note: string | null
 }
@@ -55,8 +58,23 @@ export async function isPersonKnown(
   return (await database.query(persons).where({ id }).count()) > 0
 }
 
-export function listEvents(database: Database): Promise<EventListItem[]> {
-  return database.query(events).select("id", "name", "date").all()
+/** The events in the order they happened, those of one date by name. */
+export async function listEvents(database: Database): Promise<EventListItem[]> {
+  const rows = await database
+    .query(events)
+    .select(
+      "id",
+      "name",
+      "date",
+      "date_precision",
+      "end_date",
+      "end_date_precision"
+    )
+    .orderBy("name")
+    .all()
+  return rows
+    .map((row) => ({ id: row.id, name: row.name, date: fromSpanColumns(row) }))
+    .toSorted((first, second) => compareDateSpans(first.date, second.date))
 }
 
 /** Which of the ids name no event, e.g. one deleted since the form was opened. */
@@ -93,9 +111,10 @@ export function createPerson(
       note: person.note,
     })
 
-    const newEvents = person.eventsToCreate.map((event) => ({
+    const newEvents = person.eventsToCreate.map(({ date, ...event }) => ({
       ...newRow(),
       ...event,
+      ...toSpanColumns(date),
     }))
     if (newEvents.length > 0) await transaction.createMany(events, newEvents)
 

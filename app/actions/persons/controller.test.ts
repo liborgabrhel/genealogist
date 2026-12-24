@@ -20,7 +20,7 @@ describe("adding a person", () => {
         lastName: "Nováková",
         "eventsToCreate[0].name": "Narození",
         "eventsToCreate[0].type": "birth",
-        "eventsToCreate[0].date": "1950-02-03",
+        "eventsToCreate[0].date": "okolo 1950",
       })
     )
 
@@ -34,7 +34,7 @@ describe("adding a person", () => {
     assert.match(await (await app.get("/persons")).text(), /Marie Nováková/)
 
     const form = await (await app.get("/persons/add-person")).text()
-    assert.match(form, /Narození \(1950-02-03\)/)
+    assert.match(form, /Narození \(okolo 1950\)/)
 
     const [, eventId = ""] = /<option value="([^"]+)"/.exec(form) ?? []
     const linked = await app.post(
@@ -57,7 +57,7 @@ describe("adding a person", () => {
         firstName: "Marie",
         lastName: " ",
         "eventsToCreate[0].name": "Narození",
-        "eventsToCreate[0].date": "1950-02-31",
+        "eventsToCreate[0].date": "31. 2. 1950",
       })
     )
     const page = await response.text()
@@ -66,7 +66,8 @@ describe("adding a person", () => {
     assert.match(page, /value="Marie"/)
     assert.match(page, /<div>Vyplň příjmení, bez něj osobu nejde uložit\./)
     assert.match(page, /<div>Vyplň toto pole<\/div>/)
-    assert.match(page, /Zadej platné datum/)
+    assert.match(page, /value="31\. 2\. 1950"/)
+    assert.match(page, /<div>Den 31\.\s2\.\s1950 neexistuje\./)
     assert.match(await (await app.get("/persons")).text(), /žádné osoby/)
   })
 
