@@ -65,6 +65,19 @@ jobs:
       # No database to provision: every test opens its own in memory.
       - run: pnpm test
 
+  app-test-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # the version is packageManager's in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:browser
+
   app-doctor:
     runs-on: ubuntu-latest
     steps:
