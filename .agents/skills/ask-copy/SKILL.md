@@ -1,6 +1,6 @@
 ---
 name: ask-copy
-description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `vdm-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the one line that invites the chat, talk it through and check the answer against the code. Use when the wording of a screen is in doubt, when new Czech interface text has to be written that no drawing carries, or when a copywriter's answer has come back and needs reading in.
+description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `ai-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the one line that invites the chat, talk it through and check the answer against the code. Use when the wording of a screen is in doubt, when new Czech interface text has to be written that no drawing carries, or when a copywriter's answer has come back and needs reading in.
 argument-hint: [a screen, a file or a string; empty for this branch; "check [code]" to read an answer back]
 ---
 
@@ -19,13 +19,13 @@ terms, the claims that are not true, the shape of an answer), and its whole text
 ## Before the first thread
 
 The room is an MCP server on this computer, shared with other projects. When the `ask_*` tools of
-`vdm-dev-exchange` are missing (they may be deferred: look with ToolSearch), the loop cannot run. Say
+`ai-dev-exchange` are missing (they may be deferred: look with ToolSearch), the loop cannot run. Say
 so and stop. Either the server is not running on port 48000, or Claude Code does not know it yet. The
 user adds it once, in a terminal, with the token of the participant `claude-code`, and starts a new
 session:
 
 ```sh
-claude mcp add --scope user --transport http vdm-dev-exchange http://127.0.0.1:48000/mcp \
+claude mcp add --scope user --transport http ai-dev-exchange http://127.0.0.1:48000/mcp \
   --header "Authorization: Bearer <token>"
 ```
 
