@@ -26,6 +26,7 @@ The app runs on `http://localhost:3000` and updates the page as you edit.
 | `pnpm app:fake`                           | The app on made-up data, see below        |
 | `pnpm start`                              | The same server in production mode        |
 | `pnpm test`                               | Tests (`remix test`)                      |
+| `pnpm test:browser`                       | Tests in Chromium, see below              |
 | `pnpm typecheck`                          | TypeScript                                |
 | `pnpm lint`, `pnpm lint:css`              | oxlint, Stylelint                         |
 | `pnpm format`                             | oxfmt                                     |
@@ -33,11 +34,15 @@ The app runs on `http://localhost:3000` and updates the page as you edit.
 | `pnpm routes`                             | Lists the routes and who answers them     |
 | `pnpm db:status`, `:migrate`, `:rollback` | The state of the migrations, by hand      |
 
+The tests in a browser are the files `*.test.e2e.ts`. They need Playwright's Chromium, downloaded once
+with `pnpm exec playwright install --only-shell chromium`.
+
 ### The fake app
 
 `pnpm app:fake` runs the app on a made-up family in memory, so a page can be tried without
-touching a real archive. The page of controls at `http://127.0.0.1:44510/_fake` changes the data
-and lets the app answer slowly, fail, or find its database locked. `PORT` changes the port.
+touching a real archive. The page of controls at `http://127.0.0.1:44510/_fake` changes the data,
+shows a message, and lets the app answer slowly, fail, or find its database locked or unreadable.
+`PORT` changes the port.
 
 ## Configuration
 

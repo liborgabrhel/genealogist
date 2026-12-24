@@ -31,6 +31,12 @@ the IDE; use Write only for new files.
 - **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
   error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
   (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`.
+- **What the app says after an action** is a message: `redirectWithMessage()` in `app/utils/message.ts`
+  sends it with the redirect, in a cookie that the next page shows and clears. How long it stays, and
+  that it waits under the pointer or the focus, is CSS (`log 0004`).
+- **What went wrong**: a query that saves a form runs in `refuseSave()`, so a database that refuses it
+  returns the form with its values. A page for a record that is not there is `renderMissingRecord()`.
+  Any other error is left to `answerErrors()` in `app/middleware/`, which draws its page.
 - **The theme** follows the system until `POST /theme` keeps a choice in the cookie
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in
@@ -109,13 +115,14 @@ the user anything.
 ## For the workflow skills
 
 - **Gates**: `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm format:check`,
-  `pnpm run doctor` and `pnpm test`. They do not depend on each other, so run them at once. CI runs the
-  same ones on every pull request into `dev` and `main` (`.github/workflows/app.yml`); there is no Git hook.
+  `pnpm run doctor`, `pnpm test` and `pnpm test:browser`. They do not depend on each other, so run them
+  at once. CI runs the same ones on every pull request into `dev` and `main`
+  (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
-  the design canvas, an empty one, or one of 248 persons), a reset, and a trouble (slow answers, a
-  locked database, a failure on every page). It never opens a database file and forgets everything
-  when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
+  the design canvas, an empty one, or one of 248 persons), a reset, the messages, the pages of
+  missing records, and a trouble (slow answers, a database that cannot be saved to or read, a failure on
+  every page). It never opens a database file and forgets everything when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
   server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start`
   with the same variables; without them it would migrate the database in `.env`.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
