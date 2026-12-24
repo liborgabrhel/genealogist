@@ -24,14 +24,18 @@ describe("the panel", () => {
     )
   }
 
-  /** The buttons of the switch: the theme, whether it is pressed, and what it sends. */
+  /** The switch of the theme: the name it shows, and what each button says, sends and is. */
   function readSwitch(page: string) {
-    return [...page.matchAll(/<button [^>]*data-theme="[^>]*>/g)].map(
-      ([button]) =>
-        ["data-theme", "aria-pressed", "value"].map(
+    const [form = ""] =
+      /<form [^>]*action="\/theme".*?<\/form>/s.exec(page) ?? []
+    return {
+      name: /Motiv<\/span><span[^>]*>([^<]*)</.exec(form)?.[1],
+      buttons: [...form.matchAll(/<button [^>]*>/g)].map(([button]) =>
+        ["aria-label", "value", "aria-pressed"].map(
           (name) => new RegExp(` ${name}="([^"]*)"`).exec(button)?.[1]
         )
-    )
+      ),
+    }
   }
 
   it("marks the section the page is in and counts its records", async () => {
@@ -64,17 +68,23 @@ describe("the panel", () => {
     }
   })
 
-  it("offers both themes until one is chosen, and then the way back", async () => {
-    const page = await app.get("/")
-    const darkPage = await app.get("/", { Cookie: "genealogist-theme=dark" })
+  it("offers three themes and says which is chosen, the system's until then", async () => {
+    const choices = [
+      { chosen: "system", cookie: undefined, name: "Podle systému" },
+      { chosen: "light", cookie: "genealogist-theme=light", name: "Světlý" },
+      { chosen: "dark", cookie: "genealogist-theme=dark", name: "Tmavý" },
+    ]
+    for (const { chosen, cookie, name } of choices) {
+      const page = await app.get("/", cookie ? { Cookie: cookie } : undefined)
 
-    assert.deepEqual(readSwitch(await page.text()), [
-      ["light", "false", "light"],
-      ["dark", "false", "dark"],
-    ])
-    assert.deepEqual(readSwitch(await darkPage.text()), [
-      ["light", "false", "light"],
-      ["dark", "true", "system"],
-    ])
+      assert.deepEqual(readSwitch(await page.text()), {
+        name,
+        buttons: [
+          ["Světlý motiv", "light", String(chosen === "light")],
+          ["Tmavý motiv", "dark", String(chosen === "dark")],
+          ["Motiv podle systému", "system", String(chosen === "system")],
+        ],
+      })
+    }
   })
 })

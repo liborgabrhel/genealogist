@@ -40,7 +40,7 @@ the IDE; use Write only for new files.
 - **The theme** follows the system until `POST /theme` keeps a choice in the cookie
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in
-  (`log 0002`). Only the switch in the panel does, to light the button of the theme on the screen.
+  (`log 0002`).
 - **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
   form is parsed and validated beside its controller (`person-form.ts`), never in a page.
 

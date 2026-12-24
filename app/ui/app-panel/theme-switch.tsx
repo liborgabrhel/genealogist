@@ -3,63 +3,85 @@ import { getContext } from "remix/middleware/async-context"
 
 import { routes } from "../../routes.ts"
 import { readTheme } from "../../utils/theme.ts"
+import { IconMonitor } from "../icon-monitor/component.tsx"
 import { IconMoon } from "../icon-moon/component.tsx"
 import { IconSun } from "../icon-sun/component.tsx"
 
-const THEMES = [
-  { Icon: IconSun, label: "Světlý motiv", theme: "light" },
-  { Icon: IconMoon, label: "Tmavý motiv", theme: "dark" },
+const CHOICES = [
+  { Icon: IconSun, label: "Světlý motiv", name: "Světlý", theme: "light" },
+  { Icon: IconMoon, label: "Tmavý motiv", name: "Tmavý", theme: "dark" },
+  {
+    Icon: IconMonitor,
+    label: "Motiv podle systému",
+    name: "Podle systému",
+    theme: "system",
+  },
 ] as const
 
 const switchStyle = css({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
+  gap: "var(--space-2)",
   padding: "0 var(--space-2)",
   color: "var(--text-secondary)",
+  font: "var(--type-hint)",
+})
+
+const wordsStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  minWidth: 0,
+})
+
+const chosenNameStyle = css({
+  color: "var(--text-muted)",
+  font: "var(--type-detail)",
 })
 
 const buttonsStyle = css({
   display: "flex",
+  flex: "none",
   padding: "2px",
   border: "1px solid var(--border-default)",
   borderRadius: "var(--radius-round)",
   backgroundColor: "var(--bg-canvas)",
 })
 
-/*
- * The theme on the screen is lit, the system's too. The server does not know that one, so each
- * button holds its look for both themes.
- */
+/* The states stand in the order in which a later one wins. */
 const buttonStyle = css({
   display: "grid",
   placeItems: "center",
   width: "30px",
-  height: "24px",
+  height: "30px",
   padding: 0,
   border: 0,
   borderRadius: "var(--radius-round)",
+  backgroundColor: "transparent",
+  color: "var(--text-muted)",
   cursor: "pointer",
-  '&[data-theme="light"]': {
-    backgroundColor: "light-dark(var(--bg-surface-raised), transparent)",
-    boxShadow: "var(--elev-1)",
-    color: "light-dark(var(--text-primary), var(--text-muted))",
+  "@media (width < 48rem)": { width: "44px", height: "44px" },
+  "&:hover": {
+    backgroundColor: "var(--bg-subtle)",
+    color: "var(--text-primary)",
   },
-  '&[data-theme="dark"]': {
-    backgroundColor: "light-dark(transparent, var(--bg-surface-raised))",
-    color: "light-dark(var(--text-muted), var(--text-primary))",
+  '&:active, &[aria-pressed="true"]': {
+    backgroundColor: "var(--accent-subtle)",
+    color: "var(--accent-text)",
   },
+  '&[aria-pressed="true"]': { cursor: "default" },
 })
 
 /**
- * Chooses the theme. The chosen button is pressed, and pressing it again lets go of the choice, so
- * the pages follow the system.
+ * Chooses the theme: light, dark, or the system's, which holds until somebody chooses. What is
+ * chosen is lit and named, not the theme on the screen, which the system's may look the same as
+ * (02e).
  */
 export function ThemeSwitch(handle: Handle) {
   const labelId = `theme-switch-${handle.id}`
 
   return () => {
-    const chosen = readTheme(getContext().request)
+    const chosen = readTheme(getContext().request) ?? "system"
     return (
       <form
         method="post"
@@ -70,17 +92,22 @@ export function ThemeSwitch(handle: Handle) {
         data-rmx-reset-scroll="manual"
         mix={switchStyle}
       >
-        <span id={labelId}>Motiv</span>
+        <div mix={wordsStyle}>
+          <span id={labelId}>Motiv</span>
+          <span mix={chosenNameStyle}>
+            {CHOICES.find(({ theme }) => theme === chosen)?.name}
+          </span>
+        </div>
         <div role="group" aria-labelledby={labelId} mix={buttonsStyle}>
-          {THEMES.map(({ Icon, label, theme }) => (
+          {CHOICES.map(({ Icon, label, theme }) => (
             <button
               key={theme}
               type="submit"
               name="theme"
-              value={theme === chosen ? "system" : theme}
+              value={theme}
               aria-label={label}
+              // Not `disabled` when chosen, which would take the focus from it.
               aria-pressed={theme === chosen}
-              data-theme={theme}
               mix={buttonStyle}
             >
               <Icon />
