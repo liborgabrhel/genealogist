@@ -48,6 +48,13 @@ export function listPersons(
     .all()
 }
 
+export async function isPersonKnown(
+  database: Database,
+  id: string
+): Promise<boolean> {
+  return (await database.query(persons).where({ id }).count()) > 0
+}
+
 export function listEvents(database: Database): Promise<EventListItem[]> {
   return database.query(events).select("id", "name", "date").all()
 }

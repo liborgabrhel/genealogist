@@ -36,6 +36,13 @@ export function listPhotos(database: Database): Promise<PhotoListItem[]> {
     .all()
 }
 
+export async function isPhotoKnown(
+  database: Database,
+  id: string
+): Promise<boolean> {
+  return (await database.query(photos).where({ id }).count()) > 0
+}
+
 export function listPhotoTypes(
   database: Database
 ): Promise<PhotoTypeListItem[]> {
