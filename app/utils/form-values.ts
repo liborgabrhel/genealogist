@@ -5,10 +5,12 @@ import * as schema from "remix/data-schema"
 export type FieldErrors = Record<string, string[]>
 
 /** A text that has to be filled in. */
-export const requiredText = schema
-  .defaulted(schema.string(), "")
-  .transform((value) => value.trim())
-  .refine((value) => value !== "", "Vyplň toto pole")
+export function requiredText(message = "Vyplň toto pole") {
+  return schema
+    .defaulted(schema.string(), "")
+    .transform((value) => value.trim())
+    .refine((value) => value !== "", message)
+}
 
 /** A text that may stay empty, which is `null`. */
 export const optionalText = schema

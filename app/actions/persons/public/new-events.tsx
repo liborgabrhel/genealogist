@@ -1,8 +1,11 @@
-import { clientEntry, type Handle, on } from "remix/component"
+import { clientEntry, css, type Handle, on } from "remix/component"
 
-import { Fieldset } from "../../../ui/public/fieldset/component.tsx"
-import { Input } from "../../../ui/public/input/component.tsx"
-import { TextArea } from "../../../ui/public/text-area/component.tsx"
+import { Button } from "../../../ui/public/button/component.tsx"
+import { FieldColumns } from "../../../ui/public/field-columns/component.tsx"
+import { FieldInput } from "../../../ui/public/field-input/component.tsx"
+import { FieldLabel } from "../../../ui/public/field-label/component.tsx"
+import { FieldTextArea } from "../../../ui/public/field-text-area/component.tsx"
+import { Field } from "../../../ui/public/field/component.tsx"
 import { type EventRow, findEventErrors, markSubmitted } from "./event-rows.ts"
 import { eventFieldName, type EventValues } from "./event-values.ts"
 
@@ -20,6 +23,33 @@ const EMPTY_EVENT: EventValues = {
   place: "",
   note: "",
 }
+
+const rowsStyle = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "var(--space-4)",
+  "&:empty": { display: "none" },
+})
+
+const rowStyle = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "var(--space-4)",
+  minWidth: 0,
+  margin: 0,
+  padding: "var(--space-4)",
+  border: "1px solid var(--border-default)",
+  borderRadius: "var(--radius-card)",
+  backgroundColor: "var(--bg-surface)",
+})
+
+const legendStyle = css({
+  // Inside the frame rather than across its line.
+  float: "left",
+  padding: 0,
+  color: "var(--text-secondary)",
+  font: "var(--type-label)",
+})
 
 /** The rows of events to create with the person, added and deleted without a request. */
 export const NewEvents = clientEntry(
@@ -42,54 +72,69 @@ export const NewEvents = clientEntry(
 
       return (
         <>
-          <section>
+          <div mix={rowsStyle}>
             {rows.map((row, index) => {
-              const field = (name: keyof EventValues) => ({
+              const control = (name: keyof EventValues) => ({
                 name: eventFieldName(index, name),
                 defaultValue: row.values[name],
-                errors: findEventErrors(errors, row, name),
               })
+              const findErrors = (name: keyof EventValues) =>
+                findEventErrors(errors, row, name)
 
               return (
-                <Fieldset key={row.key} columns={2}>
-                  <Input
-                    label="Název"
-                    type="text"
-                    required
-                    {...field("name")}
-                  />
-                  <Input
-                    label="Typ události"
-                    type="text"
-                    required
-                    {...field("type")}
-                  />
-                  <Input label="Datum" type="date" {...field("date")} />
-                  <Input label="Místo" type="text" {...field("place")} />
-                  <TextArea label="Poznámka" {...field("note")} />
-                  <button
-                    type="button"
-                    mix={on("click", () => {
-                      rows = rows.filter((other) => other !== row)
-                      void handle.update()
-                    })}
+                <fieldset key={row.key} mix={rowStyle}>
+                  <legend mix={legendStyle}>{index + 1}. nová událost</legend>
+                  <FieldColumns>
+                    <Field errors={findErrors("name")} isRequired>
+                      <FieldLabel>Název</FieldLabel>
+                      <FieldInput {...control("name")} />
+                    </Field>
+                    <Field errors={findErrors("type")} isRequired>
+                      <FieldLabel>Typ události</FieldLabel>
+                      <FieldInput {...control("type")} />
+                    </Field>
+                    <Field errors={findErrors("date")}>
+                      <FieldLabel>Datum</FieldLabel>
+                      <FieldInput type="date" {...control("date")} />
+                    </Field>
+                    <Field errors={findErrors("place")}>
+                      <FieldLabel>Místo</FieldLabel>
+                      <FieldInput {...control("place")} />
+                    </Field>
+                  </FieldColumns>
+                  <Field errors={findErrors("note")}>
+                    <FieldLabel>Poznámka</FieldLabel>
+                    <FieldTextArea {...control("note")} />
+                  </Field>
+                  <Button
+                    mix={[
+                      css({ justifySelf: "end" }),
+                      on("click", () => {
+                        rows = rows.filter((other) => other !== row)
+                        void handle.update()
+                      }),
+                    ]}
+                    size="small"
+                    variant="danger"
                   >
                     Smazat
-                  </button>
-                </Fieldset>
+                  </Button>
+                </fieldset>
               )
             })}
-          </section>
+          </div>
 
-          <button
-            type="button"
-            mix={on("click", () => {
-              rows = [...rows, toRow(EMPTY_EVENT)]
-              void handle.update()
-            })}
+          <Button
+            mix={[
+              css({ justifySelf: "start" }),
+              on("click", () => {
+                rows = [...rows, toRow(EMPTY_EVENT)]
+                void handle.update()
+              }),
+            ]}
           >
             Přidat událost
-          </button>
+          </Button>
         </>
       )
     }

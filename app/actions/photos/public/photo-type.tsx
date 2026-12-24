@@ -1,7 +1,10 @@
-import { clientEntry, type Handle, on } from "remix/component"
+import { clientEntry, css, type Handle, on } from "remix/component"
 
-import { ErrorMessages } from "../../../ui/public/error-messages/component.tsx"
-import { Input } from "../../../ui/public/input/component.tsx"
+import { Button } from "../../../ui/public/button/component.tsx"
+import { FieldInput } from "../../../ui/public/field-input/component.tsx"
+import { FieldLabel } from "../../../ui/public/field-label/component.tsx"
+import { FieldSelect } from "../../../ui/public/field-select/component.tsx"
+import { Field } from "../../../ui/public/field/component.tsx"
 
 type Props = {
   /** By the field's name, as the server answered the last submission. */
@@ -10,6 +13,13 @@ type Props = {
   selectedTypeId: string
   types: { id: string; name: string }[]
 }
+
+const typeStyle = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  justifyItems: "start",
+  gap: "var(--space-2)",
+})
 
 /** The photo's type: one of the existing ones, or the name of a new one. */
 export const PhotoType = clientEntry(
@@ -20,50 +30,45 @@ export const PhotoType = clientEntry(
       handle.props.newTypeName !== "" ||
       handle.props.errors["typeToCreate.name"] !== undefined
 
-    const toggle = () =>
-      on<HTMLButtonElement, "click">("click", () => {
-        isCreating = !isCreating
-        void handle.update()
-      })
-
     return () => {
       const { errors, newTypeName, selectedTypeId, types } = handle.props
 
-      return isCreating ? (
-        <section key="new">
-          {types.length > 0 && (
-            <button type="button" mix={toggle()}>
-              Vybrat existující typ
-            </button>
+      return (
+        <div mix={typeStyle}>
+          {isCreating ? (
+            <Field key="new" errors={errors["typeToCreate.name"]} isRequired>
+              <FieldLabel>Název typu</FieldLabel>
+              <FieldInput name="typeToCreate.name" defaultValue={newTypeName} />
+            </Field>
+          ) : (
+            <Field key="existing" errors={errors["typeToConnect"]}>
+              <FieldLabel>Typ fotky</FieldLabel>
+              <FieldSelect
+                name="typeToConnect"
+                defaultValue={selectedTypeId || undefined}
+              >
+                {types.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.name}
+                  </option>
+                ))}
+              </FieldSelect>
+            </Field>
           )}
-          <Input
-            label="Název typu"
-            type="text"
-            required
-            name="typeToCreate.name"
-            defaultValue={newTypeName}
-            errors={errors["typeToCreate.name"]}
-          />
-        </section>
-      ) : (
-        <section key="existing">
-          <button type="button" mix={toggle()}>
-            Přidat nový typ
-          </button>
-          <select
-            aria-label="Typ fotky"
-            id="add-photo-typeToConnect"
-            name="typeToConnect"
-            defaultValue={selectedTypeId || undefined}
-          >
-            {types.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
-              </option>
-            ))}
-          </select>
-          <ErrorMessages errors={errors["typeToConnect"]} />
-        </section>
+          {types.length > 0 && (
+            <Button
+              key="toggle"
+              mix={on("click", () => {
+                isCreating = !isCreating
+                void handle.update()
+              })}
+              size="small"
+              variant="quiet"
+            >
+              {isCreating ? "Vybrat existující typ" : "Přidat nový typ"}
+            </Button>
+          )}
+        </div>
       )
     }
   }

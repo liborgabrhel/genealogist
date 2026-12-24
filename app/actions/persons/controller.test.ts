@@ -59,6 +59,7 @@ describe("adding a person", () => {
 
     assert.equal(response.status, 400)
     assert.match(page, /value="Marie"/)
+    assert.match(page, /<div>Vyplň příjmení, bez něj osobu nejde uložit\./)
     assert.match(page, /<div>Vyplň toto pole<\/div>/)
     assert.match(page, /Zadej platné datum/)
     assert.match(await (await app.get("/persons")).text(), /žádné osoby/)

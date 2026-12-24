@@ -28,11 +28,11 @@ export type PhotoValues = {
 const FILE_MESSAGE = "Vyber soubor"
 
 const photoForm = formSchema.object({
-  name: formSchema.field(requiredText),
+  name: formSchema.field(requiredText()),
   description: formSchema.field(optionalText),
   typeToConnect: formSchema.field(optionalText),
   // Sent only while a new type is being named, which then needs its name.
-  "typeToCreate.name": formSchema.field(schema.optional(requiredText)),
+  "typeToCreate.name": formSchema.field(schema.optional(requiredText())),
   file: formSchema.file(
     schema
       // A file input nobody filled in sends an empty file.

@@ -1,16 +1,22 @@
-import { type Handle } from "remix/component"
+import { css, type Handle } from "remix/component"
 
 import { type PersonListItem } from "../../data/persons.server.ts"
 import { type PhotoTypeListItem } from "../../data/photos.server.ts"
 import { routes } from "../../routes.ts"
+import { ButtonLink } from "../../ui/button-link/component.tsx"
+import { FormActions } from "../../ui/form-actions/component.tsx"
 import { Form } from "../../ui/form/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
-import { Fieldset } from "../../ui/public/fieldset/component.tsx"
-import { Input } from "../../ui/public/input/component.tsx"
-import { TextArea } from "../../ui/public/text-area/component.tsx"
+import { FieldColumns } from "../../ui/public/field-columns/component.tsx"
+import { FieldInput } from "../../ui/public/field-input/component.tsx"
+import { FieldLabel } from "../../ui/public/field-label/component.tsx"
+import { FieldSelect } from "../../ui/public/field-select/component.tsx"
+import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
+import { Field } from "../../ui/public/field/component.tsx"
+import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { Document } from "../document.tsx"
 import { type PhotoValues } from "./photo-form.ts"
@@ -28,10 +34,9 @@ type Props = {
 export function AddPhotoPage(handle: Handle<Props>) {
   return () => {
     const { errors = {}, persons, types, values } = handle.props
-    const field = (name: "name" | "description" | "note") => ({
+    const control = (name: "name" | "description" | "note") => ({
       name,
       defaultValue: values?.[name],
-      errors: errors[name],
     })
 
     return (
@@ -47,41 +52,39 @@ export function AddPhotoPage(handle: Handle<Props>) {
               encType="multipart/form-data"
               errors={errors[""]}
             >
-              <Fieldset columns={2}>
-                <Input label="Název" type="text" required {...field("name")} />
-                <Input label="Popis" type="text" {...field("description")} />
-              </Fieldset>
+              <FieldColumns>
+                <Field errors={errors["name"]} isRequired>
+                  <FieldLabel>Název</FieldLabel>
+                  <FieldInput {...control("name")} />
+                </Field>
+                <Field errors={errors["description"]}>
+                  <FieldLabel>Popis</FieldLabel>
+                  <FieldInput {...control("description")} />
+                </Field>
+              </FieldColumns>
 
-              <Fieldset>
-                <PhotoType
-                  errors={errors}
-                  newTypeName={values?.typeToCreate ?? ""}
-                  selectedTypeId={values?.typeToConnect ?? ""}
-                  types={types.map(({ id, name }) => ({ id, name }))}
-                />
-              </Fieldset>
+              <PhotoType
+                errors={errors}
+                newTypeName={values?.typeToCreate ?? ""}
+                selectedTypeId={values?.typeToConnect ?? ""}
+                types={types.map(({ id, name }) => ({ id, name }))}
+              />
 
-              <Fieldset>
-                <Input
-                  label="Soubor"
-                  type="file"
-                  accept="image/*"
-                  required
-                  name="file"
-                  errors={errors["file"]}
-                />
-              </Fieldset>
+              <Field errors={errors["file"]} isRequired>
+                <FieldLabel>Soubor</FieldLabel>
+                <FieldInput type="file" accept="image/*" name="file" />
+              </Field>
 
-              <Fieldset>
-                <TextArea label="Poznámka" {...field("note")} />
-              </Fieldset>
+              <Field errors={errors["note"]}>
+                <FieldLabel>Poznámka</FieldLabel>
+                <FieldTextArea {...control("note")} />
+              </Field>
 
-              <Fieldset>
-                {persons.length > 0 ? (
-                  <select
+              {persons.length > 0 ? (
+                <Field>
+                  <FieldLabel>Připojit osoby</FieldLabel>
+                  <FieldSelect
                     multiple
-                    aria-label="Připojit osoby"
-                    id="add-photo-personsToConnect"
                     name="personsToConnect"
                     defaultValue={values?.personsToConnect ?? []}
                   >
@@ -90,14 +93,20 @@ export function AddPhotoPage(handle: Handle<Props>) {
                         {person.first_name} {person.last_name}
                       </option>
                     ))}
-                  </select>
-                ) : (
-                  <p>Zatím tu nejsou žádné osoby k připojení.</p>
-                )}
-              </Fieldset>
+                  </FieldSelect>
+                </Field>
+              ) : (
+                <p mix={css({ margin: 0 })}>
+                  Zatím tu nejsou žádné osoby k připojení.
+                </p>
+              )}
 
-              <button type="submit">Uložit</button>
-              <a href={routes.photos.index.href()}>Zrušit</a>
+              <FormActions>
+                <ButtonLink href={routes.photos.index.href()}>
+                  Zrušit
+                </ButtonLink>
+                <SubmitButton waitingLabel="Ukládám">Uložit</SubmitButton>
+              </FormActions>
             </Form>
           </PageBody>
         </Page>
