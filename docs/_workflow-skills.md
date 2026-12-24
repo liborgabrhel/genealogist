@@ -15,6 +15,7 @@ documents, design canvas, rules) is in [AGENTS.md](../AGENTS.md) § For the work
 | `/next-issue`      | next issue number                   | a handoff, and a clean context window                                           |
 | `/run-issues`      | an epic's number, or several issues | a session started for each issue you agreed to                                  |
 | `/ask-design`      | the subject, or `check` / `tidy`    | a question answered and drawn in the design canvas, or an answer read back      |
+| `/ask-copy`        | a screen, a string, or `check`      | wording settled with the copywriter, and where it goes                          |
 | `/log-work`        | what was settled, in a sentence     | an entry in the [work log](work-log/README.md)                                  |
 | `/release-pr`      | the release's theme                 | `dev` released into `main`, after a question you answer, and the back-merge     |
 

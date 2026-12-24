@@ -58,7 +58,8 @@ the IDE; use Write only for new files.
 ## Conventions
 
 - English in code, comments, commits and issues. The interface is in Czech, in the words of the design
-  canvas, and addresses the person informally. The fake app's controls are in English.
+  canvas, and addresses the person informally; [docs/copy-context.md](docs/copy-context.md) has its
+  voice and its terms. The fake app's controls are in English.
 - A style takes its colours, shadows, type, corners and gaps from the properties in
   `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
   the names of the design canvas.
@@ -99,8 +100,8 @@ Mandatory conventions. Read the relevant file before acting.
 
 From an idea to a merged PR, one issue per context window:
 `/discover-idea` → `/review-idea` → `/plan-issue` → `/implement-issue` → `/ship-issue` → `/next-issue`,
-with `/run-issues` above them, and `/ask-design`, `/log-work`, `/review-implementation` and `/release-pr`
-beside them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
+with `/run-issues` above them, and `/ask-design`, `/ask-copy`, `/log-work`, `/review-implementation` and
+`/release-pr` beside them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
 
 - `remix`: read it before changing a route, a controller, a component or a query.
 - `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript.
@@ -128,6 +129,8 @@ the user anything.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
   change in the PR that changes what they describe.
 - **Design project**: `docs/design-project.md`, the canvas and its screen cutter.
+- **Copy context**: `docs/copy-context.md`, in Czech, because `/ask-copy` sends its whole text to the
+  copywriter. A new term of the interface goes into it in the same change.
 - **Browser floor**: the current versions of Chrome, Edge, Firefox and Safari, Safari on iOS
   included.
 - **Commit scopes**: `persons`, `photos`, `documents`, `tree`, `ui`, `data`, `agents`, `docs`, or none.
