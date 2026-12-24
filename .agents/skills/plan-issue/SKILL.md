@@ -131,6 +131,12 @@ You are the **planning stage** of the issue pipeline: `/discover-idea` → `/rev
    - **The written design** — which sentences of the **Written design** the change makes untrue and
      their new wording. These edits are implementation steps like any other, landed in the same PR.
      When none is touched, say so in a line: that is a claim the review in `/ship-issue` checks.
+   - **Wording** — every Czech string the change adds or changes, drawn or not, and whether the
+     copywriter has settled it: `ask_list` with `kind: "genealogist-copy"` and the screen's ID or a
+     word of the topic as `query` finds the closed threads. An older drawing may never have been
+     through one. Strings nobody settled make `/ask-copy` the **first** implementation step, and
+     **In short** says so, because it waits for the user to paste the invitation. When the room
+     cannot be reached, say that the wording is unchecked. No Czech string: say so in a line.
    - **Migration** — whether the change needs one, what `down.sql` does, and what happens to rows
      that already exist. A migration that has run is never edited: plan a new one.
    - **Implementation steps** — concrete files, referencing existing utilities to reuse. Read

@@ -160,6 +160,23 @@ spawn a new agent on its path through step 5.
 Implementing the answer is its own piece of work, on a branch. **What it writes cites no question
 code**: a comment, a document or a commit states the decision and the screen that draws it (`12a`).
 
+### What the design drew goes to the copywriter
+
+A designer writes the words of a screen while solving its layout. **Every string a drawing adds or
+changes goes through `/ask-copy` before it is implemented.** What the answer did decides how much:
+
+- **A new screen**: all of its strings, once it has no open question. Labels, buttons, hints, empty
+  states, errors, confirmations and messages.
+- **A redrawn screen**: only the strings that were added or changed, quoted from the copy read just
+  now and not from the answer.
+- **No wording changed, or only to words a closed thread chose**: nothing.
+- **A screen still waiting for a correction**: not yet, since its words may change again.
+
+The words the copywriter settled go back to the designer as a given decision, through steps 3 to 5,
+so that the drawing carries them and the implementation takes them from there.
+
+End the report of this step with the strings now due for the copywriter, or with why there are none.
+
 ## 7. `tidy` — retire what is settled
 
 `questions/` is a working folder, not a record. The record is the design documents and the code. A

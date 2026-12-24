@@ -74,6 +74,18 @@ gh api -X POST repos/{owner}/{repo}/issues/<parent>/sub_issues \
 
 Each stage ends with what is still open, as a short numbered list in the order it should be done.
 
+## Czech goes through the copywriter
+
+Every Czech string of the interface that is added or changed goes through `/ask-copy` **before it is
+implemented**, and three stages see to it:
+
+- `/ask-design` ends an answer with the strings it drew that are due for the copywriter. The settled
+  words go back into the drawing, and the code takes them from there.
+- `/plan-issue` finds the strings nobody settled and makes `/ask-copy` the first step of the plan.
+- `/ship-issue` opens no PR while one is unsettled, unless you say so.
+
+Each thread waits for you once: you paste its invitation into a ChatGPT chat.
+
 ## Several issues at once
 
 Issues that do not wait on each other can run side by side: a top session starts a session for
