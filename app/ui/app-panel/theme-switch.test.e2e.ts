@@ -32,7 +32,9 @@ const waitForChoice = (page: Page, name: string) =>
 describe("the switch of the theme", () => {
   it("changes the page in place, and goes back to the system's", async (testContext) => {
     const page = await openForm(testContext)
+    await page.setViewportSize({ width: 1000, height: 400 })
     await page.getByLabel("Jméno").fill("Marie")
+    await page.evaluate(() => scrollTo(0, 60))
     const historyLength = await page.evaluate(() => history.length)
 
     for (const { canvas, label } of [
@@ -49,6 +51,7 @@ describe("the switch of the theme", () => {
         ),
         label
       )
+      assert.equal(await page.evaluate(() => scrollY), 60)
     }
     assert.equal(await page.getByLabel("Jméno").inputValue(), "Marie")
     assert.equal(await page.evaluate(() => history.length), historyLength)

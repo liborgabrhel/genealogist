@@ -28,10 +28,10 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | Page               | File                      | Anchors | What it draws                                                              |
 | ------------------ | ------------------------- | ------- | -------------------------------------------------------------------------- |
 | 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
-| 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01g | palettes, roles in both themes, type, shapes, icons, contrast, the mark    |
+| 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01h | palettes, roles in both themes, type, shapes, icons, contrast, the mark, motion    |
 | 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02e | buttons, fields, pickers, person and feedback, the app panel               |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
-| 10 Přehled         | `10-Prehled.dc.html`      | 10a–10c | the overview, an empty archive, loading and messages                       |
+| 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a–12e | the list, add and edit, picking a person, deleting, checks                 |
 | 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
@@ -45,6 +45,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 31 Telefon         | `31-Telefon.dc.html`      | 31a–31d | the line of ancestors, a person, filters, quick entry                      |
 | 32 3D pohled       | `32-3D-pohled.dc.html`    | 32a     | a concept only, last in the order of work                                  |
 | Součástky          | `Panel.dc.html`           | —       | the panel every screen imports                                             |
+| Součástky          | `Prechod.dc.html`         | —       | one moment of a fade between two screens, for 10d                          |
 
 The text of the screens is Czech. A `URL` line gives the route; what `app/routes.ts` does not have
 yet is marked in it.

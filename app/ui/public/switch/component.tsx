@@ -31,8 +31,10 @@ const trackStyle = css({
     "&::before": { backgroundColor: "ButtonText" },
   },
   "@media (prefers-reduced-motion: no-preference)": {
-    transition: "background-color 120ms",
-    "&::before": { transition: "translate 120ms" },
+    transition: "background-color var(--motion-short) var(--ease-change)",
+    "&::before": {
+      transition: "translate var(--motion-short) var(--ease-change)",
+    },
   },
 })
 

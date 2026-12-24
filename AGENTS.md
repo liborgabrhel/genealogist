@@ -41,6 +41,9 @@ the IDE; use Write only for new files.
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in
   (`log 0002`).
+- **A page fades into the next one**, and a theme into the other: with the script by `fadePage()` in
+  `app/actions/public/`, without it by the rule in `app/actions/document.tsx`. `motion.css` has the
+  look of both. Read `log 0007` before giving anything a `view-transition-name`.
 - **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
   form is parsed and validated beside its controller (`person-form.ts`), never in a page.
 - **A date** may say less than a day, or be a span, and is one text in a form, a `DateField` that
@@ -66,7 +69,7 @@ the IDE; use Write only for new files.
   canvas, and addresses the person informally; [docs/copy-context.md](docs/copy-context.md) has its
   voice and its terms. A string that is new or changed goes through `/ask-copy` before it is
   implemented. The fake app's controls are in English.
-- A style takes its colours, shadows, type, corners and gaps from the properties in
+- A style takes its colours, shadows, type, corners, gaps and motion from the properties in
   `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
   the names of the design canvas.
 - `type` by default; `interface` only where merging into a library's type needs it.
