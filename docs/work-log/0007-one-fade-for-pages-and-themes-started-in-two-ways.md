@@ -38,6 +38,9 @@ system asks for less motion or the browser cannot fade.
   into an empty one. A page that would be sent in parts on purpose has to move it.
 - **Without the script the theme takes the short length**, because the browser cannot tell it from
   another page. Firefox has no fades between documents, so there it changes at once.
+- **Without the script the page after a form with errors comes at once too.** The browser wants the rule
+  on both pages, and the one with the errors leaves it out, so that it comes at once itself.
+- **A `Frame` needs a name.** `fadePage()` tells a part of the page from the whole one by it.
 
 ## Turned down
 

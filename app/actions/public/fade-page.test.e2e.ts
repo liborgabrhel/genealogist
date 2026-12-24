@@ -233,6 +233,21 @@ describe("a page that comes over another one", () => {
     }
   })
 
+  it("fades in after a second press of the same link", async (testContext) => {
+    const page = await openPersons(testContext)
+    await page.route("**/photos", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      // The first press is given up by the second one.
+      await route.continue().catch(() => {})
+    })
+
+    await openPhotos(page)
+    await openPhotos(page)
+    const [fade] = await waitForFades(page, 1)
+
+    assert.equal(fade?.path, "/photos")
+  })
+
   it("lets a press through, which ends the fade", async (testContext) => {
     const page = await openPersons(testContext, { isSlow: true })
     const link = await page.getByRole("link", { name: "Přehled" }).boundingBox()

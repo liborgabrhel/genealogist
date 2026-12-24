@@ -34,7 +34,8 @@ export function Document(handle: Handle<Props>) {
     const { scriptEntry, stylesheetHref } = getPageAssets()
     const { request } = getContext()
     const theme = readTheme(request)
-    // The answer to a form is the same page with its errors, and those come at once (10d).
+    // The answer to a form is the same page with its errors, and those come at once (10d). So does the
+    // page after it, because the browser wants the rule on both.
     const isFormBack = request.method !== "GET"
 
     return (

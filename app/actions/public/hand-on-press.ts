@@ -35,4 +35,8 @@ function handOnClick(click: MouseEvent): void {
   control?.focus({ preventScroll: true })
   // Made from the first one, so that Ctrl and Cmd still open a link in another tab.
   control?.dispatchEvent(new MouseEvent("click", click))
+  // A list that is always open, one of several choices, takes only the focus.
+  if (control instanceof HTMLSelectElement && !control.disabled) {
+    control.showPicker?.()
+  }
 }
