@@ -78,12 +78,15 @@ describe("the switch of the theme", () => {
     )
     await page.reload()
 
+    // Each choice loads a new page, whose buttons are there before its styles.
     await page.getByRole("button", { name: "Tmavý motiv" }).click()
     await waitForChoice(page, "Tmavý motiv")
+    await page.waitForLoadState("load")
     assert.equal(await readCanvas(page), DARK_CANVAS)
 
     await page.getByRole("button", { name: "Motiv podle systému" }).click()
     await waitForChoice(page, "Motiv podle systému")
+    await page.waitForLoadState("load")
     assert.equal(await readCanvas(page), LIGHT_CANVAS)
   })
 })
