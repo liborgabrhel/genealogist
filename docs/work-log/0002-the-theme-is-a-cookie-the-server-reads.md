@@ -19,7 +19,8 @@ server writes it into the `color-scheme` meta of every page, before the styles. 
 ## What follows
 
 - A component uses a property and never asks which theme it is in. An element that sets its own
-  `color-scheme` gets the other theme's colours inside it.
+  `color-scheme` gets the other theme's properties inside it, but has to set `color` again: the
+  inherited one was already worked out on `body`.
 - The choice belongs to the browser, not to the archive, so a backup does not carry it. #74 wants the
   preferences in the archive; it decides whether the theme joins them, and then the cookie can stay
   as what the first paint reads.

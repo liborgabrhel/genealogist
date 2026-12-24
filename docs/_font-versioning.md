@@ -13,7 +13,8 @@ the version changes.
 The version is that of the package the file was copied from. The packages are not dependencies of the
 app. **The files are copied as they are, never subset or converted**: the licences reserve the names
 _Plex_ and _Source_ for the original files. The licences lie beside them: `license.txt` for IBM Plex,
-`SourceSerif4-license.txt` for Source Serif.
+`SourceSerif4-license.txt` for Source Serif, whose copyright notice is only in the metadata of the
+font files.
 
 `SourceSerif4-Latin` and `SourceSerif4-LatinExtended` are one font. The `unicode-range` of each says
 which letters it holds, and Czech needs both. A new version may divide them differently, so take the
