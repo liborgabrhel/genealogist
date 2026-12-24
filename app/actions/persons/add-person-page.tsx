@@ -18,6 +18,7 @@ import { Field } from "../../ui/public/field/component.tsx"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
 import { Switch } from "../../ui/public/switch/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
+import { writeDateSpan } from "../../utils/public/date-text.ts"
 import { Document } from "../document.tsx"
 import { type PersonValues } from "./person-form.ts"
 import { NewEvents } from "./public/new-events.tsx"
@@ -128,7 +129,7 @@ export function AddPersonPage(handle: Handle<Props>) {
                     >
                       {events.map((event) => (
                         <option key={event.id} value={event.id}>
-                          {event.name} {event.date ? `(${event.date})` : ""}
+                          {event.name} ({writeDateSpan(event.date)})
                         </option>
                       ))}
                     </FieldSelect>

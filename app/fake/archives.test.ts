@@ -1,6 +1,7 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
+import { DATE_PRECISIONS, readDateSpan } from "../utils/public/date-text.ts"
 import { type FakeArchive } from "./fake-archive.ts"
 import { createLargeArchive } from "./large-archive.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
@@ -14,8 +15,27 @@ function yearOf(archive: FakeArchive, person: string, type: string) {
   const event = archive.events.find(
     (candidate) => candidate.type === type && candidate.persons.includes(person)
   )
-  return event?.date ? Number(event.date.slice(0, 4)) : undefined
+  return event && readDateSpan(event.date)?.start.year
 }
+
+describe("the dates of the Novotný family", () => {
+  it("have every precision, a year that is estimated and an end", () => {
+    const dates = NOVOTNY_FAMILY.events.map(({ date }) => readDateSpan(date)!)
+    const precisions = new Set(dates.map(({ start }) => start.precision))
+
+    assert.deepEqual([...precisions].sort(), [...DATE_PRECISIONS].sort())
+    for (const isEstimated of [true, false]) {
+      assert.ok(
+        dates.some(
+          ({ start }) =>
+            start.precision === "unknown" &&
+            (start.year !== undefined) === isEstimated
+        )
+      )
+    }
+    assert.ok(dates.some(({ end }) => end !== null))
+  })
+})
 
 for (const [name, archive] of ARCHIVES) {
   describe(name, () => {

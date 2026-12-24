@@ -4,8 +4,8 @@
  */
 
 export type FakeEvent = {
-  /** `null` where nobody knows the day; the note then says what is known. */
-  date: string | null
+  /** As somebody would write it in a form: `12. 5. 1923`, `okolo 1868`, `1940–1948`, `neznámé`. */
+  date: string
   name: string
   note?: string
   persons: string[]
