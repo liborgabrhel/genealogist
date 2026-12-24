@@ -59,6 +59,12 @@ ale všude najednou.
 - **žijící**: označení osoby. Že je vypnuté, neříká, kdy ani jestli je známo datum úmrtí.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
 - **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování.
+- **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:
+  `celé datum`, `měsíc a rok`, `jen rok`, `okolo roku`, `neznámé`. Všechny jsou platná odpověď.
+  - **okolo roku**: rok je jen přibližný. Ne _asi_, _cca_ ani _kolem_.
+  - **neznámé**: archiv datum nemá, prázdné pole se uloží taky takhle. Smí mít **odhad**, rok, který
+    slouží jen k řazení. Věta ho nesmí vydávat za rok, kdy se to stalo.
+- **začátek** a **konec**: dvě strany data, které trvalo déle. Každá má svou přesnost.
 - **typ**: druh události, fotky nebo dokumentu. Ne _kategorie_.
 - **místo**: kde se událost stala nebo kde někdo žil.
 - **fotka** a **dokument**: fotka je obrázek, dokument je doklad, třeba sken matriky. Ne _médium_,
@@ -98,9 +104,13 @@ Nejhorší chyba není neobratná věta, ale plynulá věta o něčem, co aplika
 
 ## Zápis
 
-- Datum `12. 5. 1923`, měsíc a rok `9. 1940`, rozmezí let `1940–1948` bez mezer.
+- Datum se píše `12. 5. 1923`, `9. 1940`, `1931`, `okolo 1868`, neznámé s odhadem `1938?` a bez něj
+  `datum neznámé`. Ve větě, která vysvětluje, jak ho archiv přečetl, je měsíc slovem: `září 1940`.
+- Rozmezí samotných let je bez mezer, `1940–1948`, jinak s mezerami, `9. 1940 – 6. 1948`. Strana, kterou
+  nikdo nezná, je `?`.
 - Pomlčka ve větě je `—` s mezerami, uvozovky jsou `„“`.
-- Popisek ani tlačítko nemá tečku a velké písmeno má jen na začátku. Věta v nápovědě a v chybě tečku má.
+- Popisek ani tlačítko nemá tečku a velké písmeno má jen na začátku, tlačítka přesnosti ani tam. Věta
+  v nápovědě a v chybě tečku má.
 
 ## Co v otázce nikdy nebude
 
