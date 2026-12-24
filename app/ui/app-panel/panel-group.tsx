@@ -32,8 +32,7 @@ export function PanelGroup(handle: Handle<Props>) {
       <span id={labelId} mix={labelStyle}>
         {handle.props.label}
       </span>
-      {/* Safari takes a list without markers for no list unless it says so. */}
-      <ul role="list" aria-labelledby={labelId} mix={listStyle}>
+      <ul aria-labelledby={labelId} mix={listStyle}>
         {handle.props.children}
       </ul>
     </div>

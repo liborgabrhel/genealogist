@@ -64,7 +64,8 @@ export function ThemeSwitch(handle: Handle) {
       <form
         method="post"
         action={routes.chooseTheme.href()}
-        // The page stays as it is, only in other colours.
+        // The page stays as it is, only in other colours, and Back leads to the one before it.
+        data-rmx-history="replace"
         data-rmx-reset-focus="manual"
         data-rmx-reset-scroll="manual"
         mix={switchStyle}

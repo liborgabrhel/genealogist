@@ -23,7 +23,7 @@ export function renderNotFound(
           <PageTitle>Stránka neexistuje</PageTitle>
         </PageHeader>
         <PageBody>
-          <p>Na této adrese nic není. Odkaz možná míří jinam.</p>
+          <p>Na této adrese nic není. Odkaz je možná chybný nebo zastaralý.</p>
         </PageBody>
       </Page>
     </Document>,

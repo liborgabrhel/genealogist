@@ -18,7 +18,7 @@ export function PhotosPage(handle: Handle<{ photos: PhotoListItem[] }>) {
           <PageHeader>
             <PageTitle>Fotky</PageTitle>
             <PageActions>
-              <a href={routes.photos.add.href()}>Přidat fotku</a>
+              <a href={routes.photos.add.href()}>Nahrát fotku</a>
             </PageActions>
           </PageHeader>
           <PageBody>

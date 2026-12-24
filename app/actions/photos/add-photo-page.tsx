@@ -35,10 +35,10 @@ export function AddPhotoPage(handle: Handle<Props>) {
     })
 
     return (
-      <Document title="Přidat fotku">
+      <Document title="Nahrát fotku">
         <Page>
           <PageHeader>
-            <PageTitle>Přidat fotku</PageTitle>
+            <PageTitle>Nahrát fotku</PageTitle>
           </PageHeader>
           <PageBody>
             <Form

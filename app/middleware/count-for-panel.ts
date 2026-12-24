@@ -1,3 +1,4 @@
+import { type Database } from "remix/data-table"
 import { getContext } from "remix/middleware/async-context"
 import { Renderer, type RenderFunction } from "remix/middleware/render"
 import { createContextKey, type Middleware } from "remix/router"
@@ -6,7 +7,6 @@ import {
   countRecords,
   type RecordCounts,
 } from "../data/count-records.server.ts"
-import { type AppContext } from "../router.ts"
 
 /** Draws a page once the numbers in its panel are known. */
 type RenderPage = (...page: Parameters<RenderFunction>) => Promise<Response>
@@ -17,14 +17,13 @@ const recordCountsKey = createContextKey<RecordCounts>()
  * Reads the numbers of the panel whenever a page is drawn. An answer that is no page, such as each
  * photo of a grid, does not ask the database for them.
  */
-export function countForPanel(): Middleware<{
+export function countForPanel(database: Database): Middleware<{
   key: typeof Renderer
   value: RenderPage
   property: "render"
 }> {
   return (context, next) => {
-    // The middleware above this one has already put the database and `render` there.
-    const { database } = context as unknown as AppContext
+    // `render()` above this one has already put it there.
     const render = context.get(Renderer) as RenderFunction
 
     const renderPage: RenderPage = async (node, init) => {

@@ -69,7 +69,7 @@ export function createAppRouter(dependencies: Dependencies) {
       loadDatabase(database),
       asyncContext(),
       render({ assets }),
-      countForPanel(),
+      countForPanel(database),
       refuseForms(MAX_FILE_SIZE),
       formData({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }),
     ],

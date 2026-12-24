@@ -20,7 +20,7 @@ describe("the pages", () => {
     ["/persons/add-person", "Přidat osobu"],
     ["/persons/edit-person/any", "Upravit osobu"],
     ["/photos", "Fotky"],
-    ["/photos/add-photo", "Přidat fotku"],
+    ["/photos/add-photo", "Nahrát fotku"],
     ["/photos/edit-photo/any", "Upravit fotku"],
   ] as const
 
