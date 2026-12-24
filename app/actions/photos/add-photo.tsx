@@ -51,7 +51,7 @@ export const submitPhotoForm = createAction(
 /** Returns the form when its file was over the limit, which left the rest of it unread. */
 export function refuseLargePhoto(context: PageContext, limit: string) {
   return renderPhotoForm(context, {
-    errors: { file: [`File must be at most ${limit}`] },
+    errors: { file: [`Soubor může mít nejvýš ${limit}`] },
     status: 413,
   })
 }
@@ -79,13 +79,13 @@ async function findConflictErrors(
   const conflicts = await findPhotoConflicts(database, photo)
   const errors: FieldErrors = {}
   if (conflicts.isTypeMissing) {
-    errors["typeToConnect"] = ["The selected type no longer exists"]
+    errors["typeToConnect"] = ["Vybraný typ už neexistuje"]
   }
   if (conflicts.isTypeTaken) {
-    errors["typeToCreate.name"] = ["This type already exists"]
+    errors["typeToCreate.name"] = ["Tento typ už existuje"]
   }
   if (conflicts.isPersonMissing) {
-    errors[""] = ["A selected person no longer exists"]
+    errors[""] = ["Některá z vybraných osob už neexistuje"]
   }
   return errors
 }

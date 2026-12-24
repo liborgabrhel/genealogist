@@ -19,6 +19,10 @@ the IDE; use Write only for new files.
   made-up data there in the same change.
 - **A request** goes `app/routes.ts` → `app/router.ts` (middleware) → a controller in
   `app/actions/`, which renders a page or redirects.
+- **A page** is a `Document` with a `Page`, whose `PageHeader` holds the one `PageTitle` and the
+  `PageActions`. The panel beside it lists the parts of the archive that have a page: a new one is a
+  `PanelItem` in `app/ui/app-panel/component.tsx`, and its number a query in
+  `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`.
 - **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.
@@ -43,8 +47,8 @@ the IDE; use Write only for new files.
 
 ## Conventions
 
-- English in code, comments, commits and issues. The interface is in English; the design canvas draws
-  it in Czech, so a screen built from the canvas takes its words from there.
+- English in code, comments, commits and issues. The interface is in Czech, in the words of the design
+  canvas, and addresses the person informally. The fake app's controls are in English.
 - A style takes its colours, shadows, type, corners and gaps from the properties in
   `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
   the names of the design canvas.

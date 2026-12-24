@@ -34,9 +34,9 @@ describe("fetching a page for the script", () => {
     }
     const silent = await fetchPage(ADDRESS, {})
 
-    assert.match(await bare.text(), /An unexpected error occurred/)
+    assert.match(await bare.text(), /Nastala neočekávaná chyba/)
     assert.equal(silent.status, 400)
-    assert.match(await silent.text(), /The server did not answer/)
+    assert.match(await silent.text(), /Server neodpověděl/)
   })
 
   it("leaves other answers and a request given up on alone", async (testContext) => {

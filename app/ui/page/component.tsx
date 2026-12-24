@@ -5,12 +5,7 @@ export function Page(handle: Handle<{ children: RemixNode }>) {
     <section
       mix={css({
         display: "grid",
-        position: "relative",
-        width: "100%",
-        gridAutoFlow: "row",
-        gridAutoRows: "min-content",
-        alignItems: "start",
-        rowGap: "var(--space-8)",
+        gridTemplateColumns: "minmax(0, 1fr)",
       })}
     >
       {handle.props.children}

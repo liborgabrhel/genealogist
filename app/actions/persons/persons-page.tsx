@@ -2,8 +2,10 @@ import { css, type Handle } from "remix/component"
 
 import { type PersonListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
+import { PageActions } from "../../ui/page-actions/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
+import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { Document } from "../document.tsx"
 
@@ -11,11 +13,13 @@ export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
   return () => {
     const { persons } = handle.props
     return (
-      <Document title="Persons">
+      <Document title="Osoby">
         <Page>
           <PageHeader>
-            <h2>Persons</h2>
-            <a href={routes.persons.add.href()}>+ Add Person</a>
+            <PageTitle>Osoby</PageTitle>
+            <PageActions>
+              <a href={routes.persons.add.href()}>Přidat osobu</a>
+            </PageActions>
           </PageHeader>
           <PageBody>
             {persons.length > 0 ? (
@@ -27,7 +31,7 @@ export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
                 ))}
               </ul>
             ) : (
-              <p>No persons found</p>
+              <p>Zatím tu nejsou žádné osoby.</p>
             )}
           </PageBody>
         </Page>

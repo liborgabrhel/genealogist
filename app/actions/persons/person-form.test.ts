@@ -27,7 +27,7 @@ describe("reading the person form", () => {
     assert.equal(person?.firstName, "Marie")
     assert.equal(person?.gender, null)
     assert.deepEqual(parse({ firstName: " ", lastName: "x" }).errors, {
-      firstName: ["Required"],
+      firstName: ["Vyplň toto pole"],
     })
   })
 })

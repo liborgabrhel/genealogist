@@ -4,15 +4,15 @@ import { getContext } from "remix/middleware/async-context"
 
 import { getPageAssets } from "../assets.ts"
 import { AppBody } from "../ui/app-body/component.tsx"
-import { AppFooter } from "../ui/app-footer/component.tsx"
-import { AppHeader } from "../ui/app-header/component.tsx"
+import { AppPanel } from "../ui/app-panel/component.tsx"
+import { SkipLink } from "../ui/skip-link/component.tsx"
 import { PRELOADED_FONTS } from "../utils/preload-fonts.ts"
 import { readTheme } from "../utils/theme.ts"
 
 type Props = {
   children: RemixNode
   /** The page's own name; the app's name precedes it. */
-  title?: string
+  title: string
 }
 
 /** The HTML shell of every page. */
@@ -29,7 +29,7 @@ export function Document(handle: Handle<Props>) {
           {/* Before the styles, so the page is never painted in the other theme. */}
           <meta name="color-scheme" content={theme ?? "light dark"} />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <title>{title ? `Genealogist | ${title}` : "Genealogist"}</title>
+          <title>{`Genealogist | ${title}`}</title>
           {PRELOADED_FONTS.map((href) => (
             <link
               key={href}
@@ -51,9 +51,9 @@ export function Document(handle: Handle<Props>) {
           <script type="module" src={scriptEntry.href}></script>
         </head>
         <body>
-          <AppHeader />
+          <SkipLink />
+          <AppPanel />
           <AppBody>{children}</AppBody>
-          <AppFooter />
         </body>
       </html>
     )

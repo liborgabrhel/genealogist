@@ -17,6 +17,7 @@ import photosController from "./actions/photos/controller.tsx"
 import resourcesController from "./actions/resources/controller.ts"
 import treeController from "./actions/tree/controller.tsx"
 import { serveAssets } from "./assets.ts"
+import { countForPanel } from "./middleware/count-for-panel.ts"
 import { loadDatabase } from "./middleware/database.ts"
 import { refuseForms } from "./middleware/refuse-forms.ts"
 import { routes } from "./routes.ts"
@@ -30,7 +31,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024
 export type AppContext = MiddlewareContext<
   [
     ReturnType<typeof loadDatabase>,
-    ReturnType<typeof render>,
+    ReturnType<typeof countForPanel>,
     ReturnType<typeof formData>,
   ]
 >
@@ -54,8 +55,8 @@ export function createAppRouter(dependencies: Dependencies) {
     defaultHandler: renderNotFound,
     /*
      * The order matters: `cop()` refuses a form sent from another site before its body is read,
-     * files are answered before anything a page needs, and `refuseForms()` answers what
-     * `formData()` throws below it.
+     * files are answered before anything a page needs, `countForPanel()` wraps what `render()`
+     * installs, and `refuseForms()` answers what `formData()` throws below it.
      */
     middleware: [
       ...(isLogging ? [logger()] : []),
@@ -68,6 +69,7 @@ export function createAppRouter(dependencies: Dependencies) {
       loadDatabase(database),
       asyncContext(),
       render({ assets }),
+      countForPanel(),
       refuseForms(MAX_FILE_SIZE),
       formData({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }),
     ],

@@ -13,12 +13,12 @@ export async function fetchPage(
   } catch (error) {
     // The person went elsewhere before the answer came.
     if (init.signal?.aborted) throw error
-    return toErrorPage("The server did not answer. Try again in a moment.")
+    return toErrorPage("Server neodpověděl. Zkus to za chvíli znovu.")
   }
 
   if (response.status < 500) return response
   if (!response.headers.get("Content-Type")?.startsWith("text/html")) {
-    return toErrorPage("An unexpected error occurred.")
+    return toErrorPage("Nastala neočekávaná chyba.")
   }
   return withUrl(
     new Response(response.body, { headers: response.headers, status: 400 }),
@@ -29,7 +29,7 @@ export async function fetchPage(
 /** @param message A sentence of ours; it goes into the page as it is. */
 function toErrorPage(message: string): Response {
   return new Response(
-    `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Genealogist</title></head><body><h1>Oops!</h1><p>${message}</p></body></html>`,
+    `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Genealogist</title></head><body><h1>Něco se pokazilo</h1><p>${message}</p></body></html>`,
     { headers: { "Content-Type": "text/html; charset=utf-8" }, status: 400 }
   )
 }

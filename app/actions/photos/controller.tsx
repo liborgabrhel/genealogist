@@ -2,6 +2,9 @@ import { createController } from "remix/router"
 
 import { listPhotos } from "../../data/photos.server.ts"
 import { routes } from "../../routes.ts"
+import { PageHeader } from "../../ui/page-header/component.tsx"
+import { PageTitle } from "../../ui/page-title/component.tsx"
+import { Page } from "../../ui/page/component.tsx"
 import { Document } from "../document.tsx"
 import { openPhotoForm, submitPhotoForm } from "./add-photo.tsx"
 import { PhotosPage } from "./photos-page.tsx"
@@ -17,10 +20,12 @@ export default createController(routes.photos, {
 
     edit({ render }) {
       return render(
-        <Document>
-          <section>
-            <h2>Edit Photo</h2>
-          </section>
+        <Document title="Upravit fotku">
+          <Page>
+            <PageHeader>
+              <PageTitle>Upravit fotku</PageTitle>
+            </PageHeader>
+          </Page>
         </Document>
       )
     },

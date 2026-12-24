@@ -12,6 +12,8 @@
   --type-record: 600 2.4375rem / 2.75rem var(--font-serif);
   /* The title of a page or a dialog, 25 / 32. */
   --type-title: 600 1.5625rem / 2rem var(--font-serif);
+  /* The app's name beside its mark (02e), 19 / 24. */
+  --type-mark: 600 1.1875rem / 1.5rem var(--font-serif);
   /* A name in a list, 16 / 24. */
   --type-name: 600 1rem / 1.5rem var(--font-serif);
   /* A note, longer reading, 16 / 26. */

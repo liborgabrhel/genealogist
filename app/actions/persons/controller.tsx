@@ -2,6 +2,9 @@ import { createController } from "remix/router"
 
 import { listPersons } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
+import { PageHeader } from "../../ui/page-header/component.tsx"
+import { PageTitle } from "../../ui/page-title/component.tsx"
+import { Page } from "../../ui/page/component.tsx"
 import { Document } from "../document.tsx"
 import { openPersonForm, submitPersonForm } from "./add-person.tsx"
 import { PersonsPage } from "./persons-page.tsx"
@@ -18,10 +21,12 @@ export default createController(routes.persons, {
 
     edit({ render }) {
       return render(
-        <Document>
-          <section>
-            <h2>Edit Person</h2>
-          </section>
+        <Document title="Upravit osobu">
+          <Page>
+            <PageHeader>
+              <PageTitle>Upravit osobu</PageTitle>
+            </PageHeader>
+          </Page>
         </Document>
       )
     },

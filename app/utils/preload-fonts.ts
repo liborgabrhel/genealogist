@@ -4,5 +4,6 @@
  */
 export const PRELOADED_FONTS = [
   "/fonts/IBMPlexSans-Regular.woff2?v=2.0.0",
+  "/fonts/IBMPlexSans-SemiBold.woff2?v=2.0.0",
   "/fonts/SourceSerif4-Latin.woff2?v=5.3.2",
 ]
