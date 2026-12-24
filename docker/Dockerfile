@@ -1,22 +1,21 @@
-FROM node:20-alpine AS development-dependencies-env
-COPY . /app
-WORKDIR /app
-RUN npm ci
+FROM node:26-alpine
 
-FROM node:20-alpine AS production-dependencies-env
-COPY ./package.json package-lock.json /app/
+ENV NODE_ENV=production
 WORKDIR /app
+
+COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:20-alpine AS build-env
-COPY . /app/
-COPY --from=development-dependencies-env /app/node_modules /app/node_modules
-WORKDIR /app
-RUN npm run build
+COPY tsconfig.json remix.json server.ts ./
+COPY app ./app
+COPY db/migrations ./db/migrations
+COPY public ./public
 
-FROM node:20-alpine
-COPY ./package.json package-lock.json /app/
-COPY --from=production-dependencies-env /app/node_modules /app/node_modules
-COPY --from=build-env /app/build /app/build
-WORKDIR /app
-CMD ["npm", "run", "start"]
+# The database outlives the container: mount a volume here.
+ENV DATABASE_PATH=/data/genealogist.sqlite
+RUN mkdir /data && chown node:node /data
+VOLUME /data
+
+USER node
+EXPOSE 3000
+CMD ["node", "--import", "remix/node-tsx", "server.ts"]

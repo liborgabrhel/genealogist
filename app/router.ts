@@ -1,0 +1,83 @@
+import { fileURLToPath } from "node:url"
+
+import { type AssetServer } from "remix/assets"
+import { type Database } from "remix/data-table"
+import { asyncContext } from "remix/middleware/async-context"
+import { cop } from "remix/middleware/cop"
+import { formData } from "remix/middleware/form-data"
+import { logger } from "remix/middleware/logger"
+import { render } from "remix/middleware/render"
+import { staticFiles } from "remix/middleware/static"
+import { createRouter, type MiddlewareContext } from "remix/router"
+
+import homeController from "./actions/controller.tsx"
+import { renderNotFound } from "./actions/error-page.tsx"
+import personsController from "./actions/persons/controller.tsx"
+import photosController from "./actions/photos/controller.tsx"
+import resourcesController from "./actions/resources/controller.ts"
+import treeController from "./actions/tree/controller.tsx"
+import { serveAssets } from "./assets.ts"
+import { loadDatabase } from "./middleware/database.ts"
+import { refuseLargeForms } from "./middleware/refuse-large-forms.ts"
+import { routes } from "./routes.ts"
+
+const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url))
+
+/** The largest photo the app takes; the form parser would stop at 2 MiB. */
+const MAX_FILE_SIZE = 50 * 1024 * 1024
+
+/** The context every action sees. */
+export type AppContext = MiddlewareContext<
+  [
+    ReturnType<typeof loadDatabase>,
+    ReturnType<typeof render>,
+    ReturnType<typeof formData>,
+  ]
+>
+
+declare module "remix" {
+  interface RouterTypes {
+    context: AppContext
+  }
+}
+
+type Dependencies = {
+  assets: AssetServer
+  database: Database
+  isLogging: boolean
+}
+
+export function createAppRouter(dependencies: Dependencies) {
+  const { assets, database, isLogging } = dependencies
+
+  const router = createRouter({
+    defaultHandler: renderNotFound,
+    /*
+     * The order matters: `cop()` refuses a form sent from another site before its body is read,
+     * files are answered before anything a page needs, and `refuseLargeForms()` catches what
+     * `formData()` throws below it.
+     */
+    middleware: [
+      ...(isLogging ? [logger()] : []),
+      cop(),
+      staticFiles(PUBLIC_DIR, {
+        cacheControl: "public, max-age=3600",
+        index: false,
+      }),
+      serveAssets(assets),
+      loadDatabase(database),
+      asyncContext(),
+      render({ assets }),
+      refuseLargeForms(),
+      formData({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }),
+    ],
+  })
+
+  router.map(routes, homeController)
+  router.map(routes.tree, treeController)
+  router.map(routes.persons, personsController)
+  router.map(routes.photos, photosController)
+  router.map(routes.resources, resourcesController)
+
+  return router
+}

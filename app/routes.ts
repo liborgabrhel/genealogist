@@ -1,37 +1,30 @@
-// noinspection JSUnusedGlobalSymbols
+import { get, post, route } from "remix/routes"
 
-import {
-  index,
-  prefix,
-  route,
-  type RouteConfig,
-} from "@react-router/dev/routes"
+/** The URL contract shared by the router, links, redirects and tests. */
+export const routes = route({
+  home: get("/"),
 
-export default [
-  // Initial
-  index("routes/index/route.tsx"),
+  tree: {
+    index: get("/tree/:treePersonId"),
+    detail: get("/tree/:treePersonId/detail/:detailPersonId"),
+  },
 
-  // Tree
-  route("tree/:treePersonId", "routes/tree/index/route.tsx", [
-    route("detail/:detailPersonId", "routes/tree/detail/route.tsx"),
-  ]),
+  persons: {
+    index: get("/persons"),
+    add: get("/persons/add-person"),
+    create: post("/persons/add-person"),
+    edit: get("/persons/edit-person/:personId"),
+  },
 
-  // Persons
-  ...prefix("persons", [
-    index("routes/persons/index/route.tsx"),
-    route("add-person", "routes/persons/add-person/route.tsx"),
-    route("edit-person/:personId", "routes/persons/edit-person/route.tsx"),
-  ]),
+  photos: {
+    index: get("/photos"),
+    add: get("/photos/add-photo"),
+    create: post("/photos/add-photo"),
+    edit: get("/photos/edit-photo/:photoId"),
+  },
 
-  // Photos
-  ...prefix("photos", [
-    index("routes/photos/index/route.tsx"),
-    route("add-photo", "routes/photos/add-photo/route.tsx"),
-    route("edit-photo/:photoId", "routes/photos/edit-photo/route.tsx"),
-  ]),
-
-  ...prefix("resources", [
-    route("documents/:fileName", "routes/resources/documents/route.ts"),
-    route("photos/:photoId", "routes/resources/photos/route.ts"),
-  ]),
-] satisfies RouteConfig
+  resources: {
+    document: get("/resources/documents/:fileName"),
+    photo: get("/resources/photos/:photoId"),
+  },
+})

@@ -1,101 +1,73 @@
 # Genealogist
-Web application for managing genealogical data and family history.
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Web application for managing genealogical data and family history: persons, their
+relationships and events, photos and documents.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+It is a [Remix 3](https://remix.run) app on Node.js with an SQLite database
+(`node:sqlite` through `remix/data-table`). Node runs the TypeScript sources
+directly, so there is no build step.
 
-## Features
+## Development
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+Node.js 26 or newer is required.
 
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The app runs on `http://localhost:3000` and updates the page as you edit.
 
-## Building for Production
+| Command                                      | What it does                              |
+| -------------------------------------------- | ----------------------------------------- |
+| `npm run dev`                                | Development server with HMR               |
+| `npm start`                                  | The same server in production mode        |
+| `npm test`                                   | Tests (`remix test`)                      |
+| `npm run typecheck`                          | TypeScript                                |
+| `npm run lint`, `npm run lint:css`           | oxlint, Stylelint                         |
+| `npm run format`                             | oxfmt                                     |
+| `npm run doctor`                             | Checks the project against Remix's layout |
+| `npm run routes`                             | Lists the routes and who answers them     |
+| `npm run db:status`, `:migrate`, `:rollback` | The state of the migrations, by hand      |
 
-Create a production build:
+## Configuration
+
+Variables are read from `.env`:
+
+- `DATABASE_PATH`: the SQLite file, `./db/genealogist.sqlite` by default
+- `PORT`: `3000` by default
+
+## Database
+
+The schema is the SQL in `db/migrations`, one folder with `up.sql` and `down.sql`
+per change. The app applies pending migrations when it starts. A migration that
+has run is never edited; a change is a new one. `app/data/tables.ts` describes the
+tables for typed queries, and a test holds it to the migrations.
+
+Photos and documents are stored in the database, so its file is the whole archive.
+Back it up while the app runs with `sqlite3 db/genealogist.sqlite ".backup copy.sqlite"`.
+
+## Layout
+
+- `app/routes.ts`: the URLs
+- `app/actions/`: a controller for each group of routes, with its pages and forms
+- `app/ui/`: shared components
+- `app/data/`: the database, the tables and the queries
+- `public/` inside `app/`: the only code the browser may load
+- `public/` in the root: static files served as they are
+
+## Working with agents
+
+[AGENTS.md](AGENTS.md) is the guide for agents, and `docs/_workflow-skills.md` the map of the skills
+that carry an issue from an idea to a merged PR. Link the skills once per clone:
 
 ```bash
-npm run build
+npm run claude:skills:link
 ```
 
-## Deployment
-
-### Docker Deployment
-
-This template includes three Dockerfiles optimized for different package managers:
-
-- `Dockerfile` - for npm
-- `Dockerfile.pnpm` - for pnpm
-- `Dockerfile.bun` - for bun
-
-To build and run using Docker:
+## Docker
 
 ```bash
-# For npm
-docker build -t my-app .
-
-# For pnpm
-docker build -f Dockerfile.pnpm -t my-app .
-
-# For bun
-docker build -f Dockerfile.bun -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+docker build -f docker/Dockerfile -t genealogist .
+docker run -p 3000:3000 -v genealogist-data:/data genealogist
 ```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.

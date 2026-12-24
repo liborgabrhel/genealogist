@@ -1,0 +1,9 @@
+**
+!app
+!db/migrations
+!package.json
+!package-lock.json
+!public
+!remix.json
+!server.ts
+!tsconfig.json

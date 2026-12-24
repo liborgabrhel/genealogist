@@ -1,0 +1,15 @@
+DROP TABLE person_events;
+DROP TABLE person_documents;
+DROP TABLE person_photos;
+DROP TABLE person_residences;
+DROP TABLE person_professions;
+DROP TABLE events;
+DROP TABLE documents;
+DROP TABLE document_types;
+DROP TABLE photos;
+DROP TABLE photo_types;
+DROP TABLE residences;
+DROP TABLE professions;
+DROP TABLE relationships;
+DROP TABLE relationship_types;
+DROP TABLE persons;
