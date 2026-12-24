@@ -21,6 +21,9 @@ const MAX_AGE = 60
 /** A cookie over 4 kB is dropped by the browser, and a letter can take 12 bytes in it. */
 const MAX_TEXT_LENGTH = 200
 
+/** Stands for the app's own address, to tell a path in it from one that leads elsewhere. */
+const ANY_ORIGIN = "http://app.invalid"
+
 /** Leads to the page that shows what was done, and leaves the message for it. */
 export function redirectWithMessage(path: string, message: Message): Response {
   return redirect(path, {
@@ -76,7 +79,12 @@ function toAction(value: unknown): Message["action"] {
   if (typeof value !== "object" || value === null) return undefined
   const { label, path } = value as Record<string, unknown>
   if (typeof label !== "string" || label === "") return undefined
-  // A second slash or a backslash after the first one would lead to another server.
-  if (typeof path !== "string" || !/^\/(?![/\\])/.test(path)) return undefined
-  return { label, path }
+  if (typeof path !== "string" || !path.startsWith("/")) return undefined
+  // Read as the browser reads it, which drops a tab and takes a backslash for a slash: `/\t/a.test`
+  // is another server.
+  const url = URL.parse(path, ANY_ORIGIN)
+  if (url?.origin !== ANY_ORIGIN || url.pathname.startsWith("//")) {
+    return undefined
+  }
+  return { label, path: url.pathname + url.search }
 }

@@ -60,6 +60,9 @@ describe("a message for the next page", () => {
       "https://elsewhere.test",
       "//elsewhere.test",
       "/\\elsewhere.test",
+      "/\t/elsewhere.test",
+      "/\n\\elsewhere.test",
+      "/.//elsewhere.test",
       7,
     ]) {
       const action = { label: "Vrátit", path }
