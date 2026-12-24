@@ -1,7 +1,7 @@
 ---
 name: Issue
 about: Something the application does wrong, or does not do yet
-title: ''
+title: ""
 ---
 
 <!-- The title is one plain English sentence about the problem, not a commit subject:
