@@ -1,0 +1,109 @@
+# AGENTS.md
+
+Guidance for agents working in this repository: Genealogist, a private family-tree application. It
+is a Remix 3 app on Node.js with an SQLite database. [README.md](README.md) has the commands, the
+configuration and the layout of the folders.
+
+## Code editing
+
+Change existing files with the Edit tool, so every change reaches the user as a reviewable diff in
+the IDE; use Write only for new files.
+
+## How the app is put together
+
+- **One server, no build.** `server.ts` runs the TypeScript sources through `remix/node-tsx`, and
+  `hmr.ts` wraps it for development. `createGenealogist(environment)` in `app/genealogist.server.ts`
+  opens the database, applies the migrations and returns `fetch`; the tests start the same app on a
+  database in memory (`app/test-app.server.ts`).
+- **A request** goes `app/routes.ts` → `app/router.ts` (middleware) → a controller in
+  `app/actions/`, which renders a page or redirects.
+- **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
+  refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
+  `app/ui/`.
+- **Forms work without a script.** An island (`clientEntry`) is added only for what HTML cannot do.
+- **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
+  form is parsed and validated beside its controller (`person-form.ts`), never in a page.
+
+## Database
+
+- A change of schema is a new folder in `db/migrations/<14-digit UTC time>_<name>/` with `up.sql`
+  and `down.sql`. **An applied migration is never edited**: the journal keeps its checksum and
+  refuses a changed history.
+- Tables are `STRICT`, ids are CUIDs in `TEXT`, booleans `INTEGER` with a `CHECK (x IN (0, 1))`,
+  moments UTC ISO text and calendar days `YYYY-MM-DD`.
+- `app/data/tables.ts` follows the migrations in the same change; its test compares the two.
+- The database holds the photos and documents too. A database that may hold real records is never
+  deleted, rolled back or used for a check: point `DATABASE_PATH` at another file.
+
+## Conventions
+
+- English in code, comments, commits and issues. The interface is in English; the design canvas draws
+  it in Czech, so a screen built from the canvas takes its words from there.
+- `type` by default; `interface` only where merging into a library's type needs it.
+- Dependencies are pinned to exact versions.
+- Conventional Commits, one concise subject line, no AI-attribution trailers.
+- The repository is public: no secrets, and nothing about a real person, in code, tests, documents or
+  issues. `.env` is tracked, so nothing secret goes into it.
+
+## Agent rules
+
+Mandatory conventions. Read the relevant file before acting.
+
+- **Decide and inform**, before asking the user a question of architecture, product or process:
+  `.agents/rules/decide-and-inform/RULE.md`.
+- **Naming without abbreviations**, naming anything: `.agents/rules/naming-no-abbreviations/RULE.md`.
+- **Comments**, writing or editing one: `.agents/rules/comments/RULE.md`.
+- **Package versions**, installing or raising a dependency:
+  `.agents/rules/package-versions/RULE.md`.
+- **One topic per file**, adding an action, a function or tests to a file that has some:
+  `.agents/rules/one-topic-per-file/RULE.md`.
+- **Component files**, creating a component in `app/ui/`: `.agents/rules/component-files/RULE.md`.
+- **Component API**, designing a component's props and parts:
+  `.agents/rules/component-api/RULE.md`.
+- **Layout**, choosing `display` or placing an element over another: `.agents/rules/layout/RULE.md`.
+- **No layout shift**, rendering a piece conditionally or adding media:
+  `.agents/rules/no-layout-shift/RULE.md`.
+- **CSS before JS**, an island that changes how something looks or moves:
+  `.agents/rules/css-before-js/RULE.md`.
+- **Test mocks**, a spy on a shared method: `.agents/rules/test-mocks/RULE.md`.
+- **Self-review before a PR**: `.agents/rules/self-review-before-pr/RULE.md`.
+- **Generic guidance examples**, editing a rule, a skill or this file:
+  `.agents/rules/generic-guidance-examples/RULE.md`.
+
+## Skills and subagents
+
+From an idea to a merged PR, one issue per context window:
+`/discover-idea` → `/review-idea` → `/plan-issue` → `/implement-issue` → `/ship-issue` → `/next-issue`,
+with `/run-issues` above them, and `/ask-design`, `/log-work` and `/review-implementation` beside
+them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
+
+- `remix`: read it before changing a route, a controller, a component or a query.
+- `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript.
+
+Skills are tracked in `.agents/skills/` and linked into `.claude/skills/` by
+`npm run claude:skills:link`; run it after cloning and after a pull that adds a skill.
+
+Subagents are in `.claude/agents/`: `implementation-reviewer` reads a branch before its PR in a fresh
+context, `ux-designer` answers a design question and draws it in the canvas. A subagent cannot ask
+the user anything.
+
+## For the workflow skills
+
+- **Gates**: `npm run typecheck`, `npm run lint`, `npm run lint:css`, `npm run format:check`,
+  `npm run doctor` and `npm test`. They do not depend on each other, so run them at once. CI runs the
+  same ones on every pull request into `main` (`.github/workflows/app.yml`); there is no Git hook.
+- **Seeing a change**: `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, a server on a
+  database of its own, and the Browser pane. It starts empty, so add a person and a photo through
+  the forms. A change to how the server starts is also checked with `npm start`.
+- **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
+  change in the PR that changes what they describe.
+- **Design project**: `docs/design-project.md`, the canvas and its screen cutter.
+- **Browser floor**: the current versions of Chrome, Edge, Firefox and Safari, Safari on iOS
+  included.
+- **Commit scopes**: `persons`, `photos`, `documents`, `tree`, `ui`, `data`, `agents`, `docs`, or none.
+- **Rules**: § Agent rules, and the `remix` and `modern-web-guidance` skills.
+- **Traps**:
+  - `oxfmt` formats `README.md` and `AGENTS.md` too, so run `npm run format` after a change to them;
+  - Node older than 26 fails in ways that look like broken code;
+  - two `css()` classes on one element rank by which the page inserted first, not by their order;
+  - `hmr.ts` also takes ports 3001 and 3002, or the two after `PORT`.
