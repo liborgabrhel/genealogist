@@ -1,0 +1,75 @@
+# The design project
+
+The design that decides this app lives in an artifact on claude.ai, reached through the `Artifact`
+tool or the `claude-artifacts` connector.
+
+| What              | Artifact                                          | Holds                                                                                                 |
+| ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Design canvas** | https://claude.ai/artifact/GraKFV1omgsMcxX7m7p8HC | _GENEALOGIST_APP_ — the pages (`Main.dc.html` is `00 Úvod a mapa`), `genealogist.css`, `navrh.css`     |
+
+The canvas is private to its owner. Its content is under `project/`.
+
+## Where it starts
+
+The canvas was created on 24 Dec 2026 from the older _Genealogist_ artifact, which stays as it was.
+It keeps that design's look: sand and sepia, verdigris as the accent, Source Serif 4 for names, IBM
+Plex Sans for the rest. The way it is written down (numbered pages, anchors, rules next to the
+screen, `URL` lines, open decisions on their own page) follows the _VDM\_\*_ canvases.
+
+There is no separate design system. Colours, type and shadows are custom properties in
+`project/genealogist.css`, for `.light` and `.dark`; pages 01 and 02 show them. A screen uses the
+properties only, never a hex value. `project/navrh.css` is the chrome of the pages, not of the app.
+
+## Pages
+
+Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 Úvod a mapa` and in
+`project/canvas.json`; this table follows them.
+
+| Page               | File                      | Anchors | What it draws                                                              |
+| ------------------ | ------------------------- | ------- | -------------------------------------------------------------------------- |
+| 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
+| 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01g | palettes, roles in both themes, type, shapes, icons, contrast, the mark    |
+| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02e | buttons, fields, pickers, person and feedback, the app panel               |
+| 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
+| 10 Přehled         | `10-Prehled.dc.html`      | 10a–10c | the overview, an empty archive, loading and messages                       |
+| 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
+| 12 Osoby           | `12-Osoby.dc.html`        | 12a–12e | the list, add and edit, picking a person, deleting, checks                 |
+| 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
+| 14 Vztahy          | `14-Vztahy.dc.html`       | 14a–14e | add a relationship, all of one person's, checks, a cycle, an empty slot    |
+| 15 Události        | `15-Udalosti.dc.html`     | 15a–15b | events, add an event with an incomplete date                               |
+| 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |
+| 17 Fotky           | `17-Fotky.dc.html`        | 17a–17b | the grid with bulk upload, one photo                                       |
+| 18 Dokumenty       | `18-Dokumenty.dc.html`    | 18a     | the list with a preview                                                    |
+| 20 Nastavení       | `20-Nastaveni.dc.html`    | 20a–20c | preferences and backup, code lists, a value in use                         |
+| 30 Tmavý motiv     | `30-Tmavy-motiv.dc.html`  | 30a–30b | the tree and a person in the dark theme                                    |
+| 31 Telefon         | `31-Telefon.dc.html`      | 31a–31d | the line of ancestors, a person, filters, quick entry                      |
+| 32 3D pohled       | `32-3D-pohled.dc.html`    | 32a     | a concept only, last in the order of work                                  |
+| Součástky          | `Panel.dc.html`           | —       | the panel every screen imports                                             |
+
+The text of the screens is Czech. A `URL` line gives the route; what `app/routes.ts` does not have
+yet is marked in it.
+
+The family in the drawings is made up and the same on every page. Page 11 is its reference: Anna
+Nováková, born Novotná, 1934–2019.
+
+## Reading a page
+
+Save the page from the artifact to a file, then print the screen you need:
+
+```bash
+node .agents/skills/ask-design/design-screen.ts "<saved file>" 11a
+```
+
+Without an anchor it lists the screens the page holds. A question the design has to answer goes
+through the `ask-design` skill, which has the `ux-designer` agent draw the answer into the canvas.
+
+## The mark
+
+Page 01g. The files in the app are `public/favicon.svg`, `public/favicon.ico` (16, 32 and 48 px; the
+16 px one is drawn separately on whole pixels) and `public/apple-touch-icon.png` (180 px).
+
+## Open decisions
+
+`03 K rozhodnutí` lists what the design assumes and the data model does not have (03a), and what the
+conversion chose and the owner has to confirm (03b). When one is decided, its row says so with the
+date and the page that draws it is corrected in the same pass.
