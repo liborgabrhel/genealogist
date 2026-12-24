@@ -10,7 +10,7 @@ export function Page(handle: Handle<{ children: RemixNode }>) {
         gridAutoFlow: "row",
         gridAutoRows: "min-content",
         alignItems: "start",
-        rowGap: "40px",
+        rowGap: "var(--space-8)",
       })}
     >
       {handle.props.children}

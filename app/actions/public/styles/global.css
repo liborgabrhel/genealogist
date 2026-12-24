@@ -9,25 +9,17 @@
 
 @import "./colors.css";
 
+@import "./shapes.css";
+
+@import "./type.css";
+
 @layer base {
-  :root {
-    --font-family: IBM Plex Mono;
-    --font-weight-regular: 400;
-    --font-weight-text: 450;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-  }
-
-  * {
-    font-family: var(--font-family), sans-serif;
-    font-weight: var(--font-weight-regular);
-    font-size: 16px;
-    line-height: 1;
-  }
-
   * {
     box-sizing: border-box;
+  }
+
+  html {
+    accent-color: var(--accent-solid);
   }
 
   body {
@@ -42,26 +34,39 @@
     margin: 0;
     min-height: 100vh;
     width: 100%;
-    background-color: var(--background-color);
-    color: var(--font-color);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font: var(--type-body);
   }
 
   h1,
-  h2,
+  h2 {
+    margin: 0;
+    font: var(--type-title);
+  }
+
   h3,
   h4,
   h5,
   h6 {
-    font-weight: var(--font-weight-bold);
-    line-height: 1.5;
     margin: 0;
+    font: var(--type-group);
   }
 
-  h1 {
-    font-size: 1.75rem;
+  /* A control does not take the type of the page by itself. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
   }
 
-  h2 {
-    font-size: 1.25rem;
+  a {
+    color: var(--accent-text);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 1px;
   }
 }

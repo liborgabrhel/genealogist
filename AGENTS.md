@@ -23,6 +23,10 @@ the IDE; use Write only for new files.
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.
 - **Forms work without a script.** An island (`clientEntry`) is added only for what HTML cannot do.
+- **The theme** follows the system until `POST /theme` keeps a choice in the cookie
+  `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
+  colour property holds a value for each theme, so a component never asks which one it is in
+  (`log 0002`).
 - **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
   form is parsed and validated beside its controller (`person-form.ts`), never in a page.
 
@@ -41,6 +45,9 @@ the IDE; use Write only for new files.
 
 - English in code, comments, commits and issues. The interface is in English; the design canvas draws
   it in Czech, so a screen built from the canvas takes its words from there.
+- A style takes its colours, shadows, type, corners and gaps from the properties in
+  `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
+  the names of the design canvas.
 - `type` by default; `interface` only where merging into a library's type needs it.
 - Dependencies are pinned to exact versions.
 - Conventional Commits, one concise subject line, no AI-attribution trailers.

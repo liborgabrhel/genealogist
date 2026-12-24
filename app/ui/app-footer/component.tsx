@@ -6,7 +6,7 @@ export function AppFooter() {
       mix={css({
         gridArea: "app-footer",
         display: "grid",
-        padding: "20px 24px",
+        padding: "var(--space-4) var(--space-6)",
       })}
     >
       <p>© 2025</p>

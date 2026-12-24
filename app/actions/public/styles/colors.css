@@ -1,10 +1,127 @@
+/*
+ * The roles of the design's colours (01b) under its names, each for both themes. A component uses
+ * the properties alone, never a value.
+ */
+
+/*noinspection CssInvalidFunction*/
+
 :root {
+  /*
+   * The theme is the system's until somebody chooses one. The page says the choice in its
+   * `color-scheme` meta, which reaches the browser before this file does.
+   */
   color-scheme: light dark;
 
-  /*noinspection CssInvalidFunction*/
-  --background-color: light-dark(#f5f5f5, #121212);
-  /*noinspection CssInvalidFunction*/
-  --font-color: light-dark(#121212, #f5f5f5);
-  /*noinspection CssInvalidFunction*/
-  --box-shadow-color: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  /* Surfaces, from the canvas up. */
+  --bg-canvas: light-dark(#f5f1e9, #17140f);
+  --bg-surface: light-dark(#fcfaf6, #211d17);
+  --bg-surface-raised: light-dark(#ffffff, #2b251e);
+  --bg-subtle: light-dark(#e9e2d5, #302a22);
+  --bg-inset: light-dark(#f0eadd, #1d1913);
+
+  /* Borders. */
+  --border-default: light-dark(#ded5c6, #3d362c);
+  --border-strong: light-dark(#b9ac96, #574c3c);
+
+  /* Text. `--text-faint` is for lines and ornaments, it is too pale to read. */
+  --text-primary: light-dark(#26211b, #f5f1e9);
+  --text-secondary: light-dark(#574c3c, #d8cebc);
+  --text-muted: light-dark(#6e614d, #a99b84);
+  --text-faint: light-dark(#96876f, #8a7c66);
+  --text-inverse: light-dark(#fbf9f5, #17140f);
+
+  /* What can be pressed or is chosen. */
+  --accent-solid: light-dark(#1e7f70, #71baae);
+  --accent-hover: light-dark(#16665a, #a6d5cc);
+  --accent-pressed: light-dark(#135248, #429b8d);
+  --accent-tint: light-dark(#eaf5f3, #0d2e2a);
+  --accent-subtle: light-dark(#cfe8e3, #113f39);
+  --accent-line: light-dark(#a6d5cc, #16665a);
+  --accent-text: light-dark(#135248, #a6d5cc);
+
+  /* Focus. */
+  --focus-ring: light-dark(#429b8d, #a6d5cc);
+  --focus-halo: light-dark(rgba(66, 155, 141, 0.24), rgba(166, 213, 204, 0.35));
+
+  /* Living, saved. */
+  --success: light-dark(#4f853a, #8dbc72);
+  --success-subtle: light-dark(#d8e9cb, #243e1b);
+  --success-text: light-dark(#2f5223, #b6d5a0);
+
+  /*
+   * Incomplete, uncertain. A text on `--bg-canvas` takes `--warning-strong`: `--warning` has a
+   * contrast of only 4.3 : 1 there.
+   */
+  --warning: light-dark(#9c660c, #e5a83f);
+  --warning-tint: light-dark(#fdf4e7, #342205);
+  --warning-subtle: light-dark(#f9e4c0, #4c3208);
+  --warning-line: light-dark(#f2c983, #86580c);
+  --warning-text: light-dark(#67440a, #f2c983);
+  --warning-strong: light-dark(#86580c, #e5a83f);
+
+  /* Errors, deleting. */
+  --danger: light-dark(#a8412c, #e08876);
+  --danger-pressed: light-dark(#8e3625, #efb6ab);
+  --danger-tint: light-dark(#fcf0ee, #3a150e);
+  --danger-subtle: light-dark(#f8dbd5, #551f15);
+  --danger-line: light-dark(#efb6ab, #71291b);
+  --danger-text: light-dark(#71291b, #efb6ab);
+
+  /* A notice with no consequence. */
+  --info: light-dark(#3b67a0, #7fa5d3);
+  --info-tint: light-dark(#eef3fa, #142234);
+  --info-line: light-dark(#afc8e6, #253f66);
+  --info-text: light-dark(#253f66, #afc8e6);
+
+  /* To look into. */
+  --mulberry-subtle: light-dark(#f4dce3, #4c2532);
+  --mulberry-text: light-dark(#663143, #e8bcc9);
+
+  /* The tree: its lines and the states of a person. */
+  --g-line: light-dark(#b9ac96, #574c3c);
+  --g-line-former: light-dark(#a2947c, #6b5f4d);
+  --g-lineage: light-dark(#429b8d, #71baae);
+  --g-band: light-dark(#f0eadd, #1d1913);
+  --g-alive: light-dark(#4f853a, #8dbc72);
+  --g-deceased: light-dark(#96876f, #a2947c);
+  --g-unknown: light-dark(#a96f0f, #e5a83f);
+  --g-incomplete: light-dark(#9e5069, #d593a8);
+
+  /* A message, which stands out in the other theme's colours. */
+  --toast-bg: light-dark(#26211b, #f5f1e9);
+  --toast-fg: light-dark(#f5f1e9, #26211b);
+  --toast-action: light-dark(#a6d5cc, #16665a);
+  --toast-muted: light-dark(#b9ac96, #6e614d);
+  --toast-danger: light-dark(#3a150e, #551f15);
+
+  /* Over a page and over a photo. */
+  --overlay: light-dark(rgba(38, 33, 27, 0.42), rgba(0, 0, 0, 0.6));
+  --veil: light-dark(rgba(252, 250, 246, 0.92), rgba(43, 37, 30, 0.92));
+
+  /* The stripes of an empty place. */
+  --slot-a: light-dark(#f0eadd, #2b251e);
+  --slot-b: light-dark(#e9e2d5, #302a22);
+
+  /*
+   * How high a thing lies (01d): a card, one under the pointer, a menu, a dialog. The themes differ
+   * in the shape of a shadow too, so each level is two of them with one always transparent.
+   */
+  --elev-1: 0 1px 3px light-dark(rgba(60, 48, 30, 0.08), transparent);
+  --elev-2:
+    0 2px 6px -1px light-dark(rgba(60, 48, 30, 0.12), transparent),
+    0 2px 6px light-dark(transparent, rgba(0, 0, 0, 0.4));
+  --elev-3:
+    0 8px 20px -6px light-dark(rgba(60, 48, 30, 0.18), transparent),
+    0 8px 20px light-dark(transparent, rgba(0, 0, 0, 0.5));
+  --elev-4:
+    0 20px 40px -12px light-dark(rgba(60, 48, 30, 0.26), transparent),
+    0 20px 40px light-dark(transparent, rgba(0, 0, 0, 0.6));
 }

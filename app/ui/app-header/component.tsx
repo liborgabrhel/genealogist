@@ -9,9 +9,9 @@ export function AppHeader() {
         position: "sticky",
         top: 0,
         width: "100%",
-        padding: "20px 24px",
-        backgroundColor: "var(--background-color)",
-        boxShadow: "0 0 4px 2px var(--box-shadow-color)",
+        padding: "var(--space-4) var(--space-6)",
+        backgroundColor: "var(--bg-surface)",
+        borderBottom: "1px solid var(--border-default)",
         zIndex: 2,
       })}
     >

@@ -1,0 +1,23 @@
+/* Corners and gaps of the design (01d). */
+
+:root {
+  --radius-field: 4px;
+  --radius-button: 6px;
+  --radius-row: 8px;
+  --radius-card: 10px;
+  --radius-dialog: 16px;
+  /* A person in the tree: the corners say the sex (11b). */
+  --radius-node-man: 4px;
+  --radius-node-woman: 18px;
+  /* An avatar, a tag. */
+  --radius-round: 9999px;
+
+  /* Named by how many times 4 px they are. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+}

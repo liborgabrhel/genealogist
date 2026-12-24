@@ -12,7 +12,7 @@ export function AppBody(handle: Handle<{ children: RemixNode }>) {
         gridTemplateColumns: "1fr",
         justifyContent: "center",
         justifyItems: "center",
-        padding: "40px 24px",
+        padding: "var(--space-8) var(--space-6)",
       })}
     >
       {handle.props.children}

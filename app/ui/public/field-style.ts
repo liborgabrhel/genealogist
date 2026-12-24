@@ -4,16 +4,14 @@ import { css } from "remix/component"
 export const fieldStyle = css({
   display: "grid",
   gridAutoFlow: "row",
-  gap: "4px",
+  gap: "var(--space-1)",
   justifyItems: "start",
   width: "100%",
 })
 
 export const controlStyle = css({
-  padding: "10px",
-  fontSize: "1rem",
-  fontWeight: "var(--font-weight-regular)",
-  borderRadius: "4px",
+  padding: "var(--space-2)",
+  borderRadius: "var(--radius-field)",
   width: "100%",
   resize: "none",
 })

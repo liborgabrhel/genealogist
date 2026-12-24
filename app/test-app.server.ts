@@ -19,7 +19,8 @@ export async function startTestApp(databasePath = ":memory:") {
 
   return {
     close: () => app.close(),
-    get: (path: string) => request(path),
+    get: (path: string, headers?: Record<string, string>) =>
+      request(path, { headers }),
     post: (
       path: string,
       body: FormData | URLSearchParams | string,
