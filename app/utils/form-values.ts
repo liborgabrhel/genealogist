@@ -8,7 +8,7 @@ export type FieldErrors = Record<string, string[]>
 export const requiredText = schema
   .defaulted(schema.string(), "")
   .transform((value) => value.trim())
-  .refine((value) => value !== "", "Required")
+  .refine((value) => value !== "", "Vyplň toto pole")
 
 /** A text that may stay empty, which is `null`. */
 export const optionalText = schema

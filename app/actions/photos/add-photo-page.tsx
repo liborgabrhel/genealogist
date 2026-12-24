@@ -6,6 +6,7 @@ import { routes } from "../../routes.ts"
 import { Form } from "../../ui/form/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
+import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { Fieldset } from "../../ui/public/fieldset/component.tsx"
 import { Input } from "../../ui/public/input/component.tsx"
@@ -34,10 +35,10 @@ export function AddPhotoPage(handle: Handle<Props>) {
     })
 
     return (
-      <Document title="Add Photo">
+      <Document title="Nahrát fotku">
         <Page>
           <PageHeader>
-            <h2>Add Photo</h2>
+            <PageTitle>Nahrát fotku</PageTitle>
           </PageHeader>
           <PageBody>
             <Form
@@ -47,12 +48,8 @@ export function AddPhotoPage(handle: Handle<Props>) {
               errors={errors[""]}
             >
               <Fieldset columns={2}>
-                <Input label="Name" type="text" required {...field("name")} />
-                <Input
-                  label="Description"
-                  type="text"
-                  {...field("description")}
-                />
+                <Input label="Název" type="text" required {...field("name")} />
+                <Input label="Popis" type="text" {...field("description")} />
               </Fieldset>
 
               <Fieldset>
@@ -66,7 +63,7 @@ export function AddPhotoPage(handle: Handle<Props>) {
 
               <Fieldset>
                 <Input
-                  label="File"
+                  label="Soubor"
                   type="file"
                   accept="image/*"
                   required
@@ -76,14 +73,14 @@ export function AddPhotoPage(handle: Handle<Props>) {
               </Fieldset>
 
               <Fieldset>
-                <TextArea label="Note" {...field("note")} />
+                <TextArea label="Poznámka" {...field("note")} />
               </Fieldset>
 
               <Fieldset>
                 {persons.length > 0 ? (
                   <select
                     multiple
-                    aria-label="Persons"
+                    aria-label="Připojit osoby"
                     id="add-photo-personsToConnect"
                     name="personsToConnect"
                     defaultValue={values?.personsToConnect ?? []}
@@ -95,12 +92,12 @@ export function AddPhotoPage(handle: Handle<Props>) {
                     ))}
                   </select>
                 ) : (
-                  <p>No persons to connect</p>
+                  <p>Zatím tu nejsou žádné osoby k připojení.</p>
                 )}
               </Fieldset>
 
-              <button type="submit">Submit</button>
-              <a href={routes.photos.index.href()}>Cancel</a>
+              <button type="submit">Uložit</button>
+              <a href={routes.photos.index.href()}>Zrušit</a>
             </Form>
           </PageBody>
         </Page>

@@ -33,11 +33,11 @@ export const PhotoType = clientEntry(
         <section key="new">
           {types.length > 0 && (
             <button type="button" mix={toggle()}>
-              Use Existing Type
+              Vybrat existující typ
             </button>
           )}
           <Input
-            label="Type Name"
+            label="Název typu"
             type="text"
             required
             name="typeToCreate.name"
@@ -48,10 +48,10 @@ export const PhotoType = clientEntry(
       ) : (
         <section key="existing">
           <button type="button" mix={toggle()}>
-            Create New Type
+            Přidat nový typ
           </button>
           <select
-            aria-label="Type"
+            aria-label="Typ fotky"
             id="add-photo-typeToConnect"
             name="typeToConnect"
             defaultValue={selectedTypeId || undefined}

@@ -5,6 +5,7 @@ import { routes } from "../../routes.ts"
 import { Form } from "../../ui/form/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
+import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { Fieldset } from "../../ui/public/fieldset/component.tsx"
 import { Input } from "../../ui/public/input/component.tsx"
@@ -37,10 +38,10 @@ export function AddPersonPage(handle: Handle<Props>) {
     })
 
     return (
-      <Document title="Add Person">
+      <Document title="Přidat osobu">
         <Page>
           <PageHeader>
-            <h2>Add Person</h2>
+            <PageTitle>Přidat osobu</PageTitle>
           </PageHeader>
           <PageBody>
             <Form
@@ -50,19 +51,19 @@ export function AddPersonPage(handle: Handle<Props>) {
             >
               <Fieldset columns={2}>
                 <Input
-                  label="First Name"
+                  label="Jméno"
                   type="text"
                   required
                   {...field("firstName")}
                 />
                 <Input
-                  label="Last Name"
+                  label="Příjmení"
                   type="text"
                   required
                   {...field("lastName")}
                 />
                 <Input
-                  label="Birth Last Name"
+                  label="Rodné příjmení"
                   type="text"
                   {...field("birthLastName")}
                 />
@@ -70,7 +71,7 @@ export function AddPersonPage(handle: Handle<Props>) {
 
               <Fieldset columns={1}>
                 <Input
-                  label="Is Alive"
+                  label="Žijící"
                   type="checkbox"
                   name="isAlive"
                   defaultChecked={values?.isAlive ?? true}
@@ -78,32 +79,36 @@ export function AddPersonPage(handle: Handle<Props>) {
               </Fieldset>
 
               <Fieldset columns={2}>
-                <Input label="Gender" type="text" {...field("gender")} />
+                <Input label="Pohlaví" type="text" {...field("gender")} />
                 <Input
-                  label="Nationality"
+                  label="Národnost"
                   type="text"
                   {...field("nationality")}
                 />
-                <Input label="Ethnicity" type="text" {...field("ethnicity")} />
                 <Input
-                  label="Religious Affiliation"
+                  label="Etnická příslušnost"
+                  type="text"
+                  {...field("ethnicity")}
+                />
+                <Input
+                  label="Vyznání"
                   type="text"
                   {...field("religiousAffiliation")}
                 />
               </Fieldset>
 
               <Fieldset columns={1}>
-                <TextArea label="Note" {...field("note")} />
+                <TextArea label="Poznámka" {...field("note")} />
               </Fieldset>
 
               <section>
-                <h3>Events</h3>
+                <h2>Události</h2>
 
                 {events.length > 0 ? (
                   <Fieldset>
                     <select
                       multiple
-                      aria-label="Events"
+                      aria-label="Události"
                       id="add-person-eventsToConnect"
                       name="eventsToConnect"
                       defaultValue={values?.eventsToConnect ?? []}
@@ -116,7 +121,7 @@ export function AddPersonPage(handle: Handle<Props>) {
                     </select>
                   </Fieldset>
                 ) : (
-                  <p>No events available to link.</p>
+                  <p>Zatím tu nejsou žádné události k připojení.</p>
                 )}
 
                 <NewEvents
@@ -125,8 +130,8 @@ export function AddPersonPage(handle: Handle<Props>) {
                 />
               </section>
 
-              <button type="submit">Create</button>
-              <a href={routes.persons.index.href()}>Cancel</a>
+              <button type="submit">Uložit</button>
+              <a href={routes.persons.index.href()}>Zrušit</a>
             </Form>
           </PageBody>
         </Page>

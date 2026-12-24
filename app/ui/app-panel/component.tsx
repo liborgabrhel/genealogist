@@ -1,0 +1,70 @@
+import { css } from "remix/component"
+
+import { getRecordCounts } from "../../middleware/count-for-panel.ts"
+import { routes } from "../../routes.ts"
+import { IconHouse } from "../icon-house/component.tsx"
+import { IconImage } from "../icon-image/component.tsx"
+import { IconUsers } from "../icon-users/component.tsx"
+import { PanelBrand } from "./panel-brand.tsx"
+import { PanelGroup } from "./panel-group.tsx"
+import { PanelItem } from "./panel-item.tsx"
+import { ThemeSwitch } from "./theme-switch.tsx"
+
+const panelStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "var(--space-6)",
+  padding: "var(--space-4) var(--space-3)",
+  backgroundColor: "var(--bg-surface)",
+  borderBottom: "1px solid var(--border-default)",
+  "@media (width >= 48rem)": {
+    position: "sticky",
+    top: 0,
+    height: "100dvh",
+    overflowY: "auto",
+    borderRight: "1px solid var(--border-default)",
+    borderBottom: 0,
+  },
+})
+
+const navStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "var(--space-6)",
+  // Leaves the switch at the foot of the panel.
+  flexGrow: 1,
+})
+
+/** What stands beside every page: the parts of the archive that have one, and the theme (02e). */
+export function AppPanel() {
+  return () => {
+    const counts = getRecordCounts()
+    return (
+      <aside aria-label="Panel aplikace" mix={panelStyle}>
+        <PanelBrand />
+        <nav aria-label="Části archivu" mix={navStyle}>
+          <PanelGroup label="Archiv">
+            <PanelItem href={routes.home.href()}>
+              <IconHouse />
+              Přehled
+            </PanelItem>
+            <PanelItem
+              count={counts.persons}
+              href={routes.persons.index.href()}
+            >
+              <IconUsers />
+              Osoby
+            </PanelItem>
+          </PanelGroup>
+          <PanelGroup label="Materiál">
+            <PanelItem count={counts.photos} href={routes.photos.index.href()}>
+              <IconImage />
+              Fotky
+            </PanelItem>
+          </PanelGroup>
+        </nav>
+        <ThemeSwitch />
+      </aside>
+    )
+  }
+}

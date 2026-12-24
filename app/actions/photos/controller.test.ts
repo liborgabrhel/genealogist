@@ -38,7 +38,7 @@ describe("adding a photo", () => {
     )
 
     assert.equal(response.status, 400)
-    assert.match(await response.text(), /File must be an image/)
+    assert.match(await response.text(), /Soubor musí být obrázek/)
   })
 
   it("refuses a new type without a name", async () => {
@@ -51,7 +51,7 @@ describe("adding a photo", () => {
       await response.text(),
       /aria-invalid[^>]*typeToCreate|typeToCreate\.name"[^>]*aria-invalid/
     )
-    assert.match(await (await app.get("/photos")).text(), /No photos found/)
+    assert.match(await (await app.get("/photos")).text(), /žádné fotky/)
   })
 
   it("returns the form with the reason when the file is over the limit", async () => {
@@ -67,7 +67,7 @@ describe("adding a photo", () => {
     assert.equal(response.status, 413)
     // Without HTML, the script on the page would show nothing.
     assert.match(response.headers.get("Content-Type") ?? "", /^text\/html/)
-    assert.match(await response.text(), /File must be at most 50 MB/)
+    assert.match(await response.text(), /Soubor může mít nejvýš 50 MB/)
   })
 
   it("takes a person chosen twice once, and lists persons by first name", async () => {
@@ -101,8 +101,8 @@ describe("adding a photo", () => {
     const missing = await app.post("/photos/add-photo", form)
 
     assert.equal(taken.status, 400)
-    assert.match(await taken.text(), /This type already exists/)
+    assert.match(await taken.text(), /Tento typ už existuje/)
     assert.equal(missing.status, 400)
-    assert.match(await missing.text(), /<div>Required<\/div>/)
+    assert.match(await missing.text(), /<div>Vyber soubor<\/div>/)
   })
 })

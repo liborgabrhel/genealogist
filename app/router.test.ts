@@ -20,7 +20,7 @@ describe("a form the app refuses before an action reads it", () => {
     )
 
     assert.equal(response.status, 403)
-    assert.match(await (await app.get("/persons")).text(), /No persons found/)
+    assert.match(await (await app.get("/persons")).text(), /žádné osoby/)
   })
 
   it("is one with too many fields", async () => {
@@ -31,7 +31,7 @@ describe("a form the app refuses before an action reads it", () => {
     )
 
     assert.equal(response.status, 413)
-    assert.match(await response.text(), /The form was not saved/)
+    assert.match(await response.text(), /Formulář se neuložil/)
   })
 
   it("is one with two files", async () => {
@@ -41,7 +41,7 @@ describe("a form the app refuses before an action reads it", () => {
     const response = await app.post("/photos/add-photo", form)
 
     assert.equal(response.status, 400)
-    assert.match(await response.text(), /The form could not be read/)
+    assert.match(await response.text(), /nepodařilo přečíst/)
   })
 
   it("is one that is cut off", async () => {
@@ -50,6 +50,6 @@ describe("a form the app refuses before an action reads it", () => {
     })
 
     assert.equal(response.status, 400)
-    assert.match(await response.text(), /The form could not be read/)
+    assert.match(await response.text(), /nepodařilo přečíst/)
   })
 })

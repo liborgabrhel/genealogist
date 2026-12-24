@@ -2,6 +2,9 @@ import { html } from "remix/html-template"
 import { createHtmlResponse } from "remix/response/html"
 
 import { type AppContext } from "../router.ts"
+import { PageBody } from "../ui/page-body/component.tsx"
+import { PageHeader } from "../ui/page-header/component.tsx"
+import { PageTitle } from "../ui/page-title/component.tsx"
 import { Page } from "../ui/page/component.tsx"
 import { Document } from "./document.tsx"
 
@@ -14,10 +17,14 @@ export function renderNotFound(
     return new Response("Not Found", { status: 404 })
   }
   return context.render(
-    <Document>
+    <Document title="Stránka neexistuje">
       <Page>
-        <h1>404</h1>
-        <p>The requested page could not be found.</p>
+        <PageHeader>
+          <PageTitle>Stránka neexistuje</PageTitle>
+        </PageHeader>
+        <PageBody>
+          <p>Na této adrese nic není. Odkaz je možná chybný nebo zastaralý.</p>
+        </PageBody>
       </Page>
     </Document>,
     { status: 404 }
@@ -30,10 +37,14 @@ export function renderRefusedForm(
   options: { message: string; status: number }
 ) {
   return context.render(
-    <Document>
+    <Document title="Formulář se neuložil">
       <Page>
-        <h1>The form was not saved</h1>
-        <p>{options.message}</p>
+        <PageHeader>
+          <PageTitle>Formulář se neuložil</PageTitle>
+        </PageHeader>
+        <PageBody>
+          <p>{options.message}</p>
+        </PageBody>
       </Page>
     </Document>,
     { status: options.status }
@@ -56,8 +67,8 @@ export function renderError(
         <title>Genealogist</title>
       </head>
       <body>
-        <h1>Oops!</h1>
-        <p>${isDetailed ? error.message : "An unexpected error occurred."}</p>
+        <h1>Něco se pokazilo</h1>
+        <p>${isDetailed ? error.message : "Nastala neočekávaná chyba."}</p>
         ${isDetailed ? html`<pre>${error.stack ?? ""}</pre>` : ""}
       </body>
     </html>`,

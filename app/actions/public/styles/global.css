@@ -24,27 +24,33 @@
 
   body {
     display: grid;
-    position: relative;
-    grid-template-columns: 1fr;
-    grid-template-rows: max-content 1fr max-content;
-    grid-template-areas:
-      "app-header"
-      "app-body"
-      "app-footer";
+    /* The panel over the page, and beside it once both fit. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
     margin: 0;
-    min-height: 100vh;
-    width: 100%;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font: var(--type-body);
   }
 
-  h1,
-  h2 {
+  @media (width >= 48rem) {
+    html {
+      /* What gets the focus is not left under the page's header. */
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      grid-template-columns: 232px minmax(0, 1fr);
+    }
+  }
+
+  h1 {
     margin: 0;
     font: var(--type-title);
   }
 
+  h2,
   h3,
   h4,
   h5,

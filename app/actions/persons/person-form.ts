@@ -49,7 +49,7 @@ const eventForm = schema.object({
   type: requiredText,
   date: optionalText.refine(
     (value) => value === null || isCalendarDay(value),
-    "Enter a valid date"
+    "Zadej platné datum"
   ),
   place: optionalText,
   note: optionalText,

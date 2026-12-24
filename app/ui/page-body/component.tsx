@@ -11,6 +11,7 @@ export function PageBody(handle: Handle<{ children: RemixNode }>) {
         alignItems: "start",
         justifyItems: "start",
         width: "100%",
+        padding: "var(--space-6)",
       })}
     >
       {handle.props.children}

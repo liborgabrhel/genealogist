@@ -52,11 +52,21 @@ export const NewEvents = clientEntry(
 
               return (
                 <Fieldset key={row.key} columns={2}>
-                  <Input label="Name" type="text" required {...field("name")} />
-                  <Input label="Type" type="text" required {...field("type")} />
-                  <Input label="Date" type="date" {...field("date")} />
-                  <Input label="Place" type="text" {...field("place")} />
-                  <TextArea label="Note" {...field("note")} />
+                  <Input
+                    label="Název"
+                    type="text"
+                    required
+                    {...field("name")}
+                  />
+                  <Input
+                    label="Typ události"
+                    type="text"
+                    required
+                    {...field("type")}
+                  />
+                  <Input label="Datum" type="date" {...field("date")} />
+                  <Input label="Místo" type="text" {...field("place")} />
+                  <TextArea label="Poznámka" {...field("note")} />
                   <button
                     type="button"
                     mix={on("click", () => {
@@ -64,7 +74,7 @@ export const NewEvents = clientEntry(
                       void handle.update()
                     })}
                   >
-                    Delete
+                    Smazat
                   </button>
                 </Fieldset>
               )
@@ -78,7 +88,7 @@ export const NewEvents = clientEntry(
               void handle.update()
             })}
           >
-            Add Event
+            Přidat událost
           </button>
         </>
       )

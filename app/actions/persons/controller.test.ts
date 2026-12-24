@@ -59,9 +59,9 @@ describe("adding a person", () => {
 
     assert.equal(response.status, 400)
     assert.match(page, /value="Marie"/)
-    assert.match(page, /<div>Required<\/div>/)
-    assert.match(page, /Enter a valid date/)
-    assert.match(await (await app.get("/persons")).text(), /No persons found/)
+    assert.match(page, /<div>Vyplň toto pole<\/div>/)
+    assert.match(page, /Zadej platné datum/)
+    assert.match(await (await app.get("/persons")).text(), /žádné osoby/)
   })
 
   it("refuses an event that does not exist", async () => {
@@ -75,6 +75,6 @@ describe("adding a person", () => {
     )
 
     assert.equal(response.status, 400)
-    assert.match(await response.text(), /no longer exists/)
+    assert.match(await response.text(), /událostí už neexistuje/)
   })
 })

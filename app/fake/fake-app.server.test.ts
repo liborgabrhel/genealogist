@@ -55,8 +55,8 @@ describe("the fake app", () => {
     const response = await choose("archive", "empty")
     assert.equal(response.status, 303)
     assert.equal(response.headers.get("Location"), CONTROLS_PATH)
-    assert.match(await read("/persons"), /No persons found/)
-    assert.match(await read("/photos"), /No photos found/)
+    assert.match(await read("/persons"), /žádné osoby/)
+    assert.match(await read("/photos"), /žádné fotky/)
 
     await choose("archive", "large")
     const persons = await read("/persons")
@@ -98,7 +98,7 @@ describe("the fake app", () => {
 
     const page = await send("/persons")
     assert.equal(page.status, 500)
-    assert.match(await page.text(), /An unexpected error occurred/)
+    assert.match(await page.text(), /Nastala neočekávaná chyba/)
 
     const script = await send("/favicon.ico", {
       headers: { "Sec-Fetch-Dest": "script" },

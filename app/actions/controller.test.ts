@@ -13,23 +13,30 @@ describe("the pages", () => {
   after(() => app.close())
 
   const pages = [
-    ["/", "Persons"],
-    ["/tree/any", "Family Tree"],
-    ["/tree/any/detail/other", "Person Detail"],
-    ["/persons", "No persons found"],
-    ["/persons/add-person", "Add Person"],
-    ["/persons/edit-person/any", "Edit Person"],
-    ["/photos", "No photos found"],
-    ["/photos/add-photo", "Add Photo"],
-    ["/photos/edit-photo/any", "Edit Photo"],
+    ["/", "Přehled"],
+    ["/tree/any", "Rodokmen"],
+    ["/tree/any/detail/other", "Rodokmen"],
+    ["/persons", "Osoby"],
+    ["/persons/add-person", "Přidat osobu"],
+    ["/persons/edit-person/any", "Upravit osobu"],
+    ["/photos", "Fotky"],
+    ["/photos/add-photo", "Nahrát fotku"],
+    ["/photos/edit-photo/any", "Upravit fotku"],
   ] as const
 
-  for (const [path, text] of pages) {
-    it(`draws ${path}`, async () => {
+  /** The titles of the page that the skip link leads to. */
+  const readTitles = (page: string) => {
+    const [, target] = /<a href="#([^"]+)"/.exec(page) ?? []
+    const titles = page.matchAll(/<h1 id="([^"]+)"[^>]*>([^<]*)<\/h1>/g)
+    return [...titles].map(([, id, title]) => id === target && title)
+  }
+
+  for (const [path, title] of pages) {
+    it(`draws ${path} under its one title`, async () => {
       const response = await app.get(path)
 
       assert.equal(response.status, 200)
-      assert.ok((await response.text()).includes(text))
+      assert.deepEqual(readTitles(await response.text()), [title])
     })
   }
 
@@ -37,6 +44,6 @@ describe("the pages", () => {
     const response = await app.get("/nope")
 
     assert.equal(response.status, 404)
-    assert.match(await response.text(), /could not be found/)
+    assert.deepEqual(readTitles(await response.text()), ["Stránka neexistuje"])
   })
 })

@@ -1,19 +1,19 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
+const headerStyle = css({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "var(--space-2) var(--space-4)",
+  // `scroll-padding-top` in `global.css` follows this height.
+  minHeight: "60px",
+  padding: "var(--space-3) var(--space-6)",
+  backgroundColor: "var(--bg-surface)",
+  borderBottom: "1px solid var(--border-default)",
+  "@media (width >= 48rem)": { position: "sticky", top: 0, zIndex: 2 },
+})
+
+/** The bar over a page: its `PageTitle`, then its `PageActions` when it has some (12a). */
 export function PageHeader(handle: Handle<{ children: RemixNode }>) {
-  return () => (
-    <header
-      mix={css({
-        display: "grid",
-        position: "relative",
-        width: "100%",
-        gridTemplateColumns: "1fr auto",
-        gridTemplateRows: "auto",
-        alignItems: "center",
-        justifyItems: "start",
-      })}
-    >
-      {handle.props.children}
-    </header>
-  )
+  return () => <header mix={headerStyle}>{handle.props.children}</header>
 }

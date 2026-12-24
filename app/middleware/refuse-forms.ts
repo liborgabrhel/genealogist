@@ -36,13 +36,13 @@ export function refuseForms(maxFileSize: number): Middleware {
         error instanceof MaxHeaderSizeExceededError
       ) {
         return renderRefusedForm(appContext, {
-          message: "The form holds more than can be sent at once.",
+          message: "Formulář obsahuje víc, než se dá poslat najednou.",
           status: 413,
         })
       }
       if (error instanceof FormDataParseError) {
         return renderRefusedForm(appContext, {
-          message: "The form could not be read.",
+          message: "Formulář se nepodařilo přečíst.",
           status: 400,
         })
       }

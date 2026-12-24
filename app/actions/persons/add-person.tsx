@@ -29,7 +29,7 @@ export const submitPersonForm = createAction(
         await createPerson(database, person)
         return redirect(routes.persons.index.href(), 303)
       }
-      errors[""] = ["A selected event no longer exists"]
+      errors[""] = ["Některá z vybraných událostí už neexistuje"]
     }
 
     return render(

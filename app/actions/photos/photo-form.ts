@@ -25,6 +25,8 @@ export type PhotoValues = {
   personsToConnect: string[]
 }
 
+const FILE_MESSAGE = "Vyber soubor"
+
 const photoForm = formSchema.object({
   name: formSchema.field(requiredText),
   description: formSchema.field(optionalText),
@@ -35,13 +37,13 @@ const photoForm = formSchema.object({
     schema
       // A file input nobody filled in sends an empty file.
       .optional(schema.instanceof_(File))
-      .refine((file) => file !== undefined && file.size > 0, "Required")
+      .refine((file) => file !== undefined && file.size > 0, FILE_MESSAGE)
       .refine(
         (file) =>
           file === undefined ||
           file.size === 0 ||
           file.type.startsWith("image/"),
-        "File must be an image"
+        "Soubor musí být obrázek"
       )
   ),
   note: formSchema.field(optionalText),
@@ -62,7 +64,7 @@ export function parsePhotoForm(formData: FormData): {
     "typeToCreate.name": newTypeName,
     ...rest
   } = parsed.value
-  if (file === undefined) return { errors: { file: ["Required"] } }
+  if (file === undefined) return { errors: { file: [FILE_MESSAGE] } }
 
   // The page shows one of the two fields at a time, the new type's in place of the select.
   let type: PhotoTypeChoice = null
