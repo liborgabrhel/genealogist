@@ -96,8 +96,8 @@ The server takes the two ports after its own too, so the numbers are at least th
 ## Where they live
 
 The skills are tracked in `.agents/skills/`. Claude Code looks in `.claude/skills/`, which is
-ignored by Git. `npm run claude:skills:link` joins the two with one symlink per skill, and copies the
-`remix` skill from the installed Remix CLI. Run it once per clone, after `npm install`, and again
+ignored by Git. `pnpm claude:skills:link` joins the two with one symlink per skill, and copies the
+`remix` skill from the installed Remix CLI. Run it once per clone, after `pnpm install`, and again
 after adding or renaming a skill. It leaves a real directory of that name alone, so an experiment of
 your own can sit there uncommitted.
 

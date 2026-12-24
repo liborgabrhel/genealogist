@@ -12,7 +12,7 @@ import { createLargeArchive } from "./large-archive.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 
 /*
- * The app on made-up data in memory, for trying the pages in a browser (`npm run app:fake`), with a
+ * The app on made-up data in memory, for trying the pages in a browser (`pnpm app:fake`), with a
  * page of controls at `/_fake` that exists only here: the app's router knows nothing of it, and
  * nothing in `app/fake/` is reachable from `createGenealogist()`.
  */

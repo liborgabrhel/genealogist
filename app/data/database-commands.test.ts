@@ -17,7 +17,12 @@ describe("the db commands", () => {
   // A project of its own, so no command here can reach the database of this one.
   beforeEach(async () => {
     project = await mkdtemp(join(tmpdir(), "genealogist-"))
-    for (const path of ["package.json", "remix.json", "db/migrations"]) {
+    for (const path of [
+      "package.json",
+      "pnpm-workspace.yaml",
+      "remix.json",
+      "db/migrations",
+    ]) {
       await cp(join(ROOT, path), join(project, path), { recursive: true })
     }
     await symlink(join(ROOT, "node_modules"), join(project, "node_modules"))
@@ -28,7 +33,7 @@ describe("the db commands", () => {
 
   it("open the database .env names, like the app", async () => {
     const { DATABASE_PATH: _, ...environment } = process.env
-    await promisify(execFile)("npm", ["run", "db:migrate"], {
+    await promisify(execFile)("pnpm", ["db:migrate"], {
       cwd: project,
       env: environment,
     })

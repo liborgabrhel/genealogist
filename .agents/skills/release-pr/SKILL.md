@@ -59,7 +59,7 @@ says:
   each, what it does. A migration runs when the app starts, on the file that also holds the photos
   and documents: say that the file has to be copied first (`README.md` § Database). None → say none.
 - **Rollback** — without a migration, running the previous version is enough. With one, the previous
-  version may not work on the changed database: write `npm run db:rollback -- --to <id>_<name>` with
+  version may not work on the changed database: write `pnpm db:rollback --to <id>_<name>` with
   the first of the release's migrations by id, run from the released version, and what goes with it,
   read from each `down.sql`: the tables and columns it drops and the rows it loses, in the words of
   what people wrote there. Two cases need more:

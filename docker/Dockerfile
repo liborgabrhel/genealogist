@@ -3,8 +3,11 @@ FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# The version is packageManager's in package.json, so raise the two together.
+RUN npm install --global pnpm@12.30.1
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --prod --frozen-lockfile
 
 COPY tsconfig.json remix.json server.ts ./
 COPY app ./app

@@ -14,9 +14,9 @@
     "format:check": "oxfmt . --check",
     "doctor": "remix doctor",
     "routes": "remix routes",
-    "db:status": "node --env-file-if-exists=.env node_modules/.bin/remix db status",
-    "db:migrate": "node --env-file-if-exists=.env node_modules/.bin/remix db migrate",
-    "db:rollback": "node --env-file-if-exists=.env node_modules/.bin/remix db rollback",
+    "db:status": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db status",
+    "db:migrate": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db migrate",
+    "db:rollback": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db rollback",
     "claude:skills:link": "sh ./scripts/link-claude-skills.sh"
   },
   "dependencies": {
@@ -32,5 +32,6 @@
   },
   "engines": {
     "node": ">=26.6.0"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }

@@ -85,7 +85,7 @@ beside them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
 - `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript.
 
 Skills are tracked in `.agents/skills/` and linked into `.claude/skills/` by
-`npm run claude:skills:link`; run it after cloning and after a pull that adds a skill.
+`pnpm claude:skills:link`; run it after cloning and after a pull that adds a skill.
 
 Subagents are in `.claude/agents/`: `implementation-reviewer` reads a branch before its PR in a fresh
 context, `ux-designer` answers a design question and draws it in the canvas. A subagent cannot ask
@@ -93,15 +93,15 @@ the user anything.
 
 ## For the workflow skills
 
-- **Gates**: `npm run typecheck`, `npm run lint`, `npm run lint:css`, `npm run format:check`,
-  `npm run doctor` and `npm test`. They do not depend on each other, so run them at once. CI runs the
+- **Gates**: `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm format:check`,
+  `pnpm run doctor` and `pnpm test`. They do not depend on each other, so run them at once. CI runs the
   same ones on every pull request into `dev` and `main` (`.github/workflows/app.yml`); there is no Git hook.
-- **Seeing a change**: `npm run app:fake` and the Browser pane. It is the app on made-up data in
+- **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
   the design canvas, an empty one, or one of 248 persons), a reset, and a trouble (slow answers, a
   locked database, a failure on every page). It never opens a database file and forgets everything
   when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
-  server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, or `npm start`
+  server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start`
   with the same variables; without them it would migrate the database in `.env`.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
   change in the PR that changes what they describe.
@@ -111,7 +111,9 @@ the user anything.
 - **Commit scopes**: `persons`, `photos`, `documents`, `tree`, `ui`, `data`, `agents`, `docs`, or none.
 - **Rules**: § Agent rules, and the `remix` and `modern-web-guidance` skills.
 - **Traps**:
-  - `oxfmt` formats `README.md` and `AGENTS.md` too, so run `npm run format` after a change to them;
+  - `oxfmt` formats `README.md` and `AGENTS.md` too, so run `pnpm format` after a change to them;
+  - `pnpm doctor` is a command of pnpm itself and passes without looking at the project, so the gate is
+    `pnpm run doctor`;
   - Node older than 26.6 fails in ways that look like broken code;
   - two `css()` classes on one element rank by which the page inserted first, not by their order;
   - `hmr.ts` also takes ports 3001 and 3002, or the two after `PORT`.

@@ -165,5 +165,5 @@ not what a caller sees on hover. The style keeps its own line comment when it ha
 
 An unnamed landmark, an `aria-labelledby` pointing at nothing, a `for` that misses — all typecheck
 and render. The accessibility tree of the rendered page reports the role and name a screen reader
-gets, which is where the pairing is observable: read it in the Browser pane over `npm run dev`, or
+gets, which is where the pairing is observable: read it in the Browser pane over `pnpm dev`, or
 with `Accessibility.getFullAXTree` over the DevTools protocol.
