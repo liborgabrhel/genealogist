@@ -27,6 +27,9 @@ the IDE; use Write only for new files.
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.
 - **Forms work without a script.** An island (`clientEntry`) is added only for what HTML cannot do.
+- **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
+  error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
+  (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`.
 - **The theme** follows the system until `POST /theme` keeps a choice in the cookie
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in
