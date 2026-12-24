@@ -40,7 +40,8 @@ const CONTROL = {
 
 export const inputStyle = css({
   ...CONTROL,
-  '&[type="file"]': { padding: "4px 11px 4px 4px", cursor: "pointer" },
+  '&[type="file"]': { padding: "4px 11px 4px 4px" },
+  '&[type="file"]:enabled': { cursor: "pointer" },
   "&::file-selector-button": {
     minHeight: "32px",
     marginInlineEnd: "var(--space-3)",
@@ -52,7 +53,7 @@ export const inputStyle = css({
     cursor: "inherit",
     font: "var(--type-button-small)",
   },
-  "&:hover::file-selector-button": {
+  "&:enabled:hover::file-selector-button": {
     borderColor: "var(--border-strong)",
     color: "var(--text-primary)",
   },
@@ -64,9 +65,9 @@ export const selectStyle = css({
   "&:not([multiple])": {
     appearance: "none",
     paddingInlineEnd: "36px",
-    cursor: "pointer",
     textOverflow: "ellipsis",
   },
+  "&:not([multiple]):enabled": { cursor: "pointer" },
   // The options scroll through the padding, so one below them shows a piece of the next option.
   "&[multiple]": { paddingBlock: "4px 0" },
 })

@@ -21,7 +21,7 @@ export type FieldContext = {
 const fieldStyle = css({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
-  gap: "5px",
+  gap: "var(--space-1)",
   width: "100%",
 })
 
