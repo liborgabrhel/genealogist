@@ -37,7 +37,7 @@
   @media (width >= 48rem) {
     html {
       /* What gets the focus is not left under the page's header. */
-      scroll-padding-top: 76px;
+      scroll-padding-top: 81px;
     }
 
     body {

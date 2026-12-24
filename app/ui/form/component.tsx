@@ -1,7 +1,5 @@
 import { css, type Handle, type Props as ElementProps } from "remix/component"
 
-import { ErrorMessages } from "../public/error-messages/component.tsx"
-
 type Props = Omit<ElementProps<"form">, "method" | "mix"> & {
   /** What is wrong with the form as a whole rather than with one field. */
   errors?: string[]
@@ -9,20 +7,30 @@ type Props = Omit<ElementProps<"form">, "method" | "mix"> & {
 
 const formStyle = css({
   display: "grid",
-  position: "relative",
-  gridAutoFlow: "row",
-  gridAutoRows: "auto",
+  gridTemplateColumns: "minmax(0, 1fr)",
   alignItems: "start",
-  justifyItems: "start",
+  gap: "var(--space-6)",
   width: "100%",
+  // The width of the form in 12b.
+  maxWidth: "720px",
+})
+
+const errorsStyle = css({
+  color: "var(--danger-text)",
+  "&:empty": { display: "none" },
 })
 
 export function Form(handle: Handle<Props>) {
   return () => {
-    const { children, errors, ...rest } = handle.props
+    const { children, errors = [], ...rest } = handle.props
     return (
       <form {...rest} method="post" mix={formStyle}>
-        <ErrorMessages errors={errors} />
+        {/* Always here: the runtime pairs the fields after it by their order. */}
+        <div mix={errorsStyle}>
+          {errors.map((error) => (
+            <div key={error}>{error}</div>
+          ))}
+        </div>
         {children}
       </form>
     )

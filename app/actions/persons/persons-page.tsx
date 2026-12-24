@@ -2,6 +2,8 @@ import { css, type Handle } from "remix/component"
 
 import { type PersonListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
+import { ButtonLink } from "../../ui/button-link/component.tsx"
+import { IconPlus } from "../../ui/icon-plus/component.tsx"
 import { PageActions } from "../../ui/page-actions/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
@@ -18,7 +20,10 @@ export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
           <PageHeader>
             <PageTitle>Osoby</PageTitle>
             <PageActions>
-              <a href={routes.persons.add.href()}>Přidat osobu</a>
+              <ButtonLink href={routes.persons.add.href()} variant="primary">
+                <IconPlus />
+                Přidat osobu
+              </ButtonLink>
             </PageActions>
           </PageHeader>
           <PageBody>

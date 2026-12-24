@@ -5,8 +5,9 @@ const headerStyle = css({
   flexWrap: "wrap",
   alignItems: "center",
   gap: "var(--space-2) var(--space-4)",
+  // A page without a button is as high as one with it, so the title stands still between them.
   // `scroll-padding-top` in `global.css` follows this height.
-  minHeight: "60px",
+  minHeight: "65px",
   padding: "var(--space-3) var(--space-6)",
   backgroundColor: "var(--bg-surface)",
   borderBottom: "1px solid var(--border-default)",

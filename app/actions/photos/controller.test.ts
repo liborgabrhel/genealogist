@@ -54,6 +54,22 @@ describe("adding a photo", () => {
     assert.match(await (await app.get("/photos")).text(), /žádné fotky/)
   })
 
+  it("ties the error of a type that is gone to the choice of the type", async () => {
+    await app.post("/photos/add-photo", photoForm("image/png"))
+    const form = photoForm("image/png")
+    form.delete("typeToCreate.name")
+    form.set("typeToConnect", "missing")
+    const page = await (await app.post("/photos/add-photo", form)).text()
+
+    const [select = ""] = /<select[^>]*typeToConnect[^>]*>/.exec(page) ?? []
+    const [, noteId] = /aria-describedby="([^"]*)"/.exec(select) ?? []
+    assert.match(select, /aria-invalid="true"/)
+    assert.match(
+      page,
+      new RegExp(`id="${noteId}"[^>]*><div>Vybraný typ už neexistuje`)
+    )
+  })
+
   it("returns the form with the reason when the file is over the limit", async () => {
     const form = photoForm("image/png")
     form.set(

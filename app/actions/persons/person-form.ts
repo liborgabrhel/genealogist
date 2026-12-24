@@ -29,8 +29,10 @@ export type PersonValues = {
 }
 
 const personForm = formSchema.object({
-  firstName: formSchema.field(requiredText),
-  lastName: formSchema.field(requiredText),
+  firstName: formSchema.field(requiredText()),
+  lastName: formSchema.field(
+    requiredText("Vyplň příjmení, bez něj osobu nejde uložit.")
+  ),
   birthLastName: formSchema.field(optionalText),
   // An unchecked checkbox is not sent at all.
   isAlive: formSchema.field(
@@ -45,8 +47,8 @@ const personForm = formSchema.object({
 })
 
 const eventForm = schema.object({
-  name: requiredText,
-  type: requiredText,
+  name: requiredText(),
+  type: requiredText(),
   date: optionalText.refine(
     (value) => value === null || isCalendarDay(value),
     "Zadej platné datum"

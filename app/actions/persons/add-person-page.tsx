@@ -1,15 +1,22 @@
-import { type Handle } from "remix/component"
+import { css, type Handle } from "remix/component"
 
 import { type EventListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
+import { ButtonLink } from "../../ui/button-link/component.tsx"
+import { FormActions } from "../../ui/form-actions/component.tsx"
 import { Form } from "../../ui/form/component.tsx"
 import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
-import { Fieldset } from "../../ui/public/fieldset/component.tsx"
-import { Input } from "../../ui/public/input/component.tsx"
-import { TextArea } from "../../ui/public/text-area/component.tsx"
+import { FieldColumns } from "../../ui/public/field-columns/component.tsx"
+import { FieldInput } from "../../ui/public/field-input/component.tsx"
+import { FieldLabel } from "../../ui/public/field-label/component.tsx"
+import { FieldSelect } from "../../ui/public/field-select/component.tsx"
+import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
+import { Field } from "../../ui/public/field/component.tsx"
+import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
+import { Switch } from "../../ui/public/switch/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { Document } from "../document.tsx"
 import { type PersonValues } from "./person-form.ts"
@@ -28,13 +35,19 @@ type TextField = Exclude<
   "isAlive" | "eventsToConnect" | "eventsToCreate"
 >
 
+const eventsStyle = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "var(--space-4)",
+  "& > p": { margin: 0 },
+})
+
 export function AddPersonPage(handle: Handle<Props>) {
   return () => {
     const { errors = {}, events, values } = handle.props
-    const field = (name: TextField) => ({
+    const control = (name: TextField) => ({
       name,
       defaultValue: values?.[name],
-      errors: errors[name],
     })
 
     return (
@@ -49,67 +62,64 @@ export function AddPersonPage(handle: Handle<Props>) {
               action={routes.persons.create.href()}
               errors={errors[""]}
             >
-              <Fieldset columns={2}>
-                <Input
-                  label="Jméno"
-                  type="text"
-                  required
-                  {...field("firstName")}
-                />
-                <Input
-                  label="Příjmení"
-                  type="text"
-                  required
-                  {...field("lastName")}
-                />
-                <Input
-                  label="Rodné příjmení"
-                  type="text"
-                  {...field("birthLastName")}
-                />
-              </Fieldset>
+              <FieldColumns>
+                <Field errors={errors["firstName"]} isRequired>
+                  <FieldLabel>Jméno</FieldLabel>
+                  <FieldInput {...control("firstName")} />
+                </Field>
+                <Field
+                  errors={errors["lastName"]}
+                  hint="Podle matriky, ne podle dnešního zápisu."
+                  isRequired
+                >
+                  <FieldLabel>Příjmení</FieldLabel>
+                  <FieldInput {...control("lastName")} />
+                </Field>
+                <Field
+                  errors={errors["birthLastName"]}
+                  hint="Jen když se liší od současného."
+                >
+                  <FieldLabel>Rodné příjmení</FieldLabel>
+                  <FieldInput {...control("birthLastName")} />
+                </Field>
+              </FieldColumns>
 
-              <Fieldset columns={1}>
-                <Input
-                  label="Žijící"
-                  type="checkbox"
-                  name="isAlive"
-                  defaultChecked={values?.isAlive ?? true}
-                />
-              </Fieldset>
+              <Switch name="isAlive" defaultChecked={values?.isAlive ?? true}>
+                Žijící
+              </Switch>
 
-              <Fieldset columns={2}>
-                <Input label="Pohlaví" type="text" {...field("gender")} />
-                <Input
-                  label="Národnost"
-                  type="text"
-                  {...field("nationality")}
-                />
-                <Input
-                  label="Etnická příslušnost"
-                  type="text"
-                  {...field("ethnicity")}
-                />
-                <Input
-                  label="Vyznání"
-                  type="text"
-                  {...field("religiousAffiliation")}
-                />
-              </Fieldset>
+              <FieldColumns>
+                <Field errors={errors["gender"]}>
+                  <FieldLabel>Pohlaví</FieldLabel>
+                  <FieldInput {...control("gender")} />
+                </Field>
+                <Field errors={errors["nationality"]}>
+                  <FieldLabel>Národnost</FieldLabel>
+                  <FieldInput {...control("nationality")} />
+                </Field>
+                <Field errors={errors["ethnicity"]}>
+                  <FieldLabel>Etnická příslušnost</FieldLabel>
+                  <FieldInput {...control("ethnicity")} />
+                </Field>
+                <Field errors={errors["religiousAffiliation"]}>
+                  <FieldLabel>Vyznání</FieldLabel>
+                  <FieldInput {...control("religiousAffiliation")} />
+                </Field>
+              </FieldColumns>
 
-              <Fieldset columns={1}>
-                <TextArea label="Poznámka" {...field("note")} />
-              </Fieldset>
+              <Field errors={errors["note"]}>
+                <FieldLabel>Poznámka</FieldLabel>
+                <FieldTextArea {...control("note")} />
+              </Field>
 
-              <section>
+              <section mix={eventsStyle}>
                 <h2>Události</h2>
 
                 {events.length > 0 ? (
-                  <Fieldset>
-                    <select
+                  <Field>
+                    <FieldLabel>Připojit události</FieldLabel>
+                    <FieldSelect
                       multiple
-                      aria-label="Události"
-                      id="add-person-eventsToConnect"
                       name="eventsToConnect"
                       defaultValue={values?.eventsToConnect ?? []}
                     >
@@ -118,8 +128,8 @@ export function AddPersonPage(handle: Handle<Props>) {
                           {event.name} {event.date ? `(${event.date})` : ""}
                         </option>
                       ))}
-                    </select>
-                  </Fieldset>
+                    </FieldSelect>
+                  </Field>
                 ) : (
                   <p>Zatím tu nejsou žádné události k připojení.</p>
                 )}
@@ -130,8 +140,12 @@ export function AddPersonPage(handle: Handle<Props>) {
                 />
               </section>
 
-              <button type="submit">Uložit</button>
-              <a href={routes.persons.index.href()}>Zrušit</a>
+              <FormActions>
+                <ButtonLink href={routes.persons.index.href()}>
+                  Zrušit
+                </ButtonLink>
+                <SubmitButton waitingLabel="Ukládám">Uložit</SubmitButton>
+              </FormActions>
             </Form>
           </PageBody>
         </Page>

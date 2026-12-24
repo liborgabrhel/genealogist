@@ -1,6 +1,6 @@
 import { type Handle } from "remix/component"
 
-import { type IconProps } from "../icon-props.ts"
+import { type IconProps } from "../public/icon-props.ts"
 
 /** A house, for the overview (01e), as decoration in the colour of its surroundings. */
 export function IconHouse(handle: Handle<IconProps>) {

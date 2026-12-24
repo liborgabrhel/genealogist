@@ -22,11 +22,15 @@ the IDE; use Write only for new files.
 - **A page** is a `Document` with a `Page`, whose `PageHeader` holds the one `PageTitle` and the
   `PageActions`. The panel beside it lists the parts of the archive that have a page: a new one is a
   `PanelItem` in `app/ui/app-panel/component.tsx`, and its number a query in
-  `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`.
+  `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`,
+  or `app/ui/public/icon-*/` when an island draws it.
 - **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.
 - **Forms work without a script.** An island (`clientEntry`) is added only for what HTML cannot do.
+- **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
+  error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
+  (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`.
 - **The theme** follows the system until `POST /theme` keeps a choice in the cookie
   `genealogist-theme`. `app/actions/document.tsx` writes it into the `color-scheme` meta and every
   colour property holds a value for each theme, so a component never asks which one it is in

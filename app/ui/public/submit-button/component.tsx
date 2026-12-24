@@ -1,0 +1,90 @@
+import {
+  clientEntry,
+  css,
+  type Handle,
+  on,
+  ref,
+  type RemixNode,
+} from "remix/component"
+
+import { Button } from "../button/component.tsx"
+
+type Props = {
+  children: RemixNode
+  /** What the button says while the form is on its way, _Ukládám_. */
+  waitingLabel: string
+}
+
+/** A quicker answer shows no wait, which would only flicker. */
+const WAIT_DELAY = 300
+
+const statusStyle = css({
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+})
+
+/**
+ * The main button of a form. While the form is on its way it says so and the form cannot be sent
+ * again, which would save the record twice. Without a script it is an ordinary submit button.
+ */
+export const SubmitButton = clientEntry(
+  import.meta.url,
+  function SubmitButton(handle: Handle<Props>) {
+    let isSent = false
+    let isWaiting = false
+
+    return () => {
+      const { children, waitingLabel } = handle.props
+      return (
+        <>
+          <Button
+            isWaiting={isWaiting}
+            mix={[
+              ref((button, signal) => {
+                // The runtime follows a form only after every listener has let its submit through.
+                document.addEventListener(
+                  "submit",
+                  (event) => {
+                    if (isSent && event.target === button.form) {
+                      event.preventDefault()
+                    }
+                  },
+                  { signal }
+                )
+              }),
+              on("rmx:navigation", async (event, signal) => {
+                isSent = true
+                const timer = setTimeout(() => {
+                  isWaiting = true
+                  void handle.update()
+                }, WAIT_DELAY)
+                try {
+                  await event.finished
+                } catch {
+                  // The page says what went wrong; here only the wait ends.
+                }
+                clearTimeout(timer)
+                if (signal.aborted) return
+                isSent = false
+                isWaiting = false
+                void handle.update()
+              }),
+            ]}
+            type="submit"
+            variant="primary"
+            waitingLabel={waitingLabel}
+          >
+            {children}
+          </Button>
+          <span mix={statusStyle} role="status">
+            {isWaiting ? waitingLabel : ""}
+          </span>
+        </>
+      )
+    }
+  }
+)
