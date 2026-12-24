@@ -39,7 +39,7 @@ pages `01` and `02` as well.
   of uploading anything.
 
 **When the question is one of the open rows of `03 K rozhodnutí`,** answer what the code can
-answer first, with `file:line`: the Prisma schema, the routes, the form schemas. A drawing cannot
+answer first, with `file:line`: the migrations, the routes, the form schemas. A drawing cannot
 show a data model or a parameter name.
 
 ## 2. Work out what is actually being asked

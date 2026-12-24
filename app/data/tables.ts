@@ -1,0 +1,164 @@
+import { column, table, type TableRow } from "remix/data-table"
+
+/*
+ * The tables as `db/migrations` creates them. The SQL there is the source of truth and
+ * `tables.test.ts` holds these descriptions to it.
+ */
+
+const timestamps = {
+  created_at: column.text(),
+  updated_at: column.text(),
+}
+
+export const persons = table({
+  name: "persons",
+  columns: {
+    id: column.text(),
+    first_name: column.text().nullable(),
+    last_name: column.text(),
+    birth_last_name: column.text().nullable(),
+    is_alive: column.boolean(),
+    gender: column.text().nullable(),
+    nationality: column.text().nullable(),
+    ethnicity: column.text().nullable(),
+    religious_affiliation: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+  },
+})
+
+export const relationshipTypes = table({
+  name: "relationship_types",
+  columns: { id: column.text(), name: column.text(), ...timestamps },
+})
+
+export const relationships = table({
+  name: "relationships",
+  columns: {
+    id: column.text(),
+    source_person_id: column.text(),
+    target_person_id: column.text(),
+    type_id: column.text(),
+    note: column.text().nullable(),
+    ...timestamps,
+  },
+})
+
+export const professions = table({
+  name: "professions",
+  columns: {
+    id: column.text(),
+    name: column.text(),
+    description: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+  },
+})
+
+export const residences = table({
+  name: "residences",
+  columns: {
+    id: column.text(),
+    name: column.text(),
+    description: column.text().nullable(),
+    building_number: column.text().nullable(),
+    street: column.text().nullable(),
+    city: column.text().nullable(),
+    postal_code: column.text().nullable(),
+    country: column.text(),
+    state: column.text().nullable(),
+    coordinates: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+  },
+})
+
+export const photoTypes = table({
+  name: "photo_types",
+  columns: { id: column.text(), name: column.text(), ...timestamps },
+})
+
+export const photos = table({
+  name: "photos",
+  columns: {
+    id: column.text(),
+    name: column.text(),
+    description: column.text().nullable(),
+    alt_text: column.text().nullable(),
+    file_name: column.text(),
+    content_type: column.text(),
+    type_id: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+    content: column.binary(),
+  },
+})
+
+export const documentTypes = table({
+  name: "document_types",
+  columns: { id: column.text(), name: column.text(), ...timestamps },
+})
+
+export const documents = table({
+  name: "documents",
+  columns: {
+    id: column.text(),
+    name: column.text(),
+    description: column.text().nullable(),
+    file_name: column.text(),
+    content_type: column.text(),
+    type_id: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+    content: column.binary(),
+  },
+})
+
+export const events = table({
+  name: "events",
+  columns: {
+    id: column.text(),
+    name: column.text(),
+    description: column.text().nullable(),
+    type: column.text(),
+    date: column.text().nullable(),
+    place: column.text().nullable(),
+    note: column.text().nullable(),
+    ...timestamps,
+  },
+})
+
+export const personProfessions = table({
+  name: "person_professions",
+  columns: { person_id: column.text(), profession_id: column.text() },
+  primaryKey: ["person_id", "profession_id"],
+})
+
+export const personResidences = table({
+  name: "person_residences",
+  columns: { person_id: column.text(), residence_id: column.text() },
+  primaryKey: ["person_id", "residence_id"],
+})
+
+export const personPhotos = table({
+  name: "person_photos",
+  columns: { person_id: column.text(), photo_id: column.text() },
+  primaryKey: ["person_id", "photo_id"],
+})
+
+export const personDocuments = table({
+  name: "person_documents",
+  columns: { person_id: column.text(), document_id: column.text() },
+  primaryKey: ["person_id", "document_id"],
+})
+
+export const personEvents = table({
+  name: "person_events",
+  columns: { person_id: column.text(), event_id: column.text() },
+  primaryKey: ["person_id", "event_id"],
+})
+
+export type PersonRow = TableRow<typeof persons>
+export type PhotoTypeRow = TableRow<typeof photoTypes>
+export type PhotoRow = TableRow<typeof photos>
+export type EventRow = TableRow<typeof events>

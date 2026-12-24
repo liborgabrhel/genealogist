@@ -3,10 +3,18 @@
 /node_modules/
 
 /.env
-/.cache
-/.react-router/
 
-/build/
-/public/build
-/prisma/data.db
+# Local database and its WAL files (DATABASE_PATH)
+/db/*.sqlite
+/db/*.sqlite-shm
+/db/*.sqlite-wal
 
+/tmp/
+
+# Claude Code: the skills are linked from .agents/skills (npm run claude:skills:link),
+# and the `remix` skill is copied from the installed Remix CLI
+/.claude/*
+!/.claude/agents/
+!/.claude/settings.json
+/.agents/skills/remix/
+/.remember/

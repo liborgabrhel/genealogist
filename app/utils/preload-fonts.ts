@@ -1,5 +1,3 @@
-import type { LinkDescriptor } from "react-router"
-
 const fontMap = {
   regular: "IBMPlexMono-Regular",
   text: "IBMPlexMono-Text",
@@ -8,13 +6,6 @@ const fontMap = {
   bold: "IBMPlexMono-Bold",
 }
 
-const createLinkDescriptor = (font: string): LinkDescriptor => ({
-  rel: "preload",
-  as: "font",
-  type: "font/woff2",
-  href: `/fonts/${font}.woff2?v=1.1.0`,
-  crossOrigin: "anonymous",
-})
-
-export const preloadFonts = (...fonts: (keyof typeof fontMap)[]) =>
-  fonts.map((font) => createLinkDescriptor(fontMap[font]))
+/** The addresses of the fonts to preload, the same as in `fonts.css`. */
+export const fontHrefs = (...fonts: (keyof typeof fontMap)[]) =>
+  fonts.map((font) => `/fonts/${fontMap[font]}.woff2?v=1.1.0`)

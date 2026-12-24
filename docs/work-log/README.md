@@ -1,0 +1,32 @@
+# Work log
+
+A dated log of what the work settled on, and why. One entry per thing worth knowing later: an
+architecture or data-model shape, a tool chosen over another, or a proposal dropped for a reason
+that will come up again. The code and the topic documents say how things are. An entry says how
+they got that way and what was turned down.
+
+**An entry is context, not a rule.** It records the best answer at the time it was written. Read
+the entries about an area before changing it, so that a change of direction is deliberate. Then
+change direction when it is better, and log it.
+
+UX, layout and visuals are worked out in the design canvas. An entry names what the design decided
+and the screen that draws it (`12a`); it does not restate the drawing.
+
+Agents write entries with the `/log-work` skill.
+
+## Format
+
+Start from [`_template.md`](_template.md). An entry is `NNNN-kebab-title.md`, numbered in order and
+never renumbered. The title says what was settled, not the topic.
+
+- **Date** is the day the work settled on it, not the day the file was written.
+- **Later** names the entry that changed direction since. Adding it is the only edit an old entry
+  needs. Its text stays as history; fixing a fact or a broken link is fine.
+
+Code comments cite an entry by its number (`log 0001`).
+
+## Index
+
+| # | Entry | Date | Later |
+| --- | --- | --- | --- |
+| [0001](0001-remix-3-on-node-sqlite.md) | The app runs on Remix 3 and `node:sqlite` | 2026-12-24 | |
