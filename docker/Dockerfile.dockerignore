@@ -2,7 +2,8 @@
 !app
 !db/migrations
 !package.json
-!package-lock.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
 !public
 !remix.json
 !server.ts

@@ -1,0 +1,15 @@
+# Before a script pnpm would compare node_modules with the lockfile and install what differs. A
+# script here only runs what is installed, so that it never needs the network and never rewrites
+# the node_modules it was started on.
+verifyDepsBeforeRun: false
+
+# An install script is somebody else's code running on this computer, so each one is answered here.
+allowBuilds:
+  # The remix test runner uses it. Its script puts the binary of this platform in place.
+  esbuild: true
+
+# GHSA-g7r4-m6w7-qqqr: esbuild from 0.27.3 to 0.28.0 lets anyone read files through its development
+# server on Windows. @remix-run/test asks for ^0.27.1, which cannot reach the fix. Drop this once it
+# asks for a range that can.
+overrides:
+  esbuild: 0.28.2

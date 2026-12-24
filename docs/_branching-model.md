@@ -49,7 +49,7 @@ by anyone else waits for the owner's approval.
 
 **Checks**: `app.yml` runs the gates (`AGENTS.md` § For the workflow skills) on every pull request
 into `dev` and `main`, one job each: `app-typecheck`, `app-lint`, `app-format`, `app-test` and
-`app-doctor`. The ruleset itself requires only `pr-title`.
+`app-doctor`. The ruleset requires them and `pr-title`.
 
 ## Stacked PRs
 

@@ -9,31 +9,33 @@ directly, so there is no build step.
 
 ## Development
 
-Node.js 26.6 or newer is required.
+Node.js 26.6 or newer and [pnpm](https://pnpm.io/installation) are required. The
+version of pnpm is `packageManager` in `package.json`; an installed pnpm switches
+to it by itself.
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 The app runs on `http://localhost:3000` and updates the page as you edit.
 
-| Command                                      | What it does                              |
-| -------------------------------------------- | ----------------------------------------- |
-| `npm run dev`                                | Development server with HMR               |
-| `npm run app:fake`                           | The app on made-up data, see below        |
-| `npm start`                                  | The same server in production mode        |
-| `npm test`                                   | Tests (`remix test`)                      |
-| `npm run typecheck`                          | TypeScript                                |
-| `npm run lint`, `npm run lint:css`           | oxlint, Stylelint                         |
-| `npm run format`                             | oxfmt                                     |
-| `npm run doctor`                             | Checks the project against Remix's layout |
-| `npm run routes`                             | Lists the routes and who answers them     |
-| `npm run db:status`, `:migrate`, `:rollback` | The state of the migrations, by hand      |
+| Command                                   | What it does                              |
+| ----------------------------------------- | ----------------------------------------- |
+| `pnpm dev`                                | Development server with HMR               |
+| `pnpm app:fake`                           | The app on made-up data, see below        |
+| `pnpm start`                              | The same server in production mode        |
+| `pnpm test`                               | Tests (`remix test`)                      |
+| `pnpm typecheck`                          | TypeScript                                |
+| `pnpm lint`, `pnpm lint:css`              | oxlint, Stylelint                         |
+| `pnpm format`                             | oxfmt                                     |
+| `pnpm run doctor`                         | Checks the project against Remix's layout |
+| `pnpm routes`                             | Lists the routes and who answers them     |
+| `pnpm db:status`, `:migrate`, `:rollback` | The state of the migrations, by hand      |
 
 ### The fake app
 
-`npm run app:fake` runs the app on a made-up family in memory, so a page can be tried without
+`pnpm app:fake` runs the app on a made-up family in memory, so a page can be tried without
 touching a real archive. The page of controls at `http://127.0.0.1:44510/_fake` changes the data
 and lets the app answer slowly, fail, or find its database locked. `PORT` changes the port.
 
@@ -79,7 +81,7 @@ an SVG or an HTML page included, is downloaded, because it could run a script.
 that carry an issue from an idea to a merged PR. Link the skills once per clone:
 
 ```bash
-npm run claude:skills:link
+pnpm claude:skills:link
 ```
 
 ## Docker

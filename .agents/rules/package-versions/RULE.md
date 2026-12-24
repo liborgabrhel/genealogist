@@ -4,7 +4,7 @@ description: |
   Enforces exact package versions when installing or updating dependencies.
 
   Trigger for:
-  - Running `npm install` with a package name
+  - Running `pnpm add` with a package name
   - Editing package.json dependencies or devDependencies directly
 
   DO NOT trigger for:
@@ -19,14 +19,15 @@ Always install packages with exact versions — no `^` or `~` prefixes.
 ## Required flag
 
 ```sh
-npm install <package>@<version> --save-exact
+pnpm add <package>@<version> --save-exact
 ```
 
 ## Why
 
 Caret ranges (`^`) allow minor and patch upgrades on the next install, which means two developers
 (or CI and production) can end up with different resolved versions. Exact pinning ensures every
-`npm ci` produces the same dependency tree regardless of when or where it runs.
+`pnpm install --frozen-lockfile` produces the same dependency tree regardless of when or where it
+runs.
 
 ## What to avoid
 
