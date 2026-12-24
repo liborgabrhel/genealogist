@@ -49,7 +49,7 @@ by anyone else waits for the owner's approval.
 
 **Checks**: `app.yml` runs the gates (`AGENTS.md` § For the workflow skills) on every pull request
 into `dev` and `main`, one job each: `app-typecheck`, `app-lint`, `app-format`, `app-test` and
-`app-doctor`.
+`app-doctor`. The ruleset itself requires only `pr-title`.
 
 ## Stacked PRs
 
@@ -64,42 +64,55 @@ longer exists cannot be reopened. The repository deletes a merged branch by itse
 child **before** the parent lands:
 
 ```bash
-git rev-parse origin/<parent-branch>          # note <parent-tip> while the branch exists
-gh pr edit <child> --base dev                 # retarget while the old base still exists
+gh pr edit <child> --base dev                  # retarget while the old base still exists
 gh pr merge <parent> --squash --delete-branch --admin
 git fetch origin --prune
-git rebase --onto origin/dev <parent-tip> <child-branch>
+git log --oneline origin/dev..<child-branch>   # <child-base>: the parent's newest commit listed
+git log --oneline <child-base>..<child-branch> # check: the child's own commits only
+git rebase --onto origin/dev <child-base> <child-branch>
 git push --force-with-lease origin <child-branch>
 ```
 
 `--onto` is the load-bearing part. The parent's commits are one squashed commit on `dev` now, but
 the child still carries them as its own ancestors; a plain rebase replays them against a `dev` that
-already has their content. `<parent-tip>` is the parent branch's last commit: everything after it is
-the child's own work, and that is all that should move.
+already has their content. `<child-base>` is the last commit of the parent that the child contains:
+everything after it is the child's own work, and that is all that should move. Read it from the
+child, never from the parent's tip: a parent rebased or amended after the child started has new
+commits, while the child still carries the old ones. When the branches are gone,
+`gh pr view <parent> --json commits --jq '.commits[].messageHeadline'` says which subjects are the
+parent's.
+
+When the check still lists a commit of the parent, the child merged a rewritten parent in and carries
+both versions, so no base is right: cherry-pick the child's own commits, without the merges, onto
+`origin/dev` instead of the rebase.
 
 The force-push is the one exception to append-only history, so it is asked for, not assumed.
 
 ## Release
 
-1. Open the pull request with its own template, which fills the body only:
+1. Copy `.github/PULL_REQUEST_TEMPLATE/release.md` and fill in what ships, the database migrations and
+   the rollback.
+2. Open the pull request with it:
 
    ```bash
-   gh pr create --base main --head dev --template release.md \
-     --title "release: $(date +%F) — <theme>" --assignee @me
+   gh pr create --base main --head dev --title "release: $(date +%F) — <theme>" \
+     --body-file <body-file> --assignee @me
    ```
 
-2. Fill in what ships, the database migrations and the rollback.
 3. Merge it with a **merge commit**, then merge the [back-merge](#back-merge).
 
 `/release-pr` does this with you.
 
+`gh pr create --template release.md` does the same for a person in a terminal. An agent has none, and
+`gh` then refuses `--template`, alone and beside `--body-file` alike.
+
 ## Hotfix
 
 1. Branch off `main` (`fix/123-…`).
-2. Open the pull request with its own template:
+2. Copy `.github/PULL_REQUEST_TEMPLATE/hotfix.md`, fill it in and open the pull request with it:
 
    ```bash
-   gh pr create --base main --template hotfix.md --title "fix: …" --assignee @me
+   gh pr create --base main --title "fix: …" --body-file <body-file> --assignee @me
    ```
 
 3. Squash it into `main`, close its issue by hand (`Closes #<n>` works only into `dev`, the default

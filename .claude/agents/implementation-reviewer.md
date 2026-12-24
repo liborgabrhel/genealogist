@@ -18,7 +18,8 @@ You change nothing: no edits, no commits, no `npm` scripts, no GitHub writes. Ba
 The prompt gives you:
 
 - **the issue number** — none means a branch without an issue; skip the conformance layer;
-- **the base** — `dev`, or the parent branch when the branch is stacked;
+- **the base** — `origin/dev`, or the parent branch when the branch is stacked. Never the local
+  `dev`, which may be behind and would add other people's merged work to the diff;
 - **design notes**, optionally — a path to the text of the designed screens the issue touches. The
   main session extracts them; never read the design canvas yourself.
 

@@ -46,10 +46,11 @@ A folder is for something that renders. Types, tokens and pure helpers stay flat
 `app/ui/`, such as a `row-geometry.ts` or a `focus-style.ts` that several components compose. They
 have nothing to hide, so a folder around them would be one directory and one file for no gain.
 
-## One component, one folder — parts included
+## A part the caller writes has its own folder
 
-Anything that renders gets its own folder and its own `component.tsx`, a part that is only ever
-written inside another component included. `NoticeCardTitle` renders an `<h2>`, so it lives in
+What decides is who writes the tag. A piece only the component itself draws, like `drawer-link.tsx`
+above, stays inside its folder. A component a caller writes gets its own folder and its own
+`component.tsx`, even a part that only makes sense between another component's tags. `NoticeCardTitle` renders an `<h2>`, so it lives in
 `notice-card-title/` and not in `notice-card/`.
 
 ```

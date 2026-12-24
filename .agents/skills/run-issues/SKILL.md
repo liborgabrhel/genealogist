@@ -198,7 +198,7 @@ leaves to their sessions: a branch checked out in another worktree cannot be reb
 - what has to land before it. Until that has, its merge question recommends holding, and a stacked
   PR is never merged into the branch below it;
 - the port (`PORT`) and the database (`DATABASE_PATH`) for its dev server when another session runs
-  one;
+  one. The server takes three ports in a row, so the numbers are at least three apart;
 - what its last report holds: the PR, merged or what it waits on, what was not verified, and that
   the aftermath of `/next-issue` is done, its `.remember/` handoff moved to the main checkout.
 
@@ -220,8 +220,9 @@ verified, or what contradicts something you know.
   - **another branch stands on it → `git merge origin/dev`**, which keeps its commits, and the
     squash hides the merge. A rebase would rewrite them under the branch above, which then looks
     independent and replays the old ones later;
-  - its branch stood on the merged one → `git rebase --onto origin/dev <parent-tip>`, with the tip
-    from `gh pr view <merged-pr> --json headRefOid --jq .headRefOid`. A branch standing on this one
+  - its branch stood on the merged one → `git rebase --onto origin/dev <child-base>`, read from
+    the branch itself as [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs
+    says, never from the merged PR's tip. A branch standing on this one
     in turn moves right after it, `git rebase --onto <this-branch> <its tip before the rebase>`.
 
   Then go back to Phase 1.

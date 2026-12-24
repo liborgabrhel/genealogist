@@ -91,6 +91,7 @@ each, in its own worktree. `/run-issues` is that top session and holds to these 
   router, shared components and the agent setup. The others wait for its merge, then rebase.
 
 Each session runs its dev server on a port and a database of its own (`PORT=…`, `DATABASE_PATH=…`).
+The server takes the two ports after its own too, so the numbers are at least three apart.
 
 ## Where they live
 

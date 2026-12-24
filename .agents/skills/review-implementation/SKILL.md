@@ -48,7 +48,7 @@ review runs on the local diff. `/ship-issue` runs the same review as its Phase A
 4. **Hand the review to the `implementation-reviewer` agent** (`.claude/agents/`). It reads every
    hunk in a fresh context — the session that wrote the code does not grade its own work — against
    the rules, `AGENTS.md`, the work log and the issue's acceptance criteria. Give it the issue
-   number, the base (`dev`, or the parent branch when stacked) and the design file, if any. On a
+   number, the base (`origin/dev`, or the parent branch when stacked) and the design file, if any. On a
    large diff, spawn one per area in parallel and say which paths each one owns.
 
    **Pass the model and the effort per spawn** and say which in one line. With one agent per area,

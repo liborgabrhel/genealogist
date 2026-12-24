@@ -35,7 +35,7 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr view:*),
 
 ## Leftover plan files
 
-!`ls -t ~/.claude/plans/plan-issue-*.md 2>/dev/null | head -10 || echo "(none)"`
+!`ls -t ~/.claude/plans/ 2>/dev/null | grep '^plan-issue-' | head -10 | grep . || echo "(none)"`
 
 ## Open issues
 
@@ -76,8 +76,12 @@ Report what each step did or why it was a no-op.
    base of an open PR closes it for good. With the user, step by step.
 2. **Back to `dev`**: `git switch dev`, `git fetch origin --prune`, `git pull --ff-only`.
    Uncommitted changes after a merge → stop and show them: a fix never committed or a stray, and
-   both need a human look.
-3. **Delete the landed branch** locally with `git branch -d` (not `-D` without saying why). Several
+   both need a human look. **In a worktree** `dev` is checked out in the main checkout and the
+   switch fails: `git fetch origin --prune && git switch --detach origin/dev` instead.
+3. **Delete the landed branch** locally. A squash leaves its commits outside `dev`, so `git branch -d`
+   refuses it as a rule: use `-D` once the PR is `MERGED` and `git rev-parse <branch>` equals its
+   `headRefOid` (`gh pr view <n> --json headRefOid`). A different commit is work that never landed:
+   stop and show it. Several
    `[gone]` branches → `commit-commands:clean_gone`.
 4. **Confirm the issue closed.** If not, close it with a comment naming the PR. Tick the
    acceptance-criteria checkboxes the merge verified.

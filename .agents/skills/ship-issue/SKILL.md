@@ -75,7 +75,7 @@ disagree, the document wins. **Two human gates** exist — respect them.
 
 Run the review exactly as [review-implementation](../review-implementation/SKILL.md) describes: the
 design extracted here in the main session, then the diff read by the `implementation-reviewer` agent
-in a fresh context, given the issue number, the base (`dev`, or the parent branch when stacked) and
+in a fresh context, given the issue number, the base (`origin/dev`, or the parent branch when stacked) and
 the design file, on the model and the effort that skill picks for the diff. The brief also lists the
 requirements Phase 0 took from the issues that name this one, each with its issue, for the agent to
 check as acceptance criteria. Not the `code-review:code-review` plugin (it needs a PR and adds an
@@ -168,10 +168,10 @@ act on without re-reading this one.
    `gh pr list` at this moment, find every PR whose base is this PR's head branch. Deleting a branch
    that is the base of an open PR closes that PR, and a closed PR whose base is gone cannot be
    reopened. So follow [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs
-   exactly, with the user: note the parent's tip, retarget each child to `dev`, merge the parent,
-   then `git rebase --onto origin/dev <parent-tip> <child>` and push the child with
+   exactly, with the user: retarget each child to `dev`, merge the parent,
+   then `git rebase --onto origin/dev <child-base> <child>` and push the child with
    `--force-with-lease` — the one force-push of the flow, asked for first. Read the recipe out of
-   the document rather than from memory: `<parent-tip>` is load-bearing, and getting it wrong
+   the document rather than from memory: `<child-base>` is read from the child and load-bearing, and getting it wrong
    replays commits that are already on `dev`.
 3. **Merge by direction** ([docs/\_branching-model.md](../../../docs/_branching-model.md) § Merge
    methods):
@@ -196,7 +196,8 @@ act on without re-reading this one.
 4. **Land it**: confirm the merge and that `Closes #<n>` closed the issue (`dev` is the default
    branch, so it fires there; a PR into `main` closes nothing by itself, so close it by hand after a
    hotfix, whose back-merge is still to be merged: `/release-pr`, step 4). Then
-   `git switch <base> && git pull --ff-only`, and remove the local head branch if it survived.
+   `git switch <base> && git pull --ff-only`, and remove the local head branch if it survived. In a
+   worktree skip both: the base is checked out in the main one, and `/next-issue` says what to do.
 5. **Report** the PR as it landed, the method and why, any stacked child and where it stands, the
    issue's state, and where the working tree stands.
 

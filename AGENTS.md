@@ -68,7 +68,6 @@ Mandatory conventions. Read the relevant file before acting.
   `.agents/rules/no-layout-shift/RULE.md`.
 - **CSS before JS**, an island that changes how something looks or moves:
   `.agents/rules/css-before-js/RULE.md`.
-- **Test mocks**, a spy on a shared method: `.agents/rules/test-mocks/RULE.md`.
 - **Self-review before a PR**: `.agents/rules/self-review-before-pr/RULE.md`.
 - **Generic guidance examples**, editing a rule, a skill or this file:
   `.agents/rules/generic-guidance-examples/RULE.md`.
@@ -97,7 +96,9 @@ the user anything.
   same ones on every pull request into `dev` and `main` (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, a server on a
   database of its own, and the Browser pane. It starts empty, so add a person and a photo through
-  the forms. A change to how the server starts is also checked with `npm start`.
+  the forms. A change to how the server starts is also checked with
+  `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm start`; without the variable it would migrate the
+  database in `.env`.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
   change in the PR that changes what they describe.
 - **Design project**: `docs/design-project.md`, the canvas and its screen cutter.
@@ -107,6 +108,6 @@ the user anything.
 - **Rules**: § Agent rules, and the `remix` and `modern-web-guidance` skills.
 - **Traps**:
   - `oxfmt` formats `README.md` and `AGENTS.md` too, so run `npm run format` after a change to them;
-  - Node older than 26 fails in ways that look like broken code;
+  - Node older than 26.6 fails in ways that look like broken code;
   - two `css()` classes on one element rank by which the page inserted first, not by their order;
   - `hmr.ts` also takes ports 3001 and 3002, or the two after `PORT`.

@@ -17,13 +17,13 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh issue edit:
 
 !`git status --short`
 
-## Node version (26 or newer is required)
+## Node version (26.6 or newer is required)
 
 !`node --version`
 
 ## Plan files from /plan-issue (newest first)
 
-!`ls -t ~/.claude/plans/plan-issue-*.md 2>/dev/null | head -10 || echo "(none — /plan-issue has not been run)"`
+!`ls -t ~/.claude/plans/ 2>/dev/null | grep '^plan-issue-' | head -10 | grep . || echo "(none — /plan-issue has not been run)"`
 
 ## Issue (only if a number was given above)
 
@@ -61,7 +61,7 @@ pushing and before the PR — that is `/ship-issue`.
 2. **Read `AGENTS.md`** § For the workflow skills. Every step below that depends on the app names
    the item it uses.
 
-3. **Check the runtime.** "Node version" must be **26 or newer**; on an older one the app fails in
+3. **Check the runtime.** "Node version" must be **26.6 or newer**; on an older one the app fails in
    ways that read as broken code. Read the app's **Traps** for what else breaks the tooling before
    the code does. Fix the runtime before believing any failure.
 
@@ -80,8 +80,11 @@ pushing and before the PR — that is `/ship-issue`.
 
 5. **Get on the right branch.**
    - On `dev` or `main`: `git fetch origin --prune`, then create `feat/<number>-<kebab-slug>` from
-     up-to-date `dev` (`fix/…` for bugfixes, per
+     `origin/dev` (`fix/…` for bugfixes, per
      [docs/\_branching-model.md](../../../docs/_branching-model.md)).
+   - On the app's own `claude/…` branch, which a session in a worktree starts on: the same, from
+     `origin/dev`, or from the parent branch when the brief says the issue is stacked. A commit that
+     neither of them has (`git log --oneline HEAD --not origin/dev <parent>`): stop and ask.
    - On a feature branch carrying this issue number: continue on it.
    - On a feature branch for a **different** issue: stop and ask. Branching off that unmerged branch
      (a stacked PR, [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs) is

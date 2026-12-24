@@ -15,7 +15,7 @@ description: |
 # Self-Review Before PR
 
 Before opening a PR or requesting an automated review, review the **entire diff** yourself first
-(`git diff <base>..HEAD`). The goal is to catch as much as possible up front so review rounds stay
+(`git diff <base>...HEAD`, three dots). The goal is to catch as much as possible up front so review rounds stay
 short.
 
 ## How

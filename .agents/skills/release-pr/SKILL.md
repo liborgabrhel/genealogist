@@ -31,8 +31,8 @@ exist (the CLI, a cloud session), skip this.
 
 `git fetch origin --prune`, then:
 
-- **What ships**: `git log --oneline origin/main..origin/dev`. Nothing there means nothing to
-  release: say so and stop.
+- **What ships**: `git log --oneline --no-merges origin/main..origin/dev`. Nothing there means
+  nothing to release: say so and stop. (Without `--no-merges` the last back-merge is always listed.)
 - **An open back-merge** (`main → dev` in the list above), or commits in
   `git log --oneline origin/dev..origin/main`: the last release or a hotfix is not finished. Finish
   it first (step 4).
@@ -42,13 +42,16 @@ No theme given → take it from what ships and say which you chose.
 
 ### 2. Open the PR
 
+Copy `.github/PULL_REQUEST_TEMPLATE/release.md` to a file in the scratchpad, fill it in as below, and
+open the pull request with it:
+
 ```bash
-gh pr create --base main --head dev --template release.md \
-  --title "release: $(date +%F) — <theme>" --assignee @me
+gh pr create --base main --head dev --title "release: $(date +%F) — <theme>" \
+  --body-file <body-file> --assignee @me
 ```
 
-`--template` picks the named template over the default one, which is for a feature. It fills the
-**body** only, so the title is yours to set. Then fill the body in:
+Not `--template`: `gh` refuses it outside an interactive terminal, and beside `--body-file`. The body
+says:
 
 - **What ships** — one bullet per shipped PR with its `#ref`; group related ones.
 - **Database migration** — the new ones are
