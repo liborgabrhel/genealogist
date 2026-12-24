@@ -29,9 +29,9 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr view:*),
 
 !`git branch -vv`
 
-## Recent commits on main
+## Recent commits on dev
 
-!`git log --oneline origin/main -8`
+!`git log --oneline origin/dev -8`
 
 ## Leftover plan files
 
@@ -59,13 +59,13 @@ the aftermath, write down only what outlives the issue, and hand over to a clean
 
 1. **Confirm the merge happened.** `MERGED` → continue. `OPEN` → stop; the close-out is
    `/ship-issue` and the merge is the user's. `CLOSED` unmerged → ask what happened; an abandoned
-   branch is cleaned up differently. No PR for this branch (already on `main`) → take the number
-   from the squash subject or the argument and `gh pr view <n>`. Do not guess.
+   branch is cleaned up differently. No PR for this branch (already on `dev`) → take the number from
+   the squash subject or the argument and `gh pr view <n>`. Do not guess.
 2. **Resolve the issue just shipped** — `Closes #<n>` in the PR body, else the branch name, else
    ask. `$ARGUMENTS` is the _next_ one. Read `AGENTS.md` § For the workflow skills.
-3. **Read the subject the squash landed** on `main`. If it is not a Conventional Commit, the PR
-   title (or the single commit) was a sentence — **say so plainly and do not rewrite it**; it is
-   pushed history.
+3. **Read the subject the squash landed** on `dev`. If it is not a Conventional Commit, the PR title
+   (or the single commit) was a sentence — **say so plainly and do not rewrite it**; it is pushed
+   history.
 
 ### Phase 1 — Land the aftermath
 
@@ -74,7 +74,7 @@ Report what each step did or why it was a no-op.
 1. **Stacked children first.** An open PR based on the merged branch is retargeted and rebased as
    [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs says — deleting the
    base of an open PR closes it for good. With the user, step by step.
-2. **Back to `main`**: `git switch main`, `git fetch origin --prune`, `git pull --ff-only`.
+2. **Back to `dev`**: `git switch dev`, `git fetch origin --prune`, `git pull --ff-only`.
    Uncommitted changes after a merge → stop and show them: a fix never committed or a stray, and
    both need a human look.
 3. **Delete the landed branch** locally with `git branch -d` (not `-D` without saying why). Several
@@ -102,7 +102,7 @@ Report what each step did or why it was a no-op.
 9. **Check the written design survived the merge.** Read the squash's diff (`git show --stat <sha>`)
    against the app's **Written design**. A change to behaviour it describes that left it untouched
    is a follow-up for the gate below — a `docs:` PR, or `/review-idea` when it is not clear whether
-   the document or the code is the one that is wrong. `main` is never edited directly. Say so in a
+   the document or the code is the one that is wrong. `dev` is never edited directly. Say so in a
    line when they held.
 
 ### Phase 2 — Bank what outlives the issue
@@ -165,7 +165,7 @@ user's**; do not read a new issue's body into this window.
 step: `/clear` and its command (`/ask-design check <code>`, `/discover-idea <area>`,
 `/plan-issue <n>`, …).
 
-The report: what landed (PR, issue, commit on `main`), what Phase 1 cleaned up, what was banked,
-what the follow-up gate filed or folded, and **what is still open as a short numbered list, in the
-Phase 3 order**. Keep it to a screen — its job is to make `/clear` safe to press. Three or four
-items is a list; ten is a backlog, and the backlog is `gh issue list`.
+The report: what landed (PR, issue, commit on `dev`), what Phase 1 cleaned up, what was banked, what
+the follow-up gate filed or folded, and **what is still open as a short numbered list, in the Phase
+3 order**. Keep it to a screen — its job is to make `/clear` safe to press. Three or four items is a
+list; ten is a backlog, and the backlog is `gh issue list`.

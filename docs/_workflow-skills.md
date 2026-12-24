@@ -16,6 +16,7 @@ documents, design canvas, rules) is in [AGENTS.md](../AGENTS.md) § For the work
 | `/run-issues`      | an epic's number, or several issues | a session started for each issue you agreed to                                  |
 | `/ask-design`      | the subject, or `check` / `tidy`    | a question answered and drawn in the design canvas, or an answer read back      |
 | `/log-work`        | what was settled, in a sentence     | an entry in the [work log](work-log/README.md)                                  |
+| `/release-pr`      | the release's theme                 | `dev` released into `main`, after a question you answer, and the back-merge     |
 
 Type `/name` and the argument, or say what you want: each skill's `description` is written to be
 matched.
@@ -41,7 +42,7 @@ The title is a plain sentence that names the problem, never a Conventional Commi
 ## Splitting an issue
 
 **Work that ships in more than one PR gets a sub-issue for each**, so a PR closes exactly what it
-did. Each part merges on its own and leaves `main` working. A part somebody can use or see is better
+did. Each part merges on its own and leaves `dev` working. A part somebody can use or see is better
 than a layer of code. One PR with several commits is not split, and neither is a part that could not
 be merged without the next one.
 
@@ -67,6 +68,7 @@ gh api -X POST repos/{owner}/{repo}/issues/<parent>/sub_issues \
 - `/review-idea` **opens no issue**; its most valuable outcome is a well-argued no.
 - `/plan-issue` **writes no code**, and `/implement-issue` **opens no PR**.
 - `/ship-issue` **asks before merging, then merges.** Green is not the same as wanted.
+- `/release-pr` **asks before merging too**, and is not done while the back-merge is open.
 - `/run-issues` **starts nothing you did not name**, and nothing while a limit below is broken.
 
 Each stage ends with what is still open, as a short numbered list in the order it should be done.
@@ -82,7 +84,7 @@ each, in its own worktree. `/run-issues` is that top session and holds to these 
   plan and the merge are still approved by you, in that session.
 - **Three at a time at most.** The plans and the merges all wait for you.
 - **One after another inside an epic.** Its issues usually change the same files, so the next one
-  starts once the previous one is on `main`. When it cannot wait, it is stacked
+  starts once the previous one is on `dev`. When it cannot wait, it is stacked
   ([\_branching-model.md](_branching-model.md) § Stacked PRs), and no more than two unmerged branches
   stand on each other.
 - **One session at a time changes what everything stands on**: migrations, `app/data/tables.ts`, the

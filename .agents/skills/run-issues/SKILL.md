@@ -90,11 +90,11 @@ A step by hand that is unblocked goes to what waits for the user, with its date 
 
 ### Phase 2 — What may start
 
-**Count the stack first.** Two branches stand on each other when their common commit is not on
-`main` yet:
+**Count the stack first.** Two branches stand on each other when their common commit is not on `dev`
+yet:
 
 ```sh
-git merge-base --is-ancestor "$(git merge-base <branch-a> <branch-b>)" origin/main \
+git merge-base --is-ancestor "$(git merge-base <branch-a> <branch-b>)" origin/dev \
   && echo independent || echo stacked
 ```
 
@@ -105,7 +105,7 @@ in the one above it, and still carries it.
 **The files of an issue under way** are three lists together, because a session commits only once
 its gates pass and its branch looks empty until then:
 
-- the commits: `git diff --name-only origin/main...<branch>`, and for a stacked branch
+- the commits: `git diff --name-only origin/dev...<branch>`, and for a stacked branch
   `<below>...<branch>`, or it would answer for changes it only carries;
 - what is not committed yet: `git -C <worktree> status --short`;
 - what its plan names (`~/.claude/plans/plan-issue-<n>-*.md`), or its text before there is a plan.
@@ -163,15 +163,15 @@ left, and a clean-up that runs after the start then deletes it under the running
      the handoff in `.remember/` is still moved out of the worktree after it;
    - `git -C <worktree> status --short` is empty;
    - no commit is left behind: `git -C <worktree> rev-parse HEAD` is what
-     `gh pr view <pr> --json headRefOid --jq .headRefOid` says, or an ancestor of `origin/main`.
-     Being ahead of `main` proves nothing, since a squash leaves every branch ahead.
+     `gh pr view <pr> --json headRefOid --jq .headRefOid` says, or an ancestor of `origin/dev`.
+     Being ahead of `dev` proves nothing, since a squash leaves every branch ahead.
 
    Say that the files Git ignores there (a local database, `.env`, `.remember/`) go with it.
    Anything short of that is named and left alone.
 
 2. **Look that the folder is gone** (`git worktree list`, `ls .claude/worktrees`).
-3. **Bring `main` up to date**: on `main` with a clean tree, `git pull --ff-only`. Otherwise leave
-   this checkout as it is and say so; the brief then tells the session to start from `origin/main`.
+3. **Bring `dev` up to date**: on `dev` with a clean tree, `git pull --ff-only`. Otherwise leave
+   this checkout as it is and say so; the brief then tells the session to start from `origin/dev`.
 4. **Start one session per issue** with `start_session`: `initiation` "user_asked", `context`
    "fresh", `use_worktree` true, titled `#<number> <the issue's title in a few words>`. A stacked
    one takes the branch below it as `source_branch`. Pick the effort by the work and say it in a
@@ -180,7 +180,7 @@ left, and a clean-up that runs after the start then deletes it under the running
 
 **Starting a stacked one, tell the session of the branch below** (`SendMessage`) which branch now
 stands on it, since it cannot see one without a PR. From then on it does not rebase, and before its
-merge it retargets the PRs above to `main`, as
+merge it retargets the PRs above to `dev`, as
 [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs says. The rebase it
 leaves to their sessions: a branch checked out in another worktree cannot be rebased from its own.
 
@@ -193,7 +193,7 @@ leaves to their sessions: a branch checked out in another worktree cannot be reb
 - what runs beside it: the other issues, their branches and the files to keep out of. When it cannot
   keep out of them, it stops and says so instead of editing them;
 - for a stacked one: the branch it stands on, that the user agreed to it, that its feature branch is
-  created from that branch and not from `main`, and that the review and the PR take it as their base
+  created from that branch and not from `dev`, and that the review and the PR take it as their base
   until it lands;
 - what has to land before it. Until that has, its merge question recommends holding, and a stacked
   PR is never merged into the branch below it;
@@ -214,13 +214,13 @@ verified, or what contradicts something you know.
 - **A green PR waiting for its merge, with a branch standing on it** → remind its session of what it
   was told when that branch started (Phase 3).
 - **Merged** → check that the issue closed and is ticked in the epic. Then tell every session
-  building **or in review** whose files the merge touched to take the new `main` in, once its own
+  building **or in review** whose files the merge touched to take the new `dev` in, once its own
   work is committed and never through `git stash`, which every worktree shares:
-  - nothing stands on its branch → `git rebase origin/main`, the force-push asked for there;
-  - **another branch stands on it → `git merge origin/main`**, which keeps its commits, and the
+  - nothing stands on its branch → `git rebase origin/dev`, the force-push asked for there;
+  - **another branch stands on it → `git merge origin/dev`**, which keeps its commits, and the
     squash hides the merge. A rebase would rewrite them under the branch above, which then looks
     independent and replays the old ones later;
-  - its branch stood on the merged one → `git rebase --onto origin/main <parent-tip>`, with the tip
+  - its branch stood on the merged one → `git rebase --onto origin/dev <parent-tip>`, with the tip
     from `gh pr view <merged-pr> --json headRefOid --jq .headRefOid`. A branch standing on this one
     in turn moves right after it, `git rebase --onto <this-branch> <its tip before the rebase>`.
 
@@ -230,8 +230,8 @@ verified, or what contradicts something you know.
   issue starts only when the first one is closed.
 
 **One PR lands at a time**, in the order the gate named, each on the user's yes in its own session.
-Two merged together leave the second one's gates speaking about a `main` that is gone. When the
-order changes, tell the sessions it changes for.
+Two merged together leave the second one's gates speaking about a `dev` that is gone. When the order
+changes, tell the sessions it changes for.
 
 **When the epic's last issue closes**, go through its _Done when_, tick what the merges verified,
 name what they did not, and offer to close it. The decision is the user's.

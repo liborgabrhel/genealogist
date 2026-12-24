@@ -1,29 +1,63 @@
 # Branching model
 
-`main` is the only long-lived branch. Work goes on a branch off it and lands through a pull request,
-squashed.
+`dev` is where work comes together and `main` is what has been released, so merging a feature and
+releasing it are two decisions.
 
-- **Branch**: `feat/<issue-number>-<kebab-slug>`, `fix/…` for a bug. A small change without an issue
-  takes a name without a number (`docs/readme-backup`).
-- **Commit and PR title**: Conventional Commits, one concise subject line, English. A PR with one
-  commit lands that commit's subject on `main`, one with more lands its title.
-- **Merge**: `gh pr merge <n> --squash --delete-branch --admin`, on the owner's yes, once the checks
-  are green. `main` takes changes only through a pull request with one approval (the
-  `branch-protection` ruleset), and an author cannot approve their own, so an admin lands it through
-  the ruleset's bypass, which works on a pull request only. **`--admin` skips checks that are not
-  green too**, so look at them first. A pull request by anyone else waits for the owner's approval.
-- **Checks**: `.github/workflows/app.yml` runs the gates (`AGENTS.md` § For the workflow skills), one
-  job each (`app-typecheck`, `app-lint`, `app-format`, `app-test`, `app-doctor`), and
-  `pr-title.yml` checks that the title is a Conventional Commit.
-- **History is append-only.** A pushed commit is never rewritten, except as § Stacked PRs says.
+- `dev` is the **default branch**: feature, fix and Dependabot pull requests target it by themselves.
+- `main` is the **release branch**. It changes only by a release or a hotfix.
+
+## Flow
+
+```mermaid
+flowchart LR
+  F["Feature branch<br/>one per issue"] -->|squash PR| D[dev]
+  D -->|"release PR dev → main<br/>merge commit"| M[main]
+  H["Hotfix branch"] -->|squash PR| M
+  M -->|"back-merge<br/>merge commit"| D
+```
+
+- **Feature / fix**: branch off `dev`, pull request back into `dev`. A change too large for one diff
+  runs as a chain of [stacked PRs](#stacked-prs).
+- **Release**: pull request `dev → main`.
+- **Hotfix**: branch off `main`, pull request into `main`, then a back-merge into `dev`.
+
+A branch is `feat/<issue-number>-<kebab-slug>`, `fix/…` for a bug. A small change without an issue
+takes a name without a number (`docs/readme-backup`). Commits are Conventional Commits with one
+concise subject line, in English. A pushed commit is never rewritten, except as § Stacked PRs says.
+
+## Merge methods
+
+| Pull request             | Method           | Command                                            |
+| ------------------------ | ---------------- | -------------------------------------------------- |
+| feature / fix → `dev`    | squash           | `gh pr merge <n> --squash --delete-branch --admin` |
+| hotfix → `main`          | squash           | `gh pr merge <n> --squash --delete-branch --admin` |
+| release `dev → main`     | **merge commit** | `gh pr merge <n> --merge --admin`                  |
+| back-merge `main → dev`  | **merge commit** | `gh pr merge <n> --merge --admin`                  |
+
+Squashing a release or a back-merge would rewrite the commits and permanently diverge the two
+branches. Their head is `dev` or `main` itself, so they never take `--delete-branch`.
+
+A squash lands the title of the pull request as the commit subject (the commit's own when there is
+only one), so both are Conventional Commits; `pr-title.yml` checks the title and allows `release:`
+into `main`.
+
+**Every merge passes `--admin`, on the owner's yes.** Both branches are protected: they change only
+through a pull request with one approval, and cannot be deleted or force-pushed. An author cannot
+approve their own pull request, so an admin lands it through the bypass, which works on a pull
+request only. **The bypass skips the checks too**, so merge only once they are green. A pull request
+by anyone else waits for the owner's approval.
+
+**Checks**: `app.yml` runs the gates (`AGENTS.md` § For the workflow skills) on every pull request
+into `dev` and `main`, one job each: `app-typecheck`, `app-lint`, `app-format`, `app-test` and
+`app-doctor`.
 
 ## Stacked PRs
 
 One issue too large for a single reviewable diff becomes an ordered chain: each PR targets the
-branch below it, so every diff shows only its own work. The bottom PR targets `main`.
+branch below it, so every diff shows only its own work. The bottom PR targets `dev`.
 
-**A stacked PR has no CI**, because the workflows run only on pull requests into `main`. Until a child
-is retargeted and pushed, run the gates on its branch and say so in the PR.
+**A stacked PR has no CI**, because the workflows run only on pull requests into `dev` and `main`.
+Until a child is retargeted and pushed, run the gates on its branch and say so in the PR.
 
 **Deleting a branch that is the base of an open PR closes that PR**, and a closed PR whose base no
 longer exists cannot be reopened. The repository deletes a merged branch by itself, so retarget every
@@ -31,16 +65,57 @@ child **before** the parent lands:
 
 ```bash
 git rev-parse origin/<parent-branch>          # note <parent-tip> while the branch exists
-gh pr edit <child> --base main                # retarget while the old base still exists
+gh pr edit <child> --base dev                 # retarget while the old base still exists
 gh pr merge <parent> --squash --delete-branch --admin
 git fetch origin --prune
-git rebase --onto origin/main <parent-tip> <child-branch>
+git rebase --onto origin/dev <parent-tip> <child-branch>
 git push --force-with-lease origin <child-branch>
 ```
 
-`--onto` is the load-bearing part. The parent's commits are one squashed commit on `main` now, but
-the child still carries them as its own ancestors; a plain rebase replays them against a `main` that
+`--onto` is the load-bearing part. The parent's commits are one squashed commit on `dev` now, but
+the child still carries them as its own ancestors; a plain rebase replays them against a `dev` that
 already has their content. `<parent-tip>` is the parent branch's last commit: everything after it is
 the child's own work, and that is all that should move.
 
 The force-push is the one exception to append-only history, so it is asked for, not assumed.
+
+## Release
+
+1. Open the pull request with its own template, which fills the body only:
+
+   ```bash
+   gh pr create --base main --head dev --template release.md \
+     --title "release: $(date +%F) — <theme>" --assignee @me
+   ```
+
+2. Fill in what ships, the database migrations and the rollback.
+3. Merge it with a **merge commit**, then merge the [back-merge](#back-merge).
+
+`/release-pr` does this with you.
+
+## Hotfix
+
+1. Branch off `main` (`fix/123-…`).
+2. Open the pull request with its own template:
+
+   ```bash
+   gh pr create --base main --template hotfix.md --title "fix: …" --assignee @me
+   ```
+
+3. Squash it into `main`, close its issue by hand (`Closes #<n>` works only into `dev`, the default
+   branch), then merge the [back-merge](#back-merge), which carries the fix into `dev`.
+
+## Back-merge
+
+After every merge into `main`, `dev` is behind it by that merge. `sync-dev.yml` runs on the push and
+opens one pull request `main → dev`; merging it stays a decision.
+
+The workflow needs the secret `BACKMERGE_TOKEN`, a fine-grained token for this repository with
+**Contents: read** and **Pull requests: read and write**. The default `GITHUB_TOKEN` would not do,
+because a pull request it opens starts no checks. Without the secret the workflow only warns, and the
+pull request is opened by hand:
+
+```bash
+gh pr create --base dev --head main --title "chore: back-merge main into dev" \
+  --body "Back-merge to keep \`dev\` in sync with \`main\`."
+```

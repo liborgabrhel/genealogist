@@ -42,6 +42,9 @@ the IDE; use Write only for new files.
 - `type` by default; `interface` only where merging into a library's type needs it.
 - Dependencies are pinned to exact versions.
 - Conventional Commits, one concise subject line, no AI-attribution trailers.
+- `dev` is the default branch and `main` holds what is released. Branch off `dev` and open the pull
+  request into it; nobody pushes to either directly. [docs/\_branching-model.md](docs/_branching-model.md)
+  has the rest.
 - The repository is public: no secrets, and nothing about a real person, in code, tests, documents or
   issues. `.env` is tracked, so nothing secret goes into it.
 
@@ -74,8 +77,8 @@ Mandatory conventions. Read the relevant file before acting.
 
 From an idea to a merged PR, one issue per context window:
 `/discover-idea` → `/review-idea` → `/plan-issue` → `/implement-issue` → `/ship-issue` → `/next-issue`,
-with `/run-issues` above them, and `/ask-design`, `/log-work` and `/review-implementation` beside
-them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
+with `/run-issues` above them, and `/ask-design`, `/log-work`, `/review-implementation` and `/release-pr`
+beside them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
 
 - `remix`: read it before changing a route, a controller, a component or a query.
 - `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript.
@@ -91,7 +94,7 @@ the user anything.
 
 - **Gates**: `npm run typecheck`, `npm run lint`, `npm run lint:css`, `npm run format:check`,
   `npm run doctor` and `npm test`. They do not depend on each other, so run them at once. CI runs the
-  same ones on every pull request into `main` (`.github/workflows/app.yml`); there is no Git hook.
+  same ones on every pull request into `dev` and `main` (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, a server on a
   database of its own, and the Browser pane. It starts empty, so add a person and a photo through
   the forms. A change to how the server starts is also checked with `npm start`.

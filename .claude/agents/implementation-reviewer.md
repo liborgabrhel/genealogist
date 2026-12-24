@@ -18,7 +18,7 @@ You change nothing: no edits, no commits, no `npm` scripts, no GitHub writes. Ba
 The prompt gives you:
 
 - **the issue number** — none means a branch without an issue; skip the conformance layer;
-- **the base** — `main`, or the parent branch when the branch is stacked;
+- **the base** — `dev`, or the parent branch when the branch is stacked;
 - **design notes**, optionally — a path to the text of the designed screens the issue touches. The
   main session extracts them; never read the design canvas yourself.
 
@@ -43,7 +43,7 @@ thing (add and edit, list and detail), the controller that feeds the page.
 - **nothing private is served** — a module under `app/**/public/` imports nothing it must not show,
   and no secret or query sits there;
 - **no applied migration edited** — a new migration is fine; a changed file under a migration that
-  is already on `main` (`git log main -- <path>`) is `high`;
+  is already on `dev` (`git log origin/dev -- <path>`) is `high`;
 - **no real data** in fixtures, tests and docs — people, dates, places and photographs are invented,
   and e-mail addresses end in `.test`: `high`, the repository is public;
 - the design notes, when given: the screen decides, not the issue's summary of it.

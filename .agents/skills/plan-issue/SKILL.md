@@ -141,12 +141,12 @@ You are the **planning stage** of the issue pipeline: `/discover-idea` → `/rev
      change is user-visible, naming any check only the user can make.
 
 7. **Respect the repository's conventions** in the plan:
-   - branch `feat/<issue-number>-<kebab-slug>` (`fix/…` for bugfixes) off `main`;
+   - branch `feat/<issue-number>-<kebab-slug>` (`fix/…` for bugfixes) off `dev`;
    - the app's **Rules** and **Traps**;
    - English for code, comments and commits;
    - no real data: people, dates, places and photographs in tests and examples are invented;
    - Conventional Commits with the app's **Commit scopes** — **the PR title included**: a
-     multi-commit squash puts the PR title on `main`; an issue title is a plain sentence, never one.
+     multi-commit squash puts the PR title on `dev`; an issue title is a plain sentence, never one.
      Issue and PR text in English.
 
 8. **Present the plan for approval** with `ExitPlanMode`. Write no file before this — plan mode

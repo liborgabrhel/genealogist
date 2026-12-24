@@ -17,13 +17,13 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr view:*),
 
 !`git status --short`
 
-## Diff vs main
+## Diff vs dev
 
-!`git diff --stat main...HEAD`
+!`git diff --stat origin/dev...HEAD`
 
-## Commits vs main
+## Commits vs dev
 
-!`git log --oneline main..HEAD`
+!`git log --oneline origin/dev..HEAD`
 
 ## Existing PR for this branch, if any
 
@@ -67,14 +67,15 @@ disagree, the document wins. **Two human gates** exist — respect them.
    sentences that name `#<number>` take what it asks of this issue: those requirements are
    acceptance criteria too, unless the plan moved one elsewhere with a reason.
 2. **Read `AGENTS.md`** § For the workflow skills.
-3. **Guard the branch.** On `main`, stop. Note uncommitted changes; Phase B commits them. A PR an
-   earlier session opened is picked up where it stands: carry on from the phase it has reached.
+3. **Guard the branch.** On `dev` or `main`, stop. Note uncommitted changes; Phase B commits them. A
+   PR an earlier session opened is picked up where it stands: carry on from the phase it has
+   reached.
 
 ### Phase A — Review the implementation (pre-PR)
 
 Run the review exactly as [review-implementation](../review-implementation/SKILL.md) describes: the
 design extracted here in the main session, then the diff read by the `implementation-reviewer` agent
-in a fresh context, given the issue number, the base (`main`, or the parent branch when stacked) and
+in a fresh context, given the issue number, the base (`dev`, or the parent branch when stacked) and
 the design file, on the model and the effort that skill picks for the diff. The brief also lists the
 requirements Phase 0 took from the issues that name this one, each with its issue, for the agent to
 check as acceptance criteria. Not the `code-review:code-review` plugin (it needs a PR and adds an
@@ -102,14 +103,15 @@ Drive the `commit-push-pr` skill (`commit-commands:commit-push-pr`) with the rep
 - **Conventional Commits** for every commit, review fix-ups included (never "Address review…"), with
   the app's **Commit scopes**. No AI-attribution / `Co-Authored-By` lines, none in the PR body
   either.
-- Target **`main`** — or, for a branch stacked on an unmerged feature branch, that branch
+- Target **`dev`** — or, for a branch stacked on an unmerged feature branch, that branch
   ([docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs).
 - **The PR title is a Conventional Commit subject** (`feat(articles): …`). The repository squashes
-  with `COMMIT_OR_PR_TITLE`: a single-commit PR lands its commit subject on `main`, a multi-commit
-  PR its **title**, so both are written as one.
-- Title and body **in English**, from `.github/pull_request_template.md`: tick only the boxes that are
-  true and delete the ones that do not apply. A sub-issue's PR closes that sub-issue alone and names the parent without
-  a closing keyword, the last one too.
+  with `COMMIT_OR_PR_TITLE`: a single-commit PR lands its commit subject on `dev`, a multi-commit PR
+  its **title**, so both are written as one.
+- Title and body **in English**, from `.github/pull_request_template.md` (`release.md` and
+  `hotfix.md` are for the other directions): tick only the boxes that are true and delete the ones
+  that do not apply. A sub-issue's PR closes that sub-issue alone and names the parent without a
+  closing keyword, the last one too.
 - `--assignee @me`, the user, and `--label` the issue's labels, in the same command. Never
   `@`-mention them or refer to them in the third person: comments post under their account.
 
@@ -137,10 +139,11 @@ the change warrants a second opinion, never launch them.
 
 1. **CI green** — `gh pr checks` on the branch's last commit. Red stops here: say what failed. **"No
    checks reported"** is normal for a stacked PR, whose base is a feature branch: the workflows run
-   only on PRs into `main`, so run the app's **Gates** locally there and say so in the PR. On a PR
-   into `main` the same silence is an alarm: look before going further.
+   only on PRs into `dev` and `main`, so run the app's **Gates** locally there and say so in the PR.
+   On a PR into `dev` or `main` the same silence is an alarm: look before going further.
 2. **Report**: PR URL, gates, what the second reading found, acceptance criteria status, anything
-   left open. Say whether anything in "Open PRs, with their bases" is stacked on this branch.
+   left open. Name the **direction** (feature/fix → `dev`, hotfix → `main`, or onto its parent when
+   stacked) and whether anything in "Open PRs, with their bases" is stacked on this branch.
 3. **If the issue has design questions in the index** — `questions/_index.json` entries in the
    design canvas that this issue implements — recommend `/ask-design tidy`. Do not run it; it
    deletes files from the canvas.
@@ -151,8 +154,8 @@ Merging is the user's call, and it is **a question, not the end of the road**. A
 `AskUserQuestion`: merge now, hold, or hold for a stated reason. A sentence in a hand-back is not a
 gate; the question is, and it is the only brake between here and a landed PR — `gh pr merge` may
 raise no permission prompt of its own, and `--admin` passes over a missing approval and red checks
-alike. Ask even when everything is green: **green is not the same as
-wanted**, and a PR can be green and deliberately unmerged, waiting on a design answer.
+alike. Ask even when everything is green: **green is not the same as wanted**, and a PR can be green
+and deliberately unmerged, waiting on a design answer.
 
 ### Phase E — The merge
 
@@ -165,21 +168,34 @@ act on without re-reading this one.
    `gh pr list` at this moment, find every PR whose base is this PR's head branch. Deleting a branch
    that is the base of an open PR closes that PR, and a closed PR whose base is gone cannot be
    reopened. So follow [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs
-   exactly, with the user: note the parent's tip, retarget each child to `main`, merge the parent,
-   then `git rebase --onto origin/main <parent-tip> <child>` and push the child with
+   exactly, with the user: note the parent's tip, retarget each child to `dev`, merge the parent,
+   then `git rebase --onto origin/dev <parent-tip> <child>` and push the child with
    `--force-with-lease` — the one force-push of the flow, asked for first. Read the recipe out of
    the document rather than from memory: `<parent-tip>` is load-bearing, and getting it wrong
-   replays commits that are already on `main`.
-3. **Merge**: `gh pr merge <n> --squash --delete-branch --admin`. `--admin` is required, because the
-   ruleset wants one approval and an author cannot approve their own PR. It also skips the checks, so
-   merge only a PR Phase D found green. **One exception, a judgement call rather
-   than a loophole:** a long-lived branch whose individual commits are each worth keeping may land
-   with a merge commit instead. Name it and let the user decide; never take it silently.
+   replays commits that are already on `dev`.
+3. **Merge by direction** ([docs/\_branching-model.md](../../../docs/_branching-model.md) § Merge
+   methods):
+
+   | direction               | command                                                          |
+   | ----------------------- | ---------------------------------------------------------------- |
+   | feature / fix → `dev`   | `gh pr merge <n> --squash --delete-branch --admin`               |
+   | hotfix → `main`         | `gh pr merge <n> --squash --delete-branch --admin`               |
+   | release `dev → main`    | `gh pr merge <n> --merge --admin` — never delete (`/release-pr`) |
+   | back-merge `main → dev` | `gh pr merge <n> --merge --admin` — never delete (`/release-pr`) |
+
+   `--admin` is required, because the ruleset wants one approval and an author cannot approve their
+   own PR. It also skips the checks, so merge only a PR Phase D found green.
+
+   **One exception, a judgement call rather than a loophole:** a long-lived branch whose individual
+   commits are each worth keeping may land with a merge commit instead of a squash. Name it and let
+   the user decide; never take it silently.
 
    Before a squash, make sure the subject that will land — the PR title, or the single commit's
    subject — is a Conventional Commit (`gh pr edit <n> --title`); after the merge it is history.
 
-4. **Land it**: confirm the merge and that `Closes #<n>` closed the issue. Then
+4. **Land it**: confirm the merge and that `Closes #<n>` closed the issue (`dev` is the default
+   branch, so it fires there; a PR into `main` closes nothing by itself, so close it by hand after a
+   hotfix, whose back-merge is still to be merged: `/release-pr`, step 4). Then
    `git switch <base> && git pull --ff-only`, and remove the local head branch if it survived.
 5. **Report** the PR as it landed, the method and why, any stacked child and where it stands, the
    issue's state, and where the working tree stands.

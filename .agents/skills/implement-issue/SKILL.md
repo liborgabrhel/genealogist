@@ -79,8 +79,9 @@ pushing and before the PR — that is `/ship-issue`.
    in before the first edit, rather than finding it in review.
 
 5. **Get on the right branch.**
-   - On `main`: `git fetch origin --prune`, then create `feat/<number>-<kebab-slug>` from up-to-date
-     `main` (`fix/…` for bugfixes).
+   - On `dev` or `main`: `git fetch origin --prune`, then create `feat/<number>-<kebab-slug>` from
+     up-to-date `dev` (`fix/…` for bugfixes, per
+     [docs/\_branching-model.md](../../../docs/_branching-model.md)).
    - On a feature branch carrying this issue number: continue on it.
    - On a feature branch for a **different** issue: stop and ask. Branching off that unmerged branch
      (a stacked PR, [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs) is
@@ -138,7 +139,7 @@ Commit locally in logical chunks. **Do not push and do not open a PR.**
 
 - **Conventional Commits**, one concise subject line, English, with the app's **Commit scopes**.
   Write the first subject as the line you would want in `git log` — a single-commit squash lands it
-  on `main` as it is, and `/ship-issue` starts the PR title from it.
+  on `dev` as it is, and `/ship-issue` starts the PR title from it.
 - No AI-attribution / `Co-Authored-By` lines. No references to gitignored notes.
 - Append-only history — never force-push or reset already-pushed commits.
 

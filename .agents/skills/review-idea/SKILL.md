@@ -122,7 +122,7 @@ as [decide-and-inform](../../rules/decide-and-inform/RULE.md) describes, then gi
   to `/plan-issue`.
 - **Change the plan.** The proposal is right and the code already does it, or nothing in the code
   has to follow: a decision taken outside any issue, a dependency that changed, a rule nobody keeps.
-  Write the change into the app's documents yourself, on a `docs/<slug>` branch off `main`, in the
+  Write the change into the app's documents yourself, on a `docs/<slug>` branch off `dev`, in the
   words of what is true now, never as history. Stop before the commit: show the diff and let the
   user say commit. A change that does need code is _Write the issue_, with the document change
   inside it.
