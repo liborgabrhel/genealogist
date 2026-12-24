@@ -1,11 +1,8 @@
-const fontMap = {
-  regular: "IBMPlexMono-Regular",
-  text: "IBMPlexMono-Text",
-  medium: "IBMPlexMono-Medium",
-  semibold: "IBMPlexMono-SemiBold",
-  bold: "IBMPlexMono-Bold",
-}
-
-/** The addresses of the fonts to preload, the same as in `fonts.css`. */
-export const fontHrefs = (...fonts: (keyof typeof fontMap)[]) =>
-  fonts.map((font) => `/fonts/${fontMap[font]}.woff2?v=1.1.0`)
+/**
+ * The addresses of the fonts every page shows at once, the same as in `fonts.css`. The others are
+ * downloaded when a page uses them.
+ */
+export const PRELOADED_FONTS = [
+  "/fonts/IBMPlexSans-Regular.woff2?v=2.0.0",
+  "/fonts/SourceSerif4-Latin.woff2?v=5.3.2",
+]

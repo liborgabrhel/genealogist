@@ -41,6 +41,8 @@ the IDE; use Write only for new files.
 
 - English in code, comments, commits and issues. The interface is in English; the design canvas draws
   it in Czech, so a screen built from the canvas takes its words from there.
+- A style takes its colours, type, corners and gaps from the properties in
+  `app/actions/public/styles/`, which have the names of the design canvas, never a value of its own.
 - `type` by default; `interface` only where merging into a library's type needs it.
 - Dependencies are pinned to exact versions.
 - Conventional Commits, one concise subject line, no AI-attribution trailers.

@@ -5,7 +5,7 @@ import { getPageAssets } from "../assets.ts"
 import { AppBody } from "../ui/app-body/component.tsx"
 import { AppFooter } from "../ui/app-footer/component.tsx"
 import { AppHeader } from "../ui/app-header/component.tsx"
-import { fontHrefs } from "../utils/preload-fonts.ts"
+import { PRELOADED_FONTS } from "../utils/preload-fonts.ts"
 
 type Props = {
   children: RemixNode
@@ -25,7 +25,7 @@ export function Document(handle: Handle<Props>) {
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title ? `Genealogist | ${title}` : "Genealogist"}</title>
-          {fontHrefs("regular", "medium", "bold").map((href) => (
+          {PRELOADED_FONTS.map((href) => (
             <link
               key={href}
               rel="preload"

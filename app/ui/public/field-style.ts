@@ -11,9 +11,7 @@ export const fieldStyle = css({
 
 export const controlStyle = css({
   padding: "10px",
-  fontSize: "1rem",
-  fontWeight: "var(--font-weight-regular)",
-  borderRadius: "4px",
+  borderRadius: "var(--radius-field)",
   width: "100%",
   resize: "none",
 })
