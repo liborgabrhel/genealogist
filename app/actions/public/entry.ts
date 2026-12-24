@@ -5,11 +5,15 @@ import {
 } from "remix/multiple-import-maps-polyfill"
 import { defaultResolveFrame, run } from "remix/component"
 
+import { fadePage } from "./fade-page.ts"
 import { fetchPage } from "./fetch-page.ts"
 
 const app = run({
   resolveFrame: (src, options) =>
-    defaultResolveFrame(src, options, { fetch: fetchPage }),
+    defaultResolveFrame(src, options, {
+      commit: fadePage(options),
+      fetch: fetchPage,
+    }),
   async loadModule(moduleUrl, exportName) {
     let mod = await importModule(moduleUrl)
     let Component = mod[exportName]

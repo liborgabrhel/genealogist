@@ -1,0 +1,15 @@
+/*
+ * One page fades into another where it stands, and so does one theme into the other. What is the
+ * same on both does not change on the way, so the panel stands still without a name of its own.
+ */
+
+:root {
+  --fade-duration: 200ms;
+  --fade-easing: ease;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--fade-duration);
+  animation-timing-function: var(--fade-easing);
+}

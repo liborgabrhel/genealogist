@@ -3,7 +3,7 @@ import { ImportMap } from "remix/component/server"
 import { getContext } from "remix/middleware/async-context"
 
 import { getPageAssets } from "../assets.ts"
-import { AppBody } from "../ui/app-body/component.tsx"
+import { APP_BODY_ID, AppBody } from "../ui/app-body/component.tsx"
 import { AppMessages } from "../ui/app-messages/component.tsx"
 import { AppPanel } from "../ui/app-panel/component.tsx"
 import { SkipLink } from "../ui/skip-link/component.tsx"
@@ -15,6 +15,16 @@ type Props = {
   /** The page's own name; the app's name precedes it. */
   title: string
 }
+
+/**
+ * Fades a page the browser loads by itself, without the script; `fade-page.ts` does it for any other.
+ * `motion.css` has the look of both.
+ */
+const FADE_BY_BROWSER =
+  "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }"
+
+/** Spread, because Remix does not know the attribute. */
+const RENDER_BLOCKING = { blocking: "render" }
 
 /** The HTML shell of every page. */
 export function Document(handle: Handle<Props>) {
@@ -42,6 +52,10 @@ export function Document(handle: Handle<Props>) {
             />
           ))}
           <link rel="stylesheet" href={stylesheetHref} />
+          {/* Here, because the browser may look for it before the stylesheet has come. */}
+          <style>{FADE_BY_BROWSER}</style>
+          {/* Without it the old page would fade into one that has only begun to arrive. */}
+          <link rel="expect" href={`#${APP_BODY_ID}`} {...RENDER_BLOCKING} />
           <link rel="icon" href="/favicon.ico" sizes="48x48" />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
