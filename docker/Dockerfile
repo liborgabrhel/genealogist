@@ -19,6 +19,9 @@ ENV DATABASE_PATH=/data/genealogist.sqlite
 RUN mkdir /data && chown node:node /data
 VOLUME /data
 
+# 127.0.0.1 in here is the container alone. Who reaches the port is up to `docker run -p`.
+ENV HOST=0.0.0.0
+
 USER node
 EXPOSE 3000
 CMD ["node", "--import", "remix/node-tsx", "server.ts"]

@@ -45,6 +45,12 @@ Variables are read from `.env`:
 
 - `DATABASE_PATH`: the SQLite file, `./db/genealogist.sqlite` by default
 - `PORT`: `3000` by default
+- `HOST`: the address the production server listens on, `127.0.0.1` by default, so
+  only this computer can open the app
+
+The app has no sign-in. With a wider `HOST`, such as `0.0.0.0`, anybody on the same
+network can read, change and download the whole archive. `pnpm dev` and
+`pnpm app:fake` ignore it and never leave this computer.
 
 ## Database
 
@@ -88,5 +94,8 @@ pnpm claude:skills:link
 
 ```bash
 docker build -f docker/Dockerfile -t genealogist .
-docker run -p 3000:3000 -v genealogist-data:/data genealogist
+docker run -p 127.0.0.1:3000:3000 -v genealogist-data:/data genealogist
 ```
+
+Inside the container the app listens on every address, so the `127.0.0.1` in `-p`
+is what keeps it on this computer. Without it Docker opens the port to the network.
