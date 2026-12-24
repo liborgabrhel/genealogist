@@ -43,6 +43,10 @@ the IDE; use Write only for new files.
   (`log 0002`).
 - **Data**: `app/data/tables.ts` describes the tables, `app/data/*.server.ts` hold the queries. A
   form is parsed and validated beside its controller (`person-form.ts`), never in a page.
+- **A date** may say less than a day, or be a span, and is one text in a form, a `DateField` that
+  `dateSpan` in `app/utils/form-date.ts` parses. `app/utils/public/date-text.ts` reads and writes it,
+  `app/utils/partial-date.ts` sorts by it and counts an age, `app/data/date-columns.ts` turns it into
+  columns. `Temporal` stays out of `public/`, because not every browser has it (`log 0006`).
 
 ## Database
 
@@ -50,7 +54,8 @@ the IDE; use Write only for new files.
   and `down.sql`. **An applied migration is never edited**: the journal keeps its checksum and
   refuses a changed history.
 - Tables are `STRICT`, ids are CUIDs in `TEXT`, booleans `INTEGER` with a `CHECK (x IN (0, 1))`,
-  moments UTC ISO text and calendar days `YYYY-MM-DD`.
+  moments UTC ISO text and calendar days `YYYY-MM-DD`. An incomplete one is stored as its first day,
+  with the precision in a column beside it.
 - `app/data/tables.ts` follows the migrations in the same change; its test compares the two.
 - The database holds the photos and documents too. A database that may hold real records is never
   deleted, rolled back or used for a check: point `DATABASE_PATH` at another file.

@@ -56,6 +56,19 @@
   },
   "overrides": [
     {
+      "files": ["app/**/public/**"],
+      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Temporal",
+            "message": "Safari has it since 27.3 only (log 0006). Count with dates on the server."
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         "max-lines": [

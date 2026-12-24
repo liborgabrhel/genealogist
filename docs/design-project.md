@@ -36,7 +36,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a–12e | the list, add and edit, picking a person, deleting, checks                 |
 | 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
 | 14 Vztahy          | `14-Vztahy.dc.html`       | 14a–14e | add a relationship, all of one person's, checks, a cycle, an empty slot    |
-| 15 Události        | `15-Udalosti.dc.html`     | 15a–15b | events, add an event with an incomplete date                               |
+| 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
 | 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |
 | 17 Fotky           | `17-Fotky.dc.html`        | 17a–17b | the grid with bulk upload, one photo                                       |
 | 18 Dokumenty       | `18-Dokumenty.dc.html`    | 18a     | the list with a preview                                                    |

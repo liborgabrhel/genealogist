@@ -1,6 +1,7 @@
 import { clientEntry, css, type Handle, on } from "remix/component"
 
 import { Button } from "../../../ui/public/button/component.tsx"
+import { DateField } from "../../../ui/public/date-field/component.tsx"
 import { FieldColumns } from "../../../ui/public/field-columns/component.tsx"
 import { FieldInput } from "../../../ui/public/field-input/component.tsx"
 import { FieldLabel } from "../../../ui/public/field-label/component.tsx"
@@ -93,10 +94,9 @@ export const NewEvents = clientEntry(
                       <FieldLabel>Typ události</FieldLabel>
                       <FieldInput {...control("type")} />
                     </Field>
-                    <Field errors={findErrors("date")}>
+                    <DateField errors={findErrors("date")} {...control("date")}>
                       <FieldLabel>Datum</FieldLabel>
-                      <FieldInput type="date" {...control("date")} />
-                    </Field>
+                    </DateField>
                     <Field errors={findErrors("place")}>
                       <FieldLabel>Místo</FieldLabel>
                       <FieldInput {...control("place")} />

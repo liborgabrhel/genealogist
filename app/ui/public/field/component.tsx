@@ -3,6 +3,8 @@ import { css, type Handle, type RemixNode } from "remix/component"
 type Props = {
   /** `FieldLabel`, then the control: `FieldInput`, `FieldSelect` or `FieldTextArea`. */
   children: RemixNode
+  /** The id of what else describes the control, read after the hint. */
+  describedBy?: string
   /** Why the server refused the value. It stands in place of the hint. */
   errors?: string[]
   hint?: string
@@ -12,7 +14,7 @@ type Props = {
 
 export type FieldContext = {
   controlId: string
-  /** The line under the control, when there is one. */
+  /** The ids of the line under the control and of what else describes it. */
   describedBy: string | undefined
   isInvalid: boolean
   isRequired: boolean
@@ -37,7 +39,13 @@ export function Field(handle: Handle<Props, FieldContext>) {
   const noteId = `${controlId}-note`
 
   return () => {
-    const { children, errors = [], hint, isRequired = false } = handle.props
+    const {
+      children,
+      describedBy,
+      errors = [],
+      hint,
+      isRequired = false,
+    } = handle.props
     const isInvalid = errors.length > 0
     const hints = [isRequired ? "Povinné." : undefined, hint].filter(
       (sentence) => sentence !== undefined
@@ -46,7 +54,9 @@ export function Field(handle: Handle<Props, FieldContext>) {
 
     handle.context.set({
       controlId,
-      describedBy: hasNote ? noteId : undefined,
+      describedBy:
+        [hasNote ? noteId : undefined, describedBy].filter(Boolean).join(" ") ||
+        undefined,
       isInvalid,
       isRequired,
     })
