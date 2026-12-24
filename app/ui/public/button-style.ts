@@ -1,0 +1,132 @@
+import { css } from "remix/component"
+
+export type ButtonLook = {
+  /** 32, 40 or 48 px high. */
+  size?: "small" | "medium" | "large"
+  /** A page has one `primary`. `danger` is for deleting. */
+  variant?: "primary" | "secondary" | "quiet" | "danger"
+}
+
+/** What `buttonStyle` reads, for every element drawn as a button. */
+export function buttonAttributes({
+  size = "medium",
+  variant = "secondary",
+}: ButtonLook) {
+  return { "data-size": size, "data-variant": variant }
+}
+
+/**
+ * The buttons of 02a. A variant sets the colours of each state, the button reads them. The states
+ * stand in the order in which a later one wins.
+ */
+export const buttonStyle = css({
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "var(--space-2)",
+  border: "1px solid var(--button-line)",
+  borderRadius: "var(--radius-button)",
+  backgroundColor: "var(--button-fill)",
+  color: "var(--button-text)",
+  cursor: "pointer",
+  textDecoration: "none",
+  whiteSpace: "nowrap",
+
+  '&[data-size="small"]': {
+    minHeight: "32px",
+    padding: "0 10px",
+    font: "var(--type-button-small)",
+  },
+  '&[data-size="medium"]': {
+    minHeight: "40px",
+    padding: "0 16px",
+    font: "var(--type-button)",
+  },
+  '&[data-size="large"]': {
+    minHeight: "48px",
+    padding: "0 20px",
+    font: "var(--type-button-large)",
+  },
+
+  '&[data-variant="primary"]': {
+    "--button-fill": "var(--accent-solid)",
+    "--button-line": "transparent",
+    "--button-text": "var(--text-inverse)",
+    "&:hover": { "--button-fill": "var(--accent-hover)" },
+    "&:active": { "--button-fill": "var(--accent-pressed)" },
+    "&:disabled": {
+      "--button-fill": "var(--accent-subtle)",
+      "--button-line": "var(--accent-line)",
+      "--button-text": "var(--accent-text)",
+    },
+    '&[aria-busy="true"]': { "--button-fill": "var(--accent-solid)" },
+  },
+  '&[data-variant="secondary"]': {
+    "--button-fill": "var(--bg-surface-raised)",
+    "--button-line": "var(--border-default)",
+    "--button-text": "var(--text-secondary)",
+    "&:hover": {
+      "--button-fill": "var(--bg-canvas)",
+      "--button-line": "var(--border-strong)",
+      "--button-text": "var(--text-primary)",
+    },
+    "&:active": { "--button-fill": "var(--bg-subtle)" },
+    "&:disabled": {
+      "--button-fill": "var(--bg-canvas)",
+      "--button-line": "var(--border-default)",
+      "--button-text": "var(--text-muted)",
+    },
+    '&[aria-busy="true"]': {
+      "--button-fill": "var(--bg-surface-raised)",
+      "--button-line": "var(--border-default)",
+      "--button-text": "var(--text-muted)",
+    },
+  },
+  '&[data-variant="quiet"]': {
+    "--button-fill": "transparent",
+    "--button-line": "transparent",
+    "--button-text": "var(--accent-hover)",
+    "&:hover": {
+      "--button-fill": "var(--accent-tint)",
+      "--button-text": "var(--accent-text)",
+    },
+    "&:active": { "--button-fill": "var(--accent-subtle)" },
+    "&:disabled": {
+      "--button-fill": "transparent",
+      "--button-line": "var(--border-default)",
+      "--button-text": "var(--text-muted)",
+    },
+    '&[aria-busy="true"]': {
+      "--button-fill": "transparent",
+      "--button-text": "var(--text-muted)",
+    },
+  },
+  '&[data-variant="danger"]': {
+    "--button-fill": "transparent",
+    "--button-line": "var(--danger-line)",
+    "--button-text": "var(--danger)",
+    "&:hover": {
+      "--button-fill": "var(--danger-tint)",
+      "--button-line": "var(--danger)",
+      "--button-text": "var(--danger-text)",
+    },
+    "&:focus-visible": { "--button-line": "var(--danger)" },
+    "&:active": {
+      "--button-fill": "var(--danger)",
+      "--button-text": "var(--text-inverse)",
+    },
+    "&:disabled": {
+      "--button-fill": "transparent",
+      "--button-line": "var(--danger-line)",
+      "--button-text": "var(--text-muted)",
+    },
+    '&[aria-busy="true"]': {
+      "--button-fill": "var(--danger)",
+      "--button-line": "transparent",
+      "--button-text": "var(--text-inverse)",
+    },
+  },
+
+  "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },
+  '&[aria-busy="true"]': { cursor: "progress" },
+})

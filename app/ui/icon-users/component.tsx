@@ -1,6 +1,6 @@
 import { type Handle } from "remix/component"
 
-import { type IconProps } from "../icon-props.ts"
+import { type IconProps } from "../public/icon-props.ts"
 
 /** Two people, for the persons (01e), as decoration in the colour of its surroundings. */
 export function IconUsers(handle: Handle<IconProps>) {

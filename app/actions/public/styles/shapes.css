@@ -1,7 +1,7 @@
 /* Corners and gaps of the design (01d). */
 
 :root {
-  --radius-field: 4px;
+  --radius-field: 6px;
   --radius-button: 6px;
   --radius-row: 8px;
   --radius-card: 10px;

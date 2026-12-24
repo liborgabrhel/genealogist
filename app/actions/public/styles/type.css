@@ -20,6 +20,14 @@
   --type-note: 400 1rem / 1.625rem var(--font-sans);
   /* The interface, 14 / 22. */
   --type-body: 400 0.875rem / 1.375rem var(--font-sans);
+  /* The label of a field (02b), 13 / 20. */
+  --type-label: 600 0.8125rem / 1.25rem var(--font-sans);
+  /* The hint under a field and the words beside a choice (02a, 02b), 13 / 20. */
+  --type-hint: 400 0.8125rem / 1.25rem var(--font-sans);
+  /* The three sizes of a button (02a), 12 / 18, 14 / 22 and 15 / 24. */
+  --type-button-small: 600 0.75rem / 1.125rem var(--font-sans);
+  --type-button: 600 0.875rem / 1.375rem var(--font-sans);
+  --type-button-large: 600 0.9375rem / 1.5rem var(--font-sans);
   /* Years and other small facts, 12 / 18. In a column they want `tabular-nums` as well. */
   --type-detail: 400 0.75rem / 1.125rem var(--font-sans);
   /* The heading of a group, 11 / 16. */
