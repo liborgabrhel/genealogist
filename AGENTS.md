@@ -22,7 +22,8 @@ the IDE; use Write only for new files.
 - **A page** is a `Document` with a `Page`, whose `PageHeader` holds the one `PageTitle` and the
   `PageActions`. The panel beside it lists the parts of the archive that have a page: a new one is a
   `PanelItem` in `app/ui/app-panel/component.tsx`, and its number a query in
-  `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`.
+  `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`,
+  or `app/ui/public/icon-*/` when an island draws it.
 - **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.

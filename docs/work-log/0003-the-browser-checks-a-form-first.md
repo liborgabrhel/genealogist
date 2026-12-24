@@ -19,8 +19,10 @@ answer is drawn, and says that it waits once that takes 300 ms.
 
 - Every rule still has to be in the form's parser: without a script, or for what HTML cannot say, the
   server's answer is the only one.
-- Without a script a double press can still save a record twice. A key sent with the form would stop
-  that on the server; it is worth it once a duplicate is hard to delete.
+- A record can still be saved twice: by a double press without a script, and with one when another
+  navigation, a change of the theme for example, cancels the wait for a save the server goes on with.
+  A key sent with the form would stop both on the server; it is worth it once a duplicate is hard to
+  delete.
 - #24 replaces the date input, whose half-typed value is the main reason for the browser's check. The
   choice can be made again then.
 
