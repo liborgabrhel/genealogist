@@ -18,7 +18,8 @@ type Props = {
 
 /**
  * Fades a page the browser loads by itself, without the script; `fade-page.ts` does it for any other.
- * `motion.css` has the look of both.
+ * `motion.css` has the look of both. The theme takes the short length here, because the browser
+ * cannot tell it from another page.
  */
 const FADE_BY_BROWSER =
   "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }"
@@ -31,7 +32,10 @@ export function Document(handle: Handle<Props>) {
   return () => {
     const { children, title } = handle.props
     const { scriptEntry, stylesheetHref } = getPageAssets()
-    const theme = readTheme(getContext().request)
+    const { request } = getContext()
+    const theme = readTheme(request)
+    // The answer to a form is the same page with its errors, and those come at once (10d).
+    const isFormBack = request.method !== "GET"
 
     return (
       <html lang="cs">
@@ -53,7 +57,7 @@ export function Document(handle: Handle<Props>) {
           ))}
           <link rel="stylesheet" href={stylesheetHref} />
           {/* Here, because the browser may look for it before the stylesheet has come. */}
-          <style>{FADE_BY_BROWSER}</style>
+          {!isFormBack && <style>{FADE_BY_BROWSER}</style>}
           {/* Without it the old page would fade into one that has only begun to arrive. */}
           <link rel="expect" href={`#${APP_BODY_ID}`} {...RENDER_BLOCKING} />
           <link rel="icon" href="/favicon.ico" sizes="48x48" />

@@ -11,7 +11,7 @@ import { fetchPage } from "./fetch-page.ts"
 const app = run({
   resolveFrame: (src, options) =>
     defaultResolveFrame(src, options, {
-      commit: fadePage(options),
+      commit: fadePage(src, options),
       fetch: fetchPage,
     }),
   async loadModule(moduleUrl, exportName) {

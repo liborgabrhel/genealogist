@@ -9,30 +9,27 @@ type Page = Awaited<ReturnType<TestContext["serve"]>>
 /** One fade: which way it came, and what the new page was like when it began. */
 type Fade = {
   by: "browser" | "script"
+  /** In milliseconds. */
+  length: number
   items: number
   path: string
   scroll: number
 }
 
 type Options = {
-  /** How long a fade takes here, for a test that has to come in time. */
-  duration?: string
+  /** The browser says that it has shown the page by itself, as after a swipe back. */
+  isShownByBrowser?: boolean
   hasFades?: boolean
   hasScript?: boolean
   /** Sends a page in two halves, the second one later. */
   isSentInHalves?: boolean
+  /** A fade takes a minute, for a test that has to come in time. */
+  isSlow?: boolean
 }
 
 /** The list of 248 persons on the fake app, with every fade written down. */
-async function openPersons(
-  testContext: TestContext,
-  {
-    duration,
-    hasFades = true,
-    hasScript = true,
-    isSentInHalves = false,
-  }: Options = {}
-) {
+async function openPersons(testContext: TestContext, options: Options = {}) {
+  const { hasScript = true, isSentInHalves = false } = options
   const app = await createFakeApp({ nodeEnv: "test" })
   testContext.after(() => app.close())
   const server = await createTestServer(async (request) => {
@@ -44,7 +41,7 @@ async function openPersons(
   await page.locator('form:has([value="large"]) button').click()
   await page.waitForLoadState("load")
 
-  await page.addInitScript(watchFades, { duration, hasFades })
+  await page.addInitScript(watchFades, options)
   if (!hasScript) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script"
@@ -57,34 +54,45 @@ async function openPersons(
 }
 
 /** Runs in the page before anything of the app. */
-function watchFades({
-  duration,
-  hasFades,
-}: Pick<Options, "duration" | "hasFades">) {
-  const write = (by: Fade["by"]) => {
+function watchFades({ hasFades = true, isShownByBrowser, isSlow }: Options) {
+  const write = async (by: Fade["by"], transition: ViewTransition) => {
+    await transition.ready
+    const [fade] = document.getAnimations().filter(({ effect }) => {
+      const { pseudoElement } = effect as KeyframeEffect
+      return pseudoElement === "::view-transition-new(root)"
+    })
     const fades: Fade[] = JSON.parse(sessionStorage.getItem("fades") ?? "[]")
-    const items = document.querySelectorAll("main li").length
-    fades.push({ by, items, path: location.pathname, scroll: scrollY })
+    fades.push({
+      by,
+      items: document.querySelectorAll("main li").length,
+      length: Number(fade?.effect?.getTiming().duration),
+      path: location.pathname,
+      scroll: scrollY,
+    })
     sessionStorage.setItem("fades", JSON.stringify(fades))
   }
   addEventListener("pagereveal", (event) => {
-    if ((event as PageRevealEvent).viewTransition) write("browser")
+    const { viewTransition } = event as PageRevealEvent
+    if (viewTransition) void write("browser", viewTransition)
   })
   if (hasFades) {
     const start = document.startViewTransition.bind(document)
     document.startViewTransition = (update) => {
       const transition = start(update)
-      void transition.ready.then(() => write("script"))
+      void write("script", transition)
       return transition
     }
   } else {
     Reflect.deleteProperty(Document.prototype, "startViewTransition")
   }
-  if (duration !== undefined) {
+  if (isShownByBrowser) {
+    Object.defineProperty(NavigateEvent.prototype, "hasUAVisualTransition", {
+      get: () => true,
+    })
+  }
+  if (isSlow) {
     const styles = new CSSStyleSheet()
-    styles.replaceSync(
-      `::view-transition-old(root), ::view-transition-new(root) { animation-duration: ${duration} !important }`
-    )
+    styles.replaceSync(":root { --fade-length: 60s !important }")
     document.adoptedStyleSheets.push(styles)
   }
 }
@@ -130,6 +138,9 @@ const waitForEnd = (page: Page) =>
 const openPhotos = (page: Page) =>
   page.getByRole("link", { name: /^Fotky/ }).click()
 
+const waitForPhotos = (page: Page) =>
+  page.getByRole("heading", { level: 1, name: "Fotky" }).waitFor()
+
 describe("a page that comes over another one", () => {
   it("fades in by a link, by Back and in the other theme", async (testContext) => {
     const page = await openPersons(testContext)
@@ -144,11 +155,16 @@ describe("a page that comes over another one", () => {
     const fades = await waitForFades(page, 3)
 
     assert.deepEqual(
-      fades.map(({ by, path, scroll }) => ({ by, path, scroll })),
+      fades.map(({ by, length, path, scroll }) => ({
+        by,
+        length,
+        path,
+        scroll,
+      })),
       [
-        { by: "script", path: "/persons", scroll: 1500 },
-        { by: "script", path: "/photos", scroll: 0 },
-        { by: "script", path: "/persons", scroll: 1500 },
+        { by: "script", length: 300, path: "/persons", scroll: 1500 },
+        { by: "script", length: 150, path: "/photos", scroll: 0 },
+        { by: "script", length: 150, path: "/persons", scroll: 1500 },
       ]
     )
   })
@@ -171,9 +187,26 @@ describe("a page that comes over another one", () => {
       assert.deepEqual(fade, {
         by: "browser",
         items,
+        length: 150,
         path: "/photos",
         scroll: 0,
       })
+    }
+  })
+
+  it("comes at once when it is the same one, with the errors of its form", async (testContext) => {
+    for (const hasScript of [true, false]) {
+      const page = await openPersons(testContext, { hasScript })
+      await page.goto("/persons/add-person", { waitUntil: "networkidle" })
+      await page.evaluate(() => sessionStorage.removeItem("fades"))
+
+      // The browser would not send an empty field.
+      await page.getByLabel("Jméno", { exact: true }).fill("Marie")
+      await page.getByLabel("Příjmení", { exact: true }).fill(" ")
+      await page.getByRole("button", { name: "Uložit" }).click()
+      await page.locator('[aria-invalid="true"]').first().waitFor()
+
+      assert.deepEqual(await readFades(page), [])
     }
   })
 
@@ -183,23 +216,25 @@ describe("a page that comes over another one", () => {
       await page.emulateMedia({ reducedMotion: "reduce" })
 
       await openPhotos(page)
-      await page.getByRole("heading", { level: 1, name: "Fotky" }).waitFor()
+      await waitForPhotos(page)
 
       assert.deepEqual(await readFades(page), [])
     }
   })
 
-  it("comes at once in a browser that cannot fade", async (testContext) => {
-    const page = await openPersons(testContext, { hasFades: false })
+  it("comes at once in a browser that cannot fade, or has faded it", async (testContext) => {
+    for (const options of [{ hasFades: false }, { isShownByBrowser: true }]) {
+      const page = await openPersons(testContext, options)
 
-    await openPhotos(page)
-    await page.getByRole("heading", { level: 1, name: "Fotky" }).waitFor()
+      await openPhotos(page)
+      await waitForPhotos(page)
 
-    assert.deepEqual(await readFades(page), [])
+      assert.deepEqual(await readFades(page), [])
+    }
   })
 
   it("lets a press through, which ends the fade", async (testContext) => {
-    const page = await openPersons(testContext, { duration: "60s" })
+    const page = await openPersons(testContext, { isSlow: true })
     const link = await page.getByRole("link", { name: "Přehled" }).boundingBox()
     assert.ok(link)
 
