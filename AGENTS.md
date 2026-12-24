@@ -64,7 +64,8 @@ the IDE; use Write only for new files.
 
 - English in code, comments, commits and issues. The interface is in Czech, in the words of the design
   canvas, and addresses the person informally; [docs/copy-context.md](docs/copy-context.md) has its
-  voice and its terms. The fake app's controls are in English.
+  voice and its terms. A string that is new or changed goes through `/ask-copy` before it is
+  implemented. The fake app's controls are in English.
 - A style takes its colours, shadows, type, corners and gaps from the properties in
   `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
   the names of the design canvas.

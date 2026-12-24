@@ -96,6 +96,17 @@ code before acting on it. One ranked report, most-severe first.
 List what you applied, what you decided and what waits on the user. After all edits run the app's
 **Gates**; every one must pass.
 
+**Unsettled Czech opens no PR.** When the branch adds or changes a Czech string, look for its threads
+with `ask_list` and `kind: "genealogist-copy"`. It shows the open ones; the closed ones need a `query`,
+the screen's ID or a word of the topic:
+
+- a closed one: the words in the code are the ones its resolution holds;
+- an open one of this issue: finish it and close it (`/ask-copy`, steps 5 and 6);
+- none: take the strings through `/ask-copy` now.
+
+Only the user may let the PR open without it, also when the room cannot be reached. The PR then lists
+the strings the copywriter has not seen.
+
 ### Phase B — Commit & open the PR
 
 Drive the `commit-push-pr` skill (`commit-commands:commit-push-pr`) with the repository's rules:

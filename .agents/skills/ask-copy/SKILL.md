@@ -1,6 +1,6 @@
 ---
 name: ask-copy
-description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `ai-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the one line that invites the chat, talk it through and check the answer against the code. Use when the wording of a screen is in doubt, when new Czech interface text has to be written that no drawing carries, or when a copywriter's answer has come back and needs reading in.
+description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `ai-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the one line that invites the chat, talk it through and check the answer against the code. Use before Czech interface text is implemented, whether a drawing adds it or no drawing carries it, when the wording of a screen is in doubt, or when a copywriter's answer has come back and needs reading in.
 argument-hint: [a screen, a file or a string; empty for this branch; "check [code]" to read an answer back]
 ---
 
@@ -45,6 +45,9 @@ It is a net, not an answer: it catches comments and misses Czech without a diacr
 the files it points at and take the strings around them too, for a label is judged against its
 neighbours. Errors live in the form parsers beside the controllers, not only in the pages.
 
+The strings of a screen that is drawn and not built yet are in the design canvas: the screen cutter
+prints the screen by its ID ([docs/design-project.md](../../../docs/design-project.md)).
+
 Then look for what is settled already: `ask_list` with `kind: "genealogist-copy"` and a `query`. A
 wording a closed thread decided is not asked about again without a new reason.
 
@@ -67,8 +70,9 @@ the fake app, never a row of a real database, a name from it or a value from `.e
 ## 3. Open the thread
 
 `ask_open` with `kind: "genealogist-copy"`, a short Czech topic and a body in Czech: **the whole text
-of `docs/copy-context.md`, read just now, then `# Otázka` and the strings**. The kind keeps these
-threads apart from the other projects in the room, whose sessions look for `copy`.
+of `docs/copy-context.md`, read just now, then `# Otázka` and the strings**. The topic names the
+screen, with its ID when it is drawn (`12a`), so that a later search finds the thread. The kind keeps
+these threads apart from the other projects in the room, whose sessions look for `copy`.
 
 One thread is one screen or one kind of text. More than about fifteen strings is two threads, one
 after the other.
