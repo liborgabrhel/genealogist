@@ -48,8 +48,8 @@ request only. **The bypass skips the checks too**, so merge only once they are g
 by anyone else waits for the owner's approval.
 
 **Checks**: `app.yml` runs the gates (`AGENTS.md` § For the workflow skills) on every pull request
-into `dev` and `main`, one job each: `app-typecheck`, `app-lint`, `app-format`, `app-test` and
-`app-doctor`. The ruleset requires them and `pr-title`.
+into `dev` and `main`, one job each: `app-typecheck`, `app-lint`, `app-format`, `app-test`,
+`app-test-browser` and `app-doctor`. The ruleset requires them and `pr-title`.
 
 ## Stacked PRs
 
