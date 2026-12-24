@@ -1,0 +1,77 @@
+/*
+ * An archive as the fake app describes it. A `key` is a readable id (`anna-novakova`): it becomes
+ * the row's id, so an address such as `/tree/anna-novakova` still works after the data are reset.
+ */
+
+export type FakeEvent = {
+  /** `null` where nobody knows the day; the note then says what is known. */
+  date: string | null
+  name: string
+  note?: string
+  persons: string[]
+  place?: string
+  type: string
+}
+
+export type FakePerson = {
+  birthLastName?: string
+  firstName: string
+  gender: "female" | "male"
+  isAlive: boolean
+  key: string
+  lastName: string
+  nationality?: string
+  note?: string
+  /** The keys of the known parents. */
+  parents: string[]
+  professions?: string[]
+  religiousAffiliation?: string
+}
+
+export type FakePhoto = {
+  description?: string
+  key: string
+  name: string
+  note?: string
+  persons: string[]
+  type: string | null
+}
+
+export type FakeDocument = {
+  fileName: string
+  key: string
+  name: string
+  persons: string[]
+  type: string
+}
+
+export type FakeResidence = {
+  buildingNumber?: string
+  city: string
+  coordinates?: string
+  description?: string
+  key: string
+  name: string
+  persons: string[]
+  postalCode?: string
+  street?: string
+}
+
+export type FakeArchive = {
+  documents: FakeDocument[]
+  events: FakeEvent[]
+  /** Pairs of keys. */
+  marriages: [string, string][]
+  persons: FakePerson[]
+  photos: FakePhoto[]
+  residences: FakeResidence[]
+}
+
+export const EMPTY_ARCHIVE: FakeArchive = {
+  documents: [],
+  events: [],
+  marriages: [],
+  persons: [],
+  photos: [],
+  residences: [],
+}

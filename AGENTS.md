@@ -14,7 +14,9 @@ the IDE; use Write only for new files.
 - **One server, no build.** `server.ts` runs the TypeScript sources through `remix/node-tsx`, and
   `hmr.ts` wraps it for development. `createGenealogist(environment)` in `app/genealogist.server.ts`
   opens the database, applies the migrations and returns `fetch`; the tests start the same app on a
-  database in memory (`app/test-app.server.ts`).
+  database in memory (`app/test-app.server.ts`), and so does the fake app (`app/fake/`), which nothing
+  outside that folder and `scripts/fake-app.ts` imports. A new table or a new state of a screen gets its
+  made-up data there in the same change.
 - **A request** goes `app/routes.ts` → `app/router.ts` (middleware) → a controller in
   `app/actions/`, which renders a page or redirects.
 - **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
@@ -94,11 +96,13 @@ the user anything.
 - **Gates**: `npm run typecheck`, `npm run lint`, `npm run lint:css`, `npm run format:check`,
   `npm run doctor` and `npm test`. They do not depend on each other, so run them at once. CI runs the
   same ones on every pull request into `dev` and `main` (`.github/workflows/app.yml`); there is no Git hook.
-- **Seeing a change**: `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, a server on a
-  database of its own, and the Browser pane. It starts empty, so add a person and a photo through
-  the forms. A change to how the server starts is also checked with
-  `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm start`; without the variable it would migrate the
-  database in `.env`.
+- **Seeing a change**: `npm run app:fake` and the Browser pane. It is the app on made-up data in
+  memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
+  the design canvas, an empty one, or one of 248 persons), a reset, and a trouble (slow answers, a
+  locked database, a failure on every page). It never opens a database file and forgets everything
+  when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
+  server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite npm run dev`, or `npm start`
+  with the same variables; without them it would migrate the database in `.env`.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
   change in the PR that changes what they describe.
 - **Design project**: `docs/design-project.md`, the canvas and its screen cutter.
