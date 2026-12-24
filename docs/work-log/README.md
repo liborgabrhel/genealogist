@@ -30,3 +30,4 @@ Code comments cite an entry by its number (`log 0001`).
 | # | Entry | Date | Later |
 | --- | --- | --- | --- |
 | [0001](0001-remix-3-on-node-sqlite.md) | The app runs on Remix 3 and `node:sqlite` | 2026-12-24 | |
+| [0002](0002-the-theme-is-a-cookie-the-server-reads.md) | The theme is a cookie the server reads | 2026-12-24 | |

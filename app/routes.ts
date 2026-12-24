@@ -3,6 +3,7 @@ import { get, post, route } from "remix/routes"
 /** The URL contract shared by the router, links, redirects and tests. */
 export const routes = route({
   home: get("/"),
+  chooseTheme: post("/theme"),
 
   tree: {
     index: get("/tree/:treePersonId"),

@@ -1,11 +1,13 @@
 import { type Handle, type RemixNode } from "remix/component"
 import { ImportMap } from "remix/component/server"
+import { getContext } from "remix/middleware/async-context"
 
 import { getPageAssets } from "../assets.ts"
 import { AppBody } from "../ui/app-body/component.tsx"
 import { AppFooter } from "../ui/app-footer/component.tsx"
 import { AppHeader } from "../ui/app-header/component.tsx"
 import { PRELOADED_FONTS } from "../utils/preload-fonts.ts"
+import { readTheme } from "../utils/theme.ts"
 
 type Props = {
   children: RemixNode
@@ -18,11 +20,14 @@ export function Document(handle: Handle<Props>) {
   return () => {
     const { children, title } = handle.props
     const { scriptEntry, stylesheetHref } = getPageAssets()
+    const theme = readTheme(getContext().request)
 
     return (
       <html lang="cs">
         <head>
           <meta charSet="utf-8" />
+          {/* Before the styles, so the page is never painted in the other theme. */}
+          <meta name="color-scheme" content={theme ?? "light dark"} />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title ? `Genealogist | ${title}` : "Genealogist"}</title>
           {PRELOADED_FONTS.map((href) => (
