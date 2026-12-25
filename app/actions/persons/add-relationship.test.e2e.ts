@@ -58,6 +58,20 @@ const readRelative = (page: Page) =>
 const save = (page: Page) =>
   page.getByRole("button", { name: "Uložit" }).click()
 
+const getNotice = (page: Page) => page.locator("[data-form-notice]")
+
+/** Chooses a third parent of Anna Nováková, up to the warning, which takes the focus. */
+async function warnOfVilem(page: Page) {
+  await getOption(page, "Rodič otec").check()
+  await getField(page).fill("vilém")
+  await getField(page).press("Enter")
+  await save(page)
+  await page.getByRole("group", { name: "Vztah ještě není uložený." }).waitFor()
+  await page.waitForFunction(() =>
+    document.activeElement?.matches("[data-form-notice]")
+  )
+}
+
 describe("the form of a relationship in a browser", () => {
   it("shows both sides as they will be saved, and leads back to the list", async (testContext) => {
     const page = await openApp(testContext, { path: "/persons" })
@@ -159,14 +173,86 @@ describe("the form of a relationship in a browser", () => {
     await save(page)
     await waitForFocus('[name="partnership"][value="spouse"]')
     // The kind is asked for only of a partner.
-    await getOption(page, "Rodič otec").check()
+    await getOption(page, "Nevlastní rodič").check()
     await save(page)
     await waitForFocus('[role="combobox"]')
     await page.locator('[role="combobox"][aria-invalid="true"]').waitFor()
     await getField(page).fill("vilém")
     await getField(page).press("Enter")
     await save(page)
+    await page
+      .getByText("Uloženo — Vilém Kučera, nevlastní otec osoby")
+      .waitFor()
+  })
+
+  it("stops at what is unlikely, and saves it once it is confirmed", async (testContext) => {
+    const page = await openApp(testContext)
+    await warnOfVilem(page)
+    // A second press in the same place would confirm what nobody has read.
+    await page.getByRole("button", { name: "Uložit i tak" }).dblclick()
+    await page
+      .getByText("Uloženo — Vilém Kučera, otec osoby Anna Nováková")
+      .waitFor()
+  })
+
+  it("does not confirm by the second press of a double click", async (testContext) => {
+    const page = await openApp(testContext)
+    await getOption(page, "Rodič otec").check()
+    await getField(page).fill("vilém")
+    await getField(page).press("Enter")
+    await page.getByRole("button", { name: "Uložit" }).evaluate((button) => {
+      const press = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        detail: 2,
+      })
+      button.dispatchEvent(press)
+    })
+    assert.equal(await getNotice(page).count(), 0)
+    assert.match(page.url(), /\/add-relationship\/anna-novakova$/)
+  })
+
+  it("asks again about another choice, and not about the one it came back to", async (testContext) => {
+    const page = await openApp(testContext)
+    await warnOfVilem(page)
+    const { height } = (await getNotice(page).boundingBox())!
+    const step = page.getByRole("button", {
+      name: "Uložit jako nevlastního rodiče",
+    })
+    const confirm = page.getByRole("button", { name: "Uložit i tak" })
+    assert.ok(await step.isVisible())
+
+    await getOption(page, "Dítě syn").check()
+    await page.getByText("Varování platí pro předchozí výběr.").waitFor()
+    assert.equal(await step.isVisible(), false)
+    assert.equal(await confirm.count(), 0)
+    assert.equal((await getNotice(page).boundingBox())!.height, height)
+    await getOption(page, "Rodič otec").check()
+    await confirm.waitFor()
+
+    await getField(page).fill("karel háj")
+    await getField(page).press("Enter")
+    await save(page)
+    await getNotice(page).getByText("Rodiče: Josef Novotný").waitFor()
+    await confirm.click()
+    await page.getByText("Uloženo — Karel Hájek, otec osoby").waitFor()
+    await page.getByRole("link", { name: "Upravit osobu: Karel" }).waitFor()
+  })
+
+  it("confirms by Enter, and saves as a step-parent only by its button", async (testContext) => {
+    const page = await openApp(testContext)
+    await warnOfVilem(page)
+    await getOption(page, "Rodič otec").press("Enter")
     await page.getByText("Uloženo — Vilém Kučera, otec osoby").waitFor()
+
+    const other = await openApp(testContext)
+    await warnOfVilem(other)
+    await other
+      .getByRole("button", { name: "Uložit jako nevlastního rodiče" })
+      .click()
+    await other
+      .getByText("Uloženo — Vilém Kučera, nevlastní otec osoby")
+      .waitFor()
   })
 
   it("keeps what was chosen when the database refuses it, and is sent again", async (testContext) => {
@@ -218,18 +304,18 @@ describe("the form of a relationship in a browser", () => {
       archive: { ...MARRIED_PAIR, relationships: [] },
       path: "/persons/add-relationship/adam-kral",
     })
-    await getOption(page, "Rodič otec").check()
+    await getOption(page, "Nevlastní rodič").check()
     await getField(page).fill("berta")
     await getField(page).press("Enter")
     await page.request.post(page.url(), {
-      form: { role: "parent", relative: "berta-kralova" },
+      form: { role: "step-parent", relative: "berta-kralova" },
       headers: { Origin: new URL(page.url()).origin },
     })
 
     await save(page)
     await page.getByText("Vztah se neuložil").waitFor()
     await page.waitForFunction(
-      () => (document.activeElement as HTMLInputElement).value === "parent"
+      () => (document.activeElement as HTMLInputElement).value === "step-parent"
     )
   })
 
@@ -247,12 +333,17 @@ describe("the form of a relationship in a browser", () => {
     await select.selectOption("josef-novotny")
     await save(page)
     await page
-      .getByText("S osobou Josef Novotný nejde tento vztah přidat.")
+      .getByText("v archivu už je: Josef Novotný, otec osoby Anna Nováková.")
       .waitFor()
     assert.ok(await getOption(page, "Rodič otec").isChecked())
     assert.equal(await select.inputValue(), "")
     await select.selectOption("vilem-kucera")
     await save(page)
+    await page.getByText("Dítě už má zapsané dva rodiče").waitFor()
+    await select.selectOption("karel-hajek")
+    await page.getByText("Varování platí pro předchozí výběr.").waitFor()
+    await select.selectOption("vilem-kucera")
+    await page.getByRole("button", { name: "Uložit i tak" }).click()
     await page
       .getByText("Uloženo — Vilém Kučera, otec osoby Anna Nováková")
       .waitFor()
@@ -260,8 +351,8 @@ describe("the form of a relationship in a browser", () => {
 
   it("lets go of somebody who stopped fitting while it was open", async (testContext) => {
     const page = await openApp(testContext)
-    const form = { role: "parent", relative: "vilem-kucera" }
-    await getOption(page, "Rodič otec").check()
+    const form = { role: "step-parent", relative: "vilem-kucera" }
+    await getOption(page, "Nevlastní rodič").check()
     await getField(page).fill("vilém")
     await getField(page).press("Enter")
     // The same relationship from another window.
@@ -270,7 +361,7 @@ describe("the form of a relationship in a browser", () => {
 
     await save(page)
     await page
-      .getByText("S osobou Vilém Kučera nejde tento vztah přidat.")
+      .getByText("v archivu už je: Vilém Kučera, nevlastní otec osoby")
       .waitFor()
     await page.getByText("Odebráno: Vilém Kučera").first().waitFor()
     assert.equal(await readRelative(page), "")

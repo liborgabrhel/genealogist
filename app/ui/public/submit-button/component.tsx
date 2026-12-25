@@ -2,6 +2,7 @@ import {
   clientEntry,
   type Handle,
   type NavigationEvent,
+  on,
   ref,
   type RemixNode,
 } from "remix/component"
@@ -58,30 +59,37 @@ export const SubmitButton = clientEntry(
           <Button
             aria-describedby={describedBy}
             isWaiting={isWaiting}
-            mix={ref((button, signal) => {
-              // The runtime follows a form only after every listener has let its submit through.
-              document.addEventListener(
-                "submit",
-                (event) => {
-                  if (isSent && event.target === button.form) {
-                    event.preventDefault()
-                  }
-                },
-                { signal }
-              )
-              // On the form, because another button in it can send it too. A link in it, such as
-              // _Zrušit_, sends nothing.
-              button.form?.addEventListener(
-                "rmx:navigation",
-                (event) => {
-                  const navigation = event as NavigationEvent
-                  if (navigation.element === button.form) {
-                    void follow(navigation, signal)
-                  }
-                },
-                { signal }
-              )
-            })}
+            mix={[
+              // The page may come back between the two presses of a double click, with a button that now
+              // confirms what nobody has read yet (14k).
+              on("click", (event) => {
+                if (event.detail > 1) event.preventDefault()
+              }),
+              ref((button, signal) => {
+                // The runtime follows a form only after every listener has let its submit through.
+                document.addEventListener(
+                  "submit",
+                  (event) => {
+                    if (isSent && event.target === button.form) {
+                      event.preventDefault()
+                    }
+                  },
+                  { signal }
+                )
+                // On the form, because another button in it can send it too. A link in it, such as
+                // _Zrušit_, sends nothing.
+                button.form?.addEventListener(
+                  "rmx:navigation",
+                  (event) => {
+                    const navigation = event as NavigationEvent
+                    if (navigation.element === button.form) {
+                      void follow(navigation, signal)
+                    }
+                  },
+                  { signal }
+                )
+              }),
+            ]}
             type="submit"
             variant={variant}
             waitingLabel={waitingLabel}

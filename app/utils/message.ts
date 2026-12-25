@@ -5,11 +5,19 @@ import { redirect } from "remix/response/redirect"
 export type Message = {
   /** What the message offers, _Vrátit_ after a removal: a form that posts to `path`. */
   action?: { label: string; path: string }
+  /** What follows from it, each on a line of its own (14m). */
+  notes?: MessageNote[]
   /** The path it was left for. Another page can be drawn before that one and take it. */
   page?: string
   text: string
   /** A `danger` one stays until somebody closes it, the others leave by themselves. */
   tone: "success" | "info" | "danger"
+}
+
+export type MessageNote = {
+  text: string
+  /** A link after the text. `subject` is for a screen reader, which can read a link without the text. */
+  link?: { label: string; path: string; subject: string }
 }
 
 const COOKIE_NAME = "genealogist-message"
@@ -22,6 +30,12 @@ const MAX_AGE = 60
 
 /** A cookie over 4 kB is dropped by the browser, and a letter can take 12 bytes in it. */
 export const MAX_TEXT_LENGTH = 200
+
+/** The name of the cookie counts too. */
+const MAX_COOKIE_LENGTH = 4000
+
+/** With more of them nobody would read it in one look. */
+const MAX_NOTES = 3
 
 /** Stands for the app's own address, to tell a path in it from one that leads elsewhere. */
 const ANY_ORIGIN = "http://app.invalid"
@@ -58,31 +72,63 @@ export function toMessageCookie(message: Message | undefined): string {
   }).toString()
 }
 
-function encodeMessage({ action, page, text, tone }: Message): string {
+/** The notes that would make the cookie too long are left out, the last one first. */
+function encodeMessage({ notes = [], text, ...message }: Message): string {
+  const shortNotes = notes
+    .slice(0, MAX_NOTES)
+    .map((note) => ({ ...note, text: shorten(note.text) }))
+  for (;;) {
+    const value = encodeURIComponent(
+      JSON.stringify({
+        ...message,
+        notes: shortNotes.length === 0 ? undefined : shortNotes,
+        text: shorten(text),
+      })
+    )
+    if (value.length <= MAX_COOKIE_LENGTH || shortNotes.length === 0) {
+      return value
+    }
+    shortNotes.pop()
+  }
+}
+
+function shorten(text: string): string {
   const letters = [...text]
-  const shortText =
-    letters.length > MAX_TEXT_LENGTH
-      ? `${letters.slice(0, MAX_TEXT_LENGTH - 1).join("")}…`
-      : text
-  return encodeURIComponent(
-    JSON.stringify({ action, page, text: shortText, tone })
-  )
+  return letters.length > MAX_TEXT_LENGTH
+    ? `${letters.slice(0, MAX_TEXT_LENGTH - 1).join("")}…`
+    : text
 }
 
 /** Another program on this computer can write the cookie too, so its shape is not taken for granted. */
 function toMessage(value: unknown): Message | undefined {
   if (typeof value !== "object" || value === null) return undefined
-  const { action, page, text, tone } = value as Record<string, unknown>
+  const { action, notes, page, text, tone } = value as Record<string, unknown>
   if (typeof text !== "string" || text === "") return undefined
   if (tone !== "success" && tone !== "info" && tone !== "danger") {
     return undefined
   }
+  const knownNotes = Array.isArray(notes)
+    ? notes.slice(0, MAX_NOTES).flatMap((note) => toNote(note) ?? [])
+    : []
   return {
     action: toAction(action),
+    ...(knownNotes.length > 0 && { notes: knownNotes }),
     page: typeof page === "string" ? page : undefined,
     text,
     tone,
   }
+}
+
+function toNote(value: unknown): MessageNote | undefined {
+  if (typeof value !== "object" || value === null) return undefined
+  const { link, text } = value as Record<string, unknown>
+  if (typeof text !== "string" || text === "") return undefined
+  const target = toAction(link)
+  if (target === undefined) return { text }
+  const { subject } = link as Record<string, unknown>
+  return typeof subject === "string"
+    ? { text, link: { ...target, subject } }
+    : { text }
 }
 
 function toAction(value: unknown): Message["action"] {

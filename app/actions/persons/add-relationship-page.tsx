@@ -2,6 +2,7 @@ import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type PersonList } from "../../data/person-list.server.ts"
 import { routes } from "../../routes.ts"
+import { AnswerWording } from "../../ui/answer-wording/component.tsx"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
@@ -24,6 +25,7 @@ import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
 import { PersonsPage } from "./persons-page.tsx"
 import { hrefToList, toSearchParams } from "./persons-view.ts"
 import { RelatedPerson } from "./public/related-person.tsx"
@@ -32,15 +34,21 @@ import {
   RELATIONSHIP_ROLES,
   type RelationshipRole,
   ROLE_LABELS,
+  toRole,
 } from "./public/relationship-role.ts"
+import { RelationshipCircle } from "./relationship-circle.tsx"
 import {
   EMPTY_RELATIONSHIP,
   type RelationshipValues,
 } from "./relationship-form.ts"
+import { RelationshipWarnings } from "./relationship-warnings.tsx"
+import { selectAnswers } from "./warned-answers.ts"
 
 type Props = {
   /** The database refused the relationship, not the form. */
   canRetry?: boolean
+  /** Who was chosen as a parent or a child and cannot be, with the line from the ancestor down. */
+  circle?: { ids: string[]; relativeId: string; type: "parent" | "child" }
   errors?: FieldErrors
   /** The ids of those who cannot be this to the person. */
   omittedIds: Record<RelationshipRole, string[]>
@@ -52,6 +60,8 @@ type Props = {
   relatives: PersonChoice[]
   /** What the form was sent with, when it comes back with errors. */
   values?: RelationshipValues
+  /** What is unlikely about the relationship and has not been confirmed. */
+  warnings?: RelationshipWarning[]
 }
 
 const ROLE_DETAILS: Record<RelationshipRole, string> = {
@@ -95,6 +105,9 @@ export function AddRelationshipPage(handle: Handle<Props>) {
     const { persons, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_RELATIONSHIP
+    const validFor = isWarned(handle.props)
+      ? selectAnswers(toRole(values.role)!, values.relative)
+      : undefined
     const searchParams = toSearchParams(persons.view)
     const name = writePersonName(person.firstName, person.lastName)
 
@@ -136,6 +149,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
         )}
         canRetry={canRetry}
         errors={errors[""]}
+        notice={renderNotice(handle.props, validFor)}
       >
         <DialogBody>
           <div mix={partStyle}>
@@ -199,12 +213,48 @@ export function AddRelationshipPage(handle: Handle<Props>) {
         </DialogBody>
         <DialogFooter>
           <SubmitButton describedBy={previewId} waitingLabel="Ukládání…">
-            Uložit
+            {validFor === undefined ? (
+              "Uložit"
+            ) : (
+              <AnswerWording validFor={validFor}>
+                <span>Uložit i tak</span>
+                <span>Uložit</span>
+              </AnswerWording>
+            )}
           </SubmitButton>
         </DialogFooter>
       </DialogForm>
     )
   }
+}
+
+const isWarned = ({ warnings = [] }: Props) => warnings.length > 0
+
+/** What takes more than a sentence: the circle, or the warnings to confirm. */
+function renderNotice(props: Props, validFor: string | undefined) {
+  const { circle, person, relatives, values, warnings = [] } = props
+  const people = new Map([person, ...relatives].map((each) => [each.id, each]))
+  if (circle !== undefined) {
+    const { ids, relativeId, type } = circle
+    return (
+      <RelationshipCircle
+        // Somebody may have been deleted since the line was found.
+        line={ids.flatMap((id) => people.get(id) ?? [])}
+        person={person}
+        relativeId={relativeId}
+        type={type}
+      />
+    )
+  }
+  if (validFor === undefined) return undefined
+  return (
+    <RelationshipWarnings
+      people={people}
+      role={values?.role === "child" ? "child" : "parent"}
+      validFor={validFor}
+      warnings={warnings}
+    />
+  )
 }
 
 /** The dialog over the list, with what it holds under its header. */
