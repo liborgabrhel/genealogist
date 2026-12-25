@@ -2,7 +2,7 @@ import * as assert from "remix/assert"
 import { createTestServer } from "remix/node-fetch-server/test"
 import { describe, it, type TestContext } from "remix/test"
 
-import { EMPTY_ARCHIVE, type FakeArchive } from "../../fake/fake-archive.ts"
+import { type FakeArchive } from "../../fake/fake-archive.ts"
 import { createFakeGenealogist } from "../../fake/fake-genealogist.server.ts"
 import { MARRIED_PAIR } from "../../fake/married-pair.ts"
 import { NOVOTNY_FAMILY } from "../../fake/novotny-family.ts"
@@ -95,7 +95,8 @@ describe("the form of a relationship in a browser", () => {
     await page
       .getByText("Uloženo — Vilém Kučera, bývalý manžel osoby Anna Nováková")
       .waitFor()
-    assert.equal(new URL(page.url()).pathname, "/persons")
+    // The page is drawn before its address is written.
+    await page.waitForURL("**/persons")
     await page.waitForFunction(() =>
       document.activeElement?.textContent?.startsWith("Přidat vztah")
     )
@@ -285,17 +286,19 @@ describe("the form of a relationship in a browser", () => {
     await page.getByText("Vztah k osobě Anna Nováková se neuloží.").waitFor()
   })
 
-  it("closes at once when there is nobody else in the archive", async (testContext) => {
+  it("closes at once when there is nobody else in the archive any more", async (testContext) => {
     const page = await openApp(testContext, {
-      archive: {
-        ...EMPTY_ARCHIVE,
-        persons: [
-          { key: "adam", lastName: "Zkušební", isAlive: false, parents: [] },
-        ],
-      },
-      path: "/persons/add-relationship/adam",
+      archive: { ...MARRIED_PAIR, relationships: [] },
+      path: "/persons/add-relationship/adam-kral",
     })
-    await page.locator("#page-dialog:modal").waitFor()
+    await getOption(page, "Rodič otec").check()
+    await getField(page).fill("berta")
+    await getField(page).press("Enter")
+    await page.request.post("/persons/delete-person/berta-kralova", {
+      headers: { Origin: new URL(page.url()).origin },
+    })
+    await save(page)
+    await page.getByText("Vybraná osoba už v archivu není").waitFor()
     await page.getByText("V archivu není nikdo další").waitFor()
     await page.keyboard.press("Escape")
     await page.locator("#page-dialog").waitFor({ state: "detached" })

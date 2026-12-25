@@ -96,7 +96,8 @@ export const DialogGuard = clientEntry(
         !isSending &&
         !isSubmitted &&
         !isDiscarded &&
-        (handle.props.isUnsaved || hasChanges(form))
+        // The answer to a save may come without the form, and nothing of it is left to lose.
+        (handle.props.isUnsaved || (form.isConnected && hasChanges(form)))
 
       // The dialog came open, which only draws it. Somebody may be writing in it already.
       const focused = document.activeElement
