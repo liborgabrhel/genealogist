@@ -10,10 +10,13 @@ async function openEvent(testContext: TestContext) {
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
   await page.goto("/persons/add-person", { waitUntil: "networkidle" })
+  await page.locator("summary").click()
   await page.getByRole("button", { name: "Přidat událost" }).click()
 
-  const input = page.getByLabel("Datum")
-  const group = page.getByRole("group", { name: "Přesnost data" })
+  const input = page.getByLabel("Datum", { exact: true })
+  const group = page
+    .getByRole("group", { name: "1. nová událost" })
+    .getByRole("group", { name: "Přesnost data" })
   const press = (name: string) => group.getByRole("button", { name }).click()
   /** The pressed buttons, those of one side in brackets. */
   const readPressed = () =>

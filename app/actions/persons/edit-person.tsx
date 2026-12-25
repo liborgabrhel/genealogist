@@ -1,0 +1,72 @@
+import { createAction } from "remix/router"
+
+import { findLives } from "../../data/person-lives.server.ts"
+import { findPerson } from "../../data/person-record.server.ts"
+import { listPersons } from "../../data/persons.server.ts"
+import { routes } from "../../routes.ts"
+import { redirectWithMessage } from "../../utils/message.ts"
+import { writePersonName } from "../../utils/person-name.ts"
+import { renderMissingRecord } from "../missing-record.tsx"
+import { EditPersonPage } from "./edit-person-page.tsx"
+import {
+  parsePersonForm,
+  readPersonValues,
+  toPersonValues,
+} from "./person-form.ts"
+import { savePerson } from "./save-person.ts"
+
+/** Shows the form with what the archive has. */
+export const openPerson = createAction(
+  routes.persons.edit,
+  async ({ database, params, render }) => {
+    const { personId: id } = params
+    const person = await findPerson(database, id)
+    if (person === null) {
+      return renderMissingRecord({ render }, { id, kind: "person" })
+    }
+    const lives = await findLives(database, [id])
+    return render(
+      <EditPersonPage
+        person={person}
+        persons={await listPersons(database, "last_name")}
+        values={toPersonValues(person, lives.get(id)?.state.kind === "living")}
+      />
+    )
+  }
+)
+
+/** Saves the changes, or returns the form with what is wrong with it. */
+export const submitPerson = createAction(
+  routes.persons.update,
+  async ({ database, formData, params, render }) => {
+    const { personId: id } = params
+    const { errors, person: change } = parsePersonForm(formData)
+    const outcome =
+      change === undefined ? undefined : await savePerson(database, change, id)
+
+    if (change !== undefined && outcome?.kind === "saved") {
+      const name = writePersonName(change.firstName, change.lastName)
+      return redirectWithMessage(routes.persons.index.href(), {
+        text: `Uloženo — osoba ${name}`,
+        tone: "info",
+      })
+    }
+
+    const person = await findPerson(database, id)
+    if (person === null) {
+      return renderMissingRecord({ render }, { id, kind: "person" })
+    }
+    const isRefused = outcome?.kind === "refused"
+    return render(
+      <EditPersonPage
+        canRetry={isRefused}
+        errors={{ ...errors, ...outcome?.errors }}
+        isUnsaved
+        person={person}
+        persons={await listPersons(database, "last_name")}
+        values={readPersonValues(formData, person.gender)}
+      />,
+      { status: isRefused ? 503 : 400 }
+    )
+  }
+)

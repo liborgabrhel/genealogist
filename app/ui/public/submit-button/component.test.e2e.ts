@@ -40,7 +40,7 @@ describe("the button that sends a form", () => {
     await button.click()
     assert.equal(await button.getAttribute("aria-busy"), null)
     await page.locator('button[aria-busy="true"]').waitFor()
-    assert.equal(await status.textContent(), "Ukládám")
+    assert.equal(await status.textContent(), "Ukládání…")
 
     await button.click()
     await page.getByLabel("Jméno").press("Enter")
@@ -53,6 +53,7 @@ describe("the button that sends a form", () => {
     const { page, saves } = await openForm(testContext, "slow")
 
     await page.getByRole("link", { name: "Zrušit" }).click()
+    await page.getByRole("button", { name: "Zahodit změny" }).click()
     // Past the 300 ms of the wait, and before the slow answer.
     await page.waitForTimeout(700)
     assert.equal(await page.getByLabel("Jméno").inputValue(), "Marie")
