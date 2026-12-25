@@ -4,8 +4,8 @@ import {
   RELATIONSHIP_TYPES,
   type RelationshipType,
 } from "./relationship-types.ts"
-import { findRelatives } from "./relationships.server.ts"
-import { persons, relationships } from "./tables.ts"
+import { findRelatives, listParentLinks } from "./relationships.server.ts"
+import { persons } from "./tables.ts"
 
 /**
  * Finds what everybody else can still become to a person, by the id of the other. A role left out is
@@ -18,18 +18,14 @@ export async function findFittingRoles(
   personId: string
 ): Promise<Map<string, RelationshipType[]>> {
   const people = await database.query(persons).select("id").all()
-  const links = await database
-    .query(relationships)
-    .where({ type: "parent" })
-    .select("source_person_id", "target_person_id")
-    .all()
+  const links = await listParentLinks(database)
   const ancestors = findLine(
     personId,
-    links.map((link) => [link.target_person_id, link.source_person_id])
+    links.map(({ childId, parentId }) => [childId, parentId])
   )
   const descendants = findLine(
     personId,
-    links.map((link) => [link.source_person_id, link.target_person_id])
+    links.map(({ childId, parentId }) => [parentId, childId])
   )
 
   const relatives = (await findRelatives(database, [personId])).get(personId)!

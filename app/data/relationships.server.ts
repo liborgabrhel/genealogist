@@ -152,6 +152,20 @@ export async function findRelatives(
   )
 }
 
+/** Every parent with every child, for a question about the whole archive. */
+export async function listParentLinks(
+  database: Database
+): Promise<{ childId: string; parentId: string }[]> {
+  return database
+    .query(relationships)
+    .where({ type: "parent" })
+    .select({
+      childId: relationships.target_person_id,
+      parentId: relationships.source_person_id,
+    })
+    .all()
+}
+
 /** The ids of the children by the id of the parent. */
 async function findChildren(
   database: Database,
