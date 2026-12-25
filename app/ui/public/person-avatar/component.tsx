@@ -1,11 +1,12 @@
 import { css, type Handle } from "remix/component"
 
-import { type Gender } from "../../data/genders.ts"
 import { writeInitials } from "./initials.ts"
 
 type Props = {
   firstName: string | null
-  gender: Gender | null
+  gender: "male" | "female" | null
+  /** Draws the shape on a fill that is close to its own. */
+  isOutlined?: boolean
   isLiving: boolean
   lastName: string
 }
@@ -33,18 +34,20 @@ const avatarStyle = css({
     backgroundColor: "var(--success-subtle)",
     color: "var(--success-text)",
   },
+  "&[data-is-outlined]": { boxShadow: "inset 0 0 0 1px var(--text-faint)" },
 })
 
 /** The initials of a person. The shape says the sex as in the tree, and green a living one (02d). */
 export function PersonAvatar(handle: Handle<Props>) {
   return () => {
-    const { firstName, gender, isLiving, lastName } = handle.props
+    const { firstName, gender, isLiving, isOutlined, lastName } = handle.props
     const shape = gender ?? "unstated"
     return (
       <span
         aria-label={NAMES[shape]}
         data-gender={shape}
         data-is-living={isLiving ? "" : undefined}
+        data-is-outlined={isOutlined ? "" : undefined}
         mix={avatarStyle}
         role="img"
       >

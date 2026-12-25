@@ -1,6 +1,6 @@
 import { type Handle } from "remix/component"
 
-import { type IconProps } from "../public/icon-props.ts"
+import { type IconProps } from "../icon-props.ts"
 
 /** A tick, for what was done (10c), as decoration in the colour of its surroundings. */
 export function IconCheck(handle: Handle<IconProps>) {

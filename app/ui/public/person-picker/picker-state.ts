@@ -1,0 +1,48 @@
+import { type PersonChoice } from "../../../utils/public/person-choice.ts"
+import {
+  hasWords,
+  readSearchWords,
+} from "../../../utils/public/search-words.ts"
+
+/** How many persons the menu draws. More are found by a longer part of the name. */
+export const MENU_LENGTH = 50
+
+/** The persons whose names hold every word of the search, in the order they came in. */
+export function findPersons(
+  persons: PersonChoice[],
+  search: string
+): PersonChoice[] {
+  const words = readSearchWords(search.trim())
+  return persons.filter(({ birthLastName, firstName, lastName }) =>
+    hasWords([firstName, lastName, birthLastName], words)
+  )
+}
+
+/** The option an arrow leads to. After the last one comes the first again. */
+export function moveActive(
+  active: number | undefined,
+  step: 1 | -1,
+  count: number
+): number | undefined {
+  if (count === 0) return undefined
+  if (active === undefined) return step === 1 ? 0 : count - 1
+  return (active + step + count) % count
+}
+
+/** The chosen ones with one more, who comes first. Where only one can be, they replace the other. */
+export function choose(
+  chosen: string[],
+  id: string,
+  isSingle: boolean
+): string[] {
+  if (chosen.includes(id)) return chosen
+  return isSingle ? [id] : [id, ...chosen]
+}
+
+/** Takes over what the page says is chosen, and keeps the order of those who were. */
+export function adopt(chosen: string[], ids: string[]): string[] {
+  return [
+    ...chosen.filter((id) => ids.includes(id)),
+    ...ids.filter((id) => !chosen.includes(id)),
+  ]
+}

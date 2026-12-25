@@ -86,7 +86,7 @@ describe("adding a photo", () => {
     assert.match(await response.text(), /Soubor může mít nejvýš 50 MB/)
   })
 
-  it("takes a person chosen twice once, and lists persons by first name", async () => {
+  it("takes a person chosen twice once, and offers persons by last name", async () => {
     for (const [firstName, lastName] of [
       ["Zuzana", "Adamová"],
       ["Adam", "Zeman"],
@@ -99,7 +99,7 @@ describe("adding a photo", () => {
     const page = await (await app.get("/photos/add-photo")).text()
     const [, personId = ""] =
       /<option value="([^"]+)">Adam Zeman/.exec(page) ?? []
-    assert.ok(page.indexOf("Adam Zeman") < page.indexOf("Zuzana Adamová"))
+    assert.ok(page.indexOf("Zuzana Adamová") < page.indexOf("Adam Zeman"))
 
     const form = photoForm("image/png")
     form.append("personsToConnect", personId)
@@ -107,6 +107,46 @@ describe("adding a photo", () => {
     const response = await app.post("/photos/add-photo", form)
 
     assert.equal(response.status, 303)
+  })
+
+  it("returns the form when somebody chosen is gone, and keeps the others", async () => {
+    await app.post(
+      "/persons/add-person",
+      new URLSearchParams({ firstName: "Adam", lastName: "Zeman" })
+    )
+    const [, personId = ""] =
+      /<option value="([^"]+)">Adam Zeman/.exec(
+        await (await app.get("/photos/add-photo")).text()
+      ) ?? []
+    const form = photoForm("image/png")
+    form.append("personsToConnect", personId)
+    form.append("personsToConnect", "gone")
+    const response = await app.post("/photos/add-photo", form)
+    const page = await response.text()
+
+    assert.equal(response.status, 400)
+    assert.match(page, /Ve výběru byl někdo, kdo už v archivu není\./)
+    assert.match(
+      page,
+      new RegExp(`<option[^>]*value="${personId}"[^>]*selected`)
+    )
+    assert.match(page, /aria-label="Odebrat: Adam Zeman, /)
+  })
+
+  it("says that somebody chosen is gone beside what else is wrong", async () => {
+    const form = photoForm("application/pdf")
+    form.append("personsToConnect", "gone")
+    const page = await (await app.post("/photos/add-photo", form)).text()
+
+    assert.match(page, /Soubor musí být obrázek/)
+    assert.match(page, /Ve výběru byl někdo, kdo už v archivu není\./)
+  })
+
+  it("says that nobody can be chosen while the archive is empty", async () => {
+    const page = await (await app.get("/photos/add-photo")).text()
+
+    assert.match(page, /V archivu nejsou žádné osoby\./)
+    assert.doesNotMatch(page, /role="combobox"/)
   })
 
   it("refuses a form without a file and a type that already exists", async () => {

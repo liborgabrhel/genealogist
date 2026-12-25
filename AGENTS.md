@@ -85,6 +85,11 @@ the IDE; use Write only for new files.
   `PersonName`, a line of text as the third argument of `writePersonName()`. The last name is enough in
   a message, in the question before a change is lost, among somebody's parents and in the role of another
   person (`log 0011`).
+- **A person is chosen** in a `PersonPicker`, `app/ui/public/person-picker/`, one or several, from what
+  `findPersonChoices()` in `app/data/person-choices.server.ts` reads. A hidden `<select>` holds the choice
+  and is the control when there is no script. The picker knows no roles: a form gives it only those who
+  fit, by `findFittingRoles()` in `app/data/fitting-roles.server.ts`. A search among names, here and in
+  the list, is `app/utils/public/search-words.ts` (`log 0014`).
 - **What can be taken back** is deleted and changed through `keepChange()` in
   `app/data/kept-changes.server.ts`, which keeps the earlier rows for an hour, and `undoChange()` brings
   them back. A person is deleted only by `deletePerson()` in `app/data/person-deletion.server.ts`, with

@@ -1,7 +1,7 @@
 import { type DeletionSummary } from "../../data/person-deletion.server.ts"
 import { type RelationshipType } from "../../data/relationship-types.ts"
-import { writeBoundCount } from "../../utils/count-text.ts"
-import { writePersonName } from "../../utils/person-name.ts"
+import { writeBoundCount } from "../../utils/public/count-text.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 
 /** A line of the question: how many, and what they are. */
 export type TallyLine = { count: string; details?: string }

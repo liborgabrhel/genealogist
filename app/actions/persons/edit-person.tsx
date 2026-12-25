@@ -6,7 +6,7 @@ import { findPerson } from "../../data/person-record.server.ts"
 import { findPersonRoles } from "../../data/person-roles.server.ts"
 import { routes } from "../../routes.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
-import { writePersonName } from "../../utils/person-name.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { EditPersonPage } from "./edit-person-page.tsx"
 import {

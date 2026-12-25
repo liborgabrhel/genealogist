@@ -1,7 +1,7 @@
 import { and, type Database, eq, inList } from "remix/data-table"
 
-import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
+import { writePersonName } from "../utils/public/person-name.ts"
 import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
 import { newRow } from "./new-row.ts"
 import { findPersonRoles } from "./person-roles.server.ts"

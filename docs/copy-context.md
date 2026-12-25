@@ -76,6 +76,11 @@ ale všude najednou.
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
     `rodič: Václav Dvořák, další rodič neuveden`, u žádného `rodiče neuvedeni`. Rodičů může být víc
     než dva.
+- **výběr osoby**: pole, kde se píše část jména, s nabídkou pod ním. U každé osoby stojí roky, místo
+  narození a počet dětí: `1902–1978 · Křesetice · 9 dětí`. Počítají se jen děti zapsané v archivu. Když
+  tam žádné není, výběr o dětech mlčí, protože _bez dětí_ archiv neví.
+  - Osoba se **vybere** a z výběru **odebere**: `Vybráno: …`, `Odebráno: …`. V nabídce má `vybráno`.
+  - Popisek pole řekne, kým vybraní jsou, ne co se s nimi stane: `Osoby na fotce`.
 - **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování. Název
   mít nemusí, pak se místo něj zobrazí její typ: `Narození: Anna Nováková`.
   - **vlastní událost**: patří té osobě, třeba její narození nebo její sňatek. Vlastní narození a vlastní

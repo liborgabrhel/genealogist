@@ -41,3 +41,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | |
 | [0012](0012-what-is-deleted-is-kept-for-an-hour.md) | What is deleted is gone at once and kept beside the archive for an hour | 2026-12-25 | |
 | [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) | A form carries a key, and a second one gets the first answer | 2026-12-25 | |
+| [0014](0014-a-person-is-chosen-in-a-list-the-browser-searches.md) | A person is chosen in a list the browser searches, over a select that keeps the choice | 2026-12-25 | |

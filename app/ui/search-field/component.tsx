@@ -1,6 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import { IconSearch } from "../icon-search/component.tsx"
+import { IconSearch } from "../public/icon-search/component.tsx"
 import { IconX } from "../public/icon-x/component.tsx"
 import { SearchInput } from "../public/search-input/component.tsx"
 

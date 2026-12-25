@@ -1,7 +1,7 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 import { getContext } from "remix/middleware/async-context"
 
-import { writeNumber } from "../../utils/count-text.ts"
+import { writeNumber } from "../../utils/public/count-text.ts"
 import { findCurrent } from "./find-current.ts"
 
 type Props = {
