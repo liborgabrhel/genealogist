@@ -39,3 +39,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | |
 | [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | |
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | |
+| [0012](0012-what-is-deleted-is-kept-for-an-hour.md) | What is deleted is gone at once and kept beside the archive for an hour | 2026-12-25 | |

@@ -23,9 +23,9 @@ Texty čte na čtyřech místech:
 | popisek a tlačítko | jméno pole, stránky nebo akce                 | jedno až tři slova                         |
 | nápověda u pole    | věta pod polem, vidět je pořád                | co napsat, když to není jasné z popisku    |
 | chyba              | věta místo nápovědy, nebo celá stránka        | co se stalo a co s tím                     |
-| hláška po akci     | proužek dole, po čtyřech vteřinách sám zmizí  | přečíst jedním pohledem                    |
+| hláška po akci     | proužek dole, po čtyřech vteřinách sám zmizí, s tlačítkem po deseti | přečíst jedním pohledem |
 
-Hláška s chybou sama nezmizí. Otázka vždycky řekne, o které místo jde.
+Hláška s chybou sama nezmizí. Do hlášky se vejde 200 znaků. Otázka vždycky řekne, o které místo jde.
 
 ## Hlas
 
@@ -65,6 +65,8 @@ ale všude najednou.
   `Zemřelá osoba`. `Datum neznámé` má osoba, která není označená jako
   žijící a chybí jí rok narození nebo úmrtí. Štítek neříká, který z nich.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
+  - **zapsaný vztah**: vztah, který je v archivu sám za sebe. Sourozenci přes společného rodiče zapsaní
+    nejsou, archiv je odvodí. Vztah se počítá, ne druhá osoba, proto `1 manželství` a ne `1 manželka`.
   - **popis role**: stojí u osoby, u které archiv nemá křestní jméno: `otec osoby Alois Malý`, v jednom
     řádku textu `Malý (otec osoby Alois Malý)`. Slovo `osoby` drží jméno v prvním pádě. Když archiv nemá
     ani vztah, je v seznamu `křestní jméno neuvedeno`. Samotné příjmení stačí v hlášce, v otázce při
@@ -100,7 +102,12 @@ ale všude najednou.
 
 Akce mají ustálená slovesa: osoba nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**
 nebo **zruší**, věc, která už v archivu je, se k jiné **připojí**. **Smazat** znamená, že z archivu zmizí,
-**odebrat**, že se jen odpojí.
+**odebrat**, že se jen odpojí. **Vrátit** znamená, že se smazané zase objeví v archivu, hláška pak řekne
+`Vráceno`. Ne _obnovit_.
+
+Vrátit jde jen smazaná osoba, a to tlačítkem v hlášce, která po deseti vteřinách zmizí. S osobou se
+smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události, fotky a
+dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu k němu.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.
 
