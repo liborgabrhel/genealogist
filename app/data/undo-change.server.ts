@@ -195,13 +195,17 @@ async function leaveOutOrphans(
     }
   }
   // Deleting one row deletes those that belong to it, which were put back with it.
+  const candidates = putBack.filter((row) => !orphans.includes(row))
   const rest: PutBack[] = []
-  for (const row of putBack) {
-    if (orphans.includes(row)) continue
-    const { table } = row
-    if ((await transaction.find(table, currentKey(row))) !== null) {
-      rest.push(row)
+  for (const [index, row] of candidates.entries()) {
+    let key = currentKey(row)
+    // One put back after it may have moved it to somebody else.
+    for (const step of candidates.slice(index + 1)) {
+      const isSameRow =
+        step.table === row.table && toJson(step.key) === toJson(key)
+      if (isSameRow) key = currentKey(step)
     }
+    if ((await transaction.find(row.table, key)) !== null) rest.push(row)
   }
   // What an earlier change put into the same row may point at something that is gone too.
   return leaveOutOrphans(transaction, rest)

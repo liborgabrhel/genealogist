@@ -10,6 +10,7 @@ import {
 } from "./database.server.ts"
 import { keepChange, type KeptChange } from "./kept-changes.server.ts"
 import { newRow } from "./new-row.ts"
+import { createRelationships } from "./relationships.server.ts"
 import {
   documents,
   events,
@@ -18,6 +19,7 @@ import {
   personPhotos,
   persons,
   photos,
+  relationships,
 } from "./tables.ts"
 import { undoChange } from "./undo-change.server.ts"
 
@@ -219,6 +221,38 @@ describe("a change that is kept", () => {
     assert.equal((await undo(joining)).length, 1)
     await undo(deletion)
     assert.deepEqual(await database.query(personPhotos).all(), [link])
+  })
+
+  it("does not take a row that was moved on for a lost one", async () => {
+    const marie = await find(MARIE)
+    const karel = { ...marie, id: "karel" }
+    await database.create(persons, karel)
+    await runTransaction(database, (transaction) =>
+      createRelationships(transaction, [
+        { personId: MARIE, relativeId: "karel", type: "sibling", note: null },
+      ])
+    )
+    const siblings = await database.query(relationships).all()
+    const link = { person_id: JOSEF, photo_id: "photo" }
+    const joining = await change((kept) =>
+      kept.update(personPhotos, link, { person_id: MARIE })
+    )
+    const firstDeletion = await change(async (kept) => {
+      await kept.remove(personPhotos, [{ ...link, person_id: MARIE }])
+      await kept.remove(relationships, siblings)
+      await kept.remove(persons, [marie])
+    })
+    const secondDeletion = await change((kept) => kept.remove(persons, [karel]))
+    await undo(joining)
+
+    const leftOut = await undo(firstDeletion)
+    assert.deepEqual(
+      leftOut.map(({ table }) => table),
+      [relationships, relationships]
+    )
+    await undo(secondDeletion)
+    assert.deepEqual(await database.query(personPhotos).all(), [link])
+    assert.equal(await database.query(relationships).count(), 2)
   })
 
   it("leaves a row it changed twice as it is when what it pointed at is gone", async () => {
