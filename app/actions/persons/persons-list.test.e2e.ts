@@ -135,17 +135,29 @@ describe("the list of persons in a browser", () => {
     await page.waitForURL("**/persons?search=horak&sort=birth")
     assert.equal(await field.inputValue(), "horak")
 
-    await page.route("**/persons/edit-person/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 800))
-      await route.continue()
-    })
+    const answerSlowly = (address: string) =>
+      page.route(address, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        await route.continue()
+      })
+    // The search is already on its way when the list is sorted again.
+    await answerSlowly("**/persons?search=horakova*")
+    const isSent = page.waitForRequest("**/persons?search=horakova*")
+    await field.fill("horakova")
+    await isSent
+    await page.getByRole("link", { name: "Jméno" }).click()
+    await page.waitForURL("**/persons?search=horakova")
+    await page.locator('tbody a[href$="?search=horakova"]').first().waitFor()
+    await page.locator('[aria-sort="ascending"]:has-text("Jméno")').waitFor()
+
+    await answerSlowly("**/persons/edit-person/**")
     await getNames(page).first().click()
-    await field.pressSequentially("ova")
+    await field.press("Backspace")
     await page.locator("#page-dialog:modal").waitFor()
     // Longer than the pause after which the word would be searched for.
     await page.waitForTimeout(700)
     assert.equal(await page.locator("#page-dialog:modal").count(), 1)
-    await waitForValue(page, "horak")
+    await waitForValue(page, "horakova")
   })
 
   it("is the same one after the form of a person, with the focus on the name", async (testContext) => {

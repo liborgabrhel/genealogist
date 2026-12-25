@@ -109,7 +109,8 @@ export const SearchInput = clientEntry(
           if (!isOwnSearch) searchAfterPause()
           return
         }
-        isUnanswered = false
+        // A search another press has stopped is announced before that press is.
+        if (isShown) isUnanswered = false
         if (isShown && !isOwnSearch) input.value = handle.props.search
       }
 
