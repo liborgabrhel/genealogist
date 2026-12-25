@@ -15,7 +15,9 @@ CREATE INDEX kept_changes_created_at ON kept_changes (created_at);
 
 -- `earlier` is the whole row when the change deleted it, and then `later` is NULL. Of a row that was
 -- changed both hold the changed columns only. `position` is the order of the changes; they are taken back
--- from the last one.
+-- from the last one. `outcome` is what became of the row when the change was taken back: it is `waiting`
+-- when something it belongs to is gone and may still come back, and `replaced` when somebody has written
+-- something newer.
 CREATE TABLE kept_rows (
   change_id TEXT NOT NULL REFERENCES kept_changes (id) ON UPDATE CASCADE ON DELETE CASCADE,
   position INTEGER NOT NULL,
@@ -23,7 +25,7 @@ CREATE TABLE kept_rows (
   row_key TEXT NOT NULL CHECK (json_valid(row_key)),
   earlier TEXT NOT NULL CHECK (json_valid(earlier)),
   later TEXT CHECK (json_valid(later)),
-  is_undone INTEGER NOT NULL DEFAULT 0 CHECK (is_undone IN (0, 1)),
+  outcome TEXT CHECK (outcome IN ('returned', 'waiting', 'replaced')),
   PRIMARY KEY (change_id, position)
 ) STRICT;
 

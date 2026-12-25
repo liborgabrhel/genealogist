@@ -12,6 +12,8 @@ import { keepChange, type KeptChange } from "./kept-changes.server.ts"
 import { newRow } from "./new-row.ts"
 import {
   documents,
+  events,
+  eventTypes,
   keptChanges,
   personPhotos,
   persons,
@@ -136,6 +138,66 @@ describe("a change that is kept", () => {
     assert.deepEqual(await database.query(personPhotos).all(), [
       { person_id: MARIE, photo_id: "photo" },
     ])
+  })
+
+  it("lets what somebody wrote stand, whatever is taken back after it", async () => {
+    const josef = await find(JOSEF)
+    const first = await change((kept) =>
+      kept.update(persons, josef, { note: "Jiná" })
+    )
+    await database.update(persons, JOSEF, { note: "Opravená" })
+    await undo(first)
+    await database.update(persons, JOSEF, { note: "Jiná" })
+
+    const marie = await find(MARIE)
+    await undo(await change((kept) => kept.remove(persons, [marie])))
+    assert.equal((await find(JOSEF)).note, "Jiná")
+  })
+
+  it("leaves out a row whose name another one has taken", async () => {
+    const type = { ...newRow(), name: "Svatba", key: null }
+    await database.create(eventTypes, type)
+    const id = await change((kept) => kept.remove(eventTypes, [type]))
+    await database.create(eventTypes, { ...type, id: "another" })
+
+    const { created_at, updated_at, ...rest } = type
+    assert.deepEqual(await undo(id), [
+      { table: eventTypes, earlier: { ...rest, created_at, updated_at } },
+    ])
+    assert.equal(await database.find(eventTypes, type.id), null)
+  })
+
+  it("leaves a row it changed twice as it is when what it pointed at is gone", async () => {
+    const [first, second] = ["Křest", "Biřmování"].map((name) => ({
+      ...newRow(),
+      name,
+      key: null,
+    }))
+    await database.createMany(eventTypes, [first!, second!])
+    const event = {
+      ...newRow(),
+      name: null,
+      description: null,
+      type_id: first!.id,
+      date: null,
+      date_precision: "unknown" as const,
+      end_date: null,
+      end_date_precision: null,
+      place: null,
+      note: null,
+    }
+    await database.create(events, event)
+    const id = await change(async (kept) => {
+      const row = (await database.find(events, event.id))!
+      await kept.update(events, row, { type_id: second!.id })
+      const changed = { ...row, type_id: second!.id }
+      await kept.update(events, changed, { note: "Jiná" })
+    })
+    await database.delete(eventTypes, first!.id)
+
+    assert.equal((await undo(id)).length, 2)
+    const { note, type_id } = (await database.find(events, event.id))!
+    assert.deepEqual([type_id, note], [second!.id, "Jiná"])
   })
 
   it("refuses the content of a file, and changes nothing then", async () => {

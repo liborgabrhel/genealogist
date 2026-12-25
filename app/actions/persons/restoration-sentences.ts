@@ -43,11 +43,11 @@ function writeMissingRelationships({
   if (missingRelationships === 0) return [""]
   const count = writeRelationshipCount(missingRelationships)
   const names = missingRelatives.map(writeName)
-  if (names.length === 1) {
-    return [
-      `Chybí ${count} k osobě ${names[0]}, která už v archivu není.`,
-      `Chybí ${count} k osobě, která už v archivu není.`,
-    ]
+  // Nobody is named once what was kept of them is gone too.
+  if (names.length === 1 || missingRelationships === 1) {
+    return [...names.map((name) => ` ${name}`), ""].map(
+      (name) => `Chybí ${count} k osobě${name}, která už v archivu není.`
+    )
   }
   const sentence = `Chybí ${count} k osobám, které už v archivu nejsou`
   const lists = names.map((_, index) => {

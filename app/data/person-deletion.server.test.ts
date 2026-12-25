@@ -1,7 +1,9 @@
 import * as assert from "remix/assert"
 import {
+  and,
   type AnyTable,
   type Database,
+  eq,
   getTableColumns,
   getTableName,
   rawSql,
@@ -16,11 +18,13 @@ import {
   type OpenDatabase,
   runTransaction,
 } from "./database.server.ts"
+import { findLifeEvents, saveLifeEvent } from "./life-events.server.ts"
 import {
   deletePerson,
   restorePerson,
   summarizeDeletion,
 } from "./person-deletion.server.ts"
+import { startCleaning } from "./remove-expired-changes.server.ts"
 import * as tables from "./tables.ts"
 
 const JOSEF = "josef-novotny"
@@ -164,6 +168,61 @@ describe("deleting a person", () => {
     await restore(marie!.changeId)
     await restore(josef!.changeId)
     assert.deepEqual(await readArchive(), before)
+  })
+
+  it("gives the relationship back however late the first of them came back", async () => {
+    const before = await readArchive()
+    const josef = await remove(JOSEF)
+    const marie = await remove(MARIE)
+    const age = (changeId: string, column: string, minutes: number) =>
+      database.update(tables.keptChanges, changeId, {
+        [column]: new Date(Date.now() - minutes * 60 * 1000).toISOString(),
+      })
+
+    await age(josef!.changeId, "created_at", 59)
+    await restore(josef!.changeId)
+    await age(josef!.changeId, "created_at", 65)
+    await age(josef!.changeId, "undone_at", 6)
+    await (await startCleaning(database)).stop()
+
+    assert.equal((await restore(marie!.changeId))!.missingRelationships, 0)
+    assert.deepEqual(await readArchive(), before)
+  })
+
+  it("does not give a shared birth or death to somebody who has another by now", async () => {
+    const [josef, marie] = [JOSEF, MARIE]
+    const own = await findLifeEvents(database, josef)
+    // Twins who died together, which no form would refuse.
+    await database.deleteMany(tables.personEvents, {
+      where: and(eq("person_id", marie), eq("role", "own")),
+    })
+    await database.createMany(
+      tables.personEvents,
+      [own.birth!, own.death!].map(({ id }) => ({
+        person_id: marie,
+        event_id: id,
+        role: "own" as const,
+      }))
+    )
+    const first = await remove(josef)
+    const second = await remove(marie)
+    assert.equal((await restore(first!.changeId))!.missingLinks, 2)
+
+    const date = {
+      start: { precision: "year" as const, year: 1870 },
+      end: null,
+    }
+    await saveLifeEvent(database, josef, "birth", null, { date })
+    await database.update(tables.persons, josef, { is_alive: true })
+
+    assert.equal((await restore(second!.changeId))!.missingLinks, 0)
+    const { birth, death } = await findLifeEvents(database, josef)
+    assert.deepEqual([birth!.date, death], [date, null])
+    const twin = await findLifeEvents(database, marie)
+    assert.deepEqual(
+      [twin.birth!.id, twin.death!.id],
+      [own.birth!.id, own.death!.id]
+    )
   })
 
   it("comes back without what the archive has no longer", async () => {

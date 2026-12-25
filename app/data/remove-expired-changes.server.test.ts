@@ -1,6 +1,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 
 import * as assert from "remix/assert"
 import { type Database, gt } from "remix/data-table"
@@ -14,7 +15,7 @@ import {
 } from "./database.server.ts"
 import { newRow } from "./new-row.ts"
 import { deletePerson } from "./person-deletion.server.ts"
-import { removeExpiredChanges } from "./remove-expired-changes.server.ts"
+import { startCleaning } from "./remove-expired-changes.server.ts"
 import { keptChanges, keptRows, persons } from "./tables.ts"
 
 const NAME = "Nezaměnitelný"
@@ -48,11 +49,15 @@ describe("what is kept of a deleted person", () => {
       readFileSync(join(folder, file)).includes(NAME)
     )
 
+  const clean = async (database: Database) => {
+    await (await startCleaning(database)).stop()
+  }
+
   it("is gone from the files after an hour", async () => {
     const { close, database } = openDatabase(path)
     await migrateDatabase(database)
     await deleteSomebody(database, 59)
-    await removeExpiredChanges(database)
+    await clean(database)
     assert.equal(await database.query(keptChanges).count(), 1)
     assert.ok(isNameInFiles())
 
@@ -61,9 +66,28 @@ describe("what is kept of a deleted person", () => {
       { created_at: "2026-12-24T12:00:00.000Z" },
       { where: gt("created_at", "") }
     )
-    await removeExpiredChanges(database)
+    await clean(database)
     assert.equal(await database.query(keptChanges).count(), 0)
     assert.equal(await database.query(keptRows).count(), 0)
+    assert.equal(isNameInFiles(), false)
+    await close()
+  })
+
+  it("is gone once nobody reads the database, if somebody did at first", async (testContext) => {
+    const timers = testContext.useFakeTimers()
+    const { close, database } = openDatabase(path)
+    await migrateDatabase(database)
+    await deleteSomebody(database, 61)
+    const reader = new DatabaseSync(path)
+    reader.exec("BEGIN; SELECT * FROM kept_rows")
+
+    const cleaning = await startCleaning(database)
+    assert.equal(await database.query(keptChanges).count(), 0)
+    assert.ok(isNameInFiles())
+
+    reader.close()
+    timers.advance(5 * 60 * 1000)
+    await cleaning.stop()
     assert.equal(isNameInFiles(), false)
     await close()
   })

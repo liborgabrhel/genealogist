@@ -42,6 +42,10 @@ describe("the message after a person was brought back", () => {
         "Chybí 2 vztahy k osobám, které už v archivu nejsou: Marie Novotná, Josef Novotný.",
       ],
       [
+        { missingRelationships: 1 },
+        "Chybí 1 vztah k osobě, která už v archivu není.",
+      ],
+      [
         { missingLinks: 1 },
         "Chybí 1 připojení k události, fotce nebo dokumentu, který už v archivu není.",
       ],

@@ -199,7 +199,7 @@ export const keptRows = table({
     row_key: column.text(),
     earlier: column.text(),
     later: column.text().nullable(),
-    is_undone: column.boolean(),
+    outcome: column.enum(["returned", "waiting", "replaced"]).nullable(),
   },
   primaryKey: ["change_id", "position"],
 })
@@ -209,5 +209,6 @@ export type PhotoTypeRow = TableRow<typeof photoTypes>
 export type PhotoRow = TableRow<typeof photos>
 export type EventTypeRow = TableRow<typeof eventTypes>
 export type EventRow = TableRow<typeof events>
+export type PersonEventRow = TableRow<typeof personEvents>
 export type KeptChangeRow = TableRow<typeof keptChanges>
 export type KeptRow = TableRow<typeof keptRows>

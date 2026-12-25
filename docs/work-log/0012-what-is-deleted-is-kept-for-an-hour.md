@@ -18,9 +18,12 @@ of 03a. `kept_changes` is one thing somebody did, `kept_rows` are its rows in or
 a changed one with the changed columns before and after. `keepChange()` keeps and writes in one step, and
 `undoChange()` takes the rows back in the opposite order.
 
-**Taking back never overwrites and never invents.** A column that somebody corrected since stays
-corrected. A row whose other side is gone is left out, and the message says so. It stays kept, so when
-the other person comes back too, their relationship comes with them.
+**Taking back never overwrites and never invents.** What cannot be put back is left out, and the message
+says so. There are two kinds of it. A row whose other side is gone waits, so when the other person comes
+back too, their relationship comes with them. A value that somebody has replaced since is settled for
+good, whatever is taken back later: a column they corrected, a name that only one row may have, and a
+shared birth or death of somebody who has another one by then, or who lives. The database would let that
+last one through, because only the app holds one birth and one death to a person (`log 0008`).
 
 **An event that nobody else is linked to is deleted with the person.** The app shows events only through
 persons, so nothing would lead to it any more. An event that is linked to somebody else stays, as photos
@@ -28,10 +31,13 @@ and documents do.
 
 **A change is kept for an hour**, clearly longer than the message, which waits under the pointer and on
 a page without a script. It is removed when the app starts and every five minutes while it runs. It is
-final sooner when a migration changes the schema meanwhile.
+final sooner when a migration changes the schema meanwhile, or when another program runs `VACUUM`, which
+SQLite counts as such a change. One that was taken back stays for another hour from then on. Those
+deleted after it can come back all that time, and need what it left waiting.
 
 **Removed means gone from the file.** `secure_delete` overwrites what was deleted, and the write-ahead
-log is emptied after each clean-up.
+log is emptied after each clean-up. Another program that reads the database can be in the way, so the
+app does not wait for it and tries again five minutes later.
 
 **Asking twice is answered once.** A second deletion offers the way back of the first, and a second
 return says the same as the first.
@@ -44,7 +50,7 @@ return says the same as the first.
   A test compares the whole database before and after, and another walks the foreign keys.
 - A kept row is JSON and refuses the content of a file. Deleting a photo or a document needs another
   place for it.
-- The deleted rows lie in the database for up to an hour, so a backup made then holds them. A backup
+- The deleted rows lie in the database for an hour, or up to two when they were brought back, so a backup made then holds them. A backup
   meant for somebody else has to leave these two tables out.
 - An event that two persons share, deleted with the second of them within that hour, does not come back
   with the first one alone. The message says that a link is missing.

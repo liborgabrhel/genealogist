@@ -7,6 +7,9 @@ import {
   getTableName,
   getTablePrimaryKey,
   gt,
+  isNull,
+  lte,
+  or,
   rawSql,
   type TableRow,
 } from "remix/data-table"
@@ -21,7 +24,7 @@ import { type KeptChangeRow, keptChanges, keptRows } from "./tables.ts"
  */
 
 /** Much longer than the message that offers the way back, which waits under the pointer. */
-export const KEPT_FOR = 60 * 60 * 1000
+const KEPT_FOR = 60 * 60 * 1000
 
 /** Values of a row by column, of any table. */
 export type RowValues = Record<string, unknown>
@@ -70,7 +73,7 @@ export async function keepChange(
       row_key: toJson(key),
       earlier: toJson(earlier),
       later: later && toJson(later),
-      is_undone: false,
+      outcome: null,
     })
 
   return {
@@ -106,12 +109,26 @@ export async function findKeptChange(
 
 /** What a change has to be to be taken back. */
 export async function isKept(database: Database) {
-  const limit = new Date(Date.now() - KEPT_FOR).toISOString()
+  const limit = readLimit()
   return and(
-    gt("created_at", limit),
+    or(gt("created_at", limit), gt("undone_at", limit)),
     eq("schema_version", await readSchemaVersion(database))
   )
 }
+
+/**
+ * What a change is once its time has passed. One that was taken back has another hour from then on, in
+ * which those deleted after it can come back too, and with them what it had to leave out.
+ */
+export function isExpired() {
+  const limit = readLimit()
+  return and(
+    lte("created_at", limit),
+    or(isNull("undone_at"), lte("undone_at", limit))
+  )
+}
+
+const readLimit = () => new Date(Date.now() - KEPT_FOR).toISOString()
 
 async function readSchemaVersion(database: Database): Promise<number> {
   const { rows } = await database.exec(rawSql("PRAGMA schema_version"))
