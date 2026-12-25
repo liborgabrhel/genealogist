@@ -84,7 +84,8 @@ implemented**, and three stages see to it:
 - `/plan-issue` finds the strings nobody settled and makes `/ask-copy` the first step of the plan.
 - `/ship-issue` opens no PR while one is unsettled, unless you say so.
 
-Each thread waits for you once: you paste its invitation into a ChatGPT chat.
+Each thread waits for you twice: you let its invitation into your clipboard, and you say when you have
+pasted it into a new ChatGPT chat.
 
 ## Several issues at once
 

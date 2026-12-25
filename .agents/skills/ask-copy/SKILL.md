@@ -1,6 +1,6 @@
 ---
 name: ask-copy
-description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `ai-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the one line that invites the chat, talk it through and check the answer against the code. Use before Czech interface text is implemented, whether a drawing adds it or no drawing carries it, when the wording of a screen is in doubt, or when a copywriter's answer has come back and needs reading in.
+description: Take the app's Czech to a copywriter, a ChatGPT chat in the shared room `ai-dev-exchange` — collect the strings with the facts they have to survive, open a thread, hand the user the whole invitation for the chat (ask, copy it to the clipboard, ask whether it is pasted), talk it through and check the answer against the code. Use before Czech interface text is implemented, whether a drawing adds it or no drawing carries it, when the wording of a screen is in doubt, or when a copywriter's answer has come back and needs reading in.
 argument-hint: [a screen, a file or a string; empty for this branch; "check [code]" to read an answer back]
 ---
 
@@ -79,12 +79,40 @@ after the other.
 
 ## 4. Bring the copywriter in, and stay
 
-`ask_open` returns the line that invites. Ask with `AskUserQuestion` whether it is pasted, with **the
-whole line and the topic in the question itself**, for the user may see nothing else. They paste it
-into a new ChatGPT chat in the desktop app, where the room is connected.
+The invitation is the whole of [join-room-template.md](join-room-template.md), **never the one line
+that `ask_open` returns**: the line does not tell the chat who it is, how to answer or to stay. The
+user pastes it into a new ChatGPT chat in the desktop app, where the room is connected.
 
-Once they say so, call `ask_wait` on the thread. Coming back empty is not an error: call it again.
-After half an hour without a turn, ask the user whether to go on waiting.
+**Fill it in.** Copy the template to `tmp/copy/join-room.md` at the root of this checkout (Git ignores
+`tmp/`), over the one of an earlier thread, and put the thread's code and topic into its first line.
+When a string needs an argument against the drawing, or a claim about the code is inferred, add a
+sentence that says so.
+
+Then hand it over in three steps, **each a call of its own, in this order**:
+
+1. **Ask before the clipboard is written**, for it may hold something of the user's. `AskUserQuestion`
+   whether the invitation may go there now. The user may see nothing but the question, so it holds the
+   thread's code, its topic and **the effort to pick in the copywriter's chat** with a reason in one
+   line: **medium** for a few strings, **high** for a whole screen or an argument against the drawing.
+2. **After a yes, copy it and check it.** The shell may have no locale, and then a bare `pbcopy`
+   garbles the Czech and a bare `pbpaste` hides it, so both ends get one. The copy is right when `diff`
+   prints nothing and `grep` prints the first line with the thread's code:
+
+   ```sh
+   LC_ALL=cs_CZ.UTF-8 pbcopy < tmp/copy/join-room.md
+   LC_ALL=cs_CZ.UTF-8 pbpaste | diff - tmp/copy/join-room.md
+   LC_ALL=cs_CZ.UTF-8 pbpaste | grep '<code>'
+   ```
+
+   After a no, copy nothing and say that the invitation waits in `tmp/copy/join-room.md`.
+
+3. **Ask whether it is pasted**, with a second `AskUserQuestion` as the very next call, again with the
+   code and the topic. A line in a report does not reach somebody who is doing something else.
+
+Both questions are asked for every thread, also in the middle of `/implement-issue` or `/ship-issue`.
+
+**Only once the user says it is pasted, call `ask_wait`** on the thread. Coming back empty is not an
+error: call it again. After half an hour without a turn, ask the user whether to go on waiting.
 
 **After every `ask_reply` the next call is `ask_wait`.** The other side holds still for the answer, so
 a commit or a report waits until the thread is closed.
