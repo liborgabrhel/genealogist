@@ -74,6 +74,22 @@ describe("a dialog taller than the window", () => {
     }
   })
 
+  it("stays where it is when a button of the footer gets the focus", async (testContext) => {
+    const page = await openForm(testContext, { width: 1000, height: 600 })
+    const readScroll = () =>
+      page.locator("#page-dialog").evaluate((dialog) => dialog.scrollTop)
+
+    await page.getByRole("button", { name: "Uložit" }).focus()
+    assert.equal(await readScroll(), 0)
+    await page.keyboard.press("Shift+Tab")
+    assert.equal(await readScroll(), 0)
+
+    await page.setViewportSize({ width: 1000, height: 400 })
+    await page.getByRole("button", { name: "Uložit" }).focus()
+    const { footerEnd } = await readBox(page)
+    assert.ok(footerEnd <= 420, `ends at ${footerEnd}`)
+  })
+
   it("shows why it was not saved, however far it is scrolled", async (testContext) => {
     const page = await openForm(testContext, { width: 1000, height: 600 })
     await page.request.post(`${CONTROLS_PATH}/trouble`, {

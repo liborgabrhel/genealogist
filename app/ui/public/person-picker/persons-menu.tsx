@@ -20,7 +20,7 @@ type Props = {
 }
 
 /*
- * In the top layer, because the body of a dialog would cut it off (12u). It hangs from the field, whose
+ * In the top layer, because the surface of a dialog would cut it off (12u). It hangs from the field, whose
  * name `component.tsx` keeps inside one picker, and ends short of the edge of the window or of what
  * covers it, `--covered` high.
  */
