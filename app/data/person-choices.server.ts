@@ -26,7 +26,11 @@ export async function findPersonChoices(
   )
 
   return people
-    .map((person) => ({ ...person, life: lives.get(person.id)! }))
+    .flatMap((person) => {
+      // Somebody may have been deleted since the first query.
+      const life = lives.get(person.id)
+      return life ? [{ ...person, life }] : []
+    })
     .toSorted(
       (first, second) =>
         compareNames(first, second) ||

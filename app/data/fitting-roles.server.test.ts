@@ -79,7 +79,12 @@ describe("the roles that fit", () => {
 
     const refused = await findRefused("anna")
     assert.deepEqual(refused["bratr"], ["sibling"])
-    assert.deepEqual(refused["jan"], ["ex-spouse"])
+    assert.deepEqual(refused["jan"], [
+      "spouse",
+      "ex-spouse",
+      "partner",
+      "ex-partner",
+    ])
   })
 
   it("comes to an end in an archive that holds a cycle", async () => {

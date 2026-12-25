@@ -27,19 +27,21 @@ by `hasWords()` in `app/utils/public/search-words.ts`, and the menu draws the fi
 
 **A name nobody was chosen by stops the form.** Sent, the text would be lost without a word.
 
-**A role leaves out only what could not be saved.** `findFittingRoles()` says what everybody else can
-still become to a person. It drops the person, a relationship that is written already and one that would
-close a circle, which 14c calls errors. The picker knows no roles: it is given other persons, and lets go
-of a chosen one who is not among them.
+**A role leaves out only what would be an error.** `findFittingRoles()` says what everybody else can still
+become to a person. It drops the person, what the two are to each other already and what would close a
+circle (14c). Siblings by a shared parent count as such already, and so does a partner of any kind: a
+marriage that ended is a change of the relationship, not another one. The picker knows no roles: it is
+given other persons, and lets go of a chosen one who is not among them.
 
 ## What follows
 
 - The page grows by about half a kilobyte with each person. An archive of thousands would be a reason to
   ask the server instead; the menu and the select would stay.
 - The menu is in the top layer, because the body of a dialog would cut it off. It hangs from the field by
-  anchor positioning, and a script chooses its side once, when it opens.
+  anchor positioning, and a script chooses its side when it opens and when the keyboard of a phone takes
+  a part of the window.
 - Nothing in the app chooses one person yet, and nothing calls `findFittingRoles()`. #30 is the first,
-  and it says beside the picker whom a role leaves out.
+  and it adds to the menu the sentence about whom a role leaves out (12c), which has no words yet.
 - #36 adds its offer to the menu where nobody is found, and has the typed text at hand.
 
 ## Turned down

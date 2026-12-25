@@ -7,11 +7,19 @@ import {
 import { findRelatives, listParentLinks } from "./relationships.server.ts"
 import { persons } from "./tables.ts"
 
+/** Two persons are one of these to each other, and a former partner is a change of it, not another. */
+const PARTNER_TYPES: RelationshipType[] = [
+  "spouse",
+  "ex-spouse",
+  "partner",
+  "ex-partner",
+]
+
 /**
  * Finds what everybody else can still become to a person, by the id of the other. A role left out is
- * one that could not be saved (14c): it is written already, or a line would lead back to its start.
- * What is only unlikely, such as a parent younger than the child, stays, because a wrong date would
- * hide the right person.
+ * one the archive holds already, a sibling by a shared parent too, or one by which a line would lead
+ * back to its start (14c). What is only unlikely, such as a parent younger than the child, stays,
+ * because a wrong date would hide the right person.
  */
 export async function findFittingRoles(
   database: Database,
@@ -39,11 +47,13 @@ export async function findFittingRoles(
       .filter(({ id }) => id !== personId)
       .map(({ id }) => {
         const written = writtenRoles.get(id)?.map(({ type }) => type) ?? []
+        const isPartner = written.some((type) => PARTNER_TYPES.includes(type))
         return [
           id,
           RELATIONSHIP_TYPES.filter(
             (type) =>
               !written.includes(type) &&
+              !(PARTNER_TYPES.includes(type) && isPartner) &&
               !(type === "parent" && descendants.has(id)) &&
               !(type === "child" && ancestors.has(id))
           ),
