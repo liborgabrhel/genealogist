@@ -77,7 +77,9 @@ export const DialogGuard = clientEntry(
     let isDiscarded = false
 
     function guard(dialog: HTMLDialogElement, signal: AbortSignal) {
-      const form = dialog.querySelector("form")!
+      // A dialog with nothing to fill in has none, and then there is nothing to lose.
+      const form =
+        dialog.querySelector("form") ?? document.createElement("form")
       const closeLink = dialog.querySelector<HTMLAnchorElement>(
         "[data-dialog-close]"
       )!
@@ -313,13 +315,19 @@ export const DialogGuard = clientEntry(
   }
 )
 
-/** The field to correct first, or in a group the option that holds. */
+/**
+ * The field to correct first, or in a group the option that holds. When the form is refused as a whole,
+ * it is the field the browser would stop at, which the server has emptied.
+ */
 function focusInvalid(form: HTMLFormElement) {
-  const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+  const invalid =
+    form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+    form.querySelector<HTMLElement>("input:invalid")
   if (invalid === null) return
   unfold(invalid)
   const option = invalid.matches('[role="radiogroup"]')
-    ? invalid.querySelector<HTMLElement>("input:checked")
+    ? (invalid.querySelector<HTMLElement>("input:checked") ??
+      invalid.querySelector("input"))
     : null
   const field = option ?? invalid
   field.focus()
