@@ -12,6 +12,7 @@ export function PageBody(handle: Handle<{ children: RemixNode }>) {
         justifyItems: "start",
         width: "100%",
         padding: "var(--space-6)",
+        "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
       })}
     >
       {handle.props.children}

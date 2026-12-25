@@ -33,7 +33,8 @@ function death(person: string, date: string, place = "Kutná Hora") {
  * precision (15b), an event nobody said whose it is, photos of nobody known. The Malý family beside
  * it has what the form of a person treats apart (12g): a birth of twins, a death that takes a name, a
  * note and somebody else with it, one that may be another person's too, a birth that is a span, and
- * a man known by his last name alone.
+ * a man known by his last name alone. For the list there are two of one name, and somebody of whom
+ * there is only a name.
  */
 export const NOVOTNY_FAMILY: FakeArchive = {
   persons: [
@@ -132,6 +133,23 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       isAlive: true,
       nationality: "česká",
       parents: ["jiri-novak", "anna-novakova"],
+    },
+    {
+      key: "frantisek-novotny-ml",
+      firstName: "František",
+      lastName: "Novotný",
+      gender: "male",
+      isAlive: true,
+      nationality: "česká",
+      parents: ["frantisek-novotny"],
+    },
+    {
+      key: "b-dvorak",
+      firstName: "B.",
+      lastName: "Dvořák",
+      isAlive: false,
+      note: "Podpis na zadní straně fotky, nic dalšího se neví.",
+      parents: [],
     },
     { key: "maly", lastName: "Malý", isAlive: false, parents: [] },
     {
@@ -255,6 +273,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       ...birth("eva-novakova", "10. 9. 1962", "Praha"),
       related: ["jiri-novak", "anna-novakova"],
     },
+    birth("frantisek-novotny-ml", "6. 11. 1955"),
     birth("maly", "1838–1842", "Křesetice"),
     death("maly", "1901", "Křesetice"),
     {

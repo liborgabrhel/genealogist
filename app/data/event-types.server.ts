@@ -1,5 +1,6 @@
 import { type Database } from "remix/data-table"
 
+import { foldText } from "../utils/fold-text.ts"
 import { newRow } from "./new-row.ts"
 import { type EventTypeRow, eventTypes } from "./tables.ts"
 
@@ -26,9 +27,9 @@ export function findEventType(
   types: EventTypeListItem[],
   text: string
 ): EventTypeListItem | undefined {
-  const word = foldName(text)
+  const word = foldText(text)
   return (
-    types.find((type) => foldName(type.name) === word) ??
+    types.find((type) => foldText(type.name) === word) ??
     types.find((type) => type.key === word)
   )
 }
@@ -51,12 +52,4 @@ export async function saveEventTypes(
     ids.set(text, type.id)
   }
   return ids
-}
-
-function foldName(name: string): string {
-  return name
-    .trim()
-    .normalize("NFD")
-    .replaceAll(/\p{Mark}/gu, "")
-    .toLowerCase()
 }

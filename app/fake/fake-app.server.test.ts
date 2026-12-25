@@ -59,8 +59,7 @@ describe("the fake app", () => {
     assert.match(await read("/photos"), /žádné fotky/)
 
     await choose("archive", "large")
-    const persons = await read("/persons")
-    assert.equal(persons.match(/Horák|Beneš|Čern|Kučer/g)?.length, 248)
+    assert.match(await read("/persons"), /248 osob/)
   })
 
   it("forgets what was added when the archive is reset", async () => {

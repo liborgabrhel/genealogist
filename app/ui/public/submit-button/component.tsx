@@ -1,6 +1,5 @@
 import {
   clientEntry,
-  css,
   type Handle,
   type NavigationEvent,
   ref,
@@ -8,6 +7,7 @@ import {
 } from "remix/component"
 
 import { Button } from "../button/component.tsx"
+import { hiddenTextStyle } from "../hidden-text-style.ts"
 
 type Props = {
   children: RemixNode
@@ -17,15 +17,6 @@ type Props = {
 
 /** A quicker answer shows no wait, which would only flicker. */
 const WAIT_DELAY = 300
-
-const statusStyle = css({
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-})
 
 /**
  * The main button of a form. While the form is on its way it says so and the form cannot be sent
@@ -91,7 +82,7 @@ export const SubmitButton = clientEntry(
           >
             {children}
           </Button>
-          <span mix={statusStyle} role="status">
+          <span mix={hiddenTextStyle} role="status">
             {isWaiting ? waitingLabel : ""}
           </span>
         </>

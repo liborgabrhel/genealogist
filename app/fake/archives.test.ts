@@ -49,8 +49,12 @@ for (const [name, archive] of ARCHIVES) {
       }
     })
 
-    it("has nobody alive with a death and nobody dead without one", () => {
+    it("has nobody alive with a death and nobody dead without one, unless nothing is known", () => {
       for (const { isAlive, key } of archive.persons) {
+        const isKnown = archive.events.some(({ persons }) =>
+          persons.includes(key)
+        )
+        if (!isKnown) continue
         const hasDeath = archive.events.some(
           (event) => event.type === "death" && event.persons.includes(key)
         )

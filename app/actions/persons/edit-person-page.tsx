@@ -1,7 +1,7 @@
 import { type Handle } from "remix/component"
 
+import { type PersonList } from "../../data/person-list.server.ts"
 import { type PersonRecord } from "../../data/person-record.server.ts"
-import { type PersonListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
@@ -16,6 +16,7 @@ import { shortenId } from "../../utils/shorten-id.ts"
 import { PersonFields } from "./person-fields.tsx"
 import { type PersonValues } from "./person-form.ts"
 import { PersonsPage } from "./persons-page.tsx"
+import { hrefToList, toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The database refused the change, not the form. */
@@ -25,7 +26,7 @@ type Props = {
   isUnsaved?: boolean
   person: PersonRecord
   /** The list under the dialog. */
-  persons: PersonListItem[]
+  persons: PersonList
   values: PersonValues
 }
 
@@ -34,13 +35,14 @@ export function EditPersonPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, isUnsaved, values } = handle.props
     const { person, persons } = handle.props
+    const searchParams = toSearchParams(persons.view)
     const name = writePersonName(person.first_name, person.last_name)
 
     return (
       <PersonsPage
         dialog={
           <Dialog
-            closeHref={routes.persons.index.href()}
+            closeHref={hrefToList(persons.view)}
             isUnsaved={isUnsaved}
             lossNotice={`Změny u osoby ${name} se neuloží.`}
             recordId={person.id}
@@ -52,7 +54,10 @@ export function EditPersonPage(handle: Handle<Props>) {
               </p>
             </DialogHeader>
             <DialogForm
-              action={routes.persons.update.href({ personId: person.id })}
+              action={routes.persons.update.href(
+                { personId: person.id },
+                { searchParams }
+              )}
               canRetry={canRetry}
               errors={errors[""]}
             >

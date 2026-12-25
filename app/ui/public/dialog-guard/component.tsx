@@ -247,12 +247,16 @@ export const DialogGuard = clientEntry(
         { signal }
       )
 
-      // The link the dialog was opened by leads to its address.
+      // The link the dialog was opened by leads to its address, whatever parameters it carries. A
+      // save may have moved the record to another page of the list, and the link with it.
       signal.addEventListener("abort", () => {
         setTimeout(() => {
-          document
-            .querySelector<HTMLElement>(`a[href="${CSS.escape(pathname)}"]`)
-            ?.focus({ preventScroll: true })
+          const path = CSS.escape(pathname)
+          const opener =
+            document.querySelector<HTMLElement>(
+              `a[href="${path}"], a[href^="${path}?"]`
+            ) ?? document.querySelector("h1")
+          opener?.focus({ preventScroll: true })
         })
       })
     }

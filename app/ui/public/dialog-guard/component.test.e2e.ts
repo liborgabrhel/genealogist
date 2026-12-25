@@ -229,7 +229,7 @@ describe("a dialog that is a page", () => {
     await page.waitForLoadState("load")
     await page.goto("/persons", { waitUntil: "networkidle" })
     const readScroll = () => page.evaluate(() => scrollY)
-    const link = page.locator("main li a").nth(150)
+    const link = page.locator("tbody a").nth(40)
     await link.scrollIntoViewIfNeeded()
     const scroll = await readScroll()
     assert.ok(scroll > 1000)

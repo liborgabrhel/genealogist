@@ -12,9 +12,10 @@ const headerStyle = css({
   backgroundColor: "var(--bg-surface)",
   borderBottom: "1px solid var(--border-default)",
   "@media (width >= 48rem)": { position: "sticky", top: 0, zIndex: 2 },
+  "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
 })
 
-/** The bar over a page: its `PageTitle`, then its `PageActions` when it has some (12a). */
+/** The bar over a page: its `PageTitle`, then its `PageSearch` and `PageActions` when it has them (12a). */
 export function PageHeader(handle: Handle<{ children: RemixNode }>) {
   return () => <header mix={headerStyle}>{handle.props.children}</header>
 }

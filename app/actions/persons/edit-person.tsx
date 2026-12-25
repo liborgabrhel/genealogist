@@ -1,8 +1,8 @@
 import { createAction } from "remix/router"
 
+import { findPersonList } from "../../data/person-list.server.ts"
 import { findLives } from "../../data/person-lives.server.ts"
 import { findPerson } from "../../data/person-record.server.ts"
-import { listPersons } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/person-name.ts"
@@ -13,12 +13,13 @@ import {
   readPersonValues,
   toPersonValues,
 } from "./person-form.ts"
+import { hrefToList, readPersonsView } from "./persons-view.ts"
 import { savePerson } from "./save-person.ts"
 
 /** Shows the form with what the archive has. */
 export const openPerson = createAction(
   routes.persons.edit,
-  async ({ database, params, render }) => {
+  async ({ database, params, render, url }) => {
     const { personId: id } = params
     const person = await findPerson(database, id)
     if (person === null) {
@@ -28,7 +29,7 @@ export const openPerson = createAction(
     return render(
       <EditPersonPage
         person={person}
-        persons={await listPersons(database, "last_name")}
+        persons={await findPersonList(database, readPersonsView(url))}
         values={toPersonValues(person, lives.get(id)?.state.kind === "living")}
       />
     )
@@ -38,7 +39,7 @@ export const openPerson = createAction(
 /** Saves the changes, or returns the form with what is wrong with it. */
 export const submitPerson = createAction(
   routes.persons.update,
-  async ({ database, formData, params, render }) => {
+  async ({ database, formData, params, render, url }) => {
     const { personId: id } = params
     const { errors, person: change } = parsePersonForm(formData)
     const outcome =
@@ -46,7 +47,7 @@ export const submitPerson = createAction(
 
     if (change !== undefined && outcome?.kind === "saved") {
       const name = writePersonName(change.firstName, change.lastName)
-      return redirectWithMessage(routes.persons.index.href(), {
+      return redirectWithMessage(hrefToList(readPersonsView(url)), {
         text: `Uloženo — osoba ${name}`,
         tone: "info",
       })
@@ -63,7 +64,7 @@ export const submitPerson = createAction(
         errors={{ ...errors, ...outcome?.errors }}
         isUnsaved
         person={person}
-        persons={await listPersons(database, "last_name")}
+        persons={await findPersonList(database, readPersonsView(url))}
         values={readPersonValues(formData, person.gender)}
       />,
       { status: isRefused ? 503 : 400 }

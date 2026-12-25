@@ -49,15 +49,13 @@ export type NewPerson = PersonData & {
   eventsToConnect: { id: string; role: EventRole }[]
 }
 
-export function listPersons(
-  database: Database,
-  firstBy: "first_name" | "last_name"
-): Promise<PersonListItem[]> {
+/** Everybody by their first name, for a choice in a form. The list has `findPersonList()`. */
+export function listPersons(database: Database): Promise<PersonListItem[]> {
   return database
     .query(persons)
     .select("id", "first_name", "last_name")
-    .orderBy(firstBy)
-    .orderBy(firstBy === "last_name" ? "first_name" : "last_name")
+    .orderBy("first_name")
+    .orderBy("last_name")
     .all()
 }
 
