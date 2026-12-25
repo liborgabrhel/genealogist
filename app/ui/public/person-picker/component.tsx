@@ -11,11 +11,14 @@ import { PersonsMenu, speakFound } from "./persons-menu.tsx"
 import {
   adopt,
   choose,
+  explainOmission,
   findPersons,
   MENU_LENGTH,
   moveActive,
+  type Omission,
 } from "./picker-state.ts"
 import { placeMenu } from "./place-menu.ts"
+import { ReleasedPerson } from "./released-person.tsx"
 import { SearchBox } from "./search-box.tsx"
 
 type Props = {
@@ -29,8 +32,17 @@ type Props = {
   isSingle?: boolean
   label: string
   name: string
-  /** Those who can be chosen, from `findPersonChoices()`. Somebody chosen who leaves them is let go. */
+  /** Those another answer of the form leaves out, whom the search does find in the archive (14g). */
+  omission?: Omission
+  /**
+   * Those who can be chosen, from `findPersonChoices()`. Somebody chosen who leaves them is let go, and
+   * comes back with them unless another was chosen.
+   */
   persons: PersonChoice[]
+  /** What the field says when nobody is chosen and somebody has to be. */
+  requiredError?: string
+  /** Whom the form is about, who is told of only when the search finds nobody else. */
+  subject?: Omission
 }
 
 const pickerStyle = css({
@@ -69,6 +81,8 @@ export const PersonPicker = clientEntry(
     /** Why the form could not be sent, until it is put right. */
     let refusal: string | undefined
     let people: PersonChoice[] = []
+    /** Who was let go because they left `persons`, until somebody is chosen. */
+    let released: PersonChoice | undefined
     /** The errors the person has already answered; the server's next ones are another array. */
     let settledErrors: string[] | undefined
 
@@ -77,8 +91,8 @@ export const PersonPicker = clientEntry(
       if (search.trim() !== "") {
         return "Vyber osobu z nabídky, nebo smaž text v poli."
       }
-      if (handle.props.isRequired && chosen.length === 0) return "Vyber osobu."
-      return undefined
+      const { isRequired, requiredError = "Vyber osobu." } = handle.props
+      return isRequired && chosen.length === 0 ? requiredError : undefined
     }
 
     const countShown = () =>
@@ -107,6 +121,7 @@ export const PersonPicker = clientEntry(
 
     function setChosen(next: string[]) {
       chosen = next
+      released = undefined
       settledErrors = handle.props.errors
     }
 
@@ -141,7 +156,14 @@ export const PersonPicker = clientEntry(
       setSearch(input.value)
       open()
       const { length } = findPersons(handle.props.persons, search)
-      announcement = search.trim() === "" ? "" : speakFound(search, length)
+      announcement =
+        search.trim() === ""
+          ? ""
+          : speakFound(
+              search,
+              length,
+              explainOmission(search, length, handle.props)
+            )
       void handle.update()
     }
 
@@ -252,20 +274,36 @@ export const PersonPicker = clientEntry(
 
     return () => {
       const { hint, isRequired, isSingle = false, label, name } = handle.props
-      const { defaultIds = [], persons } = handle.props
+      const { defaultIds = [], omission, persons } = handle.props
       if (defaultIds.join() !== defaultKey) {
         // The runtime keeps the picker when the form comes back, or belongs to another record.
         defaultKey = defaultIds.join()
         chosen = adopt(chosen, defaultIds)
       }
       const byId = new Map(persons.map((person) => [person.id, person]))
-      const gone = people.find(({ id }) => chosen.includes(id) && !byId.has(id))
-      if (gone !== undefined) announcement = `Odebráno: ${speakPerson(gone)}`
+      const gone = people.find(({ id }) => !byId.has(id))
+      if (gone !== undefined) {
+        released = gone
+        announcement = `Odebráno: ${speakPerson(gone)}`
+      } else if (
+        released !== undefined &&
+        chosen.length === 0 &&
+        byId.has(released.id)
+      ) {
+        announcement = `Vybráno: ${speakPerson(released)}`
+        setChosen([released.id])
+        if (refusal !== undefined) refusal = findRefusal()
+      }
       people = chosen.flatMap((id) => byId.get(id) ?? [])
       chosen = people.map(({ id }) => id)
 
       const errors =
         handle.props.errors === settledErrors ? undefined : handle.props.errors
+      const found = isOpen ? findPersons(persons, search) : undefined
+      // Somebody else can be missing for another reason, and a chosen one stands in their place.
+      const isReleased =
+        people.length === 0 &&
+        omission?.persons.some(({ id }) => id === released?.id)
       handle.queueTask(syncPage)
 
       return (
@@ -308,9 +346,12 @@ export const PersonPicker = clientEntry(
             <PersonsMenu
               active={active}
               chosen={chosen}
-              found={isOpen ? findPersons(persons, search) : undefined}
+              found={found}
               id={menuId}
               isSingle={isSingle}
+              omission={
+                found && explainOmission(search, found.length, handle.props)
+              }
               onChoose={pick}
               onNode={(node) => (menu = node)}
               search={search}
@@ -328,6 +369,9 @@ export const PersonPicker = clientEntry(
               onRemove={(person, event) => void removeByButton(person, event)}
               persons={people}
             />
+          )}
+          {isReleased && (
+            <ReleasedPerson person={released!} sentence={omission!.sentence} />
           )}
           <span mix={hiddenTextStyle} role="status">
             {announcement}

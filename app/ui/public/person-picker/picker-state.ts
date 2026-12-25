@@ -18,6 +18,26 @@ export function findPersons(
   )
 }
 
+/** Persons the archive has and the picker does not offer, with a sentence that says why. */
+export type Omission = { persons: PersonChoice[]; sentence: string }
+
+/**
+ * What to say of those the search finds in the archive and the menu does not have (14g), if there are
+ * any: first those left out, and the subject of the form only when nobody else is found.
+ */
+export function explainOmission(
+  search: string,
+  foundCount: number,
+  { omission, subject }: { omission?: Omission; subject?: Omission }
+): string | undefined {
+  if (search.trim() === "") return undefined
+  return [omission, foundCount === 0 ? subject : undefined].find(
+    (candidate) =>
+      candidate !== undefined &&
+      findPersons(candidate.persons, search).length > 0
+  )?.sentence
+}
+
 /** The option an arrow leads to. After the last one comes the first again. */
 export function moveActive(
   active: number | undefined,
