@@ -99,6 +99,27 @@ describe("the choice of one person", () => {
     assert.equal(await readSent(), "")
   })
 
+  it("says to the form each time it is another", async (testContext) => {
+    const { chosen, field, page } = await openPicker(testContext)
+    await page.locator('form[action="/pick"]').evaluate((form) => {
+      form.addEventListener("change", ({ target }) => {
+        if (!(target instanceof HTMLSelectElement)) return
+        form.dataset["heard"] = `${form.dataset["heard"] ?? ""}${target.value};`
+      })
+    })
+    const waitForHeard = (heard: string) =>
+      page.locator(`form[data-heard="${heard}"]`).waitFor()
+
+    // Choosing the same person again changes nothing.
+    for (const name of ["anna nováková", "anna nováková", "petr novák"]) {
+      await field.fill(name)
+      await field.press("Enter")
+    }
+    await waitForHeard("anna-novakova;petr-novak;")
+    await chosen.click()
+    await waitForHeard("anna-novakova;petr-novak;;")
+  })
+
   it("asks for somebody where one is needed", async (testContext) => {
     const { chosen, field, page } = await openPicker(testContext)
     const send = () => page.getByRole("button", { name: "Send" }).click()

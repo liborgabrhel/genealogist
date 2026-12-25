@@ -5,7 +5,7 @@ import { type DeletionSummary } from "../../data/person-deletion.server.ts"
 import {
   RELATIONSHIP_TYPES,
   type RelationshipType,
-} from "../../data/relationship-types.ts"
+} from "../../utils/public/relationship-types.ts"
 import {
   type TallyLine,
   writeDeleted,

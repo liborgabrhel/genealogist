@@ -15,7 +15,7 @@ const noticeStyle = css({
   overflowWrap: "anywhere",
   textAlign: "center",
   "& > svg": { color: "var(--text-muted)" },
-  "& > h2": { font: "var(--type-notice)" },
+  "& > :is(h2, h3)": { font: "var(--type-notice)" },
   "& > p": {
     maxWidth: "40ch",
     margin: 0,
@@ -24,7 +24,10 @@ const noticeStyle = css({
   "& > a": { marginTop: "var(--space-1)" },
 })
 
-/** In place of a list with nothing in it: an icon, an `h2`, a sentence and the one way on (12m). */
+/**
+ * In place of a list with nothing in it: an icon, an `h2`, a sentence and the one way on (12m). In a
+ * `Dialog`, whose title is an `h2`, it is an `h3`.
+ */
 export function EmptyNotice(handle: Handle<{ children: RemixNode }>) {
   return () => <div mix={noticeStyle}>{handle.props.children}</div>
 }

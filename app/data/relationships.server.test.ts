@@ -5,15 +5,15 @@ import { EMPTY_ARCHIVE, type FakePerson } from "../fake/fake-archive.ts"
 import { birth } from "../fake/fake-life.ts"
 import { writeArchive } from "../fake/write-archive.server.ts"
 import {
+  INVERSE_TYPES,
+  RELATIONSHIP_TYPES,
+  type RelationshipType,
+} from "../utils/public/relationship-types.ts"
+import {
   migrateDatabase,
   openDatabase,
   type OpenDatabase,
 } from "./database.server.ts"
-import {
-  INVERSE_TYPES,
-  RELATIONSHIP_TYPES,
-  type RelationshipType,
-} from "./relationship-types.ts"
 import {
   createRelationships,
   findRelatives,

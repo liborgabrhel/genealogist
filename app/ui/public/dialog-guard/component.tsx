@@ -77,7 +77,9 @@ export const DialogGuard = clientEntry(
     let isDiscarded = false
 
     function guard(dialog: HTMLDialogElement, signal: AbortSignal) {
-      const form = dialog.querySelector("form")!
+      // A dialog with nothing to fill in has none, and then there is nothing to lose.
+      const form =
+        dialog.querySelector("form") ?? document.createElement("form")
       const closeLink = dialog.querySelector<HTMLAnchorElement>(
         "[data-dialog-close]"
       )!
@@ -94,7 +96,8 @@ export const DialogGuard = clientEntry(
         !isSending &&
         !isSubmitted &&
         !isDiscarded &&
-        (handle.props.isUnsaved || hasChanges(form))
+        // The answer to a save may come without the form, and nothing of it is left to lose.
+        (handle.props.isUnsaved || (form.isConnected && hasChanges(form)))
 
       // The dialog came open, which only draws it. Somebody may be writing in it already.
       const focused = document.activeElement
@@ -313,13 +316,24 @@ export const DialogGuard = clientEntry(
   }
 )
 
-/** The field to correct first, or in a group the option that holds. */
+/**
+ * The field to correct first, or in a group the option that holds, or the first one. When the form is
+ * refused as a whole, it is the field the browser would stop at, which the server has emptied. One that
+ * is not in sight says so by its `invalid`, and whoever has hidden it knows where to go instead.
+ */
 function focusInvalid(form: HTMLFormElement) {
-  const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+  const invalid =
+    form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+    form.querySelector<HTMLInputElement>("input:invalid")
   if (invalid === null) return
+  if (invalid instanceof HTMLInputElement && invalid.closest("[hidden]")) {
+    invalid.checkValidity()
+    return
+  }
   unfold(invalid)
   const option = invalid.matches('[role="radiogroup"]')
-    ? invalid.querySelector<HTMLElement>("input:checked")
+    ? (invalid.querySelector<HTMLElement>("input:checked") ??
+      invalid.querySelector("input"))
     : null
   const field = option ?? invalid
   field.focus()

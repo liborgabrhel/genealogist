@@ -1,9 +1,9 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { type RelationshipType } from "../data/relationship-types.ts"
 import { type Relative, type Relatives } from "../data/relationships.server.ts"
 import { writePersonRole } from "./person-role.ts"
+import { type RelationshipType } from "./public/relationship-types.ts"
 
 const NOBODY: Relatives = {
   parents: [],

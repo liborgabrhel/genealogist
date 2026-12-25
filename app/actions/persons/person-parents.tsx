@@ -12,7 +12,7 @@ const parentsStyle = css({
     overflowWrap: "anywhere",
   },
   "& > [data-is-label], & > [data-is-missing]": { color: "var(--text-muted)" },
-  "@container (width >= 900px)": {
+  "@container (width >= 960px)": {
     "& > span": { display: "block" },
     "& > [data-is-label]": { display: "none" },
   },

@@ -2,7 +2,13 @@ import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
-import { adopt, choose, findPersons, moveActive } from "./picker-state.ts"
+import {
+  adopt,
+  choose,
+  explainOmission,
+  findPersons,
+  moveActive,
+} from "./picker-state.ts"
 
 const person = (
   id: string,
@@ -37,6 +43,28 @@ describe("the state of a person picker", () => {
     assert.deepEqual(find("maly"), ["maly"])
     assert.deepEqual(find(""), ["anna", "josef", "maly"])
     assert.deepEqual(find("kovář"), [])
+  })
+
+  it("explains why somebody the archive has is not offered", () => {
+    const omission = {
+      persons: [person("josef", "Josef", "Novotný")],
+      sentence: "Left out",
+    }
+    const subject = {
+      persons: [person("anna", "Anna", "Nováková", "Novotná")],
+      sentence: "The subject",
+    }
+    const explain = (search: string, foundCount: number) =>
+      explainOmission(search, foundCount, { omission, subject })
+
+    assert.equal(explain("josef", 0), "Left out")
+    assert.equal(explain("josef", 2), "Left out")
+    assert.equal(explain("novotn", 0), "Left out")
+    assert.equal(explain("anna", 0), "The subject")
+    assert.equal(explain("anna", 1), undefined)
+    assert.equal(explain("kovář", 0), undefined)
+    assert.equal(explain(" ", 0), undefined)
+    assert.equal(explainOmission("josef", 0, {}), undefined)
   })
 
   it("moves among the options round and round", () => {

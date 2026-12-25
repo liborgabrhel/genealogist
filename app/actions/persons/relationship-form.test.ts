@@ -1,0 +1,71 @@
+import * as assert from "remix/assert"
+import { describe, it } from "remix/test"
+
+import {
+  parseRelationshipForm,
+  readRelationshipValues,
+} from "./relationship-form.ts"
+
+/** The form as a browser sends it, with what the test needs changed. */
+function fillForm(fields: Record<string, string>) {
+  const formData = new FormData()
+  const filled = { role: "parent", relative: "marie", note: "", ...fields }
+  for (const [name, value] of Object.entries(filled)) formData.set(name, value)
+  return formData
+}
+
+const readType = (fields: Record<string, string>) =>
+  parseRelationshipForm(fillForm(fields), "anna").relationship?.type
+
+describe("the form of a relationship", () => {
+  it("says what the other person is to the one it was opened for", () => {
+    assert.deepEqual(
+      parseRelationshipForm(fillForm({ note: " Podle matriky " }), "anna"),
+      {
+        errors: {},
+        relationship: {
+          personId: "anna",
+          relativeId: "marie",
+          type: "parent",
+          note: "Podle matriky",
+        },
+      }
+    )
+  })
+
+  it("tells the kinds of a partner, who may be a former one", () => {
+    for (const type of ["spouse", "partner", "ex-spouse", "ex-partner"]) {
+      assert.equal(readType({ role: "partner", partnership: type }), type)
+    }
+  })
+
+  it("leaves out what belongs to a partner at another role", () => {
+    const fields = { role: "sibling", partnership: "ex-spouse" }
+    assert.equal(readType(fields), "sibling")
+  })
+
+  it("asks for every answer that is missing or unknown", () => {
+    const readErrors = (fields: Record<string, string>) =>
+      Object.keys(parseRelationshipForm(fillForm(fields), "anna").errors)
+    assert.deepEqual(readErrors({ role: "", relative: "" }), [
+      "role",
+      "relative",
+    ])
+    assert.deepEqual(readErrors({ role: "uncle" }), ["role"])
+    assert.deepEqual(readErrors({ role: "partner" }), ["partnership"])
+    assert.deepEqual(readErrors({ role: "partner", relative: "" }), [
+      "relative",
+      "partnership",
+    ])
+  })
+
+  it("comes back with what was answered", () => {
+    const fields = { role: "partner", note: "Zkouška" }
+    assert.deepEqual(readRelationshipValues(fillForm(fields)), {
+      role: "partner",
+      partnership: "",
+      relative: "marie",
+      note: "Zkouška",
+    })
+  })
+})

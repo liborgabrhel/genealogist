@@ -4,7 +4,7 @@
  */
 
 import { type Gender } from "../data/genders.ts"
-import { type RelationshipType } from "../data/relationship-types.ts"
+import { type RelationshipType } from "../utils/public/relationship-types.ts"
 
 export type FakeEvent = {
   /** As somebody would write it in a form: `12. 5. 1923`, `okolo 1868`, `1940–1948`, `neznámé`. */

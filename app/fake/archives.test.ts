@@ -1,17 +1,19 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
+import { DATE_PRECISIONS, readDateSpan } from "../utils/public/date-text.ts"
 import {
   INVERSE_TYPES,
   RELATIONSHIP_TYPES,
-} from "../data/relationship-types.ts"
-import { DATE_PRECISIONS, readDateSpan } from "../utils/public/date-text.ts"
+} from "../utils/public/relationship-types.ts"
 import { type FakeArchive } from "./fake-archive.ts"
 import { createLargeArchive } from "./large-archive.ts"
+import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 
 const ARCHIVES: [string, FakeArchive][] = [
   ["the Novotný family", NOVOTNY_FAMILY],
+  ["the married pair", MARRIED_PAIR],
   ["the large archive", createLargeArchive()],
 ]
 

@@ -42,7 +42,7 @@ describe("the relatives of a person in the pages", () => {
     )
   }
 
-  it("has the known parents in the last column of the list", async () => {
+  it("has the known parents in a column of the list", async () => {
     const parents = {
       "anna-novakova": "rodiče: Josef Novotný, Marie Novotná",
       "zdenek-hajek": "rodiče: Vilém Kučera, Antonín Hájek, Růžena Hájková",
@@ -53,7 +53,7 @@ describe("the relatives of a person in the pages", () => {
       "antonin-novotny": "rodiče neuvedeni",
     }
     for (const [id, text] of Object.entries(parents)) {
-      assert.equal((await readCells(id)).at(-1), text, id)
+      assert.equal((await readCells(id))[4], text, id)
     }
   })
 

@@ -59,7 +59,7 @@ describe("a form sent twice in a browser", () => {
 
     assert.equal(saves.length, 2)
     await page.goto("/persons?search=zkusebni")
-    const persons = page.getByRole("link", { name: "Zkušební" })
+    const persons = page.getByRole("link", { name: /^Marie Zkušební/ })
     assert.equal(await persons.count(), 1)
   })
 

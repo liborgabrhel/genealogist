@@ -11,6 +11,8 @@ import { hiddenTextStyle } from "../hidden-text-style.ts"
 
 type Props = {
   children: RemixNode
+  /** The id of what a screen reader reads with the button, such as what will be saved. */
+  describedBy?: string
   /** `failure` when the form deletes something. */
   variant?: "primary" | "failure"
   /** What the button says while the form is on its way, _Ukládání…_. */
@@ -49,10 +51,12 @@ export const SubmitButton = clientEntry(
     }
 
     return () => {
-      const { children, variant = "primary", waitingLabel } = handle.props
+      const { children, describedBy, waitingLabel } = handle.props
+      const { variant = "primary" } = handle.props
       return (
         <>
           <Button
+            aria-describedby={describedBy}
             isWaiting={isWaiting}
             mix={ref((button, signal) => {
               // The runtime follows a form only after every listener has let its submit through.

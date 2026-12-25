@@ -13,6 +13,7 @@ import {
   type DatabaseTrouble,
 } from "./fake-genealogist.server.ts"
 import { createLargeArchive } from "./large-archive.ts"
+import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 
 /*
@@ -31,6 +32,7 @@ const MISSING_ID = "cm5xq2v8k0000356oh1zt904"
 const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
   { key: "empty", label: "An empty archive", create: () => EMPTY_ARCHIVE },
+  { key: "pair", label: "A married pair", create: () => MARRIED_PAIR },
   { key: "large", label: "A large archive", create: createLargeArchive },
 ] as const satisfies readonly {
   create: () => FakeArchive

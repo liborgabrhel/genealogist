@@ -71,8 +71,16 @@ ale všude najednou.
     řádku textu `Malý (otec osoby Alois Malý)`. Slovo `osoby` drží jméno v prvním pádě. Když archiv nemá
     ani vztah, je v seznamu `křestní jméno neuvedeno`. Samotné příjmení stačí v hlášce, v otázce při
     zavření formuláře, mezi rodiči a uvnitř popisu někoho jiného.
+    Při přidání vztahu ho má každá osoba, i s křestním jménem: v náhledu `Co se uloží` a v hlášce
+    `Uloženo — Josef Novotný, otec osoby Anna Nováková`.
   - Bez uvedeného pohlaví je to `rodič`, `dítě`, `sourozenec`, `nevlastní rodič` nebo `nevlastní dítě
     osoby …` a `v manželství` nebo `v partnerském vztahu s osobou …`, u bývalých s `dříve` na začátku.
+  - **druhá osoba**: ta, kterou správce při přidání vztahu vybírá. Formulář se ptá, kým je pro tu první:
+    `Rodič`, `Dítě`, `Partner`, `Sourozenec`, `Nevlastní rodič` nebo `Nevlastní dítě`. Slovo _role_ správce
+    nikde nečte, věta mluví o volbě: `Změň volbu „Partner“`.
+  - Partner je jeden ze čtyř: `Manželství` i po ovdovění, `Partnerský vztah` bez sňatku, `Bývalé
+    manželství` po rozvodu a `Bývalý partnerský vztah` po rozchodu.
+  - Koho k volbě vybrat nejde, toho nabídka **vynechává**: `Nabídka vynechává už zapsané nevlastní děti.`
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
     `rodič: Václav Dvořák, další rodič neuveden`, u žádného `rodiče neuvedeni`. Rodičů může být víc
     než dva.
@@ -105,7 +113,7 @@ ale všude najednou.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
 
-Akce mají ustálená slovesa: osoba nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**
+Akce mají ustálená slovesa: osoba, vztah nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**
 nebo **zruší**, věc, která už v archivu je, se k jiné **připojí**. **Smazat** znamená, že z archivu zmizí,
 **odebrat**, že se jen odpojí. **Vrátit** znamená, že se smazané zase objeví v archivu, hláška pak řekne
 `Vráceno`. Ne _obnovit_.

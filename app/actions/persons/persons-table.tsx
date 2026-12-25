@@ -12,6 +12,8 @@ import { PersonName } from "../../ui/person-name/component.tsx"
 import { PersonState } from "../../ui/person-state/component.tsx"
 import { SortLink } from "../../ui/sort-link/component.tsx"
 import { writeNumber } from "../../utils/public/count-text.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
+import { AddRelationshipLink } from "./add-relationship-link.tsx"
 import { PersonParents } from "./person-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
 import { hrefToList, toSearchParams } from "./persons-view.ts"
@@ -39,9 +41,11 @@ const SORT_COLUMNS: SortColumn[] = [
   },
 ]
 
-/* The columns fit from 900 px up; a narrower list has the same cells stacked in each row (12n). */
+/* The columns fit from 960 px up; a narrower list has the same cells stacked in each row (12n). */
 const listStyle = css({
   containerType: "inline-size",
+  // The link over each row would show through a dialog and a message.
+  isolation: "isolate",
   border: "1px solid var(--border-default)",
   borderRadius: "var(--radius-card)",
   backgroundColor: "var(--bg-surface)",
@@ -55,7 +59,7 @@ const groupStyle = css({ display: "block" })
 const COLUMNS = {
   display: "grid",
   gridTemplateColumns:
-    "minmax(220px, 420px) 144px 132px minmax(140px, 190px) minmax(180px, 1fr)",
+    "minmax(220px, 420px) 144px 132px minmax(140px, 190px) minmax(180px, 1fr) 48px",
   alignItems: "center",
   gap: "var(--space-3)",
 }
@@ -78,12 +82,13 @@ const headStyle = css({
     textTransform: "none",
   },
   "& > th:not(:has(a))": { display: "none" },
-  "@container (width >= 900px)": {
+  "@container (width >= 960px)": {
     ...COLUMNS,
     minHeight: "40px",
     padding: "0 18px",
     "& > td": { display: "none" },
     "& > th:not(:has(a))": { display: "block" },
+    "& > th:last-child": { textAlign: "center" },
   },
 })
 
@@ -95,18 +100,21 @@ const rowStyle = css({
   gap: "var(--space-1) var(--space-3)",
   padding: "10px var(--space-3) var(--space-3) 52px",
   borderTop: "1px solid var(--bg-inset)",
-  "&:has(a:hover)": { backgroundColor: "var(--bg-inset)" },
-  "&:has(a:focus-visible)": {
+  // The name alone, which the whole row is pressed for.
+  "&:has(> :first-child a:hover)": { backgroundColor: "var(--bg-inset)" },
+  "&:has(> :first-child a:focus-visible)": {
     outline: "3px solid var(--focus-ring)",
     outlineOffset: "-3px",
   },
   "& > td": { minWidth: 0, padding: 0 },
   // The avatar stands in the padding, and the rest under the name.
   "& > td:first-child": { flex: "1 1 calc(100% + 40px)", marginLeft: "-40px" },
-  "@container (width >= 900px)": {
+  "& > td:last-child": { display: "flex" },
+  "@container (width >= 960px)": {
     ...COLUMNS,
     padding: "10px 18px",
     "& > td:first-child": { marginLeft: 0 },
+    "& > td:last-child": { justifyContent: "center" },
   },
 })
 
@@ -139,6 +147,9 @@ export function PersonsTable(handle: Handle<{ persons: PersonList }>) {
               </th>
               <th role="columnheader" scope="col">
                 Rodiče
+              </th>
+              <th role="columnheader" scope="col">
+                Vztah
               </th>
             </tr>
           </thead>
@@ -188,7 +199,7 @@ function renderSortColumn(
 }
 
 function renderPerson(person: PersonListRow, view: PersonListView) {
-  const { first_name, gender, id, life, parents, role } = person
+  const { first_name, gender, id, last_name, life, parents, role } = person
   const place = life.birth?.place ?? null
   const description =
     first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
@@ -221,6 +232,15 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
       </td>
       <td role="cell">
         <PersonParents parents={parents} />
+      </td>
+      <td role="cell">
+        <AddRelationshipLink
+          href={routes.persons.addRelationship.href(
+            { personId: id },
+            { searchParams: toSearchParams(view) }
+          )}
+          personName={writePersonName(first_name, last_name, role ?? undefined)}
+        />
       </td>
     </tr>
   )

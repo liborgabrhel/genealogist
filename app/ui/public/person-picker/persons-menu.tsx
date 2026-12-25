@@ -16,6 +16,8 @@ type Props = {
   isSingle: boolean
   onChoose: (person: PersonChoice) => void
   onNode: (node: HTMLElement) => void
+  /** Why somebody the search would find is not here. */
+  omission: string | undefined
   search: string
 }
 
@@ -115,7 +117,7 @@ const noticeStyle = css({
 export function PersonsMenu(handle: Handle<Props>) {
   return () => {
     const { active, chosen, found = [], id, isSingle } = handle.props
-    const { onChoose, search } = handle.props
+    const { omission, onChoose, search } = handle.props
     const isNobodyFound = handle.props.found?.length === 0
     return (
       <div
@@ -161,15 +163,21 @@ export function PersonsMenu(handle: Handle<Props>) {
         {isNobodyFound && (
           <div mix={noticeStyle}>
             <strong>Pro „{search.trim()}“ se nikdo nenašel</strong>
-            <span>{SEARCH_ADVICE}</span>
+            <span>{omission ?? SEARCH_ADVICE}</span>
           </div>
         )}
-        {found.length > MENU_LENGTH && (
-          <div mix={footerStyle}>
-            Prvních {MENU_LENGTH} z {writeNumber(found.length)} osob. Zkus
-            napsat delší část jména.
-          </div>
-        )}
+        {found.length > 0 &&
+          (found.length > MENU_LENGTH || omission !== undefined) && (
+            <div mix={footerStyle}>
+              {found.length > MENU_LENGTH && (
+                <div>
+                  Prvních {MENU_LENGTH} z {writeNumber(found.length)} osob. Zkus
+                  napsat delší část jména.
+                </div>
+              )}
+              {omission}
+            </div>
+          )}
       </div>
     )
   }
@@ -179,13 +187,19 @@ const SEARCH_ADVICE =
   "Hledá se v křestním jméně, příjmení i rodném příjmení. Zkus jiné slovo nebo jen část jména."
 
 /** What the search found, for a screen reader, whose focus stays in the field. */
-export function speakFound(search: string, count: number): string {
+export function speakFound(
+  search: string,
+  count: number,
+  omission: string | undefined
+): string {
   if (count === 0) {
-    return `Pro „${search.trim()}“ se nikdo nenašel. ${SEARCH_ADVICE}`
+    return `Pro „${search.trim()}“ se nikdo nenašel. ${omission ?? SEARCH_ADVICE}`
   }
   const verb = count === 1 ? "Nalezena" : count < 5 ? "Nalezeny" : "Nalezeno"
   const found = `${verb} ${writeCount(count, ["osoba", "osoby", "osob"])}`
-  return count > MENU_LENGTH
-    ? `${found}. V nabídce je prvních ${MENU_LENGTH}.`
-    : found
+  const details = [
+    count > MENU_LENGTH ? `V nabídce je prvních ${MENU_LENGTH}.` : undefined,
+    omission,
+  ].filter((sentence) => sentence !== undefined)
+  return details.length === 0 ? found : `${found}. ${details.join(" ")}`
 }

@@ -12,6 +12,7 @@ import {
 } from "remix/data-table"
 
 import { compareDateSpans } from "../utils/partial-date.ts"
+import { type RelationshipType } from "../utils/public/relationship-types.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import {
   findKeptChange,
@@ -20,7 +21,6 @@ import {
   readKey,
   toJson,
 } from "./kept-changes.server.ts"
-import { type RelationshipType } from "./relationship-types.ts"
 import {
   events,
   eventTypes,

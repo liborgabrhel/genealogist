@@ -6,7 +6,10 @@ import { DialogGuard } from "../public/dialog-guard/component.tsx"
 export const DIALOG_ID = "page-dialog"
 
 type Props = {
-  /** `DialogHeader`, then a `DialogForm`. */
+  /**
+   * `DialogHeader`, then a `DialogForm`, or a `DialogBody` and a `DialogFooter` when there is nothing to
+   * fill in.
+   */
   children: RemixNode
   /** The page the dialog lies over, where every way out of it leads. */
   closeHref: string

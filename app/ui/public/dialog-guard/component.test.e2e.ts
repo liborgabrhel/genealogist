@@ -21,9 +21,12 @@ async function openApp(testContext: TestContext, path = "/persons") {
 const chooseTrouble = (page: Page, trouble: string) =>
   page.request.post(`${CONTROLS_PATH}/trouble`, { form: { trouble } })
 
+const getAnna = (page: Page) =>
+  page.getByRole("link", { name: "Anna Nováková", exact: true })
+
 /** Opens the form of Anna Nováková from the list and waits until it guards itself. */
 async function openAnna(page: Page) {
-  await page.getByRole("link", { name: "Anna Nováková" }).click()
+  await getAnna(page).click()
   await page.locator("#page-dialog:modal").waitFor()
 }
 
@@ -229,7 +232,7 @@ describe("a dialog that is a page", () => {
     await page.waitForLoadState("load")
     await page.goto("/persons", { waitUntil: "networkidle" })
     const readScroll = () => page.evaluate(() => scrollY)
-    const link = page.locator("tbody a").nth(40)
+    const link = page.locator("tbody td:first-child a").nth(40)
     await link.scrollIntoViewIfNeeded()
     const scroll = await readScroll()
     assert.ok(scroll > 1000)
@@ -263,7 +266,7 @@ describe("a dialog that is a page", () => {
     )
     await page.reload()
 
-    await page.getByRole("link", { name: "Anna Nováková" }).click()
+    await getAnna(page).click()
     await page.getByLabel("Příjmení", { exact: true }).fill(" ")
     const deathDate = page.getByLabel("Datum úmrtí")
     assert.ok(await deathDate.isVisible())

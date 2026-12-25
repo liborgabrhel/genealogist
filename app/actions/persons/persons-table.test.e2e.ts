@@ -10,19 +10,19 @@ describe("the row of a person in a browser", () => {
     testContext.after(() => app.close())
     const page = await testContext.serve(await createTestServer(app.fetch))
     const row = page.locator('tr:has(a[href*="/edit-person/marie-novotna"])')
-    const parents = row.getByRole("cell").last()
+    const parents = row.getByRole("cell").nth(4)
     const heading = page.getByRole("columnheader", { name: "Rodiče" })
     const topOf = async (text: string) =>
       (await parents.getByText(text).boundingBox())!.y
 
-    // Beside the panel the list has the 900 px of its five columns from here on (12n).
-    await page.setViewportSize({ width: 1182, height: 900 })
+    // Beside the panel the list has the 960 px of its six columns from here on (12n).
+    await page.setViewportSize({ width: 1242, height: 900 })
     await page.goto("/persons", { waitUntil: "networkidle" })
     assert.ok(await heading.isVisible())
     assert.equal(await parents.getByText("rodič:").isVisible(), false)
     assert.ok((await topOf("Václav")) < (await topOf("další rodič")))
 
-    await page.setViewportSize({ width: 1181, height: 900 })
+    await page.setViewportSize({ width: 1241, height: 900 })
     assert.equal(await heading.isVisible(), false)
     assert.ok(await parents.getByText("rodič:").isVisible())
     assert.equal(await topOf("Václav"), await topOf("další rodič"))

@@ -3,7 +3,7 @@ import { type Database } from "remix/data-table"
 import {
   RELATIONSHIP_TYPES,
   type RelationshipType,
-} from "./relationship-types.ts"
+} from "../utils/public/relationship-types.ts"
 import { findRelatives, listParentLinks } from "./relationships.server.ts"
 import { persons } from "./tables.ts"
 
