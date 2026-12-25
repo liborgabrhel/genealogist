@@ -50,6 +50,10 @@ the IDE; use Write only for new files.
   `dateSpan` in `app/utils/form-date.ts` parses. `app/utils/public/date-text.ts` reads and writes it,
   `app/utils/partial-date.ts` sorts by it and counts an age, `app/data/date-columns.ts` turns it into
   columns. `Temporal` stays out of `public/`, because not every browser has it (`log 0006`).
+- **An event** has a type, and the app tells a birth from other events by the type's `key`, never by its
+  name. The link to a person says in `role` whether the event is their `own` or only `related` to them.
+  Their birth, death and state come from `findLives()` in `app/data/person-lives.server.ts`, and no
+  screen reads them another way (`log 0008`).
 
 ## Database
 

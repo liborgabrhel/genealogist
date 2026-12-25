@@ -58,14 +58,21 @@ ale všude najednou.
   _stejné_, ne _neznámé_.
 - **žijící**: označení osoby. Že je vypnuté, neříká, kdy ani jestli je známo datum úmrtí.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
-- **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování.
+- **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování. Název
+  mít nemusí, pak se místo něj zobrazí její typ: `Narození: Anna Nováková`.
+  - **vlastní událost**: patří té osobě, třeba její narození nebo její sňatek. Vlastní narození a vlastní
+    úmrtí má osoba nejvýš jedno a její roky se čtou z nich.
+  - **související událost**: s osobou souvisí, ale není její vlastní, třeba narození syna u jeho matky.
+    Neříká, že u ní osoba byla.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:
   `celé datum`, `měsíc a rok`, `jen rok`, `okolo roku`, `neznámé`. Všechny jsou platná odpověď.
   - **okolo roku**: rok je jen přibližný. Ne _asi_, _cca_ ani _kolem_.
   - **neznámé**: archiv datum nemá, prázdné pole se uloží taky takhle. Smí mít **odhad**, rok, který
     slouží jen k řazení. Věta ho nesmí vydávat za rok, kdy se to stalo.
 - **začátek** a **konec**: dvě strany data, které trvalo déle. Každá má svou přesnost.
-- **typ**: druh události, fotky nebo dokumentu. Ne _kategorie_.
+- **typ**: druh události, fotky nebo dokumentu. Ne _kategorie_. U události archiv sám zná `Narození`,
+  `Úmrtí`, `Sňatek`, `Rozvod` a `Stěhování`, ostatní typy si správce píše sám. `Neurčený typ` má událost,
+  u které žádný zapsaný nebyl.
 - **místo**: kde se událost stala nebo kde někdo žil.
 - **fotka** a **dokument**: fotka je obrázek, dokument je doklad, třeba sken matriky. Ne _médium_,
   _příloha_ ani _soubor_. Soubor je jen to, co se při nahrání vybírá.

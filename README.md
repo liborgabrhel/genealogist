@@ -66,7 +66,7 @@ tables for typed queries, and a test holds it to the migrations.
 
 The `db:*` commands open the database named in `.env`, like the app. `db:rollback`
 asks nothing: it reverts the newest migration together with what was written since that
-only the new schema can hold, such as every incomplete date.
+only the new schema can hold, such as whose event it is or every incomplete date.
 
 Photos and documents are stored in the database, so its file is the whole archive.
 Back it up while the app runs with `sqlite3 db/genealogist.sqlite ".backup copy.sqlite"`.
