@@ -67,7 +67,8 @@ ale všude najednou.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
   - **popis role**: stojí u osoby, u které archiv nemá křestní jméno: `otec osoby Alois Malý`, v jednom
     řádku textu `Malý (otec osoby Alois Malý)`. Slovo `osoby` drží jméno v prvním pádě. Když archiv nemá
-    ani vztah, je v seznamu `křestní jméno neuvedeno`.
+    ani vztah, je v seznamu `křestní jméno neuvedeno`. Samotné příjmení stačí v hlášce, v otázce při
+    zavření formuláře, mezi rodiči a uvnitř popisu někoho jiného.
   - Bez uvedeného pohlaví je to `rodič`, `dítě`, `sourozenec`, `nevlastní rodič` nebo `nevlastní dítě
     osoby …` a `v manželství` nebo `v partnerském vztahu s osobou …`, u bývalých s `dříve` na začátku.
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého

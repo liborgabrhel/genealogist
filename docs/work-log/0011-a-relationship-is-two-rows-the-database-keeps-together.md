@@ -26,7 +26,8 @@ row. One side alone cannot be committed, and deleting one side deletes the other
 **The database also refuses** a person related to themselves and the same relationship twice.
 
 **A sibling comes from a shared parent.** `findRelatives()` puts the parents it shares beside each of
-them. A sibling with none was written down as one.
+them, and `isWritten` when somebody wrote them down as siblings. That is for a sibling whose parents are
+not known (14b), and nothing refuses it beside a shared parent.
 
 **A person without a first name is told by their role** (12p), such as _otec osoby Alois Malý_. It is
 worked out at each reading and stored nowhere, so it follows a corrected relationship by itself.
@@ -37,7 +38,9 @@ worked out at each reading and stored nowhere, so it follows a corrected relatio
   a deleted relationship back has to do the same.
 - The database does not look past one pair. It accepts two persons who are each other's parent, a cycle,
   and a spouse who is a former spouse too. Checks of a whole line belong to the app (#35).
-- A new type means building the table again, because SQLite cannot change a `CHECK`.
+- A new type that is the same from both sides needs only the constraint `relationships_type_is_known`
+  changed. One with an inverse of its own means building the table again, because the key stands on the
+  generated column.
 - The list reads the relatives of the persons on its page, not of the archive. The large archive of the
   fake app, 248 persons, is answered in about 23 ms.
 - The migration keeps what it can read. A row with a type it does not know, or from a person to

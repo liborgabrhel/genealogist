@@ -70,10 +70,12 @@ the IDE; use Write only for new files.
   `app/data/relationships.server.ts` reads and writes them: `createRelationships()` writes both rows and
   `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
   Siblings come from the parents they share (`log 0011`).
-- **A person without a first name** is told by their role, _otec osoby Alois Malý_, which
-  `findPersonRoles()` in `app/data/person-roles.server.ts` reads and nothing stores. A list has it as the
-  `description` of a `PersonName`, a line of text as the third argument of `writePersonName()`
-  (`log 0011`).
+- **A person without a first name** is told by their role, _otec osoby Alois Malý_, wherever they have to
+  be told from others. Nothing stores it: `findPersonRoles()` in `app/data/person-roles.server.ts` reads
+  it, and the list of persons has it from `findPersonList()`. A list shows it as the `description` of a
+  `PersonName`, a line of text as the third argument of `writePersonName()`. The last name is enough in
+  a message, in the question before a change is lost, among somebody's parents and in the role of another
+  person (`log 0011`).
 
 ## Database
 
