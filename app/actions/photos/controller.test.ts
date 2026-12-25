@@ -133,6 +133,15 @@ describe("adding a photo", () => {
     assert.match(page, /aria-label="Odebrat: Adam Zeman, /)
   })
 
+  it("says that somebody chosen is gone beside what else is wrong", async () => {
+    const form = photoForm("application/pdf")
+    form.append("personsToConnect", "gone")
+    const page = await (await app.post("/photos/add-photo", form)).text()
+
+    assert.match(page, /Soubor musí být obrázek/)
+    assert.match(page, /Ve výběru byl někdo, kdo už v archivu není\./)
+  })
+
   it("says that nobody can be chosen while the archive is empty", async () => {
     const page = await (await app.get("/photos/add-photo")).text()
 

@@ -31,31 +31,31 @@ export const submitPhotoForm = createAction(
   routes.photos.create,
   async (context) => {
     const { database, formData } = context
+    const values = readPhotoValues(formData)
     const { errors, photo } = parsePhotoForm(formData)
+    // Also beside another error: the form comes back without whoever is gone, and has to say so.
+    const choices = photo ?? {
+      type: null,
+      personsToConnect: [...new Set(values.personsToConnect)],
+    }
+    Object.assign(errors, await findConflictErrors(context, choices))
 
-    if (photo !== undefined) {
-      Object.assign(errors, await findConflictErrors(context, photo))
-      if (Object.keys(errors).length === 0) {
-        const refusal = await refuseSave(() => createPhoto(database, photo))
-        if (refusal === undefined) {
-          return redirectWithMessage(routes.photos.index.href(), {
-            text: `Uloženo — nová fotka ${photo.name}`,
-            tone: "info",
-          })
-        }
-        return renderPhotoForm(context, {
-          canRetry: true,
-          errors: { "": [refusal] },
-          status: 503,
-          values: readPhotoValues(formData),
-        })
-      }
+    if (photo === undefined || Object.keys(errors).length > 0) {
+      return renderPhotoForm(context, { errors, status: 400, values })
     }
 
-    return renderPhotoForm(context, {
-      errors,
-      status: 400,
-      values: readPhotoValues(formData),
+    const refusal = await refuseSave(() => createPhoto(database, photo))
+    if (refusal !== undefined) {
+      return renderPhotoForm(context, {
+        canRetry: true,
+        errors: { "": [refusal] },
+        status: 503,
+        values,
+      })
+    }
+    return redirectWithMessage(routes.photos.index.href(), {
+      text: `Uloženo — nová fotka ${photo.name}`,
+      tone: "info",
     })
   }
 )
@@ -92,7 +92,7 @@ async function renderPhotoForm(
 
 async function findConflictErrors(
   { database }: PageContext,
-  photo: NewPhoto
+  photo: Pick<NewPhoto, "personsToConnect" | "type">
 ): Promise<FieldErrors> {
   const conflicts = await findPhotoConflicts(database, photo)
   const errors: FieldErrors = {}
