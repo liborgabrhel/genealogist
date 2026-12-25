@@ -38,6 +38,9 @@ SELECT
 FROM relationships
 JOIN relationship_types ON relationship_types.id = relationships.type_id;
 
+CREATE INDEX written_relationships_source_target_type
+  ON written_relationships (source_person_id, target_person_id, type);
+
 DROP TABLE relationships;
 DROP TABLE relationship_types;
 
@@ -47,7 +50,7 @@ CREATE TABLE relationships (
   id TEXT PRIMARY KEY NOT NULL,
   source_person_id TEXT NOT NULL REFERENCES persons (id) ON UPDATE CASCADE ON DELETE CASCADE,
   target_person_id TEXT NOT NULL REFERENCES persons (id) ON UPDATE CASCADE ON DELETE CASCADE,
-  type TEXT NOT NULL CHECK (type IN (
+  type TEXT NOT NULL CONSTRAINT relationships_type_is_known CHECK (type IN (
     'parent', 'child', 'spouse', 'ex-spouse', 'partner', 'ex-partner',
     'step-parent', 'step-child', 'sibling'
   )),

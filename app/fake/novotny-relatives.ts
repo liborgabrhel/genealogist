@@ -110,7 +110,6 @@ export const NOVOTNY_RELATIVES: Pick<
     death("mala", "1890", "Křesetice"),
     birth("novotna", "3. 12. 1929"),
     death("novotna", "4. 12. 1929"),
-    birth("novotny", "1869", "Křesetice"),
     death("novotny", "1915"),
     birth("horak", "1960", "Praha"),
     { date: "1901", persons: ["benes"], type: "death" },

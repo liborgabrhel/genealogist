@@ -30,8 +30,10 @@ export type Relative = Pick<
 }
 
 export type Sibling = Relative & {
-  /** The parents both have. Empty is a sibling only somebody's word makes one (14b). */
+  /** The parents both have. */
   sharedParentIds: string[]
+  /** Whether somebody wrote them down as siblings, which is needed only without a shared parent (14b). */
+  isWritten: boolean
 }
 
 export type Relatives = {
@@ -112,8 +114,9 @@ export async function findRelatives(
         (first, second) => rankGender(first) - rankGender(second)
       )
 
+      const writtenIds = new Set(pick("sibling").map(({ id }) => id))
       const sharedParents = new Map<string, string[]>(
-        pick("sibling").map(({ id }) => [id, []])
+        [...writtenIds].map((id) => [id, []])
       )
       for (const { id: parentId } of parents) {
         for (const childId of childrenOfParents.get(parentId) ?? []) {
@@ -128,6 +131,7 @@ export async function findRelatives(
         ...people.get(id)!,
         type: "sibling" as const,
         sharedParentIds,
+        isWritten: writtenIds.has(id),
       }))
 
       return [

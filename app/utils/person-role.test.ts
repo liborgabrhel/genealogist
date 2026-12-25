@@ -30,6 +30,7 @@ function relative(name: string, type: RelationshipType): Relative {
 const sibling = (name: string) => ({
   ...relative(name, "sibling"),
   sharedParentIds: [],
+  isWritten: true,
 })
 
 describe("the role of a person without a first name", () => {

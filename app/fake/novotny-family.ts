@@ -157,7 +157,13 @@ export const NOVOTNY_FAMILY: FakeArchive = {
   events: [
     ...MALY_FAMILY.events,
     ...NOVOTNY_RELATIVES.events,
-    birth("antonin-novotny", "11. 6. 1866", "Křesetice"),
+    {
+      // With a twin who has no first name, so the form tells by a role whose birth it is too (12p).
+      date: "11. 6. 1866",
+      persons: ["antonin-novotny", "novotny"],
+      place: "Křesetice",
+      type: "birth",
+    },
     death("antonin-novotny", "20. 2. 1938", "Křesetice"),
     birth("terezie-novotna", "3. 10. 1872", "Křesetice"),
     death("terezie-novotna", "28. 12. 1949", "Křesetice"),

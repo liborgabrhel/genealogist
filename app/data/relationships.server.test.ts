@@ -217,16 +217,16 @@ describe("the relatives of a person", () => {
 
     const { siblings } = await find("Jan")
     assert.deepEqual(
-      siblings.map(({ id, sharedParentIds, type }) => [
+      siblings.map(({ id, isWritten, sharedParentIds }) => [
         id,
-        type,
+        isWritten,
         sharedParentIds.toSorted(),
       ]),
       [
-        ["Eva", "sibling", ["Matka", "Otec"]],
-        ["Petr", "sibling", ["Otec"]],
+        ["Eva", true, ["Matka", "Otec"]],
+        ["Petr", false, ["Otec"]],
         // Only somebody's word makes her one.
-        ["Hana", "sibling", []],
+        ["Hana", true, []],
       ]
     )
   })
