@@ -29,11 +29,12 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | ------------------ | ------------------------- | ------- | -------------------------------------------------------------------------- |
 | 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
 | 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01h | palettes, roles in both themes, type, shapes, icons, contrast, the mark, motion    |
-| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02e | buttons, fields, pickers, person and feedback, the app panel               |
+| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f | buttons, fields, pickers, person and feedback, the app panel, a dialog     |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
-| 12 Osoby           | `12-Osoby.dc.html`        | 12a–12e | the list, add and edit, picking a person, deleting, checks                 |
+| 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12c–12e | the list, picking a person, deleting, checks                          |
+| 12 Formulář osoby  | `12-Formular-osoby.dc.html` | 12b, 12f–12j | add and edit, a birth that is shared, leaving, errors, saving |
 | 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
 | 14 Vztahy          | `14-Vztahy.dc.html`       | 14a–14e | add a relationship, all of one person's, checks, a cycle, an empty slot    |
 | 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
