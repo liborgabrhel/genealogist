@@ -164,5 +164,14 @@ describe("adding a relationship", () => {
     assert.match(page, /V archivu není nikdo další/)
     assert.ok(page.includes('href="/persons/add-person?search=nov"'))
     assert.doesNotMatch(page, /name="role"/)
+
+    // The other one was deleted while the form was open.
+    const refused = await request("/persons/add-relationship/anna", {
+      role: "parent",
+      relative: "nobody",
+    })
+    assert.equal(refused.response.status, 400)
+    assert.match(refused.page, /Vztah se neuložil\. Vybraná osoba už v archivu/)
+    assert.match(refused.page, /V archivu není nikdo další/)
   })
 })

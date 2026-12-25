@@ -35,8 +35,8 @@ type Props = {
   /** Those another answer of the form leaves out, whom the search does find in the archive (14g). */
   omission?: Omission
   /**
-   * Those who can be chosen, from `findPersonChoices()`. Somebody chosen who leaves them is let go, and
-   * comes back with them unless another was chosen.
+   * Those who can be chosen, from `findPersonChoices()`. Somebody chosen who leaves them is let go. With
+   * `isSingle` they come back with them unless another was chosen.
    */
   persons: PersonChoice[]
   /** What the field says when nobody is chosen and somebody has to be. */

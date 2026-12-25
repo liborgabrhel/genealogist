@@ -4,6 +4,7 @@ import { describe, it, type TestContext } from "remix/test"
 
 import { EMPTY_ARCHIVE, type FakeArchive } from "../../fake/fake-archive.ts"
 import { createFakeGenealogist } from "../../fake/fake-genealogist.server.ts"
+import { MARRIED_PAIR } from "../../fake/married-pair.ts"
 import { NOVOTNY_FAMILY } from "../../fake/novotny-family.ts"
 
 const PATH = "/persons/add-relationship/anna-novakova"
@@ -143,42 +144,56 @@ describe("the form of a relationship in a browser", () => {
       .waitFor()
   })
 
-  it("asks at the field for what is missing", async (testContext) => {
+  it("asks for what is missing in the order of the form", async (testContext) => {
     const page = await openApp(testContext)
-    const readFocus = () =>
-      page.evaluate(() => {
-        const element = document.activeElement as HTMLInputElement
-        return `${element.name}:${element.value}`
-      })
+    const waitForFocus = (selector: string) =>
+      page.waitForFunction(
+        (expected) => document.activeElement?.matches(expected),
+        selector
+      )
 
+    await save(page)
+    await waitForFocus('[name="role"][value="parent"]')
     await getOption(page, "Partner i bývalý").check()
     await save(page)
+    await waitForFocus('[name="partnership"][value="spouse"]')
+    // The kind is asked for only of a partner.
+    await getOption(page, "Rodič otec").check()
+    await save(page)
+    await waitForFocus('[role="combobox"]')
     await page.locator('[role="combobox"][aria-invalid="true"]').waitFor()
     await getField(page).fill("vilém")
     await getField(page).press("Enter")
     await save(page)
-    await page.locator('[role="radiogroup"][aria-invalid="true"]').waitFor()
-    await page.waitForFunction(
-      () => (document.activeElement as HTMLInputElement).name === "partnership"
-    )
-    assert.equal(await readFocus(), "partnership:spouse")
-    assert.equal(await readRelative(page), "vilem-kucera")
+    await page.getByText("Uloženo — Vilém Kučera, otec osoby").waitFor()
+  })
+
+  it("keeps what was chosen when the database refuses it, and is sent again", async (testContext) => {
+    testContext.mock.method(console, "error", () => {})
+    const app = await createFakeGenealogist(NOVOTNY_FAMILY, "test")
+    testContext.after(() => app.close())
+    const page = await testContext.serve(await createTestServer(app.fetch))
+    await page.goto(PATH, { waitUntil: "networkidle" })
+    await getOption(page, "Partner i bývalý").check()
+    await getOption(page, "Bývalý partnerský vztah").check()
+    await getField(page).fill("vilém")
+    await getField(page).press("Enter")
+    const preview = await readPreview(page)
+
+    app.trouble("locked")
+    await save(page)
+    const retry = page.getByRole("button", { name: "Zkusit znovu" })
+    await retry.waitFor()
+    assert.deepEqual(await readPreview(page), preview)
+    app.trouble(undefined)
+    await retry.click()
+    await page.getByText("Uloženo — Vilém Kučera, bývalý partner").waitFor()
   })
 
   it("says when a role leaves nobody, and stops at the role", async (testContext) => {
     const page = await openApp(testContext, {
-      archive: {
-        ...EMPTY_ARCHIVE,
-        persons: ["Adam", "Berta"].map((firstName) => ({
-          key: firstName.toLowerCase(),
-          firstName,
-          lastName: "Zkušební",
-          isAlive: false,
-          parents: [],
-        })),
-        relationships: [["adam", "spouse", "berta"]],
-      },
-      path: "/persons/add-relationship/adam",
+      archive: MARRIED_PAIR,
+      path: "/persons/add-relationship/adam-kral",
     })
     await getOption(page, "Partner i bývalý").check()
     await getOption(page, "Manželství i po").check()
@@ -192,9 +207,29 @@ describe("the form of a relationship in a browser", () => {
     await page.waitForFunction(
       () => (document.activeElement as HTMLInputElement).value === "partner"
     )
-    assert.equal(new URL(page.url()).pathname, "/persons/add-relationship/adam")
+    assert.match(page.url(), /\/add-relationship\/adam-kral$/)
     await getOption(page, "Rodič otec").check()
     assert.ok(await getField(page).isVisible())
+  })
+
+  it("stops at the role when a refused save has left nobody for it", async (testContext) => {
+    const page = await openApp(testContext, {
+      archive: { ...MARRIED_PAIR, relationships: [] },
+      path: "/persons/add-relationship/adam-kral",
+    })
+    await getOption(page, "Rodič otec").check()
+    await getField(page).fill("berta")
+    await getField(page).press("Enter")
+    await page.request.post(page.url(), {
+      form: { role: "parent", relative: "berta-kralova" },
+      headers: { Origin: new URL(page.url()).origin },
+    })
+
+    await save(page)
+    await page.getByText("Vztah se neuložil").waitFor()
+    await page.waitForFunction(
+      () => (document.activeElement as HTMLInputElement).value === "parent"
+    )
   })
 
   it("works without a script, and refuses who does not fit", async (testContext) => {

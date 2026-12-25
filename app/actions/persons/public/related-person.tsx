@@ -66,6 +66,18 @@ export const RelatedPerson = clientEntry(
       void handle.update()
     }
 
+    /**
+     * The browser asks for the kind of a partner in its turn, before the person. The page itself cannot
+     * require it: without a script it would stop the form at any other role. A new page takes it off.
+     */
+    function requirePartnership(signal: AbortSignal) {
+      if (signal.aborted) return
+      const kinds = parts
+        .closest("form")!
+        .querySelectorAll<HTMLInputElement>('[name="partnership"]')
+      for (const kind of kinds) kind.required = answers.role === "partner"
+    }
+
     handle.queueTask((signal) => {
       if (signal.aborted) return
       const form = parts.closest("form")!
@@ -96,6 +108,7 @@ export const RelatedPerson = clientEntry(
       const offered = persons.filter(({ id }) => !omittedIds.has(id))
       const isNobodyLeft = role !== undefined && offered.length === 0
       const personName = writePersonName(person.firstName, person.lastName)
+      handle.queueTask(requirePartnership)
 
       return (
         <div mix={[partsStyle, ref((node) => (parts = node as HTMLElement))]}>

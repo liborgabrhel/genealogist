@@ -13,6 +13,7 @@ import { EmptyNotice } from "../../ui/empty-notice/component.tsx"
 import { FieldGroupLabel } from "../../ui/field-group-label/component.tsx"
 import { FieldTile } from "../../ui/field-tile/component.tsx"
 import { FieldTiles } from "../../ui/field-tiles/component.tsx"
+import { FormFailure } from "../../ui/form-failure/component.tsx"
 import { IconPlus } from "../../ui/icon-plus/component.tsx"
 import { IconUsers } from "../../ui/icon-users/component.tsx"
 import { FieldLabel } from "../../ui/public/field-label/component.tsx"
@@ -102,6 +103,8 @@ export function AddRelationshipPage(handle: Handle<Props>) {
         handle.props,
         <>
           <DialogBody>
+            {/* The other person was the last one, and has been deleted since the form was opened. */}
+            {errors[""] && <FormFailure canRetry={false} errors={errors[""]} />}
             <EmptyNotice>
               <IconUsers size={24} />
               <h3>V archivu není nikdo další</h3>
@@ -215,7 +218,7 @@ function renderOver(
       dialog={
         <Dialog
           closeHref={hrefToList(persons.view)}
-          isUnsaved={values !== undefined}
+          isUnsaved={values !== undefined && relatives.length > 0}
           lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} se neuloží.`}
           recordId={id}
         >
