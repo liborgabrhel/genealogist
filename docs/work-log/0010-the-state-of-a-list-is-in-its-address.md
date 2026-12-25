@@ -37,8 +37,8 @@ about 15 ms.
   rows.
 - The focus returns to the link with the path of the form that was closed, whatever its search. When the
   saved person is no longer on the page, it goes to the heading.
-- **The search follows the typing** after a pause of 300 ms, through the same form that Enter and the
-  magnifier send, so without a script nothing is missing. Each search replaces the step in the history:
+- **The search follows the typing** after a pause of 300 ms, through the same form that Enter
+  sends, so without a script nothing is missing. Each search replaces the step in the history:
   Back leaves the list instead of returning the letters before.
 - A page that changes in place leaves in a field what was typed there. `SearchInput` writes the address
   into it after every change that is not its own search, such as Back or the link that gives the search up.

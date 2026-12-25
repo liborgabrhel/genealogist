@@ -36,27 +36,35 @@ const fieldStyle = css({
   "@media (width < 48rem)": { minHeight: "44px" },
 })
 
-const iconStyle = css({
+/* A press on the magnifier, which is only a sign, goes to the field. */
+const labelStyle = css({
+  display: "flex",
+  flex: 1,
+  alignItems: "center",
+  gap: "10px",
+  minWidth: 0,
+  paddingLeft: "10px",
+  cursor: "text",
+  "& > svg": { flex: "none", color: "var(--text-muted)" },
+  "@media (width < 48rem)": { paddingLeft: "14px", gap: "14px" },
+})
+
+const clearStyle = css({
   display: "inline-flex",
   flex: "none",
   alignItems: "center",
   justifyContent: "center",
   width: "36px",
   height: "38px",
-  margin: 0,
-  padding: 0,
-  border: 0,
   borderRadius: "var(--radius-row)",
-  backgroundColor: "transparent",
   color: "var(--text-muted)",
-  cursor: "pointer",
   "&:hover": { color: "var(--text-primary)" },
   "@media (width < 48rem)": { width: "44px", height: "42px" },
 })
 
 /**
  * The search of a page, which is a form that opens the page with what was typed (02g). With a script
- * it follows the typing, without it the magnifier or Enter sends it.
+ * it follows the typing, without it Enter sends it.
  */
 export function SearchField(handle: Handle<Props>) {
   return () => {
@@ -72,15 +80,15 @@ export function SearchField(handle: Handle<Props>) {
         mix={fieldStyle}
         role="search"
       >
-        <button aria-label="Hledat" mix={iconStyle} type="submit">
+        <label mix={labelStyle}>
           <IconSearch />
-        </button>
-        <SearchInput
-          label={label}
-          name={name}
-          placeholder={placeholder}
-          search={search}
-        />
+          <SearchInput
+            label={label}
+            name={name}
+            placeholder={placeholder}
+            search={search}
+          />
+        </label>
         {Object.entries(parameters).map(([parameter, value]) => (
           <input key={parameter} name={parameter} type="hidden" value={value} />
         ))}
@@ -89,7 +97,7 @@ export function SearchField(handle: Handle<Props>) {
             aria-label="Zrušit hledání"
             data-rmx-reset-focus="manual"
             href={clearHref}
-            mix={iconStyle}
+            mix={clearStyle}
           >
             <IconX />
           </a>
