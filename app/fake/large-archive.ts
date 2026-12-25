@@ -1,4 +1,5 @@
 import {
+  EMPTY_ARCHIVE,
   type FakeArchive,
   type FakeEvent,
   type FakePerson,
@@ -40,8 +41,8 @@ function pick<T>(items: readonly T[], index: number): T {
 export function createLargeArchive(): FakeArchive {
   const persons: FakePerson[] = []
   const events: FakeEvent[] = []
-  const marriages: FakeArchive["marriages"] = []
   const photos: FakeArchive["photos"] = []
+  const relationships: FakeArchive["relationships"] = []
   let surnamesAbove: Surname[] = []
 
   for (const [generation, size] of GENERATION_SIZES.entries()) {
@@ -106,12 +107,15 @@ export function createLargeArchive(): FakeArchive {
         })
       }
       if (isMan) surnames.push(bornInto(index))
-      else marriages.push([`person-${generation}-${index - 1}`, key])
+      else {
+        const husband = `person-${generation}-${index - 1}`
+        relationships.push([husband, "spouse", key])
+      }
     }
     surnamesAbove = surnames
   }
 
-  return { documents: [], events, marriages, persons, photos, residences: [] }
+  return { ...EMPTY_ARCHIVE, events, persons, photos, relationships }
 }
 
 function calendarDay(year: number, seed: number): string {

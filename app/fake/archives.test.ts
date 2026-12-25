@@ -1,6 +1,10 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
+import {
+  INVERSE_TYPES,
+  RELATIONSHIP_TYPES,
+} from "../data/relationship-types.ts"
 import { DATE_PRECISIONS, readDateSpan } from "../utils/public/date-text.ts"
 import { type FakeArchive } from "./fake-archive.ts"
 import { createLargeArchive } from "./large-archive.ts"
@@ -39,11 +43,12 @@ describe("the dates of the Novotný family", () => {
 
 for (const [name, archive] of ARCHIVES) {
   describe(name, () => {
-    it("has every parent born before the child", () => {
+    it("has every parent born before the child, as far as both years are known", () => {
       for (const { key, parents } of archive.persons) {
         for (const parent of parents) {
-          const parentYear = yearOf(archive, parent, "birth")!
-          const childYear = yearOf(archive, key, "birth")!
+          const parentYear = yearOf(archive, parent, "birth")
+          const childYear = yearOf(archive, key, "birth")
+          if (parentYear === undefined || childYear === undefined) continue
           assert.ok(childYear - parentYear >= 15, `${parent} → ${key}`)
         }
       }
@@ -64,10 +69,24 @@ for (const [name, archive] of ARCHIVES) {
 
     it("has nobody dead before their birth", () => {
       for (const { key } of archive.persons) {
+        const birth = yearOf(archive, key, "birth")
         const death = yearOf(archive, key, "death")
-        if (death === undefined) continue
-        assert.ok(death >= yearOf(archive, key, "birth")!, key)
+        if (birth === undefined || death === undefined) continue
+        assert.ok(death >= birth, key)
       }
     })
   })
 }
+
+describe("the relationships of the Novotný family", () => {
+  it("have every type", () => {
+    const written = NOVOTNY_FAMILY.relationships.flatMap(([, type]) => [
+      type,
+      INVERSE_TYPES[type],
+    ])
+    assert.deepEqual(
+      [...new Set([...written, "parent", "child"])].sort(),
+      [...RELATIONSHIP_TYPES].sort()
+    )
+  })
+})
