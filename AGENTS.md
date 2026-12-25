@@ -44,7 +44,9 @@ the IDE; use Write only for new files.
   the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`, which stand there without
   it when there is nothing to fill in. It scrolls as a whole,
   and only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
-  the island `DialogGuard` asks before a change is lost (`log 0009`). A question about a record is a
+  the island `DialogGuard` asks before a change is lost (`log 0009`). What has to be read before the form
+  is sent again, and takes more than a sentence, is a `FormNotice` with a `FormNoticeTitle`, given as
+  `notice`. A question about a record is a
   `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
   `QuestionDialogActions`.
 - **A list with a search, sorting and pages** keeps them in its address, and so does the form over it.
@@ -53,8 +55,9 @@ the IDE; use Write only for new files.
   `Pagination` and `EmptyNotice` together. A person in any list is a `PersonName` and a `PersonState`
   (`log 0010`).
 - **What the app says after an action** is a message: `redirectWithMessage()` in `app/utils/message.ts`
-  sends it with the redirect, in a cookie that the next page shows and clears. How long it stays, and
-  that it waits under the pointer or the focus, is CSS (`log 0004`).
+  sends it with the redirect, in a cookie that the next page shows and clears. What follows from the
+  action are its `notes`. How long it stays, and that it waits under the pointer or the focus, is CSS
+  (`log 0004`).
 - **What went wrong**: a query that saves a form runs in `refuseSave()`, so a database that refuses it
   returns the form with its values. A page for a record that is not there is `renderMissingRecord()`.
   Any other error is left to `answerErrors()` in `app/middleware/`, which draws its page.
@@ -82,8 +85,13 @@ the IDE; use Write only for new files.
   `app/data/relationships.server.ts` reads and writes them: `createRelationships()` writes both rows and
   `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
   Siblings come from the parents they share (`log 0011`). A form asks for a role, in which a partner of
-  any kind is one, and `toRelationshipType()` makes the type of it. Each save asks `findFittingRoles()`
-  again in its own transaction, as `saveRelationship()` in `app/actions/persons/` does (`log 0015`).
+  any kind is one, and `toRelationshipType()` makes the type of it (`log 0015`).
+- **A relationship is checked in the transaction that saves it**, as `saveRelationship()` in
+  `app/actions/persons/` does. `findRefusal()` in `app/data/relationship-refusal.server.ts` says why it
+  cannot be, and `checkRelationship()` in `app/data/relationship-checks.server.ts` what is unlikely about
+  it and what is worth knowing. The rules are in `app/utils/relationship-warnings.ts` and
+  `relationship-notes.ts`, and compare dates only by `app/utils/date-bounds.ts`. A form confirms each
+  warning by its key, so another choice is asked about again (`log 0016`).
 - **A person without a first name** is told by their role, _otec osoby Alois Malý_, wherever they have to
   be told from others. Nothing stores it: `findPersonRoles()` in `app/data/person-roles.server.ts` reads
   it, and the list of persons has it from `findPersonList()`. A list shows it as the `description` of a

@@ -43,3 +43,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) | A form carries a key, and a second one gets the first answer | 2026-12-25 | |
 | [0014](0014-a-person-is-chosen-in-a-list-the-browser-searches.md) | A person is chosen in a list the browser searches, over a select that keeps the choice | 2026-12-25 | |
 | [0015](0015-a-relationship-is-asked-for-as-a-role-and-checked-twice.md) | A relationship is asked for as a role, and whether it fits is checked twice | 2026-12-25 | |
+| [0016](0016-a-warning-is-confirmed-by-what-it-says.md) | An impossible relationship is refused with its reason, and an unlikely one is confirmed by what the warning says | 2026-12-25 | |

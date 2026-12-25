@@ -25,7 +25,8 @@ Texty čte na čtyřech místech:
 | chyba              | věta místo nápovědy, nebo celá stránka        | co se stalo a co s tím                     |
 | hláška po akci     | proužek dole, po čtyřech vteřinách sám zmizí, s tlačítkem po deseti | přečíst jedním pohledem |
 
-Hláška s chybou sama nezmizí. Do hlášky se vejde 200 znaků. Otázka vždycky řekne, o které místo jde.
+Hláška s chybou sama nezmizí. Do hlášky se vejde 200 znaků. Pod ní můžou být až tři **informace**, co z akce
+plyne, každá na svém řádku a nejvýš 200 znaků; za každou je hláška vidět deset vteřin. Otázka vždycky řekne, o které místo jde.
 
 ## Hlas
 
@@ -81,6 +82,11 @@ ale všude najednou.
   - Partner je jeden ze čtyř: `Manželství` i po ovdovění, `Partnerský vztah` bez sňatku, `Bývalé
     manželství` po rozvodu a `Bývalý partnerský vztah` po rozchodu.
   - Koho k volbě vybrat nejde, toho nabídka **vynechává**: `Nabídka vynechává už zapsané nevlastní děti.`
+  - **varování**: vztah je nepravděpodobný, ale může platit, třeba rodič mladší než dítě. Uloží se tlačítkem
+    `Uložit i tak`. Co platit nemůže, to se neuloží: `Vztah se neuložil.` Nic z toho neříká, že je zapsaný
+    údaj špatně, jen `Zkontroluj, …`. Z neúplného data je věk jen mez: `nejvýš 12 let`, `aspoň 83 let`.
+  - Kruh, ve kterém by byl někdo **sám sobě předkem**, ukazuje osoby pod sebou: `Každá další osoba je
+    dítětem té nad ní.` Slovo _kruh_ ani _linie_ správce nikde nečte.
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
     `rodič: Václav Dvořák, další rodič neuveden`, u žádného `rodiče neuvedeni`. Rodičů může být víc
     než dva.
