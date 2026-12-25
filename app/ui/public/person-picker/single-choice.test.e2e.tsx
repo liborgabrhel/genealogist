@@ -72,6 +72,19 @@ async function openPicker(testContext: TestContext) {
 }
 
 describe("the choice of one person", () => {
+  it("has no menu while nobody is offered and nothing is typed", async (testContext) => {
+    const { field, page } = await openPicker(testContext)
+    await page.goto("/pick?offer=nobody", { waitUntil: "networkidle" })
+    const menu = page.locator("[popover]:popover-open")
+
+    await field.click()
+    assert.equal(await menu.count(), 0)
+    await field.fill("a")
+    await menu.getByText("Pro „a“ se nikdo nenašel").waitFor()
+    await field.fill("")
+    await menu.waitFor({ state: "detached" })
+  })
+
   it("replaces the one before", async (testContext) => {
     const { chosen, field, readSent } = await openPicker(testContext)
     for (const name of ["josef novotný", "anna nováková"]) {

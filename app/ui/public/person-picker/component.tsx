@@ -83,7 +83,10 @@ export const PersonPicker = clientEntry(
 
     function open() {
       // A menu of nobody would have nothing to say.
-      if (handle.props.persons.length === 0 && search.trim() === "") return
+      if (handle.props.persons.length === 0 && search.trim() === "") {
+        close()
+        return
+      }
       isOpen = true
       // The first of the alphabet is no find.
       active = search.trim() === "" || countShown() === 0 ? undefined : 0
