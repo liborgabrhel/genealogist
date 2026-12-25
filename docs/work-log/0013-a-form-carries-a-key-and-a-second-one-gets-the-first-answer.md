@@ -27,8 +27,8 @@ waits for it.
 the last one under a key is remembered: a person changed from A to B and back to A ends as A.
 
 **The answers are in a table, `sent_forms`, for an hour.** Memory of the process would lose them when the
-app is restarted, which is when a browser without a script sends again a form that got no answer. The hour and the clean-up
-are those of what was deleted (`log 0012`), because the message can name a person.
+app is restarted, which is when a browser without a script sends again a form that got no answer. The
+hour and the clean-up are those of what was deleted (`log 0012`), because the message can name a person.
 
 **A form that has arrived is answered to the end**, whether or not the browser waits, and closing the app
 waits for it. An upload that was cut off does not count: it cannot be read, so nothing is saved.
@@ -37,6 +37,8 @@ waits for it. An upload that was cut off does not count: it cannot be read, so n
 old one when the theme changes, so the field keeps its value, except on the page a save leads to. That
 page is told by the message, which carries the path it was left for: the form can be drawn again before
 that page comes, and takes the message then. A form that stays open after a save (#33) is a new one.
+There the same change of the theme, after the save and before the page, does give a new key while the
+typed values stay, so #33 has to empty the form itself.
 
 ## What follows
 
@@ -54,8 +56,9 @@ that page comes, and takes the message then. A form that stays open after a save
   changed or deleted elsewhere since. A way back for the form of a person (#103) has to forget the answer
   to the form it takes back.
 - A crash of the whole process between the save and the row about it, a few milliseconds, leaves the form
-  unknown. So does a row that could not be written, except to a submission that waits already. Closing that gap means writing the row in the transaction of the save, which every form would
-  have to do itself.
+  unknown. So does a row that could not be written, except to a submission that waits already. Closing
+  that gap means writing the row in the transaction of the save, which every form would have to do
+  itself.
 - The rows can name a person, so a backup meant for somebody else leaves them out, as those of
   `log 0012`.
 
