@@ -85,6 +85,13 @@ describe("the relatives of a person in the pages", () => {
     )
   })
 
+  it("tell whose a shared birth is too", async () => {
+    assert.match(
+      await get("/persons/edit-person/antonin-novotny"),
+      /Narození patří i osobě Novotný \(bratr osoby Antonín Novotný\)\./
+    )
+  })
+
   it("tell them where a person or an event is chosen", async () => {
     assert.match(
       await get("/photos/add-photo"),

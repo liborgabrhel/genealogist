@@ -27,7 +27,7 @@ const footStyle = css({
   color: "var(--text-muted)",
   font: "var(--type-hint)",
   fontVariantNumeric: "tabular-nums",
-  "@container (width >= 720px)": { paddingInline: "18px" },
+  "@container (width >= 900px)": { paddingInline: "18px" },
 })
 
 const pagesStyle = css({

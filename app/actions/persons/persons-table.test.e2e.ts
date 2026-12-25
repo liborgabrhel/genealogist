@@ -15,13 +15,14 @@ describe("the row of a person in a browser", () => {
     const topOf = async (text: string) =>
       (await parents.getByText(text).boundingBox())!.y
 
-    await page.setViewportSize({ width: 1300, height: 900 })
+    // Beside the panel the list has the 900 px of its five columns from here on (12n).
+    await page.setViewportSize({ width: 1182, height: 900 })
     await page.goto("/persons", { waitUntil: "networkidle" })
     assert.ok(await heading.isVisible())
     assert.equal(await parents.getByText("rodič:").isVisible(), false)
     assert.ok((await topOf("Václav")) < (await topOf("další rodič")))
 
-    await page.setViewportSize({ width: 1100, height: 900 })
+    await page.setViewportSize({ width: 1181, height: 900 })
     assert.equal(await heading.isVisible(), false)
     assert.ok(await parents.getByText("rodič:").isVisible())
     assert.equal(await topOf("Václav"), await topOf("další rodič"))
