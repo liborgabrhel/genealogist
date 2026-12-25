@@ -79,24 +79,43 @@ describe("the list of persons in a browser", () => {
     }
   })
 
-  it("keeps the focus in the field, which says what the address does", async (testContext) => {
+  it("is searched while somebody types, and the focus stays in the field", async (testContext) => {
     const page = await openList(testContext)
     const field = getField(page)
+    const steps = await page.evaluate(() => history.length)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
 
-    await field.fill("horak")
-    await field.press("Enter")
+    await field.pressSequentially("horak", { delay: 30 })
+    await page.waitForURL("**/persons?search=horak")
     await page.getByText("Nalezeno").waitFor()
+    await page.waitForFunction(() => scrollY === 0)
+    await field.pressSequentially("ova")
+    await page.waitForURL("**/persons?search=horakova")
     assert.equal(await readFocus(page), FIELD)
-    assert.equal(await field.inputValue(), "horak")
+    assert.equal(await field.inputValue(), "horakova")
 
+    await field.fill("")
+    await page.getByText("Strana 1 z 5").waitFor()
+    assert.equal(await readSearch(page), "")
+    assert.equal(await page.evaluate(() => history.length), steps)
+  })
+
+  it("has in the field what the address says after another way through it", async (testContext) => {
+    const page = await openList(testContext)
+    const field = getField(page)
+    await field.fill("horak")
+    await page.getByText("Nalezeno").waitFor()
+    await page.getByRole("link", { name: "Roky" }).click()
+    await page.waitForURL("**/persons?search=horak&sort=birth")
     await field.fill("benes")
-    await field.press("Enter")
-    await page.waitForURL(/benes/)
+    await page.waitForURL("**/persons?search=benes&sort=birth")
+
     await page.goBack()
     await waitForValue(page, "horak")
+    assert.equal(await readSearch(page), "?search=horak")
 
-    await field.fill("nikdo takový")
     await page.getByRole("link", { name: "Zrušit hledání" }).click()
+    await page.getByText("Strana 1 z 5").waitFor()
     await waitForValue(page, "")
     await page.locator('input[type="search"]:focus').waitFor()
   })

@@ -34,44 +34,86 @@ const inputStyle = css({
   "@media (pointer: coarse)": { fontSize: "1rem" },
 })
 
+/** How long after the last letter the list is searched. */
+const PAUSE = 300
+
 /**
- * The text of a search, for its `SearchField`. A page that changes in place leaves in a field what
- * was typed there, so after a link that gave the search up, or a step back, the list would be of
- * another search than the field says. This writes the address into it, unless somebody types on.
+ * Whether a search changes the page in place. Elsewhere it would load a whole page and take the
+ * focus from the field after each pause in the typing, so there it waits for Enter.
+ */
+const canSearchWhileTyping = () =>
+  typeof NavigateEvent !== "undefined" &&
+  "sourceElement" in NavigateEvent.prototype
+
+/**
+ * The text of a search, for its `SearchField`. It is searched for by itself after a pause in the
+ * typing, and at once when it is emptied.
+ *
+ * What is typed stays: the answer to the field's own search never writes into it. A page that
+ * changes in place would leave it there after any other change too, a link that gives the search up
+ * or a step back, so after those this writes what the address says. What is typed while such a page
+ * is on its way is searched for once it is there.
  */
 export const SearchInput = clientEntry(
   import.meta.url,
   function SearchInput(handle: Handle<Props>) {
     function follow(input: HTMLInputElement, signal: AbortSignal) {
+      let pause: ReturnType<typeof setTimeout> | undefined
+      let latest: Promise<AbortSignal> | null = null
+      let isOtherPageAwaited = false
       let isTypedSince = false
-      input.addEventListener(
-        "input",
-        () => {
-          isTypedSince = true
+
+      const search = () => input.form?.requestSubmit()
+
+      function searchAfterPause() {
+        clearTimeout(pause)
+        if (isOtherPageAwaited || !canSearchWhileTyping()) return
+        if (input.value.trim() === "") search()
+        else pause = setTimeout(search, PAUSE)
+      }
+
+      function type() {
+        isTypedSince = true
+        searchAfterPause()
+      }
+
+      async function followPage(event: Event) {
+        const { element, finished } = event as NavigationEvent
+        const { form } = input
+        const isOwnSearch = element === form
+        // The link that gives the search up is gone with it, and the focus would be too.
+        const isGivenUp = !isOwnSearch && element?.closest("form") === form
+        clearTimeout(pause)
+        latest = finished
+        isOtherPageAwaited = !isOwnSearch
+        isTypedSince = false
+
+        const isShown = await finished.then(
+          ({ aborted }) => !aborted,
+          // The page says what went wrong, and the list stays as it was.
+          () => false
+        )
+        if (signal.aborted || latest !== finished) return
+        isOtherPageAwaited = false
+        if (isShown && isOwnSearch) showStart(input)
+        if (isShown && isGivenUp) input.focus()
+        if (isTypedSince && !isOwnSearch) searchAfterPause()
+        else if (isShown && !isOwnSearch) input.value = handle.props.search
+      }
+
+      input.addEventListener("input", type, { signal })
+      window.addEventListener("rmx:navigation", followPage, { signal })
+      input.form?.addEventListener(
+        "formdata",
+        ({ formData }) => {
+          // Nothing to search for is no parameter in the address.
+          if (input.value.trim() === "") formData.delete(input.name)
         },
         { signal }
       )
-      window.addEventListener(
-        "rmx:navigation",
-        async (event) => {
-          const { element, finished } = event as NavigationEvent
-          const { form } = input
-          // The link that gives the search up is gone with it, and the focus would be too.
-          const isGivenUp =
-            element !== form && element?.closest("form") === form
-          isTypedSince = false
-          try {
-            if ((await finished).aborted) return
-          } catch {
-            // The page says what went wrong, and the list stays as it was.
-            return
-          }
-          if (signal.aborted || isTypedSince) return
-          input.value = handle.props.search
-          if (isGivenUp) input.focus()
-        },
-        { signal }
-      )
+      signal.addEventListener("abort", () => clearTimeout(pause), {
+        once: true,
+      })
     }
 
     return () => {
@@ -91,3 +133,9 @@ export const SearchInput = clientEntry(
     }
   }
 )
+
+/** The field stays in view over a scrolled list, whose start the found ones would be above. */
+function showStart(input: HTMLInputElement) {
+  const page = input.closest("main")
+  if (page && page.getBoundingClientRect().top < 0) page.scrollIntoView()
+}

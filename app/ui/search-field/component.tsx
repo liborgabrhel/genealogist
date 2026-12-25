@@ -54,7 +54,10 @@ const iconStyle = css({
   "@media (width < 48rem)": { width: "44px", height: "42px" },
 })
 
-/** The search of a page, which is a form that opens the page with what was typed (02g). */
+/**
+ * The search of a page, which is a form that opens the page with what was typed (02g). With a script
+ * it follows the typing, without it the magnifier or Enter sends it.
+ */
 export function SearchField(handle: Handle<Props>) {
   return () => {
     const { action, clearHref, label, name, parameters } = handle.props
@@ -62,7 +65,10 @@ export function SearchField(handle: Handle<Props>) {
     return (
       <form
         action={action}
+        // Back leaves the list instead of returning the letters before.
+        data-rmx-history="replace"
         data-rmx-reset-focus="manual"
+        data-rmx-reset-scroll="manual"
         mix={fieldStyle}
         role="search"
       >

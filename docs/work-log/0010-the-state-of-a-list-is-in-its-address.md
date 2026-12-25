@@ -37,8 +37,11 @@ about 15 ms.
   rows.
 - The focus returns to the link with the path of the form that was closed, whatever its search. When the
   saved person is no longer on the page, it goes to the heading.
-- A page that changes in place leaves in a field what was typed there. `SearchInput` is an island only to
-  write the address into it, after Back and after the link that gives the search up.
+- **The search follows the typing** after a pause of 300 ms, through the same form that Enter and the
+  magnifier send, so without a script nothing is missing. Each search replaces the step in the history:
+  Back leaves the list instead of returning the letters before.
+- A page that changes in place leaves in a field what was typed there. `SearchInput` writes the address
+  into it after every change that is not its own search, such as Back or the link that gives the search up.
 
 ## Turned down
 
@@ -46,4 +49,3 @@ about 15 ms.
   could not be kept.
 - **`q` for the search**, as the canvas first drew it. The names in this repository are whole words.
 - **A collation and a function registered in SQLite.** `node:sqlite` has no way to add a collation.
-- **Searching while typing.** It needs a script for what Enter does without one.
