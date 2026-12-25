@@ -2,9 +2,9 @@ import {
   type PersonName,
   type Restoration,
 } from "../../data/person-deletion.server.ts"
-import { writeBoundCount } from "../../utils/count-text.ts"
 import { MAX_TEXT_LENGTH, type Message } from "../../utils/message.ts"
-import { writePersonName } from "../../utils/person-name.ts"
+import { writeBoundCount } from "../../utils/public/count-text.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 
 /** Says what came back and what did not (12s). `null` is a deletion that is final by now. */
 export function writeRestoration(restoration: Restoration | null): Message {

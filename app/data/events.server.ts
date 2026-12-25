@@ -1,8 +1,8 @@
 import { and, type Database, eq, inList, isNull } from "remix/data-table"
 
 import { compareDateSpans } from "../utils/partial-date.ts"
-import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
+import { writePersonName } from "../utils/public/person-name.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import { type EventTypeKey } from "./event-columns.ts"
 import { findPersonRoles } from "./person-roles.server.ts"

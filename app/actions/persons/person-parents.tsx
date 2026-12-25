@@ -1,7 +1,7 @@
 import { css, type Handle } from "remix/component"
 
 import { type Relative } from "../../data/relationships.server.ts"
-import { writePersonName } from "../../utils/person-name.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 
 /* Each on a line of its own in the wide table, whose heading says the word that a stacked row needs. */
 const parentsStyle = css({

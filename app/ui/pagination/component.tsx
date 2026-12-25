@@ -1,6 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { writeNumber } from "../../utils/count-text.ts"
+import { writeNumber } from "../../utils/public/count-text.ts"
 import { IconArrowLeft } from "../icon-arrow-left/component.tsx"
 import { IconArrowRight } from "../icon-arrow-right/component.tsx"
 import { findPageSlots } from "./find-page-slots.ts"

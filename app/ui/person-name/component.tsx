@@ -1,9 +1,9 @@
 import { css, type Handle } from "remix/component"
 
 import { type PersonRow } from "../../data/tables.ts"
-import { writePersonName } from "../../utils/person-name.ts"
-import { PersonAvatar } from "../person-avatar/component.tsx"
+import { writePersonName } from "../../utils/public/person-name.ts"
 import { hiddenTextStyle } from "../public/hidden-text-style.ts"
+import { PersonAvatar } from "../public/person-avatar/component.tsx"
 
 type Props = {
   /** What stands for the first name nobody knows, _otec osoby Alois Malý_ (12p). */

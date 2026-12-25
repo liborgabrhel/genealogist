@@ -13,7 +13,7 @@ import {
 import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
-import { writePersonName } from "../../utils/person-name.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { refuseSave } from "../refuse-save.ts"
 import { DeletePersonPage } from "./delete-person-page.tsx"

@@ -1,6 +1,6 @@
 import { type Handle } from "remix/component"
 
-import { type IconProps } from "../public/icon-props.ts"
+import { type IconProps } from "../icon-props.ts"
 
 /** A magnifying glass, for the search (02g), as decoration in the colour of its surroundings. */
 export function IconSearch(handle: Handle<IconProps>) {

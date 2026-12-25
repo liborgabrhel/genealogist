@@ -4,7 +4,7 @@ import {
   type RelationshipType,
 } from "../data/relationship-types.ts"
 import { type Relatives } from "../data/relationships.server.ts"
-import { writePersonName } from "./person-name.ts"
+import { writePersonName } from "./public/person-name.ts"
 
 /** What a person is, before the name of whom they are it to, which stays undeclined (12p). */
 const ROLES: Record<RelationshipType, Record<Gender | "unstated", string>> = {

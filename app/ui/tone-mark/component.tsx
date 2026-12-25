@@ -1,6 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import { IconCheck } from "../icon-check/component.tsx"
+import { IconCheck } from "../public/icon-check/component.tsx"
 
 type Props = { tone: "success" | "info" | "danger" }
 
