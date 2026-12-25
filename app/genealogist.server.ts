@@ -6,6 +6,7 @@ import {
   openDatabase,
   readDatabaseName,
 } from "./data/database.server.ts"
+import { startCleaning } from "./data/remove-expired-changes.server.ts"
 import { createAppRouter } from "./router.ts"
 
 type Environment = {
@@ -33,6 +34,7 @@ export async function createGenealogist(
     throw error
   }
 
+  const cleaning = await startCleaning(connection.database)
   const assets = createAssets(NODE_ENV)
   const router = createAppRouter({
     assets,
@@ -44,6 +46,7 @@ export async function createGenealogist(
 
   return {
     async close() {
+      await cleaning.stop()
       await Promise.allSettled([assets.close(), connection.close()])
     },
     async fetch(request) {

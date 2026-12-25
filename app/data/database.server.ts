@@ -37,6 +37,8 @@ export function openDatabase(path: string): OpenDatabase {
   connection.exec("PRAGMA journal_mode = WAL")
   connection.exec("PRAGMA foreign_keys = ON")
   connection.exec("PRAGMA busy_timeout = 5000")
+  // What is deleted is overwritten too; SQLite would leave it in the free pages of the file.
+  connection.exec("PRAGMA secure_delete = ON")
 
   const database = createSqliteDatabase(connection)
 
@@ -78,11 +80,26 @@ export function runTransaction<T>(
   database: Database,
   run: (transaction: Database) => Promise<T>
 ): Promise<T> {
-  const turn = () =>
+  return waitForTurn(database, () =>
     database.transaction(async (transaction) => {
       await transaction.exec(TAKE_WRITE_LOCK)
       return run(transaction)
     })
+  )
+}
+
+/** Moves what was written into the file and empties the log beside it, where deleted rows stay. */
+export async function emptyWriteAheadLog(database: Database): Promise<void> {
+  // SQLite refuses it in the middle of a transaction.
+  await waitForTurn(database, () =>
+    database.exec(rawSql("PRAGMA wal_checkpoint(TRUNCATE)"))
+  )
+}
+
+function waitForTurn<T>(
+  database: Database,
+  turn: () => Promise<T>
+): Promise<T> {
   const current = (queues.get(database) ?? Promise.resolve()).then(turn, turn)
   queues.set(
     database,
