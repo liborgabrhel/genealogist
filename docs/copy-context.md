@@ -71,6 +71,8 @@ ale všude najednou.
     řádku textu `Malý (otec osoby Alois Malý)`. Slovo `osoby` drží jméno v prvním pádě. Když archiv nemá
     ani vztah, je v seznamu `křestní jméno neuvedeno`. Samotné příjmení stačí v hlášce, v otázce při
     zavření formuláře, mezi rodiči a uvnitř popisu někoho jiného.
+    Při přidání vztahu ji má každá osoba, i s křestním jménem: v náhledu `Co se uloží` a v hlášce
+    `Uloženo — Josef Novotný, otec osoby Anna Nováková`.
   - Bez uvedeného pohlaví je to `rodič`, `dítě`, `sourozenec`, `nevlastní rodič` nebo `nevlastní dítě
     osoby …` a `v manželství` nebo `v partnerském vztahu s osobou …`, u bývalých s `dříve` na začátku.
   - **druhá osoba**: ta, kterou správce při přidání vztahu vybírá. Formulář se ptá, kým je pro tu první:

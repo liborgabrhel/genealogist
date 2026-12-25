@@ -28,7 +28,8 @@ role, the kind and the person, and reads them all from the form.
 
 **Whoever a role leaves out is explained, not hidden.** The picker is given them as `omission`, with a
 sentence. It says it when a search would have found them, and in place of somebody chosen whom another
-role left out. That one comes back when a role that fits is chosen again.
+role left out. That one comes back when a role that fits is chosen again. A person the save refused is let
+go in the same way, so the field says why it is empty.
 
 ## What follows
 
@@ -37,6 +38,8 @@ role left out. That one comes back when a role that fits is chosen again.
 - #36 adds a person from within this dialog. The new one has to fit the role that is chosen.
 - To mark a partner as a former one is a change of both rows (#37). This form cannot do it, because a
   partner of any kind is left out of the role.
+- Siblings written by hand stay written when a shared parent is added later. Nothing shows them twice,
+  because `findRelatives()` joins the two, and they hold if the parent turns out to be a mistake.
 - The address holds the person and the list, not the role. An empty place in the tree (#40) knows the
   role, and will need to send it.
 - Without a script the preview is drawn by CSS from the two questions. It cannot name the other person.
