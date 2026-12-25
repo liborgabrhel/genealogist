@@ -302,5 +302,11 @@ describe("the form of a relationship in a browser", () => {
     await page.getByText("V archivu není nikdo další").waitFor()
     await page.keyboard.press("Escape")
     await page.locator("#page-dialog").waitFor({ state: "detached" })
+
+    // Opened again, it has had no form at all.
+    await page.goto("/persons/add-relationship/adam-kral")
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.keyboard.press("Escape")
+    await page.locator("#page-dialog").waitFor({ state: "detached" })
   })
 })
