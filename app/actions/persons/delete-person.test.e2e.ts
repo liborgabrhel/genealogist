@@ -31,6 +31,10 @@ const getQuestion = (page: Page) =>
 const readAddress = (page: Page) =>
   page.evaluate(() => location.pathname + location.search)
 
+/** The page is drawn before its address is written. */
+const waitForList = (page: Page) =>
+  page.waitForURL((url) => url.pathname + url.search === `/persons${VIEW}`)
+
 const waitForFocus = (page: Page, text: string) =>
   page.waitForFunction(
     (expected) => document.activeElement?.textContent?.trim() === expected,
@@ -56,7 +60,7 @@ describe("deleting a person in a browser", () => {
 
       await page.getByRole("button", { name: "Smazat osobu" }).click()
       await page.getByText("Smazáno — osoba Josef Novotný").waitFor()
-      assert.equal(await readAddress(page), `/persons${VIEW}`)
+      await waitForList(page)
       const row = page.locator('a[href*="/edit-person/josef-novotny"]')
       assert.equal(await row.count(), 0)
       if (hasScript) await waitForFocus(page, "Osoby")
@@ -68,7 +72,7 @@ describe("deleting a person in a browser", () => {
         await waitForFocus(page, "Osoby")
         assert.equal(await page.evaluate(() => scrollY), 300)
       }
-      assert.equal(await readAddress(page), `/persons${VIEW}`)
+      await waitForList(page)
       assert.equal(await row.count(), 1)
     }
   })
@@ -202,6 +206,6 @@ describe("deleting a person in a browser", () => {
     assert.ok(await getQuestion(page).isVisible())
 
     await page.getByText("Smazáno — osoba Josef Novotný").waitFor()
-    assert.equal(await readAddress(page), `/persons${VIEW}`)
+    await waitForList(page)
   })
 })
