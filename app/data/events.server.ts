@@ -5,6 +5,7 @@ import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import { type EventTypeKey } from "./event-columns.ts"
+import { findPersonRoles } from "./person-roles.server.ts"
 import { events, eventTypes, personEvents, persons } from "./tables.ts"
 
 export type EventListItem = {
@@ -59,16 +60,21 @@ async function listOwnersOfUnnamedEvents(
     .where(and(eq(personEvents.role, "own"), isNull(events.name)))
     .select({
       eventId: personEvents.event_id,
+      personId: persons.id,
       firstName: persons.first_name,
       lastName: persons.last_name,
     })
     .orderBy(persons.last_name)
     .orderBy(persons.first_name)
     .all()
+  const roles = await findPersonRoles(
+    database,
+    rows.map(({ personId }) => personId)
+  )
 
   const owners = new Map<string, string[]>()
-  for (const { eventId, firstName, lastName } of rows) {
-    const name = writePersonName(firstName, lastName)
+  for (const { eventId, firstName, lastName, personId } of rows) {
+    const name = writePersonName(firstName, lastName, roles.get(personId))
     owners.set(eventId, [...(owners.get(eventId) ?? []), name])
   }
   return owners

@@ -4,6 +4,7 @@ import { toSpanColumns } from "../data/date-columns.ts"
 import { type EventRole } from "../data/event-columns.ts"
 import { saveEventTypes } from "../data/event-types.server.ts"
 import { newRow } from "../data/new-row.ts"
+import { createRelationships } from "../data/relationships.server.ts"
 import {
   documents,
   documentTypes,
@@ -17,8 +18,6 @@ import {
   photos,
   photoTypes,
   professions,
-  relationships,
-  relationshipTypes,
   residences,
 } from "../data/tables.ts"
 import { type DateSpan, readDateSpan } from "../utils/public/date-text.ts"
@@ -56,15 +55,6 @@ export async function writeArchive(
     archive.photos.flatMap(({ type }) => (type === null ? [] : [type]))
   )
   const documentTypeRows = namedRows(archive.documents.map(({ type }) => type))
-  const relationshipTypeRows = namedRows(
-    archive.persons.length > 0 ? ["parent", "child", "spouse"] : []
-  )
-  const relate = (source: string, target: string, type: string) => ({
-    ...newRow(),
-    source_person_id: source,
-    target_person_id: target,
-    type_id: idOf(relationshipTypeRows.ids, type),
-  })
 
   await database.transaction(async (transaction) => {
     const eventTypeIds = await saveEventTypes(
@@ -83,7 +73,6 @@ export async function writeArchive(
     await transaction.createMany(professions, professionRows.rows)
     await transaction.createMany(photoTypes, photoTypeRows.rows)
     await transaction.createMany(documentTypes, documentTypeRows.rows)
-    await transaction.createMany(relationshipTypes, relationshipTypeRows.rows)
 
     await transaction.createMany(
       persons,
@@ -100,18 +89,21 @@ export async function writeArchive(
         note: person.note ?? null,
       }))
     )
-    // A relationship is written from both sides, as the design has it (14a).
-    await transaction.createMany(relationships, [
+    await createRelationships(transaction, [
       ...archive.persons.flatMap(({ key, parents }) =>
-        parents.flatMap((parent) => [
-          relate(parent, key, "parent"),
-          relate(key, parent, "child"),
-        ])
+        parents.map((parent) => ({
+          personId: key,
+          relativeId: parent,
+          type: "parent" as const,
+          note: null,
+        }))
       ),
-      ...archive.marriages.flatMap(([first, second]) => [
-        relate(first, second, "spouse"),
-        relate(second, first, "spouse"),
-      ]),
+      ...archive.relationships.map(([relativeId, type, personId]) => ({
+        personId,
+        relativeId,
+        type,
+        note: null,
+      })),
     ])
     await transaction.createMany(
       personProfessions,

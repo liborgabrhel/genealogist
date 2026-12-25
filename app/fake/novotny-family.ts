@@ -1,4 +1,7 @@
 import { type FakeArchive, type FakePerson } from "./fake-archive.ts"
+import { birth, death } from "./fake-life.ts"
+import { MALY_FAMILY } from "./maly-family.ts"
+import { NOVOTNY_RELATIVES } from "./novotny-relatives.ts"
 
 const JOSEF_AND_MARIE = ["josef-novotny", "marie-novotna"]
 
@@ -19,25 +22,17 @@ function child(
   }
 }
 
-function birth(person: string, date: string, place = "Kutná Hora") {
-  return { date, persons: [person], place, type: "birth" }
-}
-
-function death(person: string, date: string, place = "Kutná Hora") {
-  return { date, persons: [person], place, type: "death" }
-}
-
 /**
  * The made-up family of the design canvas, with the names and the years of its tree (11a). It has
  * what a real archive has: a missing parent, a child who died in its first year, a date of every
- * precision (15b), an event nobody said whose it is, photos of nobody known. The Malý family beside
- * it has what the form of a person treats apart (12g): a birth of twins, a death that takes a name, a
- * note and somebody else with it, one that may be another person's too, a birth that is a span, and
- * a man known by his last name alone. For the list there are two of one name, and somebody of whom
- * there is only a name.
+ * precision (15b), an event nobody said whose it is, photos of nobody known. For the list there are
+ * two of one name, and somebody of whom there is only a name. The people beside it, who show what a
+ * form and the list treat apart, are in `maly-family.ts` and `novotny-relatives.ts`.
  */
 export const NOVOTNY_FAMILY: FakeArchive = {
   persons: [
+    ...MALY_FAMILY.persons,
+    ...NOVOTNY_RELATIVES.persons,
     {
       key: "antonin-novotny",
       firstName: "Antonín",
@@ -67,7 +62,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       gender: "male",
       isAlive: false,
       nationality: "česká",
-      parents: [],
+      parents: ["dvorak"],
       professions: ["Kovář"],
     },
     {
@@ -151,31 +146,24 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       note: "Podpis na zadní straně fotky, nic dalšího se neví.",
       parents: [],
     },
-    { key: "maly", lastName: "Malý", isAlive: false, parents: [] },
-    {
-      key: "alois-maly",
-      firstName: "Alois",
-      lastName: "Malý",
-      gender: "male",
-      isAlive: false,
-      parents: [],
-    },
-    {
-      key: "rozalie-mala",
-      firstName: "Rozálie",
-      lastName: "Malá",
-      gender: "female",
-      isAlive: false,
-      parents: [],
-    },
   ],
-  marriages: [
-    ["antonin-novotny", "terezie-novotna"],
-    ["josef-novotny", "marie-novotna"],
-    ["jiri-novak", "anna-novakova"],
+  relationships: [
+    ...MALY_FAMILY.relationships,
+    ...NOVOTNY_RELATIVES.relationships,
+    ["antonin-novotny", "spouse", "terezie-novotna"],
+    ["josef-novotny", "spouse", "marie-novotna"],
+    ["jiri-novak", "spouse", "anna-novakova"],
   ],
   events: [
-    birth("antonin-novotny", "11. 6. 1866", "Křesetice"),
+    ...MALY_FAMILY.events,
+    ...NOVOTNY_RELATIVES.events,
+    {
+      // With a twin who has no first name, so the form tells by a role whose birth it is too (12p).
+      date: "11. 6. 1866",
+      persons: ["antonin-novotny", "novotny"],
+      place: "Křesetice",
+      type: "birth",
+    },
     death("antonin-novotny", "20. 2. 1938", "Křesetice"),
     birth("terezie-novotna", "3. 10. 1872", "Křesetice"),
     death("terezie-novotna", "28. 12. 1949", "Křesetice"),
@@ -274,25 +262,6 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       related: ["jiri-novak", "anna-novakova"],
     },
     birth("frantisek-novotny-ml", "6. 11. 1955"),
-    birth("maly", "1838–1842", "Křesetice"),
-    death("maly", "1901", "Křesetice"),
-    {
-      date: "3. 2. 1875",
-      name: "Narození dvojčat Malých",
-      persons: ["alois-maly", "rozalie-mala"],
-      place: "Křesetice",
-      type: "birth",
-    },
-    {
-      ...death("alois-maly", "9. 1916", "Halič"),
-      name: "Padl na frontě",
-      note: "Podle zápisu na pomníku v Křeseticích.",
-      related: ["terezie-novotna"],
-    },
-    {
-      ...death("rozalie-mala", "okolo 1950", "Křesetice"),
-      unrecorded: ["terezie-novotna"],
-    },
   ],
   residences: [
     {

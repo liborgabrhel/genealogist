@@ -1,5 +1,6 @@
 import { type Database } from "remix/data-table"
 
+import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { toSpanColumns } from "./date-columns.ts"
 import { type EventRole } from "./event-columns.ts"
@@ -11,9 +12,11 @@ import {
   saveLifeEvent,
 } from "./life-events.server.ts"
 import { newRow } from "./new-row.ts"
-import { events, personEvents, persons, type PersonRow } from "./tables.ts"
+import { findPersonRoles } from "./person-roles.server.ts"
+import { events, personEvents, persons } from "./tables.ts"
 
-export type PersonListItem = Pick<PersonRow, "id" | "first_name" | "last_name">
+/** `name` tells somebody without a first name by their role. */
+export type PersonListItem = { id: string; name: string }
 
 export type NewEvent = {
   /** The type stands in for a missing name. */
@@ -50,13 +53,23 @@ export type NewPerson = PersonData & {
 }
 
 /** Everybody by their first name, for a choice in a form. The list has `findPersonList()`. */
-export function listPersons(database: Database): Promise<PersonListItem[]> {
-  return database
+export async function listPersons(
+  database: Database
+): Promise<PersonListItem[]> {
+  const people = await database
     .query(persons)
     .select("id", "first_name", "last_name")
     .orderBy("first_name")
     .orderBy("last_name")
     .all()
+  const roles = await findPersonRoles(
+    database,
+    people.map(({ id }) => id)
+  )
+  return people.map(({ first_name, id, last_name }) => ({
+    id,
+    name: writePersonName(first_name, last_name, roles.get(id)),
+  }))
 }
 
 export async function isPersonKnown(

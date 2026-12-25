@@ -65,6 +65,17 @@ the IDE; use Write only for new files.
   screen that shows them reads them another way (`log 0008`). The form of a person writes the birth and
   the death as fields, so it reads the whole events with `findLifeEvents()` and saves them with
   `saveLifeEvent()`, both in `app/data/life-events.server.ts` (`log 0009`).
+- **A relationship** has one of the types in `app/data/relationship-types.ts` and is two rows, one from
+  each side, which the database keeps together. A row reads "source is `type` of target". Only
+  `app/data/relationships.server.ts` reads and writes them: `createRelationships()` writes both rows and
+  `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
+  Siblings come from the parents they share (`log 0011`).
+- **A person without a first name** is told by their role, _otec osoby Alois Malý_, wherever they have to
+  be told from others. Nothing stores it: `findPersonRoles()` in `app/data/person-roles.server.ts` reads
+  it, and the list of persons has it from `findPersonList()`. A list shows it as the `description` of a
+  `PersonName`, a line of text as the third argument of `writePersonName()`. The last name is enough in
+  a message, in the question before a change is lost, among somebody's parents and in the role of another
+  person (`log 0011`).
 
 ## Database
 

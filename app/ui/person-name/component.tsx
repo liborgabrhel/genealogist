@@ -6,6 +6,8 @@ import { PersonAvatar } from "../person-avatar/component.tsx"
 import { hiddenTextStyle } from "../public/hidden-text-style.ts"
 
 type Props = {
+  /** What stands for the first name nobody knows, _otec osoby Alois Malý_ (12p). */
+  description?: string
   /** Where the name leads. In an element with `data-pressable` all of that is pressed for it. */
   href?: string
   isLiving: boolean
@@ -23,23 +25,30 @@ const personStyle = css({
   gap: "10px",
   minWidth: 0,
   color: "var(--text-primary)",
-  "@container (width >= 720px)": { alignItems: "center" },
+  "@container (width >= 900px)": { alignItems: "center" },
 })
 
 /* Beside each other in a stacked row, below each other in a column (12n, 12k). */
-const namesStyle = css({
+const TEXTS = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "baseline",
   gap: "0 var(--space-2)",
-  minWidth: 0,
-  padding: "3px 0",
-  overflowWrap: "anywhere",
-  "@container (width >= 720px)": {
+  "@container (width >= 900px)": {
     flexDirection: "column",
     flexWrap: "nowrap",
     alignItems: "stretch",
-    padding: 0,
+  },
+} as const
+
+const namesStyle = css({
+  ...TEXTS,
+  minWidth: 0,
+  paddingBlock: "3px",
+  overflowWrap: "anywhere",
+  "@container (width >= 900px)": {
+    ...TEXTS["@container (width >= 900px)"],
+    paddingBlock: 0,
   },
 })
 
@@ -54,9 +63,10 @@ const nameStyle = css({
     "&::after": { content: '""', position: "absolute", inset: 0 },
     "&:focus-visible": { outline: "none" },
   },
+  "&[data-is-described]": TEXTS,
 })
 
-const birthNameStyle = css({
+const detailStyle = css({
   minWidth: 0,
   color: "var(--text-muted)",
   font: "var(--type-detail)",
@@ -65,9 +75,22 @@ const birthNameStyle = css({
 /** A person as one tells them in a list: the avatar, the name and the name at birth (02d, 12k). */
 export function PersonName(handle: Handle<Props>) {
   return () => {
-    const { href, isLiving, opensDialog = false, person } = handle.props
+    const { description, href, isLiving, person } = handle.props
+    const { opensDialog = false } = handle.props
     const { birth_last_name, first_name, gender, last_name } = person
-    const name = writePersonName(first_name, last_name)
+    const isDescribed = description === undefined ? undefined : ""
+    // The description is in the link too, so two people of one last name have links that differ (12p).
+    const name = (
+      <>
+        {writePersonName(first_name, last_name)}
+        {description !== undefined && (
+          <>
+            <span mix={hiddenTextStyle}>, </span>
+            <span mix={detailStyle}>{description}</span>
+          </>
+        )}
+      </>
+    )
     return (
       <div mix={personStyle}>
         <PersonAvatar
@@ -78,9 +101,12 @@ export function PersonName(handle: Handle<Props>) {
         />
         <div mix={namesStyle}>
           {href === undefined ? (
-            <span mix={nameStyle}>{name}</span>
+            <span data-is-described={isDescribed} mix={nameStyle}>
+              {name}
+            </span>
           ) : (
             <a
+              data-is-described={isDescribed}
               data-rmx-reset-scroll={opensDialog ? "manual" : undefined}
               href={href}
               mix={nameStyle}
@@ -89,7 +115,7 @@ export function PersonName(handle: Handle<Props>) {
             </a>
           )}
           {birth_last_name !== null && (
-            <span mix={birthNameStyle}>
+            <span mix={detailStyle}>
               <span aria-hidden="true">roz.</span>
               <span mix={hiddenTextStyle}>rodné příjmení</span>{" "}
               {birth_last_name}

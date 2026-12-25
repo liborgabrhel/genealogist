@@ -4,6 +4,7 @@
  */
 
 import { type Gender } from "../data/genders.ts"
+import { type RelationshipType } from "../data/relationship-types.ts"
 
 export type FakeEvent = {
   /** As somebody would write it in a form: `12. 5. 1923`, `okolo 1868`, `1940–1948`, `neznámé`. */
@@ -70,18 +71,18 @@ export type FakeResidence = {
 export type FakeArchive = {
   documents: FakeDocument[]
   events: FakeEvent[]
-  /** Pairs of keys. */
-  marriages: [string, string][]
   persons: FakePerson[]
   photos: FakePhoto[]
+  /** All but the parents, once each: the first key is the `type` of the last. */
+  relationships: [person: string, type: RelationshipType, relative: string][]
   residences: FakeResidence[]
 }
 
 export const EMPTY_ARCHIVE: FakeArchive = {
   documents: [],
   events: [],
-  marriages: [],
   persons: [],
   photos: [],
+  relationships: [],
   residences: [],
 }

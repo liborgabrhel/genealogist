@@ -1,0 +1,260 @@
+import * as assert from "remix/assert"
+import { afterEach, beforeEach, describe, it } from "remix/test"
+
+import { EMPTY_ARCHIVE, type FakePerson } from "../fake/fake-archive.ts"
+import { birth } from "../fake/fake-life.ts"
+import { writeArchive } from "../fake/write-archive.server.ts"
+import {
+  migrateDatabase,
+  openDatabase,
+  type OpenDatabase,
+} from "./database.server.ts"
+import {
+  INVERSE_TYPES,
+  RELATIONSHIP_TYPES,
+  type RelationshipType,
+} from "./relationship-types.ts"
+import {
+  createRelationships,
+  findRelatives,
+  type Relatives,
+} from "./relationships.server.ts"
+import { relationships } from "./tables.ts"
+
+/** Which group of the relatives a type is read into. */
+const GROUPS: Record<RelationshipType, keyof Relatives> = {
+  parent: "parents",
+  child: "children",
+  spouse: "partners",
+  "ex-spouse": "partners",
+  partner: "partners",
+  "ex-partner": "partners",
+  "step-parent": "stepParents",
+  "step-child": "stepChildren",
+  sibling: "siblings",
+}
+
+function person(key: string, gender?: FakePerson["gender"]): FakePerson {
+  return {
+    key,
+    firstName: key,
+    lastName: "Zkušební",
+    gender,
+    isAlive: false,
+    parents: [],
+  }
+}
+
+describe("the relatives of a person", () => {
+  let connection: OpenDatabase
+
+  beforeEach(async () => {
+    connection = openDatabase(":memory:")
+    await migrateDatabase(connection.database)
+  })
+
+  afterEach(() => connection.close())
+
+  /** Persons by their keys, some of them with a year of birth: `Jan 1901`. */
+  const write = (...people: (string | FakePerson)[]) => {
+    const described = people.map((one) => {
+      if (typeof one !== "string") return { person: one }
+      const [key = "", year] = one.split(" ")
+      return { person: person(key), year }
+    })
+    return writeArchive(connection.database, {
+      ...EMPTY_ARCHIVE,
+      events: described.flatMap(({ person: { key }, year }) =>
+        year === undefined ? [] : [birth(key, year)]
+      ),
+      persons: described.map((one) => one.person),
+    })
+  }
+
+  /** The first is the `type` of the last. */
+  const relate = (
+    ...relations: [
+      relativeId: string,
+      type: RelationshipType,
+      personId: string,
+    ][]
+  ) =>
+    connection.database.transaction((transaction) =>
+      createRelationships(
+        transaction,
+        relations.map(([relativeId, type, personId]) => ({
+          personId,
+          relativeId,
+          type,
+          note: null,
+        }))
+      )
+    )
+
+  const find = async (id: string) =>
+    (await findRelatives(connection.database, [id])).get(id)!
+
+  const idsOf = (people: { id: string }[]) => people.map(({ id }) => id)
+
+  it("are the same relationship from both sides", async () => {
+    await write("Jan", "Eva")
+    for (const type of RELATIONSHIP_TYPES) {
+      await relate(["Jan", type, "Eva"])
+
+      const [first] = (await find("Eva"))[GROUPS[type]]
+      assert.deepEqual([first?.id, first?.type], ["Jan", type], type)
+      const inverse = INVERSE_TYPES[type]
+      const [second] = (await find("Jan"))[GROUPS[inverse]]
+      assert.deepEqual([second?.id, second?.type], ["Eva", inverse], type)
+
+      await connection.database.query(relationships).delete()
+    }
+  })
+
+  it("come with their name, sex and life", async () => {
+    await write("Jan 1901", person("Eva", "female"))
+    await relate(["Eva", "parent", "Jan"])
+
+    const [mother] = (await find("Jan")).parents
+    assert.equal(mother?.first_name, "Eva")
+    assert.equal(mother?.last_name, "Zkušební")
+    assert.equal(mother?.gender, "female")
+    const [son] = (await find("Eva")).children
+    assert.equal(son?.life.birth?.date.start.year, 1901)
+  })
+
+  it("are read for several people at once, each with their own", async () => {
+    await write("Jan", "Eva", "Petr")
+    await relate(["Jan", "parent", "Petr"])
+
+    const relatives = await findRelatives(connection.database, [
+      "Jan",
+      "Eva",
+      "Petr",
+    ])
+    assert.deepEqual([...relatives.keys()], ["Jan", "Eva", "Petr"])
+    assert.deepEqual(idsOf(relatives.get("Jan")!.children), ["Petr"])
+    assert.deepEqual(idsOf(relatives.get("Petr")!.parents), ["Jan"])
+    assert.deepEqual(relatives.get("Eva"), {
+      parents: [],
+      partners: [],
+      children: [],
+      siblings: [],
+      stepParents: [],
+      stepChildren: [],
+    })
+    assert.equal((await findRelatives(connection.database, [])).size, 0)
+  })
+
+  it("have the first born first and who has no year last, by name", async () => {
+    await write("Jan", "Zora", "Adam", "Petr 1930", "Eva 1925")
+    await relate(
+      ...["Zora", "Adam", "Petr", "Eva"].map(
+        (child): [string, RelationshipType, string] => [child, "child", "Jan"]
+      )
+    )
+
+    assert.deepEqual(idsOf((await find("Jan")).children), [
+      "Eva",
+      "Petr",
+      "Adam",
+      "Zora",
+    ])
+  })
+
+  it("have the father before the mother, and an unstated sex last", async () => {
+    await write(
+      "Jan",
+      person("Neznámý"),
+      person("Eva", "female"),
+      person("Petr", "male"),
+      person("Adam", "male")
+    )
+    await relate(
+      ["Neznámý", "parent", "Jan"],
+      ["Eva", "parent", "Jan"],
+      ["Petr", "parent", "Jan"],
+      ["Adam", "parent", "Jan"]
+    )
+
+    assert.deepEqual(idsOf((await find("Jan")).parents), [
+      "Adam",
+      "Petr",
+      "Eva",
+      "Neznámý",
+    ])
+  })
+
+  it("have the current partners before the former", async () => {
+    await write("Jan", "Eva 1900", "Marie 1910", "Hana 1905")
+    await relate(
+      ["Eva", "ex-spouse", "Jan"],
+      ["Marie", "spouse", "Jan"],
+      ["Hana", "partner", "Jan"]
+    )
+
+    assert.deepEqual(idsOf((await find("Jan")).partners), [
+      "Hana",
+      "Marie",
+      "Eva",
+    ])
+  })
+
+  it("have for siblings whoever shares a parent, each once", async () => {
+    await write("Otec", "Matka", "Jan", "Eva 1920", "Petr 1930", "Hana 1940")
+    await relate(
+      ...["Jan", "Eva", "Petr"].map(
+        (child): [string, RelationshipType, string] => ["Otec", "parent", child]
+      ),
+      ...["Jan", "Eva"].map((child): [string, RelationshipType, string] => [
+        "Matka",
+        "parent",
+        child,
+      ]),
+      ["Eva", "sibling", "Jan"],
+      ["Hana", "sibling", "Jan"]
+    )
+
+    const { siblings } = await find("Jan")
+    assert.deepEqual(
+      siblings.map(({ id, isWritten, sharedParentIds }) => [
+        id,
+        isWritten,
+        sharedParentIds.toSorted(),
+      ]),
+      [
+        ["Eva", true, ["Matka", "Otec"]],
+        ["Petr", false, ["Otec"]],
+        // Only somebody's word makes her one.
+        ["Hana", true, []],
+      ]
+    )
+  })
+
+  it("are written all or none", async () => {
+    await write("Jan", "Eva", "Petr")
+    await relate(["Jan", "parent", "Petr"])
+
+    for (const wrong of [
+      ["Petr", "child", "Jan"],
+      ["Eva", "sibling", "Eva"],
+      ["Nikdo", "parent", "Jan"],
+    ] as [string, RelationshipType, string][]) {
+      await assert.rejects(async () => relate(["Eva", "parent", "Petr"], wrong))
+    }
+    assert.deepEqual(idsOf((await find("Petr")).parents), ["Jan"])
+  })
+
+  it("are written with their note on both sides, outside a transaction too", async () => {
+    await write("Jan", "Eva")
+    await createRelationships(connection.database, [
+      { personId: "Jan", relativeId: "Eva", type: "spouse", note: "Z dopisu." },
+    ])
+
+    const rows = await connection.database.query(relationships).all()
+    assert.deepEqual(
+      rows.map(({ note }) => note),
+      ["Z dopisu.", "Z dopisu."]
+    )
+  })
+})

@@ -2,8 +2,11 @@ import { type Database } from "remix/data-table"
 
 import { foldText } from "../utils/fold-text.ts"
 import { compareDateSpans } from "../utils/partial-date.ts"
+import { writePersonRole } from "../utils/person-role.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
+import { birthOf, compareNames } from "./person-order.ts"
+import { findRelatives, type Relative } from "./relationships.server.ts"
 import { persons, type PersonRow } from "./tables.ts"
 
 /** What of the list is shown, and in what order. */
@@ -16,10 +19,16 @@ export type PersonListView = {
   page: number
 }
 
-export type PersonListRow = Pick<
+type ListedPerson = Pick<
   PersonRow,
   "id" | "first_name" | "last_name" | "birth_last_name" | "gender"
 > & { life: PersonLife }
+
+export type PersonListRow = ListedPerson & {
+  parents: Relative[]
+  /** What they are to a relative, when their first name is missing and they have one (12p). */
+  role: string | null
+}
 
 export type PersonList = {
   /** What was asked for, with the page that is shown. */
@@ -37,7 +46,8 @@ export const PERSONS_ON_PAGE = 50
 
 /**
  * Reads one page of the list. Everybody is read for it, because SQLite neither sorts Czech, where
- * _Hájek_ comes before _Chalupa_, nor finds _Čapek_ under _capek_.
+ * _Hájek_ comes before _Chalupa_, nor finds _Čapek_ under _capek_. The relatives are read only for
+ * the persons of the page.
  */
 export async function findPersonList(
   database: Database,
@@ -62,9 +72,22 @@ export async function findPersonList(
     .toSorted((first, second) => comparePersons(first, second, view))
   const pageCount = Math.max(1, Math.ceil(found.length / PERSONS_ON_PAGE))
   const page = Math.min(view.page, pageCount)
+  const shown = found.slice(
+    (page - 1) * PERSONS_ON_PAGE,
+    page * PERSONS_ON_PAGE
+  )
+  const relatives = await findRelatives(
+    database,
+    shown.map(({ id }) => id)
+  )
   return {
     view: { ...view, page },
-    rows: found.slice((page - 1) * PERSONS_ON_PAGE, page * PERSONS_ON_PAGE),
+    rows: shown.map((person) => {
+      const known = relatives.get(person.id)!
+      const { first_name, gender } = person
+      const role = first_name === null ? writePersonRole(gender, known) : null
+      return { ...person, parents: known.parents, role }
+    }),
     pageCount,
     foundCount: found.length,
     personCount: everybody.length,
@@ -73,7 +96,7 @@ export async function findPersonList(
   }
 }
 
-function hasWords(person: PersonListRow, words: string[]): boolean {
+function hasWords(person: ListedPerson, words: string[]): boolean {
   const names = [person.first_name, person.last_name, person.birth_last_name]
     .filter((name) => name !== null)
     .map(foldText)
@@ -81,8 +104,8 @@ function hasWords(person: PersonListRow, words: string[]): boolean {
 }
 
 function comparePersons(
-  first: PersonListRow,
-  second: PersonListRow,
+  first: ListedPerson,
+  second: ListedPerson,
   { isDescending, sort }: PersonListView
 ): number {
   const direction = isDescending ? -1 : 1
@@ -100,21 +123,6 @@ function comparePersons(
     direction * compareDateSpans(birthOf(first), birthOf(second)) ||
     compareNames(first, second)
   )
-}
-
-const { compare: compareTexts } = new Intl.Collator("cs")
-
-function compareNames(first: PersonListRow, second: PersonListRow): number {
-  return (
-    compareTexts(first.last_name, second.last_name) ||
-    compareTexts(first.first_name ?? "", second.first_name ?? "")
-  )
-}
-
-const UNKNOWN: DateSpan = { start: { precision: "unknown" }, end: null }
-
-function birthOf({ life }: PersonListRow): DateSpan {
-  return life.birth?.date ?? UNKNOWN
 }
 
 function hasYear({ end, start }: DateSpan): boolean {

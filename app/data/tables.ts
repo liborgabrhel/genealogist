@@ -3,6 +3,7 @@ import { column, table, type TableRow } from "remix/data-table"
 import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
 import { EVENT_ROLES, EVENT_TYPE_KEYS } from "./event-columns.ts"
 import { GENDERS } from "./genders.ts"
+import { RELATIONSHIP_TYPES } from "./relationship-types.ts"
 
 /*
  * The tables as `db/migrations` creates them. The SQL there is the source of truth and
@@ -31,18 +32,14 @@ export const persons = table({
   },
 })
 
-export const relationshipTypes = table({
-  name: "relationship_types",
-  columns: { id: column.text(), name: column.text(), ...timestamps },
-})
-
+/** Written and read through `relationships.server.ts` alone, which knows that each is two rows. */
 export const relationships = table({
   name: "relationships",
   columns: {
     id: column.text(),
     source_person_id: column.text(),
     target_person_id: column.text(),
-    type_id: column.text(),
+    type: column.enum(RELATIONSHIP_TYPES),
     note: column.text().nullable(),
     ...timestamps,
   },
