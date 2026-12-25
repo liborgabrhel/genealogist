@@ -1,7 +1,7 @@
 import { type Handle } from "remix/component"
 
 import { type EventListItem } from "../../data/events.server.ts"
-import { type PersonListItem } from "../../data/persons.server.ts"
+import { type PersonList } from "../../data/person-list.server.ts"
 import { routes } from "../../routes.ts"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
@@ -15,6 +15,7 @@ import { OtherEvents } from "./other-events.tsx"
 import { PersonFields } from "./person-fields.tsx"
 import { EMPTY_PERSON, type PersonValues } from "./person-form.ts"
 import { PersonsPage } from "./persons-page.tsx"
+import { hrefToList, toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The database refused the person, not the form. */
@@ -25,7 +26,7 @@ type Props = {
   /** The names a type of a new event is offered from. */
   eventTypes: string[]
   /** The list under the dialog. */
-  persons: PersonListItem[]
+  persons: PersonList
   /** What the form was sent with, when it comes back with errors. */
   values?: PersonValues
 }
@@ -36,6 +37,7 @@ const NOT_RECORDED = { birth: null, death: null }
 export function AddPersonPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, events, eventTypes, persons } = handle.props
+    const searchParams = toSearchParams(persons.view)
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_PERSON
 
@@ -43,7 +45,7 @@ export function AddPersonPage(handle: Handle<Props>) {
       <PersonsPage
         dialog={
           <Dialog
-            closeHref={routes.persons.index.href()}
+            closeHref={hrefToList(persons.view)}
             isUnsaved={isUnsaved}
             lossNotice="Nová osoba se neuloží."
           >
@@ -52,7 +54,7 @@ export function AddPersonPage(handle: Handle<Props>) {
               <p>Stačí příjmení.</p>
             </DialogHeader>
             <DialogForm
-              action={routes.persons.create.href()}
+              action={routes.persons.create.href(null, { searchParams })}
               canRetry={canRetry}
               errors={errors[""]}
             >

@@ -82,7 +82,7 @@ async function renderPhotoForm(
     <AddPhotoPage
       canRetry={canRetry}
       errors={errors}
-      persons={await listPersons(database, "first_name")}
+      persons={await listPersons(database)}
       types={await listPhotoTypes(database)}
       values={values}
     />,

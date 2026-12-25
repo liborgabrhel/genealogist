@@ -137,6 +137,9 @@ export const buttonStyle = css({
     "&:hover": { "--button-fill": "var(--danger-pressed)" },
   },
 
+  // Beside a field that is as high (12n).
+  "@media (width < 48rem)": { "[data-page-actions] &": { minHeight: "44px" } },
+
   "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },
   '&[aria-busy="true"]': { cursor: "progress" },
 })

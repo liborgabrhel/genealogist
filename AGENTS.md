@@ -35,6 +35,11 @@ the IDE; use Write only for new files.
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with the
   `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. Every way out is the link to
   `closeHref`, and the island `DialogGuard` asks before a change is lost (`log 0009`).
+- **A list with a search, sorting and pages** keeps them in its address, and so does the form over it.
+  One file reads and writes that part of the address (`app/actions/persons/persons-view.ts`), the query
+  returns one page (`app/data/person-list.server.ts`), and the screen puts `SearchField`, `SortLink`,
+  `Pagination` and `EmptyNotice` together. A person in any list is a `PersonName` and a `PersonState`
+  (`log 0010`).
 - **What the app says after an action** is a message: `redirectWithMessage()` in `app/utils/message.ts`
   sends it with the redirect, in a cookie that the next page shows and clears. How long it stays, and
   that it waits under the pointer or the focus, is CSS (`log 0004`).

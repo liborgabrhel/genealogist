@@ -1,6 +1,7 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 import { getContext } from "remix/middleware/async-context"
 
+import { writeNumber } from "../../utils/count-text.ts"
 import { findCurrent } from "./find-current.ts"
 
 type Props = {
@@ -10,8 +11,6 @@ type Props = {
   count?: number
   href: string
 }
-
-const NUMBER_FORMAT = new Intl.NumberFormat("cs")
 
 const linkStyle = css({
   display: "flex",
@@ -50,7 +49,7 @@ export function PanelItem(handle: Handle<Props>) {
         >
           {children}
           {count !== undefined && (
-            <span mix={countStyle}>{NUMBER_FORMAT.format(count)}</span>
+            <span mix={countStyle}>{writeNumber(count)}</span>
           )}
         </a>
       </li>

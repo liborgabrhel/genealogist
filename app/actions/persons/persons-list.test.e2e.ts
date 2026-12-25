@@ -1,0 +1,138 @@
+import * as assert from "remix/assert"
+import { createTestServer } from "remix/node-fetch-server/test"
+import { describe, it, type TestContext } from "remix/test"
+
+import { CONTROLS_PATH, createFakeApp } from "../../fake/fake-app.server.ts"
+
+type Page = Awaited<ReturnType<TestContext["serve"]>>
+
+/** The list of the large archive, which has five pages. */
+async function openList(testContext: TestContext, hasScript = true) {
+  const app = await createFakeApp({ nodeEnv: "test" })
+  testContext.after(() => app.close())
+  const page = await testContext.serve(await createTestServer(app.fetch))
+  await page.setViewportSize({ width: 1100, height: 700 })
+  await page.request.post(`${CONTROLS_PATH}/archive`, {
+    form: { archive: "large" },
+  })
+  if (!hasScript) {
+    await page.route("**/*", (route) =>
+      route.request().resourceType() === "script"
+        ? route.abort()
+        : route.continue()
+    )
+  }
+  await page.goto("/persons", { waitUntil: "networkidle" })
+  return page
+}
+
+const getField = (page: Page) => page.getByRole("searchbox")
+
+const getNames = (page: Page) => page.locator("tbody a")
+
+const readSearch = (page: Page) =>
+  page.evaluate(() => decodeURIComponent(location.search))
+
+/** Whether the element with the focus is the one named so. */
+const readFocus = (page: Page) =>
+  page.evaluate(() => {
+    const element = document.activeElement
+    return element?.getAttribute("aria-label") ?? element?.textContent?.trim()
+  })
+
+const waitForValue = (page: Page, value: string) =>
+  page.waitForFunction(
+    (expected) =>
+      document.querySelector<HTMLInputElement>('input[type="search"]')
+        ?.value === expected,
+    value
+  )
+
+const FIELD = "Hledat osobu podle jména nebo příjmení"
+
+describe("the list of persons in a browser", () => {
+  it("is searched, sorted and paged, with a script and without it", async (testContext) => {
+    for (const hasScript of [true, false]) {
+      const page = await openList(testContext, hasScript)
+      await getField(page).fill("cerny")
+      await getField(page).press("Enter")
+      await page.getByText("Nalezeno").waitFor()
+      assert.equal(await readSearch(page), "?search=cerny")
+
+      await page.getByRole("link", { name: "Roky" }).click()
+      await page.locator('[aria-sort="ascending"]:has-text("Roky")').waitFor()
+      await page.getByRole("link", { name: "Roky" }).click()
+      await page.locator('[aria-sort="descending"]').waitFor()
+      assert.equal(
+        await readSearch(page),
+        "?search=cerny&sort=birth&order=descending"
+      )
+
+      await page.getByRole("link", { name: "Zrušit hledání" }).click()
+      await page.getByText("Strana 1 z 5").waitFor()
+      assert.equal(await readSearch(page), "?sort=birth&order=descending")
+      assert.equal(await getField(page).inputValue(), "")
+
+      await page.getByRole("link", { name: "Další strana" }).click()
+      await page.getByText("Strana 2 z 5").waitFor()
+      assert.equal(await getNames(page).count(), 50)
+    }
+  })
+
+  it("keeps the focus in the field, which says what the address does", async (testContext) => {
+    const page = await openList(testContext)
+    const field = getField(page)
+
+    await field.fill("horak")
+    await field.press("Enter")
+    await page.getByText("Nalezeno").waitFor()
+    assert.equal(await readFocus(page), FIELD)
+    assert.equal(await field.inputValue(), "horak")
+
+    await field.fill("benes")
+    await field.press("Enter")
+    await page.waitForURL(/benes/)
+    await page.goBack()
+    await waitForValue(page, "horak")
+
+    await field.fill("nikdo takový")
+    await page.getByRole("link", { name: "Zrušit hledání" }).click()
+    await waitForValue(page, "")
+    await page.locator('input[type="search"]:focus').waitFor()
+  })
+
+  it("is the same one after the form of a person, with the focus on the name", async (testContext) => {
+    const page = await openList(testContext)
+    const view = "?search=horak&sort=birth&page=2"
+    await page.goto(`/persons${view}`, { waitUntil: "networkidle" })
+    const link = getNames(page).nth(3)
+    const id = await link.getAttribute("href")
+    const dialog = page.locator("#page-dialog")
+    const waitForReturn = async () => {
+      await dialog.waitFor({ state: "detached" })
+      await page.locator("tbody a:focus").waitFor()
+      assert.equal(await readSearch(page), view)
+      assert.equal(await page.locator("tbody a:focus").getAttribute("href"), id)
+    }
+
+    await link.click()
+    await page.locator("#page-dialog:modal").waitFor()
+    assert.equal(await readSearch(page), view)
+    await page.keyboard.press("Escape")
+    await waitForReturn()
+
+    await link.press("Enter")
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await waitForReturn()
+
+    // Under another name the person is not in what was found.
+    await link.press("Enter")
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByLabel("Příjmení", { exact: true }).fill("Zeman")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await dialog.waitFor({ state: "detached" })
+    await page.locator("h1:focus").waitFor()
+    assert.equal(await readSearch(page), view)
+  })
+})

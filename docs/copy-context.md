@@ -56,9 +56,14 @@ ale všude najednou.
 - **osoba**: člověk v archivu, žijící i zemřelý. Ne _člen rodiny_, _předek_ ani _profil_.
 - **příjmení** a **rodné příjmení**: rodné se vyplní, jen když se od příjmení liší. Prázdné znamená
   _stejné_, ne _neznámé_.
+  Pod jménem v seznamu stojí `roz. Novotná`, čtečka řekne `rodné příjmení Novotná`. Zkratka se hodí
+  každému pohlaví, _rozená_ ne.
 - **žijící**: označení osoby. Že je vypnuté, neříká, kdy ani jestli je známo datum úmrtí.
 - **Pohlaví**: `Muž`, `Žena` nebo `Neuvedeno`. _Neuvedeno_ znamená, že ho archiv nemá, nic jiného. Není
   to _neznámé_, tak se jmenuje přesnost data.
+- **stav**: štítek osoby, vždycky slovem: `Žijící`, `Zemřelý`, `Zemřelá`, a když archiv pohlaví nemá,
+  `Zemřelá osoba`. `Datum neznámé` má osoba, která není označená jako
+  žijící a chybí jí rok narození nebo úmrtí. Štítek neříká, který z nich.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
 - **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování. Název
   mít nemusí, pak se místo něj zobrazí její typ: `Narození: Anna Nováková`.
@@ -111,7 +116,7 @@ Nejhorší chyba není neobratná věta, ale plynulá věta o něčem, co aplika
   `nová osoba Marie Nováková`, ne `Marii Novákovou`.
 - **Pohlaví často nezná.** U skutečné osoby se vyhni tvarům jako _narozen/a_ i minulému času podle
   rodu. Správce je taky čtenář neznámého rodu, takže ne _zadal jsi_.
-- **Počet mění slovo:** 1 osoba, 2 osoby, 5 osob. Když je v textu číslo, napiš všechny tři tvary.
+- **Počet mění slovo:** 1 osoba, 2 osoby, 5 osob; 1 žijící, 2 žijící, 5 žijících. Když je v textu číslo, napiš všechny tři tvary.
 
 ## Zápis
 
@@ -119,6 +124,10 @@ Nejhorší chyba není neobratná věta, ale plynulá věta o něčem, co aplika
   `datum neznámé`. Ve větě, která vysvětluje, jak ho archiv přečetl, je měsíc slovem: `září 1940`.
 - Rozmezí samotných let je bez mezer, `1940–1948`, jinak s mezerami, `9. 1940 – 6. 1948`. Strana, kterou
   nikdo nezná, je `?`.
+- Roky osoby jsou `1934–2019`, u žijící `1962–`, bez data úmrtí `1939–?`. Když je jedna strana sama
+  rozmezí, je mezi jejími roky `až`: `1838 až 1842 – 1901`. Místo, které archiv nemá, je
+  `místo neuvedeno`.
+- Seznam píše počty s tečkou uprostřed, `248 osob · 41 žijících`, a stránku `51–100 z 248`.
 - Pomlčka ve větě je `—` s mezerami, uvozovky jsou `„“`.
 - Popisek ani tlačítko nemá tečku a velké písmeno má jen na začátku, tlačítka přesnosti ani tam. Věta
   v nápovědě a v chybě tečku má.

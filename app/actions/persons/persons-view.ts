@@ -1,0 +1,43 @@
+import { type PersonListView } from "../../data/person-list.server.ts"
+import { routes } from "../../routes.ts"
+
+/** The list as it is opened: everybody, by name from A. */
+export const DEFAULT_VIEW: PersonListView = {
+  search: "",
+  sort: "name",
+  isDescending: false,
+  page: 1,
+}
+
+/** Reads the view of the list from the address. What makes no sense there is the default. */
+export function readPersonsView({ searchParams }: URL): PersonListView {
+  const page = searchParams.get("page") ?? ""
+  return {
+    search: (searchParams.get("search") ?? "").trim(),
+    sort: searchParams.get("sort") === "birth" ? "birth" : "name",
+    isDescending: searchParams.get("order") === "descending",
+    page: /^[1-9]\d{0,8}$/.test(page) ? Number(page) : 1,
+  }
+}
+
+/**
+ * The view as the parameters of an address, without what is the default. The forms over the list
+ * carry them too, so that closing or saving one leads back to the same list.
+ */
+export function toSearchParams(view: PersonListView): Record<string, string> {
+  return {
+    ...(view.search !== "" && { search: view.search }),
+    ...(view.sort !== "name" && { sort: view.sort }),
+    ...(view.isDescending && { order: "descending" }),
+    ...(view.page !== 1 && { page: String(view.page) }),
+  }
+}
+
+/** The address of the list with a part of the view changed, on its first page unless that is it. */
+export function hrefToList(
+  view: PersonListView,
+  change: Partial<PersonListView> = { page: view.page }
+): string {
+  const searchParams = toSearchParams({ ...view, page: 1, ...change })
+  return routes.persons.index.href(null, { searchParams })
+}
