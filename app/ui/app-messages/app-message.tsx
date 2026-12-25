@@ -65,6 +65,10 @@ const actionStyle = css({
     whiteSpace: "nowrap",
   },
   "& > button:hover": { textDecoration: "underline" },
+  // As high as a finger needs, over the padding of the message (12r).
+  "@media (width < 48rem)": {
+    "& > button": { minHeight: "44px", marginBlock: "-12px" },
+  },
 })
 
 /* For the eye alone: read out, it would interrupt the message with every second. */

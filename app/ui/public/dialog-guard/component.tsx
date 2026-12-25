@@ -12,8 +12,8 @@ import { hasChanges } from "./has-changes.ts"
 
 type Props = {
   isUnsaved: boolean
-  /** What would not be saved, a whole sentence. */
-  lossNotice: string
+  /** What would not be saved, a whole sentence. Without it there is nothing to lose, and no question. */
+  lossNotice?: string
 }
 
 const questionStyle = css({
@@ -71,7 +71,7 @@ export const DialogGuard = clientEntry(
   function DialogGuard(handle: Handle<Props>) {
     const titleId = `dialog-guard-${handle.id}`
     const noticeId = `${titleId}-notice`
-    let question: HTMLDialogElement
+    let question: HTMLDialogElement | undefined
     /** What the person was about to do when the question came. */
     let leave = () => {}
     let isDiscarded = false
@@ -164,7 +164,7 @@ export const DialogGuard = clientEntry(
         { signal }
       )
       // Chrome gives the focus back to a field without its caret, and typing would do nothing.
-      question.addEventListener(
+      question?.addEventListener(
         "close",
         () => {
           const field = document.activeElement
@@ -216,8 +216,8 @@ export const DialogGuard = clientEntry(
       window.navigation?.addEventListener(
         "navigate",
         (event) => {
-          if (!event.cancelable || event.formData !== null || !isLosing())
-            return
+          if (question === undefined || !isLosing()) return
+          if (!event.cancelable || event.formData !== null) return
           // The browser asks about these by itself, in the words of `beforeunload`.
           if (event.navigationType === "reload") return
           if (event.hashChange || event.downloadRequest !== null) return
@@ -256,47 +256,56 @@ export const DialogGuard = clientEntry(
             document.querySelector<HTMLElement>(
               `a[href="${path}"], a[href^="${path}?"]`
             ) ?? document.querySelector("h1")
-          opener?.focus({ preventScroll: true })
+          // The list stays where it was; a form that is new here is still at its start.
+          const isInDialog = opener?.closest("dialog") !== null
+          opener?.focus({ preventScroll: !isInDialog })
         })
       })
     }
 
-    return () => (
-      <dialog
-        aria-describedby={noticeId}
-        aria-labelledby={titleId}
-        mix={[
-          questionStyle,
-          ref((node, signal) => {
-            question = node
-            guard(node.parentElement!.closest("dialog")!, signal)
-          }),
-          on("click", (event) => {
-            if (event.target === question) question.close()
-          }),
-        ]}
-      >
-        <div mix={contentStyle}>
-          <h2 id={titleId}>Zavřít bez uložení?</h2>
-          <p id={noticeId}>{handle.props.lossNotice}</p>
-          <div mix={actionsStyle}>
-            <Button autofocus mix={on("click", () => question.close())}>
-              Zpět do formuláře
-            </Button>
-            <Button
-              mix={on("click", () => {
-                isDiscarded = true
-                question.close()
-                leave()
-              })}
-              variant="failure"
-            >
-              Zahodit změny
-            </Button>
+    /* Any element of the island will do, the dialog it stands in is what is guarded. */
+    const guardParent = ref((node, signal) => {
+      if (node instanceof HTMLDialogElement) question = node
+      guard(node.parentElement!.closest("dialog")!, signal)
+    })
+
+    return () => {
+      const { lossNotice } = handle.props
+      if (lossNotice === undefined) return <span hidden mix={guardParent} />
+      return (
+        <dialog
+          aria-describedby={noticeId}
+          aria-labelledby={titleId}
+          mix={[
+            questionStyle,
+            guardParent,
+            on("click", (event) => {
+              if (event.target === question) question?.close()
+            }),
+          ]}
+        >
+          <div mix={contentStyle}>
+            <h2 id={titleId}>Zavřít bez uložení?</h2>
+            <p id={noticeId}>{lossNotice}</p>
+            <div mix={actionsStyle}>
+              <Button autofocus mix={on("click", () => question?.close())}>
+                Zpět do formuláře
+              </Button>
+              <Button
+                mix={on("click", () => {
+                  isDiscarded = true
+                  question?.close()
+                  leave()
+                })}
+                variant="failure"
+              >
+                Zahodit změny
+              </Button>
+            </div>
           </div>
-        </div>
-      </dialog>
-    )
+        </dialog>
+      )
+    }
   }
 )
 

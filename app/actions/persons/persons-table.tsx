@@ -10,11 +10,10 @@ import { routes } from "../../routes.ts"
 import { Pagination } from "../../ui/pagination/component.tsx"
 import { PersonName } from "../../ui/person-name/component.tsx"
 import { PersonState } from "../../ui/person-state/component.tsx"
-import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { SortLink } from "../../ui/sort-link/component.tsx"
 import { writeNumber } from "../../utils/count-text.ts"
-import { writeLifeYears } from "../../utils/life-years.ts"
-import { ParentsCell } from "./parents-cell.tsx"
+import { PersonParents } from "./person-parents.tsx"
+import { PersonYears } from "./person-years.tsx"
 import { hrefToList, toSearchParams } from "./persons-view.ts"
 
 type SortColumn = {
@@ -111,11 +110,6 @@ const rowStyle = css({
   },
 })
 
-const yearsStyle = css({
-  fontVariantNumeric: "tabular-nums",
-  "&[data-is-incomplete]": { color: "var(--warning-strong)" },
-})
-
 const placeStyle = css({
   color: "var(--text-secondary)",
   overflowWrap: "anywhere",
@@ -195,7 +189,6 @@ function renderSortColumn(
 
 function renderPerson(person: PersonListRow, view: PersonListView) {
   const { first_name, gender, id, life, parents, role } = person
-  const years = writeLifeYears(life)
   const place = life.birth?.place ?? null
   const description =
     first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
@@ -213,13 +206,8 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
           person={person}
         />
       </td>
-      <td
-        data-is-incomplete={years.isIncomplete ? "" : undefined}
-        mix={yearsStyle}
-        role="cell"
-      >
-        <span aria-hidden="true">{years.text}</span>
-        <span mix={hiddenTextStyle}>{years.spoken}</span>
+      <td role="cell">
+        <PersonYears life={life} />
       </td>
       <td role="cell">
         <PersonState gender={gender} state={life.state} />
@@ -231,7 +219,9 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
       >
         {place ?? "místo neuvedeno"}
       </td>
-      <ParentsCell parents={parents} />
+      <td role="cell">
+        <PersonParents parents={parents} />
+      </td>
     </tr>
   )
 }

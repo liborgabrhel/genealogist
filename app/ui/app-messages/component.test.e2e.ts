@@ -48,7 +48,7 @@ describe("a message", () => {
     assert.deepEqual(await readClocks(), ["paused", "paused"])
 
     await undo.press("Enter")
-    await page.getByText("vrácená osoba Josef Novotný").waitFor()
+    await page.getByText("Smazání už nejde vrátit.").waitFor()
     assert.equal(await page.locator("[data-message]").count(), 1)
   })
 

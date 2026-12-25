@@ -3,9 +3,11 @@ import { createController } from "remix/router"
 import { findPersonList } from "../../data/person-list.server.ts"
 import { routes } from "../../routes.ts"
 import { openPersonForm, submitPersonForm } from "./add-person.tsx"
+import { askToDeletePerson, submitDeletion } from "./delete-person.tsx"
 import { openPerson, submitPerson } from "./edit-person.tsx"
 import { PersonsPage } from "./persons-page.tsx"
 import { readPersonsView } from "./persons-view.ts"
+import { submitRestoration } from "./restore-person.ts"
 
 export default createController(routes.persons, {
   actions: {
@@ -18,5 +20,8 @@ export default createController(routes.persons, {
     create: submitPersonForm,
     edit: openPerson,
     update: submitPerson,
+    askToDelete: askToDeletePerson,
+    delete: submitDeletion,
+    restore: submitRestoration,
   },
 })

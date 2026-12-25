@@ -3,6 +3,7 @@ import { type Handle } from "remix/component"
 import { type PersonList } from "../../data/person-list.server.ts"
 import { type PersonRecord } from "../../data/person-record.server.ts"
 import { routes } from "../../routes.ts"
+import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
 import { DialogForm } from "../../ui/dialog-form/component.tsx"
@@ -70,6 +71,18 @@ export function EditPersonPage(handle: Handle<Props>) {
                   recorded={person}
                   values={values}
                 />
+                <div>
+                  <ButtonLink
+                    data-rmx-reset-scroll="manual"
+                    href={routes.persons.askToDelete.href(
+                      { personId: person.id },
+                      { searchParams }
+                    )}
+                    variant="danger"
+                  >
+                    Smazat osobu
+                  </ButtonLink>
+                </div>
               </DialogBody>
               <DialogFooter>
                 <SubmitButton waitingLabel="Ukládání…">Uložit</SubmitButton>

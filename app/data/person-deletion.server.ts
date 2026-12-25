@@ -11,9 +11,19 @@ import {
   type Predicate,
 } from "remix/data-table"
 
-import { isKept, keepChange, readKey, toJson } from "./kept-changes.server.ts"
+import { compareDateSpans } from "../utils/partial-date.ts"
+import { fromSpanColumns } from "./date-columns.ts"
+import {
+  findKeptChange,
+  isKept,
+  keepChange,
+  readKey,
+  toJson,
+} from "./kept-changes.server.ts"
+import { type RelationshipType } from "./relationship-types.ts"
 import {
   events,
+  eventTypes,
   keptChanges,
   keptRows,
   personDocuments,
@@ -37,9 +47,11 @@ export type PersonName = Pick<PersonRow, "first_name" | "last_name">
 
 /** What the deletion takes with the person, and what it leaves in the archive. */
 export type DeletionSummary = {
-  relationships: number
-  deletedEvents: number
-  keptEvents: number
+  /** The other side of every relationship, and what they are to the person. */
+  relationships: (PersonName & { type: RelationshipType })[]
+  /** The names of their types, in the order the events happened. */
+  deletedEvents: string[]
+  keptEvents: string[]
   photos: number
   documents: number
 }
@@ -48,10 +60,11 @@ export type Deletion = { changeId: string; person: PersonName }
 
 export type Restoration = {
   person: PersonName
-  /** Whom the person is no longer related to, because they were deleted since. */
+  missingRelationships: number
+  /** Those on the other side of them, who were deleted since. */
   missingRelatives: PersonName[]
-  /** Events, photos and other records that were deleted since. */
-  missingRecords: number
+  /** Links to events, photos and other records that were deleted since. */
+  missingLinks: number
 }
 
 const LINKS: AnyTable[] = [
@@ -62,22 +75,49 @@ const LINKS: AnyTable[] = [
   personResidences,
 ]
 
-/** Counts what the question before the deletion says (12d). */
+/** Reads what the question before the deletion says (12d). */
 export async function summarizeDeletion(
   database: Database,
   personId: string
 ): Promise<DeletionSummary> {
   const ownedEventIds = await listEventsOfNobodyElse(database, personId)
+  const eventRows = await database
+    .query(personEvents)
+    .join(events, eq(personEvents.event_id, events.id))
+    .join(eventTypes, eq(events.type_id, eventTypes.id))
+    .where({ person_id: personId })
+    .select({
+      id: events.id,
+      typeName: eventTypes.name,
+      date: events.date,
+      date_precision: events.date_precision,
+      end_date: events.end_date,
+      end_date_precision: events.end_date_precision,
+    })
+    .all()
+  const listTypes = (isDeleted: boolean) =>
+    eventRows
+      .filter(({ id }) => ownedEventIds.includes(id) === isDeleted)
+      .toSorted((first, second) =>
+        compareDateSpans(fromSpanColumns(first), fromSpanColumns(second))
+      )
+      .map(({ typeName }) => typeName)
   const count = (table: AnyTable) =>
     database.query(table).where({ person_id: personId }).count()
   return {
     // Each has a row from either side, and one of them points at the person.
     relationships: await database
       .query(relationships)
+      .join(persons, eq(relationships.source_person_id, persons.id))
       .where({ target_person_id: personId })
-      .count(),
-    deletedEvents: ownedEventIds.length,
-    keptEvents: (await count(personEvents)) - ownedEventIds.length,
+      .select({
+        first_name: persons.first_name,
+        last_name: persons.last_name,
+        type: relationships.type,
+      })
+      .all(),
+    deletedEvents: listTypes(true),
+    keptEvents: listTypes(false),
     photos: await count(personPhotos),
     documents: await count(personDocuments),
   }
@@ -125,13 +165,7 @@ export async function restorePerson(
   transaction: Database,
   changeId: string
 ): Promise<Restoration | null> {
-  const change = await transaction.findOne(keptChanges, {
-    where: and(
-      await isKept(transaction),
-      eq("id", changeId),
-      eq("kind", "person-deletion")
-    ),
-  })
+  const change = await findKeptChange(transaction, changeId, "person-deletion")
   if (change === null) return null
 
   const leftOut = await undoChange(transaction, change)
@@ -140,8 +174,11 @@ export async function restorePerson(
     eq("change_id", changeId)
   )
   const person = await transaction.find(persons, deleted!.id)
-  // They were brought back and deleted again, which is another change.
-  if (person === null) return null
+  if (person === null) {
+    // They were brought back and deleted again, which is another change.
+    const latest = await findDeletion(transaction, deleted!.id)
+    return latest && restorePerson(transaction, latest.changeId)
+  }
 
   const missingIds = new Set<string>()
   for (const { earlier, table } of leftOut) {
@@ -151,12 +188,17 @@ export async function restorePerson(
   }
   return {
     person,
+    // Each has two rows, and the person is the target of one.
+    missingRelationships: leftOut.filter(
+      ({ earlier, table }) =>
+        table === relationships && earlier["target_person_id"] === person.id
+    ).length,
     // They were deleted after the person was, so their names are still kept.
     missingRelatives: await findDeletedPersons(
       transaction,
       inList("row_key", [...missingIds].map(toPersonKey))
     ),
-    missingRecords: leftOut.filter(({ table }) => LINKS.includes(table)).length,
+    missingLinks: leftOut.filter(({ table }) => LINKS.includes(table)).length,
   }
 }
 

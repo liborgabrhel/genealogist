@@ -2,6 +2,7 @@ import { setTimeout as wait } from "node:timers/promises"
 
 import { html } from "remix/html-template"
 
+import { writeRestoration } from "../actions/persons/restoration-sentences.ts"
 import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
 import { type Message, redirectWithMessage } from "../utils/message.ts"
@@ -58,10 +59,26 @@ const MESSAGES = [
     key: "deleted",
     label: "Deleted, with a way back",
     message: {
-      action: { label: "Vrátit", path: `${CONTROLS_PATH}/undo` },
-      text: "Josef Novotný smazán",
+      action: {
+        label: "Vrátit",
+        path: routes.persons.restore.href({ changeId: MISSING_ID }),
+      },
+      text: "Smazáno — osoba Josef Novotný",
       tone: "success",
     },
+  },
+  {
+    key: "restored",
+    label: "Brought back, but not whole",
+    message: writeRestoration({
+      person: { first_name: "Josef", last_name: "Novotný" },
+      missingRelationships: 2,
+      missingRelatives: [
+        { first_name: "Marie", last_name: "Novotná" },
+        { first_name: "Karel", last_name: "Novotný" },
+      ],
+      missingLinks: 1,
+    }),
   },
   {
     key: "failed",
@@ -130,12 +147,6 @@ export async function createFakeApp(options: Options): Promise<Genealogist> {
       if (choice === undefined) return badRequest("Unknown message")
       return redirectWithMessage(routes.persons.index.href(), choice.message)
     }
-    if (pathname === `${CONTROLS_PATH}/undo`) {
-      return redirectWithMessage(routes.persons.index.href(), {
-        text: "Uloženo — vrácená osoba Josef Novotný",
-        tone: "info",
-      })
-    }
     return notFound()
   }
 
@@ -199,8 +210,9 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
       <section>
         <h2>Messages</h2>
         <p>
-          What the app says after an action, on the list of persons. Only the
-          first one has an action of the app behind it so far.
+          What the app says after an action, on the list of persons. Nothing was
+          deleted before the second one, so its way back says that it is too
+          late. The last one has no action of the app behind it so far.
         </p>
         <ul>
           ${drawChoices("message", MESSAGES)}
@@ -212,6 +224,14 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           <a href="${routes.home.href()}">Home</a> ·
           <a href="${routes.persons.index.href()}">Persons</a> ·
           <a href="${routes.persons.add.href()}">Add a person</a> ·
+          <a
+            href="${routes.persons.askToDelete.href({ personId: "josef-novotny" })}"
+            >Delete a person with everything</a
+          >,
+          <a href="${routes.persons.askToDelete.href({ personId: "b-dvorak" })}"
+            >with nothing</a
+          >
+          ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>

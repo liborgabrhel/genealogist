@@ -11,6 +11,8 @@ import { hiddenTextStyle } from "../hidden-text-style.ts"
 
 type Props = {
   children: RemixNode
+  /** `failure` when the form deletes something. */
+  variant?: "primary" | "failure"
   /** What the button says while the form is on its way, _Ukládání…_. */
   waitingLabel: string
 }
@@ -47,7 +49,7 @@ export const SubmitButton = clientEntry(
     }
 
     return () => {
-      const { children, waitingLabel } = handle.props
+      const { children, variant = "primary", waitingLabel } = handle.props
       return (
         <>
           <Button
@@ -77,7 +79,7 @@ export const SubmitButton = clientEntry(
               )
             })}
             type="submit"
-            variant="primary"
+            variant={variant}
             waitingLabel={waitingLabel}
           >
             {children}

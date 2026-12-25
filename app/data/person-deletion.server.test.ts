@@ -72,11 +72,11 @@ describe("deleting a person", () => {
     const removed = (table: string) =>
       before[table]!.length - after[table]!.length
     assert.equal(removed("persons"), 1)
-    assert.equal(removed("relationships"), summary.relationships * 2)
-    assert.equal(removed("events"), summary.deletedEvents)
+    assert.equal(removed("relationships"), summary.relationships.length * 2)
+    assert.equal(removed("events"), summary.deletedEvents.length)
     assert.equal(
       removed("person_events"),
-      summary.deletedEvents + summary.keptEvents
+      summary.deletedEvents.length + summary.keptEvents.length
     )
     assert.equal(removed("person_photos"), summary.photos)
     assert.equal(removed("person_documents"), summary.documents)
@@ -86,12 +86,15 @@ describe("deleting a person", () => {
     for (const table of ["photos", "documents", "professions", "residences"]) {
       assert.equal(removed(table), 0, table)
     }
-    for (const count of Object.values(summary)) assert.ok(count > 0)
+    for (const some of Object.values(summary)) {
+      assert.ok(typeof some === "number" ? some > 0 : some.length > 0)
+    }
 
     assert.deepEqual(await restore(deletion!.changeId), {
       person: await database.find(tables.persons, JOSEF),
+      missingRelationships: 0,
       missingRelatives: [],
-      missingRecords: 0,
+      missingLinks: 0,
     })
     assert.deepEqual(await readArchive(), before)
   })
@@ -144,6 +147,7 @@ describe("deleting a person", () => {
     const marie = await remove(MARIE)
 
     const restored = await restore(josef!.changeId)
+    assert.equal(restored!.missingRelationships, 1)
     assert.deepEqual(
       restored!.missingRelatives.map((relative) => relative.first_name),
       ["Marie"]
@@ -170,7 +174,7 @@ describe("deleting a person", () => {
     const deletion = await remove(JOSEF)
     await database.delete(tables.photos, link!.photo_id)
 
-    assert.equal((await restore(deletion!.changeId))!.missingRecords, 1)
+    assert.equal((await restore(deletion!.changeId))!.missingLinks, 1)
     const { rows } = await database.exec(rawSql("PRAGMA foreign_key_check"))
     assert.deepEqual(rows, [])
   })
@@ -186,8 +190,8 @@ describe("deleting a person", () => {
 
     const next = await remove(JOSEF)
     assert.notEqual(next!.changeId, deletion!.changeId)
-    assert.equal(await restore(deletion!.changeId), null)
-    assert.ok(await restore(next!.changeId))
+    assert.deepEqual(await restore(deletion!.changeId), restored)
+    assert.deepEqual(await readArchive(), archive)
   })
 
   it("knows nothing of somebody who was never there", async () => {

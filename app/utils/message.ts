@@ -19,7 +19,7 @@ const COOKIE_NAME = "genealogist-message"
 const MAX_AGE = 60
 
 /** A cookie over 4 kB is dropped by the browser, and a letter can take 12 bytes in it. */
-const MAX_TEXT_LENGTH = 200
+export const MAX_TEXT_LENGTH = 200
 
 /** Stands for the app's own address, to tell a path in it from one that leads elsewhere. */
 const ANY_ORIGIN = "http://app.invalid"
