@@ -91,6 +91,34 @@ describe("deleting a person in a browser", () => {
     }
   })
 
+  it("scrolls in the window when it is taller, not inside itself", async (testContext) => {
+    const page = await openForm(testContext)
+    await page.setViewportSize({ width: 320, height: 400 })
+    await askToDelete(page)
+    await waitForQuestion(page)
+    const readBox = () =>
+      page.locator("#page-dialog").evaluate((dialog) => {
+        const form = dialog.querySelector("form")!
+        const { bottom, top } = form.getBoundingClientRect()
+        const isWhole = form.scrollHeight <= form.clientHeight
+        return { bottom, isWhole, top, width: dialog.scrollWidth }
+      })
+    const start = await readBox()
+    assert.ok(start.isWhole)
+    assert.equal(start.top, 16)
+    assert.ok(start.bottom > 400)
+    assert.equal(start.width, 320)
+
+    await page.mouse.move(5, 200)
+    await page.mouse.wheel(0, 2000)
+    await page.waitForFunction(
+      () => document.querySelector("#page-dialog")!.scrollTop > 0
+    )
+    await page.getByRole("button", { name: "Smazat osobu" }).focus()
+    const end = await readBox()
+    assert.ok(end.bottom <= 384, `ends at ${end.bottom}`)
+  })
+
   it("asks first about what was not saved in the form", async (testContext) => {
     const page = await openForm(testContext)
     await page.getByLabel("Poznámka").fill("Zkouška")

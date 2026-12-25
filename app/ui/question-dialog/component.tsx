@@ -16,14 +16,18 @@ type Props = {
 
 export type QuestionDialogContext = { closeHref: string; titleId: string }
 
-/* The whole window, as in `Dialog`, so that it looks the same before `showModal()` and after it. */
+/*
+ * The whole window, as in `Dialog`, so that it looks the same before `showModal()` and after it. It is
+ * what scrolls when the question is taller: the surface then runs out of the window, which shows that
+ * there is more of it (12d).
+ */
 const shadeStyle = css({
   position: "fixed",
   inset: 0,
   zIndex: 4,
   display: "grid",
   gridTemplateColumns: "minmax(0, 460px)",
-  gridTemplateRows: "minmax(0, 1fr)",
+  gridTemplateRows: "minmax(min-content, 1fr)",
   alignItems: "center",
   justifyContent: "center",
   width: "100%",
@@ -34,21 +38,19 @@ const shadeStyle = css({
   padding: "var(--space-6)",
   border: 0,
   backgroundColor: "var(--overlay)",
+  overflowY: "auto",
+  overscrollBehavior: "contain",
   color: "var(--text-primary)",
   "&::backdrop": { backgroundColor: "transparent" },
   "@media (width < 48rem)": { padding: "var(--space-4)" },
 })
 
-/* It scrolls as a whole, so the buttons are reached past everything the question says (12d). */
 const surfaceStyle = css({
-  maxHeight: "100%",
   padding: "22px",
   border: "1px solid var(--border-default)",
   borderRadius: "var(--radius-dialog)",
   backgroundColor: "var(--bg-surface-raised)",
   boxShadow: "var(--elev-4)",
-  overflowY: "auto",
-  overscrollBehavior: "contain",
   // Not a gap, because an empty place for an error would have one too.
   "& > * + *:not(:empty)": { marginTop: "var(--space-3)" },
 })
