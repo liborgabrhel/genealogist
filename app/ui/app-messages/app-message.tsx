@@ -2,6 +2,7 @@ import { css, type Handle } from "remix/component"
 
 import { type Message } from "../../utils/message.ts"
 import { PAGE_TITLE_ID } from "../page-title/component.tsx"
+import { MessageAction } from "../public/message-action/component.tsx"
 import { MessageClose } from "../public/message-close/component.tsx"
 import { ToneMark } from "../tone-mark/component.tsx"
 
@@ -53,20 +54,6 @@ const messageStyle = css({
 
 const textStyle = css({ minWidth: 0 })
 
-const actionStyle = css({
-  marginLeft: "auto",
-  "& > button": {
-    padding: 0,
-    border: 0,
-    backgroundColor: "transparent",
-    color: "var(--toast-action)",
-    cursor: "pointer",
-    font: "var(--type-label)",
-    whiteSpace: "nowrap",
-  },
-  "& > button:hover": { textDecoration: "underline" },
-})
-
 /* For the eye alone: read out, it would interrupt the message with every second. */
 const secondsStyle = css({
   "@property --message-seconds": {
@@ -112,9 +99,11 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
         <ToneMark tone={tone} />
         <span mix={textStyle}>{text}</span>
         {action !== undefined && (
-          <form method="post" action={action.path} mix={actionStyle}>
-            <button type="submit">{action.label}</button>
-          </form>
+          <MessageAction
+            focusId={PAGE_TITLE_ID}
+            label={action.label}
+            path={action.path}
+          />
         )}
         {stay === "long" ? (
           <span aria-hidden="true" mix={secondsStyle} />

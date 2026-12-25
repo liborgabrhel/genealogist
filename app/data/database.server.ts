@@ -17,6 +17,8 @@ const MIGRATIONS_DIRECTORY = fileURLToPath(
   new URL("../../db/migrations", import.meta.url)
 )
 
+const WAIT_FOR_LOCK = "PRAGMA busy_timeout = 5000"
+
 /** A database and the connection under it, which the app owns and closes. */
 export type OpenDatabase = {
   close(): Promise<void>
@@ -36,7 +38,9 @@ export function openDatabase(path: string): OpenDatabase {
   const connection = new DatabaseSync(path)
   connection.exec("PRAGMA journal_mode = WAL")
   connection.exec("PRAGMA foreign_keys = ON")
-  connection.exec("PRAGMA busy_timeout = 5000")
+  connection.exec(WAIT_FOR_LOCK)
+  // What is deleted is overwritten too; SQLite would leave it in the free pages of the file.
+  connection.exec("PRAGMA secure_delete = ON")
 
   const database = createSqliteDatabase(connection)
 
@@ -78,11 +82,38 @@ export function runTransaction<T>(
   database: Database,
   run: (transaction: Database) => Promise<T>
 ): Promise<T> {
-  const turn = () =>
+  return waitForTurn(database, () =>
     database.transaction(async (transaction) => {
       await transaction.exec(TAKE_WRITE_LOCK)
       return run(transaction)
     })
+  )
+}
+
+/**
+ * Moves what was written into the file and empties the log beside it, where deleted rows stay. The
+ * answer is `false` when another program that reads the database is in the way.
+ */
+export async function emptyWriteAheadLog(database: Database): Promise<boolean> {
+  // SQLite refuses it in the middle of a transaction.
+  return waitForTurn(database, async () => {
+    // The wait would stop the whole app, and this can be tried again.
+    await database.exec(rawSql("PRAGMA busy_timeout = 0"))
+    try {
+      const { rows } = await database.exec(
+        rawSql("PRAGMA wal_checkpoint(TRUNCATE)")
+      )
+      return rows![0]!["busy"] === 0
+    } finally {
+      await database.exec(rawSql(WAIT_FOR_LOCK))
+    }
+  })
+}
+
+function waitForTurn<T>(
+  database: Database,
+  turn: () => Promise<T>
+): Promise<T> {
   const current = (queues.get(database) ?? Promise.resolve()).then(turn, turn)
   queues.set(
     database,

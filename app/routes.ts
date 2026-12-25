@@ -16,6 +16,9 @@ export const routes = route({
     create: post("/persons/add-person"),
     edit: get("/persons/edit-person/:personId"),
     update: post("/persons/edit-person/:personId"),
+    askToDelete: get("/persons/delete-person/:personId"),
+    delete: post("/persons/delete-person/:personId"),
+    restore: post("/persons/restore-person/:changeId"),
   },
 
   photos: {

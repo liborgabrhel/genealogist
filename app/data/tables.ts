@@ -3,6 +3,7 @@ import { column, table, type TableRow } from "remix/data-table"
 import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
 import { EVENT_ROLES, EVENT_TYPE_KEYS } from "./event-columns.ts"
 import { GENDERS } from "./genders.ts"
+import { KEPT_CHANGE_KINDS } from "./kept-change-kinds.ts"
 import { RELATIONSHIP_TYPES } from "./relationship-types.ts"
 
 /*
@@ -176,8 +177,38 @@ export const personEvents = table({
   primaryKey: ["person_id", "event_id"],
 })
 
+/** Written and read through `kept-changes.server.ts` and the files beside it alone. */
+export const keptChanges = table({
+  name: "kept_changes",
+  columns: {
+    id: column.text(),
+    kind: column.enum(KEPT_CHANGE_KINDS),
+    schema_version: column.integer(),
+    undone_at: column.text().nullable(),
+    created_at: column.text(),
+  },
+})
+
+/** `row_key`, `earlier` and `later` are JSON of the values by column. */
+export const keptRows = table({
+  name: "kept_rows",
+  columns: {
+    change_id: column.text(),
+    position: column.integer(),
+    table_name: column.text(),
+    row_key: column.text(),
+    earlier: column.text(),
+    later: column.text().nullable(),
+    outcome: column.enum(["returned", "waiting", "replaced"]).nullable(),
+  },
+  primaryKey: ["change_id", "position"],
+})
+
 export type PersonRow = TableRow<typeof persons>
 export type PhotoTypeRow = TableRow<typeof photoTypes>
 export type PhotoRow = TableRow<typeof photos>
 export type EventTypeRow = TableRow<typeof eventTypes>
 export type EventRow = TableRow<typeof events>
+export type PersonEventRow = TableRow<typeof personEvents>
+export type KeptChangeRow = TableRow<typeof keptChanges>
+export type KeptRow = TableRow<typeof keptRows>

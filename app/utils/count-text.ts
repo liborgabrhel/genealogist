@@ -13,3 +13,11 @@ export function writeCount(
   const noun = count === 1 ? one : count >= 2 && count <= 4 ? few : many
   return `${writeNumber(count)} ${noun}`
 }
+
+/** A count that does not end one line of a sentence with its noun on the next. */
+export function writeBoundCount(
+  count: number,
+  forms: [one: string, few: string, many: string]
+): string {
+  return writeCount(count, forms).replace(" ", "\u00A0")
+}

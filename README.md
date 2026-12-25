@@ -68,6 +68,9 @@ The `db:*` commands open the database named in `.env`, like the app. `db:rollbac
 asks nothing: it reverts the newest migration together with what was written since that
 only the new schema can hold, such as whose event it is or every incomplete date.
 
+What was deleted in the app stays in the file for an hour, so that it can be brought back. Then the
+running app removes it, or the next start does. A backup made before that still holds it.
+
 Photos and documents are stored in the database, so its file is the whole archive.
 Back it up while the app runs with `sqlite3 db/genealogist.sqlite ".backup copy.sqlite"`.
 

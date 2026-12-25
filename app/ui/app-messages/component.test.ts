@@ -41,12 +41,12 @@ describe("the messages of a page", () => {
   it("keeps one with an action longer", async () => {
     const { page } = await open({
       action: { label: "Vrátit", path: "/undo" },
-      text: "Josef Novotný smazán",
+      text: "Smazáno — osoba Josef Novotný",
       tone: "success",
     })
 
     assert.match(page, /role="status"><div[^>]* data-stay="long"/)
-    assert.match(page, /<form method="post" action="\/undo"/)
+    assert.match(page, /<form[^>]*action="\/undo"/)
     assert.doesNotMatch(page, /aria-label="Zavřít"/)
   })
 

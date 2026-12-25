@@ -34,7 +34,9 @@ the IDE; use Write only for new files.
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with the
   `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. Every way out is the link to
-  `closeHref`, and the island `DialogGuard` asks before a change is lost (`log 0009`).
+  `closeHref`, and the island `DialogGuard` asks before a change is lost (`log 0009`). A question about a
+  record is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
+  `QuestionDialogActions`.
 - **A list with a search, sorting and pages** keeps them in its address, and so does the form over it.
   One file reads and writes that part of the address (`app/actions/persons/persons-view.ts`), the query
   returns one page (`app/data/person-list.server.ts`), and the screen puts `SearchField`, `SortLink`,
@@ -76,6 +78,11 @@ the IDE; use Write only for new files.
   `PersonName`, a line of text as the third argument of `writePersonName()`. The last name is enough in
   a message, in the question before a change is lost, among somebody's parents and in the role of another
   person (`log 0011`).
+- **What can be taken back** is deleted and changed through `keepChange()` in
+  `app/data/kept-changes.server.ts`, which keeps the earlier rows for an hour, and `undoChange()` brings
+  them back. A person is deleted only by `deletePerson()` in `app/data/person-deletion.server.ts`, with
+  the events that nobody else is linked to. A new table that points at a person, an event or a
+  relationship is added there (`log 0012`).
 
 ## Database
 
