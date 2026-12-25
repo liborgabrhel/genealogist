@@ -5,6 +5,8 @@ import { redirect } from "remix/response/redirect"
 export type Message = {
   /** What the message offers, _Vrátit_ after a removal: a form that posts to `path`. */
   action?: { label: string; path: string }
+  /** The path it was left for. Another page can be drawn before that one and take it. */
+  page?: string
   text: string
   /** A `danger` one stays until somebody closes it, the others leave by themselves. */
   tone: "success" | "info" | "danger"
@@ -26,8 +28,9 @@ const ANY_ORIGIN = "http://app.invalid"
 
 /** Leads to the page that shows what was done, and leaves the message for it. */
 export function redirectWithMessage(path: string, message: Message): Response {
+  const page = new URL(path, ANY_ORIGIN).pathname
   return redirect(path, {
-    headers: { "Set-Cookie": toMessageCookie(message) },
+    headers: { "Set-Cookie": toMessageCookie({ ...message, page }) },
     status: 303,
   })
 }
@@ -55,24 +58,31 @@ export function toMessageCookie(message: Message | undefined): string {
   }).toString()
 }
 
-function encodeMessage({ action, text, tone }: Message): string {
+function encodeMessage({ action, page, text, tone }: Message): string {
   const letters = [...text]
   const shortText =
     letters.length > MAX_TEXT_LENGTH
       ? `${letters.slice(0, MAX_TEXT_LENGTH - 1).join("")}…`
       : text
-  return encodeURIComponent(JSON.stringify({ action, text: shortText, tone }))
+  return encodeURIComponent(
+    JSON.stringify({ action, page, text: shortText, tone })
+  )
 }
 
 /** Another program on this computer can write the cookie too, so its shape is not taken for granted. */
 function toMessage(value: unknown): Message | undefined {
   if (typeof value !== "object" || value === null) return undefined
-  const { action, text, tone } = value as Record<string, unknown>
+  const { action, page, text, tone } = value as Record<string, unknown>
   if (typeof text !== "string" || text === "") return undefined
   if (tone !== "success" && tone !== "info" && tone !== "danger") {
     return undefined
   }
-  return { action: toAction(action), text, tone }
+  return {
+    action: toAction(action),
+    page: typeof page === "string" ? page : undefined,
+    text,
+    tone,
+  }
 }
 
 function toAction(value: unknown): Message["action"] {

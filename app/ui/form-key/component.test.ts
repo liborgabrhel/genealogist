@@ -2,7 +2,7 @@ import * as assert from "remix/assert"
 import { after, before, describe, it } from "remix/test"
 
 import { startTestApp } from "../../test-app.server.ts"
-import { toMessageCookie } from "../../utils/message.ts"
+import { redirectWithMessage } from "../../utils/message.ts"
 
 describe("the key of a form", () => {
   let app: Awaited<ReturnType<typeof startTestApp>>
@@ -30,16 +30,22 @@ describe("the key of a form", () => {
     })
   }
 
-  it("stays when the page is drawn again, but not after a save", async () => {
+  it("stays when the page is drawn again, but not on the page a save leads to", async () => {
     const path = "/photos/add-photo"
-    const [cookie = ""] = toMessageCookie({
-      text: "Uloženo",
-      tone: "info",
-    }).split(";")
+    const readAfterSave = (page: string) => {
+      const answer = redirectWithMessage(page, {
+        text: "Uloženo",
+        tone: "info",
+      })
+      const [cookie = ""] = answer.headers.get("Set-Cookie")!.split(";")
+      return readKeys(path, { Cookie: cookie })
+    }
 
     const [redrawn = ""] = await readKeys(path)
-    const [afterSave = ""] = await readKeys(path, { Cookie: cookie })
+    const [stopped = ""] = await readAfterSave("/photos")
+    const [reached = ""] = await readAfterSave(`${path}?type=1`)
     assert.match(redrawn, / data-rmx-preserve-attrs="value"/)
-    assert.doesNotMatch(afterSave, /preserve/)
+    assert.match(stopped, / data-rmx-preserve-attrs="value"/)
+    assert.doesNotMatch(reached, /preserve/)
   })
 })

@@ -22,6 +22,7 @@ describe("a message for the next page", () => {
   it("comes back whole from its cookie", () => {
     const message: Message = {
       action: { label: "Vrátit", path: "/persons" },
+      page: "/persons",
       text: 'Žluťoučký; "kůň", 100 %',
       tone: "success",
     }

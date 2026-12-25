@@ -1,5 +1,7 @@
 import { createId } from "@paralleldrive/cuid2"
 
+import { getContext } from "remix/middleware/async-context"
+
 import { getMessage } from "../../middleware/take-message.ts"
 import { FORM_KEY } from "../../utils/form-key.ts"
 
@@ -8,18 +10,19 @@ import { FORM_KEY } from "../../utils/form-key.ts"
  * (log 0013).
  *
  * A page can be drawn again under a form that is still being saved, by a change of the theme for
- * example, and the form then keeps the key it was sent with. A page with a message is the one after a
- * save: a form that stays open on it is a new one.
+ * example, and the form then keeps the key it was sent with. The page a save leads to is told by the
+ * message left for it: a form that stays open there is a new one.
  */
 export function FormKey() {
   const key = createId()
+  const isAfterSave = getMessage()?.page === getContext().url.pathname
 
   return () => (
     <input
       type="hidden"
       name={FORM_KEY}
       value={key}
-      data-rmx-preserve-attrs={getMessage() === undefined ? "value" : undefined}
+      data-rmx-preserve-attrs={isAfterSave ? undefined : "value"}
     />
   )
 }

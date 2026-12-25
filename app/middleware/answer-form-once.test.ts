@@ -206,6 +206,18 @@ describe("a form sent twice", () => {
     assert.equal(await countPersons(), 1)
   })
 
+  it("is saved and remembered before the app stops", async () => {
+    const formKey = await openForm(ADD_PERSON)
+    const fields = { formKey, lastName: "Zkušební" }
+    const first = send(ADD_PERSON, fields)
+    await app.close()
+    app = await start()
+
+    assert.equal((await first).status, 303)
+    assert.equal((await send(ADD_PERSON, fields)).status, 303)
+    assert.equal(await countPersons(), 1)
+  })
+
   it("is another form after an hour", async () => {
     const formKey = await openForm(ADD_PERSON)
     const fields = { formKey, lastName: "Zkušební" }
@@ -232,9 +244,14 @@ describe("a form sent twice", () => {
     await archive.database.exec(
       "CREATE TRIGGER refuse BEFORE INSERT ON sent_forms BEGIN SELECT RAISE(ABORT, 'refused'); END"
     )
-    const response = await send(ADD_PERSON, { formKey, lastName: "Zkušební" })
+    const fields = { formKey, lastName: "Zkušební" }
+    const [first, second] = await Promise.all([
+      send(ADD_PERSON, fields),
+      send(ADD_PERSON, fields),
+    ])
 
-    assert.equal(response.status, 303)
+    assert.equal(first.status, 303)
+    assert.deepEqual(readOutcome(second), readOutcome(first))
     assert.equal(logged.mock.calls.length, 1)
     assert.equal(await countPersons(), 1)
   })

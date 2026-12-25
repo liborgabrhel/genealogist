@@ -12,6 +12,14 @@ import { readFormKey } from "../utils/form-key.ts"
 /** The answer of every action that has saved its form: go and see what was done. */
 const SAVED = 303
 
+type SavedForm = { answer: SentFormAnswer; fingerprint: string }
+
+type Submission = {
+  response: Response
+  /** What is saved under the key by now, also when it could not be remembered. */
+  saved?: SavedForm
+}
+
 /**
  * Answers a form that comes a second time as it answered the first time, without the action (log 0013).
  *
@@ -21,34 +29,40 @@ const SAVED = 303
  */
 export function answerFormOnce(database: Database): Middleware {
   /** The last submission of each key that is still being answered. */
-  const submissions = new Map<string, Promise<unknown>>()
+  const submissions = new Map<string, Promise<Submission>>()
 
   return async (context, next) => {
     const formData = context.get(FormData) as FormData
     const key = readFormKey(formData)
     if (key === undefined) return next()
 
-    const answer = async () => {
+    const submit = async (last?: SavedForm): Promise<Submission> => {
       const fingerprint = await readFormFingerprint(context.url, formData)
-      const earlier = await findSentForm(database, key, fingerprint)
+      const earlier =
+        last === undefined
+          ? await findSentForm(database, key, fingerprint)
+          : last.fingerprint === fingerprint
+            ? last.answer
+            : undefined
       if (earlier !== undefined) {
-        return new Response(null, { headers: earlier, status: SAVED })
+        const response = new Response(null, { headers: earlier, status: SAVED })
+        return { response, saved: { answer: earlier, fingerprint } }
       }
 
       const response = await next()
-      if (response.status === SAVED) {
-        await remember(database, key, fingerprint, [...response.headers])
-      }
-      return response
+      if (response.status !== SAVED) return { response, saved: last }
+      const saved = { answer: [...response.headers], fingerprint }
+      await remember(database, key, saved)
+      return { response, saved }
     }
 
     const submission = (submissions.get(key) ?? Promise.resolve()).then(
-      answer,
-      answer
+      (earlier) => submit(earlier?.saved),
+      () => submit()
     )
     submissions.set(key, submission)
     try {
-      return await submission
+      return (await submission).response
     } finally {
       if (submissions.get(key) === submission) submissions.delete(key)
     }
@@ -59,8 +73,7 @@ export function answerFormOnce(database: Database): Middleware {
 async function remember(
   database: Database,
   key: string,
-  fingerprint: string,
-  answer: SentFormAnswer
+  { answer, fingerprint }: SavedForm
 ) {
   try {
     await rememberSentForm(database, key, fingerprint, answer)
