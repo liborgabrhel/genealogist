@@ -8,6 +8,8 @@ type Props = Omit<
   ElementProps<"input">,
   Exclude<FieldAttribute, "mix"> | "type"
 > & {
+  /** The id of the `datalist` that suggests what to write. */
+  list?: string
   type?: "text" | "file"
 }
 

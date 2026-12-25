@@ -133,7 +133,9 @@ describe("the field of a date", () => {
     await save.click()
     await page.getByRole("heading", { level: 1, name: "Osoby" }).waitFor()
     await page.goto("/persons/add-person")
-    const option = page.getByRole("option", { name: "Zkušební sňatek" })
+    const option = page
+      .getByLabel("Vlastní události")
+      .getByRole("option", { name: "Zkušební sňatek" })
     assert.match((await option.textContent())!, /\(2\. 1923\)/)
   })
 })

@@ -1,6 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import { type EventListItem } from "../../data/persons.server.ts"
+import { type EventListItem } from "../../data/events.server.ts"
 import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { FormActions } from "../../ui/form-actions/component.tsx"
@@ -29,13 +29,15 @@ type Props = {
   errors?: FieldErrors
   /** The events a person can be linked to. */
   events: EventListItem[]
+  /** The names a type of a new event is offered from. */
+  eventTypes: string[]
   /** What the form was sent with, when it comes back with errors. */
   values?: PersonValues
 }
 
 type TextField = Exclude<
   keyof PersonValues,
-  "isAlive" | "eventsToConnect" | "eventsToCreate"
+  "isAlive" | "ownEventsToConnect" | "relatedEventsToConnect" | "eventsToCreate"
 >
 
 const eventsStyle = css({
@@ -45,9 +47,17 @@ const eventsStyle = css({
   "& > p": { margin: 0 },
 })
 
+function toOption({ date, id, name }: EventListItem) {
+  return (
+    <option key={id} value={id}>
+      {name} ({writeDateSpan(date)})
+    </option>
+  )
+}
+
 export function AddPersonPage(handle: Handle<Props>) {
   return () => {
-    const { canRetry, errors = {}, events, values } = handle.props
+    const { canRetry, errors = {}, events, eventTypes, values } = handle.props
     const control = (name: TextField) => ({
       name,
       defaultValue: values?.[name],
@@ -120,20 +130,31 @@ export function AddPersonPage(handle: Handle<Props>) {
                 <h2>Události</h2>
 
                 {events.length > 0 ? (
-                  <Field>
-                    <FieldLabel>Připojit události</FieldLabel>
-                    <FieldSelect
-                      multiple
-                      name="eventsToConnect"
-                      defaultValue={values?.eventsToConnect ?? []}
+                  <FieldColumns>
+                    <Field errors={errors["ownEventsToConnect"]}>
+                      <FieldLabel>Vlastní události</FieldLabel>
+                      <FieldSelect
+                        multiple
+                        name="ownEventsToConnect"
+                        defaultValue={values?.ownEventsToConnect ?? []}
+                      >
+                        {events.map(toOption)}
+                      </FieldSelect>
+                    </Field>
+                    <Field
+                      errors={errors["relatedEventsToConnect"]}
+                      hint="Sem vyber jen události, které s osobou souvisejí, ale nejsou její vlastní."
                     >
-                      {events.map((event) => (
-                        <option key={event.id} value={event.id}>
-                          {event.name} ({writeDateSpan(event.date)})
-                        </option>
-                      ))}
-                    </FieldSelect>
-                  </Field>
+                      <FieldLabel>Související události</FieldLabel>
+                      <FieldSelect
+                        multiple
+                        name="relatedEventsToConnect"
+                        defaultValue={values?.relatedEventsToConnect ?? []}
+                      >
+                        {events.map(toOption)}
+                      </FieldSelect>
+                    </Field>
+                  </FieldColumns>
                 ) : (
                   <p>Zatím tu nejsou žádné události k připojení.</p>
                 )}
@@ -141,6 +162,7 @@ export function AddPersonPage(handle: Handle<Props>) {
                 <NewEvents
                   errors={errors}
                   events={values?.eventsToCreate ?? []}
+                  eventTypes={eventTypes}
                 />
               </section>
 

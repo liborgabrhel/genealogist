@@ -85,7 +85,6 @@ export function createLargeArchive(): FakeArchive {
       })
       events.push({
         date: calendarDay(birthYear, index),
-        name: `Narození: ${firstName} ${isMan ? manSurname : womanSurname}`,
         persons: [key],
         place: pick(PLACES, index),
         type: "birth",
@@ -93,7 +92,6 @@ export function createLargeArchive(): FakeArchive {
       if (!isAlive) {
         events.push({
           date: calendarDay(deathYear, index * 5),
-          name: `Úmrtí: ${firstName} ${lastName}`,
           persons: [key],
           place: pick(PLACES, index + 1),
           type: "death",

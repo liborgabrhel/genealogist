@@ -25,7 +25,8 @@ export type PersonValues = {
   ethnicity: string
   religiousAffiliation: string
   note: string
-  eventsToConnect: string[]
+  ownEventsToConnect: string[]
+  relatedEventsToConnect: string[]
   eventsToCreate: EventValues[]
 }
 
@@ -44,11 +45,12 @@ const personForm = formSchema.object({
   ethnicity: formSchema.field(optionalText),
   religiousAffiliation: formSchema.field(optionalText),
   note: formSchema.field(optionalText),
-  eventsToConnect: formSchema.fields(chosenIds),
+  ownEventsToConnect: formSchema.fields(chosenIds),
+  relatedEventsToConnect: formSchema.fields(chosenIds),
 })
 
 const eventForm = schema.object({
-  name: requiredText(),
+  name: optionalText,
   type: requiredText(),
   date: dateSpan,
   place: optionalText,
@@ -66,8 +68,10 @@ export function parsePersonForm(formData: FormData): {
   const eventsToCreate: NewEvent[] = []
   for (const [index, values] of readEvents(formData).entries()) {
     const event = schema.parseSafe(eventForm, values)
-    if (event.success) eventsToCreate.push(event.value)
-    else {
+    if (event.success) {
+      const role = values.isRelated ? "related" : "own"
+      eventsToCreate.push({ ...event.value, role })
+    } else {
       Object.assign(
         errors,
         toFieldErrors(event.issues, eventFieldName(index, ""))
@@ -75,8 +79,20 @@ export function parsePersonForm(formData: FormData): {
     }
   }
 
-  if (!person.success || Object.keys(errors).length > 0) return { errors }
-  return { errors, person: { ...person.value, eventsToCreate } }
+  if (!person.success) return { errors }
+  const { ownEventsToConnect, relatedEventsToConnect, ...texts } = person.value
+  if (relatedEventsToConnect.some((id) => ownEventsToConnect.includes(id))) {
+    errors["relatedEventsToConnect"] = [
+      "Každou událost vyber jen v jednom ze seznamů.",
+    ]
+  }
+  if (Object.keys(errors).length > 0) return { errors }
+
+  const eventsToConnect: NewPerson["eventsToConnect"] = [
+    ...ownEventsToConnect.map((id) => ({ id, role: "own" as const })),
+    ...relatedEventsToConnect.map((id) => ({ id, role: "related" as const })),
+  ]
+  return { errors, person: { ...texts, eventsToConnect, eventsToCreate } }
 }
 
 export function readPersonValues(formData: FormData): PersonValues {
@@ -90,7 +106,8 @@ export function readPersonValues(formData: FormData): PersonValues {
     ethnicity: readText(formData, "ethnicity"),
     religiousAffiliation: readText(formData, "religiousAffiliation"),
     note: readText(formData, "note"),
-    eventsToConnect: readTexts(formData, "eventsToConnect"),
+    ownEventsToConnect: readTexts(formData, "ownEventsToConnect"),
+    relatedEventsToConnect: readTexts(formData, "relatedEventsToConnect"),
     eventsToCreate: readEvents(formData),
   }
 }
@@ -107,6 +124,7 @@ function readEvents(formData: FormData): EventValues[] {
       date: read("date"),
       place: read("place"),
       note: read("note"),
+      isRelated: formData.has(eventFieldName(events.length, "isRelated")),
     })
   }
   return events

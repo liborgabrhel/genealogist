@@ -5,6 +5,8 @@ export type EventValues = {
   date: string
   place: string
   note: string
+  /** The event is only related to the person, not their own. */
+  isRelated: boolean
 }
 
 /** The name of a field of the new event in the given row. */

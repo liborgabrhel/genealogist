@@ -3,7 +3,14 @@ import { describe, it } from "remix/test"
 
 import { type EventRow, findEventErrors, markSubmitted } from "./event-rows.ts"
 
-const values = { name: "", type: "", date: "", place: "", note: "" }
+const values = {
+  name: "",
+  type: "",
+  date: "",
+  place: "",
+  note: "",
+  isRelated: false,
+}
 const errors = { "eventsToCreate[0].type": ["Required"] }
 
 describe("the errors of the new events", () => {
