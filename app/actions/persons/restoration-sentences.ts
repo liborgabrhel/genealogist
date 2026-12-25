@@ -39,12 +39,12 @@ export function writeRestoration(restoration: Restoration | null): Message {
 function writeMissingRelationships({
   missingRelationships,
   missingRelatives,
+  unnamedRelatives,
 }: Restoration): string[] {
   if (missingRelationships === 0) return [""]
   const count = writeRelationshipCount(missingRelationships)
   const names = missingRelatives.map(writeName)
-  // Nobody is named once what was kept of them is gone too.
-  if (names.length === 1 || missingRelationships === 1) {
+  if (names.length + unnamedRelatives === 1) {
     return [...names.map((name) => ` ${name}`), ""].map(
       (name) => `Chybí ${count} k osobě${name}, která už v archivu není.`
     )
@@ -52,9 +52,10 @@ function writeMissingRelationships({
   const sentence = `Chybí ${count} k osobám, které už v archivu nejsou`
   const lists = names.map((_, index) => {
     const listed = names.slice(0, names.length - index).join(", ")
-    return index === 0
+    const others = index + unnamedRelatives
+    return others === 0
       ? listed
-      : `${listed} a ${writeBoundCount(index, ["další", "další", "dalších"])}`
+      : `${listed} a ${writeBoundCount(others, ["další", "další", "dalších"])}`
   })
   return [...lists.map((list) => `${sentence}: ${list}.`), `${sentence}.`]
 }

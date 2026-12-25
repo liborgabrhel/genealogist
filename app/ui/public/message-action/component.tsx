@@ -49,6 +49,8 @@ export const MessageAction = clientEntry(
               signal.addEventListener("abort", () => {
                 if (!isSent) return
                 setTimeout(() => {
+                  // Somebody may have moved it elsewhere while they waited.
+                  if (document.activeElement !== document.body) return
                   document
                     .getElementById(focusId)
                     ?.focus({ preventScroll: true })

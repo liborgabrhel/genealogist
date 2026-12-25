@@ -73,6 +73,24 @@ describe("deleting a person in a browser", () => {
     }
   })
 
+  it("leaves the focus where somebody moved it while they waited", async (testContext) => {
+    const page = await openForm(testContext)
+    await askToDelete(page)
+    await waitForQuestion(page)
+    await page.getByRole("button", { name: "Smazat osobu" }).click()
+    await waitForFocus(page, "Osoby")
+    await page.request.post(`${CONTROLS_PATH}/trouble`, {
+      form: { trouble: "slow" },
+    })
+
+    await page.getByRole("button", { name: "Vrátit" }).click()
+    const search = page.getByRole("searchbox")
+    await search.focus()
+    await page.getByText("Vráceno — osoba Josef Novotný").waitFor()
+    await page.waitForTimeout(300)
+    assert.ok(await search.evaluate((node) => node === document.activeElement))
+  })
+
   it("leads back to the button in the form, whichever way", async (testContext) => {
     const page = await openForm(testContext)
     for (const leave of [

@@ -12,6 +12,7 @@ function write(losses: Partial<Restoration>) {
     person: josef,
     missingRelationships: 0,
     missingRelatives: [],
+    unnamedRelatives: 0,
     missingLinks: 0,
     ...losses,
   })
@@ -42,8 +43,20 @@ describe("the message after a person was brought back", () => {
         "Chybí 2 vztahy k osobám, které už v archivu nejsou: Marie Novotná, Josef Novotný.",
       ],
       [
-        { missingRelationships: 1 },
+        { missingRelationships: 1, unnamedRelatives: 1 },
         "Chybí 1 vztah k osobě, která už v archivu není.",
+      ],
+      [
+        {
+          missingRelationships: 2,
+          missingRelatives: [marie],
+          unnamedRelatives: 1,
+        },
+        "Chybí 2 vztahy k osobám, které už v archivu nejsou: Marie Novotná a 1 další.",
+      ],
+      [
+        { missingRelationships: 2, unnamedRelatives: 2 },
+        "Chybí 2 vztahy k osobám, které už v archivu nejsou.",
       ],
       [
         { missingLinks: 1 },

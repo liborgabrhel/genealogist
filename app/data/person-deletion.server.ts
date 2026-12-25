@@ -63,6 +63,8 @@ export type Restoration = {
   missingRelationships: number
   /** Those on the other side of them, who were deleted since. */
   missingRelatives: PersonName[]
+  /** How many more there are, whose deletion is final by now, and their name with it. */
+  unnamedRelatives: number
   /** Links to events, photos and other records that were deleted since. */
   missingLinks: number
 }
@@ -186,6 +188,10 @@ export async function restorePerson(
     const { source_person_id: source, target_person_id: target } = earlier
     missingIds.add(String(source === person.id ? target : source))
   }
+  const missingRelatives = await findDeletedPersons(
+    transaction,
+    inList("row_key", [...missingIds].map(toPersonKey))
+  )
   return {
     person,
     // Each has two rows, and the person is the target of one.
@@ -193,11 +199,8 @@ export async function restorePerson(
       ({ earlier, table }) =>
         table === relationships && earlier["target_person_id"] === person.id
     ).length,
-    // They were deleted after the person was, so their names are still kept.
-    missingRelatives: await findDeletedPersons(
-      transaction,
-      inList("row_key", [...missingIds].map(toPersonKey))
-    ),
+    missingRelatives,
+    unnamedRelatives: missingIds.size - missingRelatives.length,
     missingLinks: leftOut.filter(({ table }) => LINKS.includes(table)).length,
   }
 }

@@ -98,6 +98,7 @@ describe("deleting a person", () => {
       person: await database.find(tables.persons, JOSEF),
       missingRelationships: 0,
       missingRelatives: [],
+      unnamedRelatives: 0,
       missingLinks: 0,
     })
     assert.deepEqual(await readArchive(), before)

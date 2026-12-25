@@ -73,6 +73,7 @@ const MESSAGES = [
     message: writeRestoration({
       person: { first_name: "Josef", last_name: "Novotný" },
       missingRelationships: 2,
+      unnamedRelatives: 0,
       missingRelatives: [
         { first_name: "Marie", last_name: "Novotná" },
         { first_name: "Karel", last_name: "Novotný" },
