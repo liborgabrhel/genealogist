@@ -26,12 +26,7 @@ type Props = {
 const menuStyle = css({
   "&:popover-open": { display: "flex" },
   flexDirection: "column",
-  inset: "auto",
-  positionAnchor: "--person-picker-field",
-  positionArea: "bottom",
-  width: "anchor-size(width)",
-  maxHeight: "min(328px, 100% - 16px - var(--covered, 0px))",
-  margin: "4px 0 0",
+  maxHeight: "328px",
   padding: 0,
   border: "1px solid var(--border-strong)",
   borderRadius: "var(--radius-row)",
@@ -39,10 +34,19 @@ const menuStyle = css({
   boxShadow: "var(--elev-3)",
   color: "var(--text-primary)",
   overflow: "hidden",
-  '&[data-side="above"]': {
-    positionArea: "top",
-    maxHeight: "min(328px, 100% - 16px)",
-    margin: "0 0 4px",
+  // Without it the menu would lie in the corner of the window.
+  "@supports (position-area: bottom)": {
+    inset: "auto",
+    positionAnchor: "--person-picker-field",
+    positionArea: "bottom",
+    width: "anchor-size(width)",
+    maxHeight: "min(328px, 100% - 16px - var(--covered, 0px))",
+    margin: "4px 0 0",
+    '&[data-side="above"]': {
+      positionArea: "top",
+      maxHeight: "min(328px, 100% - 16px)",
+      margin: "0 0 4px",
+    },
   },
 })
 
