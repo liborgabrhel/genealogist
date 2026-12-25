@@ -204,6 +204,17 @@ export const keptRows = table({
   primaryKey: ["change_id", "position"],
 })
 
+/** Written and read through `sent-forms.server.ts` alone. `id` is the key the form came with. */
+export const sentForms = table({
+  name: "sent_forms",
+  columns: {
+    id: column.text(),
+    fingerprint: column.text(),
+    answer: column.text(),
+    created_at: column.text(),
+  },
+})
+
 export type PersonRow = TableRow<typeof persons>
 export type PhotoTypeRow = TableRow<typeof photoTypes>
 export type PhotoRow = TableRow<typeof photos>

@@ -1,6 +1,7 @@
 import { css, type Handle, type Props as ElementProps } from "remix/component"
 
 import { FormFailure } from "../form-failure/component.tsx"
+import { FormKey } from "../form-key/component.tsx"
 
 type Props = Omit<ElementProps<"form">, "method" | "mix"> & {
   /** The form is right and could not be saved, so the same one can be sent again. */
@@ -29,6 +30,7 @@ export function Form(handle: Handle<Props>) {
     const { canRetry = false, children, errors = [], ...rest } = handle.props
     return (
       <form {...rest} method="post" mix={formStyle}>
+        <FormKey />
         {/*
          * Always here: the runtime pairs the fields after it by their order, and a screen reader
          * reads only what comes into a region it already knows.
