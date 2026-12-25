@@ -5,7 +5,7 @@ import { birth, death } from "./fake-life.ts"
  * The relatives around the Novotný family show what the list says of parents (12o) and of people
  * without a first name (12p): three parents, one whose sex is not stated, and somebody told by a
  * child, a spouse, a parent, a sibling, a former partner, or by nobody. With them the archive has
- * every type of relationship.
+ * every type of relationship. The second Josef Novotný is no relative, only a namesake (12c).
  */
 export const NOVOTNY_RELATIVES: Pick<
   FakeArchive,
@@ -76,6 +76,14 @@ export const NOVOTNY_RELATIVES: Pick<
       isAlive: false,
       parents: [],
     },
+    {
+      key: "josef-z-prahy",
+      firstName: "Josef",
+      lastName: "Novotný",
+      gender: "male",
+      isAlive: false,
+      parents: [],
+    },
     { key: "horak", lastName: "Horák", isAlive: true, parents: [] },
     {
       key: "benes",
@@ -111,6 +119,8 @@ export const NOVOTNY_RELATIVES: Pick<
     birth("novotna", "3. 12. 1929"),
     death("novotna", "4. 12. 1929"),
     death("novotny", "1915"),
+    birth("josef-z-prahy", "1935", "Praha"),
+    death("josef-z-prahy", "2004", "Praha"),
     birth("horak", "1960", "Praha"),
     { date: "1901", persons: ["benes"], type: "death" },
   ],

@@ -1,6 +1,6 @@
 import { createAction } from "remix/router"
 
-import { listPersons } from "../../data/persons.server.ts"
+import { findPersonChoices } from "../../data/person-choices.server.ts"
 import {
   createPhoto,
   findPhotoConflicts,
@@ -82,7 +82,7 @@ async function renderPhotoForm(
     <AddPhotoPage
       canRetry={canRetry}
       errors={errors}
-      persons={await listPersons(database)}
+      persons={await findPersonChoices(database)}
       types={await listPhotoTypes(database)}
       values={values}
     />,
@@ -103,7 +103,9 @@ async function findConflictErrors(
     errors["typeToCreate.name"] = ["Tento typ už existuje"]
   }
   if (conflicts.isPersonMissing) {
-    errors[""] = ["Některá z vybraných osob už neexistuje"]
+    errors[""] = [
+      "Fotka se neuložila. Ve výběru byl někdo, kdo už v archivu není. Zkontroluj výběr a ulož fotku znovu.",
+    ]
   }
   return errors
 }

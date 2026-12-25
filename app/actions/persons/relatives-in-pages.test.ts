@@ -95,7 +95,7 @@ describe("the relatives of a person in the pages", () => {
   it("tell them where a person or an event is chosen", async () => {
     assert.match(
       await get("/photos/add-photo"),
-      /<option[^>]*>Malý \(otec osoby Alois Malý\)<\/option>/
+      /<option[^>]*>Malý \(otec osoby Alois Malý, [^<]*\)<\/option>/
     )
     assert.match(
       await get("/persons/add-person"),
