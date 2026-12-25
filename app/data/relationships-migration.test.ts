@@ -3,8 +3,11 @@ import { rawSql } from "remix/data-table"
 import { loadMigrations } from "remix/data-table/migrations/node"
 import { afterEach, beforeEach, describe, it } from "remix/test"
 
+import {
+  INVERSE_TYPES,
+  RELATIONSHIP_TYPES,
+} from "../utils/public/relationship-types.ts"
 import { openDatabase, type OpenDatabase } from "./database.server.ts"
-import { INVERSE_TYPES, RELATIONSHIP_TYPES } from "./relationship-types.ts"
 
 const MIGRATION = "20261225113537"
 const BEFORE = "20261225093424"

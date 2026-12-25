@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it } from "remix/test"
 
 import { EMPTY_ARCHIVE, type FakeArchive } from "../fake/fake-archive.ts"
 import { writeArchive } from "../fake/write-archive.server.ts"
+import { RELATIONSHIP_TYPES } from "../utils/public/relationship-types.ts"
 import {
   migrateDatabase,
   openDatabase,
@@ -10,7 +11,6 @@ import {
 } from "./database.server.ts"
 import { findFittingRoles } from "./fitting-roles.server.ts"
 import { createRelationships } from "./relationships.server.ts"
-import { RELATIONSHIP_TYPES } from "./relationship-types.ts"
 
 describe("the roles that fit", () => {
   let connection: OpenDatabase

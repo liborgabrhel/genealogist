@@ -1,10 +1,10 @@
 import { column, table, type TableRow } from "remix/data-table"
 
 import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
+import { RELATIONSHIP_TYPES } from "../utils/public/relationship-types.ts"
 import { EVENT_ROLES, EVENT_TYPE_KEYS } from "./event-columns.ts"
 import { GENDERS } from "./genders.ts"
 import { KEPT_CHANGE_KINDS } from "./kept-change-kinds.ts"
-import { RELATIONSHIP_TYPES } from "./relationship-types.ts"
 
 /*
  * The tables as `db/migrations` creates them. The SQL there is the source of truth and

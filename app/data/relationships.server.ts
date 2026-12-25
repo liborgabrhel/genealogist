@@ -1,10 +1,13 @@
 import { and, type Database, eq, inList } from "remix/data-table"
 
 import { compareDateSpans } from "../utils/partial-date.ts"
+import {
+  INVERSE_TYPES,
+  type RelationshipType,
+} from "../utils/public/relationship-types.ts"
 import { newRow } from "./new-row.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
 import { birthOf, compareFirstNames } from "./person-order.ts"
-import { INVERSE_TYPES, type RelationshipType } from "./relationship-types.ts"
 import { persons, type PersonRow, relationships } from "./tables.ts"
 
 /*
