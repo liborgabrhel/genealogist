@@ -39,10 +39,11 @@ the IDE; use Write only for new files.
   submission. A `QuestionDialog` has no key, so its action answers a second submission itself
   (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
-  draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with the
-  `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. Every way out is the link to
-  `closeHref`, and the island `DialogGuard` asks before a change is lost (`log 0009`). A question about a
-  record is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
+  draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with
+  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. It scrolls as a whole,
+  and only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
+  the island `DialogGuard` asks before a change is lost (`log 0009`). A question about a record is a
+  `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
   `QuestionDialogActions`.
 - **A list with a search, sorting and pages** keeps them in its address, and so does the form over it.
   One file reads and writes that part of the address (`app/actions/persons/persons-view.ts`), the query

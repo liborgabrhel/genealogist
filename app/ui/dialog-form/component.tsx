@@ -16,8 +16,7 @@ type Props = {
 const formStyle = css({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
-  gridTemplateRows: "auto minmax(0, 1fr) auto",
-  minHeight: 0,
+  gridTemplateRows: "auto 1fr auto",
 })
 
 const errorsStyle = css({
@@ -27,7 +26,7 @@ const errorsStyle = css({
   },
 })
 
-/** The form of a `Dialog`. What went wrong with it as a whole stands over the part that scrolls. */
+/** The form of a `Dialog`. What went wrong with it as a whole stands over its fields. */
 export function DialogForm(handle: Handle<Props>) {
   return () => {
     const { action, canRetry = false, children, errors = [] } = handle.props
