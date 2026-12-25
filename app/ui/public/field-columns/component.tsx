@@ -8,10 +8,21 @@ const columnsStyle = css({
   width: "100%",
   "@media (width >= 48rem)": {
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    '&[data-count="3"]': { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
   },
 })
 
-/** Fields in two columns, under each other on a narrow screen. */
-export function FieldColumns(handle: Handle<{ children: RemixNode }>) {
-  return () => <div mix={columnsStyle}>{handle.props.children}</div>
+type Props = {
+  children: RemixNode
+  /** How many stand beside each other. */
+  count?: 2 | 3
+}
+
+/** Fields in columns, under each other on a narrow screen. */
+export function FieldColumns(handle: Handle<Props>) {
+  return () => (
+    <div data-count={handle.props.count} mix={columnsStyle}>
+      {handle.props.children}
+    </div>
+  )
 }

@@ -108,7 +108,7 @@ export function AddPhotoPage(handle: Handle<Props>) {
                 <ButtonLink href={routes.photos.index.href()}>
                   Zrušit
                 </ButtonLink>
-                <SubmitButton waitingLabel="Ukládám">Uložit</SubmitButton>
+                <SubmitButton waitingLabel="Ukládání…">Uložit</SubmitButton>
               </FormActions>
             </Form>
           </PageBody>

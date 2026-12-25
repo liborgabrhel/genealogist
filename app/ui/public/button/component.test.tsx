@@ -24,7 +24,7 @@ describe("a button", () => {
   it("holds the words of its wait before it waits, so it keeps its width", async () => {
     const drawSave = (isWaiting: boolean) =>
       draw(
-        <Button isWaiting={isWaiting} waitingLabel="Ukládám">
+        <Button isWaiting={isWaiting} waitingLabel="Ukládání…">
           Uložit
         </Button>
       )
@@ -37,7 +37,7 @@ describe("a button", () => {
     assert.doesNotMatch(waiting, / disabled/)
     for (const html of [still, waiting]) {
       assert.match(html, /Uložit/)
-      assert.match(html, /Ukládám/)
+      assert.match(html, /Ukládání…/)
     }
   })
 })

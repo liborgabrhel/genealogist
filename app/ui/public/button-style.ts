@@ -4,8 +4,8 @@ export type ButtonLook = {
   /** 32, 40 or 48 px high. */
   size?: "small" | "medium" | "large"
   /**
-   * A page has one `primary`, or a `failure` when it says what went wrong (10c). `danger` is for
-   * deleting.
+   * A page has one `primary`, or a `failure` when it says what went wrong (10c) or asks whether to
+   * give something up (12h). `danger` is for deleting.
    */
   variant?: "primary" | "secondary" | "quiet" | "danger" | "failure"
 }

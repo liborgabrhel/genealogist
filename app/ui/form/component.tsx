@@ -1,6 +1,6 @@
 import { css, type Handle, type Props as ElementProps } from "remix/component"
 
-import { FormFailure } from "./form-failure.tsx"
+import { FormFailure } from "../form-failure/component.tsx"
 
 type Props = Omit<ElementProps<"form">, "method" | "mix"> & {
   /** The form is right and could not be saved, so the same one can be sent again. */

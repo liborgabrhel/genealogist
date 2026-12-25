@@ -1,4 +1,4 @@
-import { css } from "remix/component"
+import { css, type Handle } from "remix/component"
 
 import { getRecordCounts } from "../../middleware/count-for-panel.ts"
 import { routes } from "../../routes.ts"
@@ -36,11 +36,15 @@ const navStyle = css({
 })
 
 /** What stands beside every page: the parts of the archive that have one, and the theme (02e). */
-export function AppPanel() {
+export function AppPanel(handle: Handle<{ inert?: boolean }>) {
   return () => {
     const counts = getRecordCounts()
     return (
-      <aside aria-label="Panel aplikace" mix={panelStyle}>
+      <aside
+        aria-label="Panel aplikace"
+        inert={handle.props.inert}
+        mix={panelStyle}
+      >
         <PanelBrand />
         <nav aria-label="Části archivu" mix={navStyle}>
           <PanelGroup label="Archiv">

@@ -9,13 +9,13 @@ const DARK_CANVAS = "rgb(23, 20, 15)"
 
 type Page = Awaited<ReturnType<TestContext["serve"]>>
 
-/** The form for a new person on the fake app, with the system in the light theme. */
+/** The form for a new photo on the fake app, with the system in the light theme. */
 async function openForm(testContext: TestContext) {
   const app = await createFakeApp({ nodeEnv: "test" })
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
   await page.emulateMedia({ colorScheme: "light" })
-  await page.goto("/persons/add-person", { waitUntil: "networkidle" })
+  await page.goto("/photos/add-photo", { waitUntil: "networkidle" })
   return page
 }
 
@@ -33,7 +33,7 @@ describe("the switch of the theme", () => {
   it("changes the page in place, and goes back to the system's", async (testContext) => {
     const page = await openForm(testContext)
     await page.setViewportSize({ width: 1000, height: 400 })
-    await page.getByLabel("Jméno").fill("Marie")
+    await page.getByLabel("Název").fill("Svatba")
     await page.evaluate(() => scrollTo(0, 60))
     const historyLength = await page.evaluate(() => history.length)
 
@@ -53,17 +53,17 @@ describe("the switch of the theme", () => {
       )
       assert.equal(await page.evaluate(() => scrollY), 60)
     }
-    assert.equal(await page.getByLabel("Jméno").inputValue(), "Marie")
+    assert.equal(await page.getByLabel("Název").inputValue(), "Svatba")
     assert.equal(await page.evaluate(() => history.length), historyLength)
   })
 
   it("follows a change of the system's theme until another is chosen", async (testContext) => {
     const page = await openForm(testContext)
-    await page.getByLabel("Jméno").fill("Marie")
+    await page.getByLabel("Název").fill("Svatba")
 
     await page.emulateMedia({ colorScheme: "dark" })
     assert.equal(await readCanvas(page), DARK_CANVAS)
-    assert.equal(await page.getByLabel("Jméno").inputValue(), "Marie")
+    assert.equal(await page.getByLabel("Název").inputValue(), "Svatba")
 
     await page.getByRole("button", { name: "Tmavý motiv" }).click()
     await waitForChoice(page, "Tmavý motiv")

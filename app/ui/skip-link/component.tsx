@@ -1,4 +1,4 @@
-import { css } from "remix/component"
+import { css, type Handle } from "remix/component"
 
 import { PAGE_TITLE_ID } from "../page-title/component.tsx"
 
@@ -15,9 +15,13 @@ const skipLinkStyle = css({
 })
 
 /** Takes a keyboard past the panel. Nobody sees it until it has the focus. */
-export function SkipLink() {
+export function SkipLink(handle: Handle<{ inert?: boolean }>) {
   return () => (
-    <a href={`#${PAGE_TITLE_ID}`} mix={skipLinkStyle}>
+    <a
+      href={`#${PAGE_TITLE_ID}`}
+      inert={handle.props.inert}
+      mix={skipLinkStyle}
+    >
       Přeskočit na obsah
     </a>
   )
