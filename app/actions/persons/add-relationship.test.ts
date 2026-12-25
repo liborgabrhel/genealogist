@@ -11,6 +11,10 @@ import { NOVOTNY_FAMILY } from "../../fake/novotny-family.ts"
 const ORIGIN = "http://localhost"
 const PATH = "/persons/add-relationship/anna-novakova"
 
+/** The notice that the browser goes to by itself, without a script too. */
+const FOCUSED_NOTICE =
+  /<div(?=[^>]* autofocus)(?=[^>]* data-form-notice)(?=[^>]* tabindex="-1")[^>]*>/
+
 describe("adding a relationship", () => {
   let app: FakeGenealogist
 
@@ -125,6 +129,7 @@ describe("adding a relationship", () => {
     assert.match(page, /Podle dat narození je rodič mladší než dítě/)
     assert.match(page, /Dítě už má zapsané dva rodiče/)
     assert.match(page, /Uložit i tak/)
+    assert.match(page, FOCUSED_NOTICE)
     assert.ok(readChosen(page).includes("josef-z-prahy"))
     assert.match(page, />Zkouška<\/textarea>/)
 
@@ -240,6 +245,7 @@ describe("adding a relationship", () => {
     )
     assert.equal(ancestor.response.status, 400)
     assert.match(ancestor.page, /Někdo by byl sám sobě předkem\./)
+    assert.match(ancestor.page, FOCUSED_NOTICE)
     assert.match(
       ancestor.page,
       /Eva Nováková je v archivu potomkem osoby Josef Novotný, a nemůže tedy být i jejím rodičem\./
@@ -281,9 +287,11 @@ describe("adding a relationship", () => {
       role: "parent",
       relative: "vilem-kucera",
       note: "Zkouška",
+      confirmedWarning: "a key",
     })
 
     assert.equal(response.status, 503)
+    assert.deepEqual(readConfirmations(page), ["a key"])
     assert.match(page, /databázi používá jiný program.*Zkusit znovu/s)
     assert.ok(readChosen(page).includes("vilem-kucera"))
     assert.match(page, />Zkouška<\/textarea>/)

@@ -49,14 +49,11 @@ export const submitRelationshipForm = createAction(
     const { personId: id } = params
     const values = readRelationshipValues(formData)
     const { errors, relationship } = parseRelationshipForm(formData, id)
+    const confirmedWarnings = readTexts(formData, CONFIRMED_WARNING)
     const outcome =
       relationship === undefined
         ? undefined
-        : await saveRelationship(
-            database,
-            relationship,
-            readTexts(formData, CONFIRMED_WARNING)
-          )
+        : await saveRelationship(database, relationship, confirmedWarnings)
 
     if (outcome?.kind === "saved") {
       const view = readPersonsView(url)
@@ -79,6 +76,7 @@ export const submitRelationshipForm = createAction(
         {...choices}
         canRetry={isRefused}
         circle={findCircle(outcome, relationship)}
+        confirmedWarnings={isRefused ? confirmedWarnings : []}
         errors={{ ...errors, ...describeRefusal(outcome, relationship) }}
         persons={await findPersonList(database, readPersonsView(url))}
         warnings={outcome?.kind === "unconfirmed" ? outcome.warnings : []}

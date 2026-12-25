@@ -22,7 +22,8 @@ export function AnswerWording(handle: Handle<Props>) {
     ...wordingStyle,
     [`form:not(${handle.props.validFor}) &`]: {
       "& > :first-child": { visibility: "hidden" },
-      "& > :nth-child(2)": { visibility: "visible" },
+      // Not `visible`, which would show it in a button that waits and hides its label.
+      "& > :nth-child(2)": { visibility: "inherit" },
     },
   })
 

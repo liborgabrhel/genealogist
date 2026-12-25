@@ -13,6 +13,13 @@ const LOWEST_AGE = 15
 /** The same for whoever is older, by the sex. One that is not stated has the wider limit. */
 const HIGHEST_AGES = { male: 80, female: 55, unstated: 80 }
 
+/** A parent with the dates a warning tells them by. */
+type KnownParent = {
+  id: string
+  birth: DateSpan | null
+  death: DateSpan | null
+}
+
 export type RelationshipWarning = { childId: string; parentId: string } & (
   | {
       kind: "younger-parent" | "young-parent" | "old-parent"
@@ -24,7 +31,7 @@ export type RelationshipWarning = { childId: string; parentId: string } & (
   | {
       kind: "third-parent"
       /** Those the child has already, two or more. */
-      knownParentIds: string[]
+      knownParents: KnownParent[]
       /** Whether the parent can be saved as a step-parent instead. */
       canBeStep: boolean
     }
@@ -35,7 +42,8 @@ export type ParentAndChild = {
   child: {
     id: string
     birth: DateSpan | null
-    parentIds: string[]
+    /** The parent may be among them, when the relationship is saved already. */
+    parents: KnownParent[]
     stepParentIds: string[]
   }
 }
@@ -64,11 +72,12 @@ export function findWarnings({
     }
   }
 
-  if (child.parentIds.length >= 2) {
+  const knownParents = child.parents.filter(({ id }) => id !== parent.id)
+  if (knownParents.length >= 2) {
     warnings.push({
       kind: "third-parent",
       ...pair,
-      knownParentIds: child.parentIds,
+      knownParents,
       canBeStep: !child.stepParentIds.includes(parent.id),
     })
   }

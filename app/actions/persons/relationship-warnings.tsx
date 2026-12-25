@@ -27,12 +27,14 @@ type Props = {
 
 const listStyle = css({
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
   gap: "var(--space-3)",
   margin: 0,
   padding: 0,
   listStyle: "none",
   "& > li": {
     display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
     paddingTop: "10px",
     borderTop: "1px solid var(--notice-rule)",
   },
@@ -100,11 +102,11 @@ function renderBirths(
 }
 
 function renderParents(
-  { canBeStep, childId, knownParentIds }: ParentsWarning,
+  { canBeStep, childId, knownParents }: ParentsWarning,
   { people, role, validFor }: Props
 ) {
   // Somebody may have been deleted since the warning was found.
-  const parents = knownParentIds.flatMap((id) => people.get(id) ?? [])
+  const parents = knownParents.flatMap(({ id }) => people.get(id) ?? [])
   return (
     <>
       <p>Dítě: {nameOf(people, childId)}</p>

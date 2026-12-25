@@ -10,6 +10,7 @@ import { relationships } from "../../data/tables.ts"
 import { EMPTY_ARCHIVE, type FakeEvent } from "../../fake/fake-archive.ts"
 import { birth } from "../../fake/fake-life.ts"
 import { writeArchive } from "../../fake/write-archive.server.ts"
+import { type DateSpan, readDateSpan } from "../../utils/public/date-text.ts"
 import { type RelationshipType } from "../../utils/public/relationship-types.ts"
 import { writeWarningKey } from "../../utils/relationship-warnings.ts"
 import { saveRelationship } from "./save-relationship.ts"
@@ -148,12 +149,26 @@ describe("saving a relationship", () => {
       birth("syn", "1930"),
     ])
 
-    const outcome = await save("anna", "syn", "parent")
+    const rows = await readRows()
+
+    const [parentBirth, childBirth] = ["1930", "1902"].map((year) =>
+      readDateSpan(year)!
+    ) as [DateSpan, DateSpan]
+    const key = writeWarningKey({
+      kind: "younger-parent",
+      childId: "anna",
+      parentId: "syn",
+      parentBirth,
+      childBirth,
+      ages: { lowest: 0, highest: 0 },
+    })
+    const outcome = await save("anna", "syn", "parent", [key])
     assert.ok(outcome.kind === "unfit")
     assert.deepEqual(outcome.refusal, {
       reason: "cycle",
       line: ["anna", "syn"],
     })
+    assert.deepEqual(await readRows(), rows)
   })
 
   it("tells which of the two has been deleted since", async () => {

@@ -35,7 +35,11 @@ const writeParents = (count: number) =>
     childId: "child",
     parentId: "parent",
     canBeStep: true,
-    knownParentIds: Array.from({ length: count }, (_, index) => String(index)),
+    knownParents: Array.from({ length: count }, (_, index) => ({
+      id: String(index),
+      birth: null,
+      death: null,
+    })),
   } satisfies RelationshipWarning)
 
 describe("what the checks of a relationship say", () => {

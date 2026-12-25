@@ -55,14 +55,14 @@ export function writeWarning(warning: RelationshipWarning): string {
     case "old-parent":
       return writeParentAge(warning.ages.lowest, warning.ages, "aspoň ")
     case "third-parent": {
-      const { length } = warning.knownParentIds
+      const { length } = warning.knownParents
       if (length === 2) return "Dítě už má zapsané dva rodiče"
       return `Dítě už má ${length < 5 ? "zapsané" : "zapsaných"} ${writeCount(length, ["rodič", "rodiče", "rodičů"])}`
     }
   }
 }
 
-/** Only two whole dates give an age. From others it is known how much it was at most, or at least. */
+/** When the dates leave more ages open, it says how much it was at most, or at least. */
 function writeParentAge(
   age: number,
   { highest, lowest }: { highest: number; lowest: number },

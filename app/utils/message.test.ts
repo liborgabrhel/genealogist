@@ -52,14 +52,17 @@ describe("a message for the next page", () => {
       notes
     )
 
-    const long = { text: "😀".repeat(200) }
+    const long = ["1", "2", "3"].map((number) => ({
+      text: number + "ě".repeat(199),
+    }))
     const message: Message = {
-      notes: [long, long, long],
-      text: long.text,
+      notes: long,
+      text: "ě".repeat(100),
       tone: "info",
     }
     assert.ok(toMessageCookie(message).split(";")[0]!.length < 4096)
-    assert.equal(carry(message)?.text, long.text)
+    assert.deepEqual(carry(message)?.notes, long.slice(0, 2))
+    assert.equal(carry(message)?.text, message.text)
   })
 
   it("keeps the text of a note whose link leads to another server", () => {

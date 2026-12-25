@@ -38,6 +38,7 @@ import {
 } from "./public/relationship-role.ts"
 import { RelationshipCircle } from "./relationship-circle.tsx"
 import {
+  CONFIRMED_WARNING,
   EMPTY_RELATIONSHIP,
   type RelationshipValues,
 } from "./relationship-form.ts"
@@ -49,6 +50,8 @@ type Props = {
   canRetry?: boolean
   /** Who was chosen as a parent or a child and cannot be, with the line from the ancestor down. */
   circle?: { ids: string[]; relativeId: string; type: "parent" | "child" }
+  /** The keys the form was sent with, so that the same one can be sent again. */
+  confirmedWarnings?: string[]
   errors?: FieldErrors
   /** The ids of those who cannot be this to the person. */
   omittedIds: Record<RelationshipRole, string[]>
@@ -102,7 +105,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
 
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
-    const { persons, relatives } = handle.props
+    const { confirmedWarnings = [], persons, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_RELATIONSHIP
     const validFor = isWarned(handle.props)
@@ -153,6 +156,14 @@ export function AddRelationshipPage(handle: Handle<Props>) {
       >
         <DialogBody>
           <div mix={partStyle}>
+            {confirmedWarnings.map((key) => (
+              <input
+                key={key}
+                type="hidden"
+                name={CONFIRMED_WARNING}
+                value={key}
+              />
+            ))}
             <Field errors={errors["role"]} isRequired>
               <FieldGroupLabel>
                 Kým je druhá osoba pro osobu {name}?

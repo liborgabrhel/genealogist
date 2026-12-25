@@ -143,6 +143,7 @@ export const buttonStyle = css({
   // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n).
   "@media (width < 48rem)": {
     ":is([data-page-actions], [data-form-notice]) &": { minHeight: "44px" },
+    "[data-form-notice] &": { whiteSpace: "normal" },
   },
 
   "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },

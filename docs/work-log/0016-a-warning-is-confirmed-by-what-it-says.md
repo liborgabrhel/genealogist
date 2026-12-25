@@ -48,6 +48,9 @@ for each. The last ones are left out when the cookie would be too long (log 0004
 - `checkRelationship()` and `findRefusal()` need no form. Whatever else makes a relationship, a new person
   from the dialog (#36), a correction (#37) or joined persons (#54), asks them too.
 - Nothing looks back: a circle or a third parent that is stored already is not reported.
+- `undoChange()` (log 0012) brings the relationships of a deleted person back without asking
+  `findRefusal()`. When their ancestor has become a child of their descendant within that hour, the
+  circle closes.
 - The list of the probably dead (#71) uses the limit of 105 years from `relationship-notes.ts`.
 - The limits are guesses. A family in which they warn often without a reason is a reason to move them.
 

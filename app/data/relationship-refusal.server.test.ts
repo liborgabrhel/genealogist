@@ -67,17 +67,29 @@ describe("the reason a relationship is refused", () => {
   })
 
   it("is the shortest line when there are more", async () => {
+    // Two families in which Jan is on the shorter line, written after the longer one and before it.
     await write({
       josef: [],
       anna: ["josef"],
+      jan: ["josef"],
       petr: ["anna"],
-      eva: ["petr", "josef"],
+      eva: ["petr", "jan"],
+      josef2: [],
+      jan2: ["josef2"],
+      anna2: ["josef2"],
+      petr2: ["anna2"],
+      eva2: ["jan2", "petr2"],
     })
 
-    assert.deepEqual(await refuse("josef", "eva", "parent"), {
-      reason: "cycle",
-      line: ["josef", "eva"],
-    })
+    for (const line of [
+      ["josef", "jan", "eva"],
+      ["josef2", "jan2", "eva2"],
+    ] as const) {
+      const [ancestor, , descendant] = line
+      const cycle = { reason: "cycle", line: [...line] }
+      assert.deepEqual(await refuse(ancestor, descendant, "parent"), cycle)
+      assert.deepEqual(await refuse(descendant, ancestor, "child"), cycle)
+    }
   })
 
   it("is found in an archive that holds a cycle", async () => {

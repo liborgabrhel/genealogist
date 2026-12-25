@@ -188,28 +188,62 @@ describe("the form of a relationship in a browser", () => {
   it("stops at what is unlikely, and saves it once it is confirmed", async (testContext) => {
     const page = await openApp(testContext)
     await warnOfVilem(page)
-    // A second press in the same place would confirm what nobody has read.
-    await page.getByRole("button", { name: "Uložit i tak" }).dblclick()
+    await page.getByRole("button", { name: "Uložit i tak" }).click()
     await page
       .getByText("Uloženo — Vilém Kučera, otec osoby Anna Nováková")
       .waitFor()
   })
 
-  it("does not confirm by the second press of a double click", async (testContext) => {
+  it("does not confirm by the second press of a double click or a double tap", async (testContext) => {
     const page = await openApp(testContext)
-    await getOption(page, "Rodič otec").check()
-    await getField(page).fill("vilém")
-    await getField(page).press("Enter")
-    await page.getByRole("button", { name: "Uložit" }).evaluate((button) => {
-      const press = new MouseEvent("click", {
-        bubbles: true,
-        cancelable: true,
-        detail: 2,
-      })
-      button.dispatchEvent(press)
+    await warnOfVilem(page)
+    /** Whether the button took each press; the form is not sent by any of them. */
+    const press = (name: string, details: number[], pointerType: string) =>
+      page.getByRole("button", { name }).evaluate(
+        (button, [clicks, pointer]) => {
+          const stop = (event: Event) => {
+            event.preventDefault()
+          }
+          document.addEventListener("submit", stop, { capture: true })
+          const taken = clicks.map((detail) =>
+            button.dispatchEvent(
+              new PointerEvent("click", {
+                bubbles: true,
+                cancelable: true,
+                detail,
+                pointerType: pointer,
+              })
+            )
+          )
+          document.removeEventListener("submit", stop, { capture: true })
+          return taken
+        },
+        [details, pointerType] as const
+      )
+
+    for (const name of ["Uložit i tak", "Uložit jako nevlastního rodiče"]) {
+      assert.deepEqual(await press(name, [1, 2], "mouse"), [true, false])
+      await page.waitForTimeout(600)
+      assert.deepEqual(await press(name, [1, 1], "touch"), [true, false])
+      // A keyboard and a screen reader press without a count.
+      assert.deepEqual(await press(name, [0, 0], ""), [true, true])
+    }
+  })
+
+  it("says only that it saves while a changed choice is on its way", async (testContext) => {
+    const page = await openApp(testContext)
+    await warnOfVilem(page)
+    await getOption(page, "Sourozenec").check()
+    await page.route("**/persons/add-relationship/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await route.continue()
     })
-    assert.equal(await getNotice(page).count(), 0)
-    assert.match(page.url(), /\/add-relationship\/anna-novakova$/)
+    await save(page)
+    const button = page.locator('button[aria-busy="true"]')
+    await button.getByText("Ukládání…").waitFor()
+    const label = button.getByText("Uložit", { exact: true })
+    assert.equal(await label.isVisible(), false)
+    await page.getByText("Uloženo — Vilém Kučera, bratr osoby").waitFor()
   })
 
   it("asks again about another choice, and not about the one it came back to", async (testContext) => {

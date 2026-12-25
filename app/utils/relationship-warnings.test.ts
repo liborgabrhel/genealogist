@@ -8,19 +8,26 @@ import { findWarnings, writeWarningKey } from "./relationship-warnings.ts"
 type Pair = {
   gender?: Gender
   parentIds?: string[]
+  /** When every one of the parents was born. */
+  parentsBirth?: string
   stepParentIds?: string[]
 }
 
 function warn(
   parentBirth: string | null,
   childBirth: string | null,
-  { gender, parentIds = [], stepParentIds = [] }: Pair = {}
+  { gender, parentIds = [], parentsBirth, stepParentIds = [] }: Pair = {}
 ) {
   const read = (text: string | null) =>
     text === null ? null : readDateSpan(text)!
+  const parents = parentIds.map((id) => ({
+    id,
+    birth: read(parentsBirth ?? null),
+    death: null,
+  }))
   return findWarnings({
     parent: { id: "josef", gender: gender ?? null, birth: read(parentBirth) },
-    child: { id: "anna", birth: read(childBirth), parentIds, stepParentIds },
+    child: { id: "anna", birth: read(childBirth), parents, stepParentIds },
   })
 }
 
@@ -79,6 +86,11 @@ describe("the parents of a child", () => {
     ])
   })
 
+  it("are counted without the one that is checked", () => {
+    const parentIds = ["jan", "josef"]
+    assert.deepEqual(listKinds(null, null, { parentIds }), [])
+  })
+
   it("offer a step-parent unless that is saved too", () => {
     const parentIds = ["jan", "marie"]
     for (const [stepParentIds, canBeStep] of [
@@ -105,6 +117,12 @@ describe("the key of a warning", () => {
     assert.notEqual(
       write(null, null, { parentIds: ["jan", "marie"] }),
       write(null, null, { parentIds: ["jan", "ludmila"] })
+    )
+    // The years of the parents are read as well.
+    const parentIds = ["jan", "marie"]
+    assert.notEqual(
+      write(null, null, { parentIds, parentsBirth: "1902" }),
+      write(null, null, { parentIds, parentsBirth: "1903" })
     )
   })
 })
