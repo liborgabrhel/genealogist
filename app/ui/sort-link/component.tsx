@@ -35,7 +35,7 @@ const linkStyle = css({
     color: "var(--text-primary)",
     "& svg": { color: "var(--accent-text)" },
   },
-  "@container (width >= 720px)": { minHeight: "40px" },
+  "@container (width >= 900px)": { minHeight: "40px" },
 })
 
 /** The heading of a column that sorts its list. The heading itself carries the `aria-sort` (02g). */

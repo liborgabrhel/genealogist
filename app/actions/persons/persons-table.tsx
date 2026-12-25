@@ -14,6 +14,7 @@ import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { SortLink } from "../../ui/sort-link/component.tsx"
 import { writeNumber } from "../../utils/count-text.ts"
 import { writeLifeYears } from "../../utils/life-years.ts"
+import { ParentsCell } from "./parents-cell.tsx"
 import { hrefToList, toSearchParams } from "./persons-view.ts"
 
 type SortColumn = {
@@ -39,7 +40,7 @@ const SORT_COLUMNS: SortColumn[] = [
   },
 ]
 
-/* The columns fit from 720 px up; a narrower list has the same cells stacked in each row (12n). */
+/* The columns fit from 900 px up; a narrower list has the same cells stacked in each row (12n). */
 const listStyle = css({
   containerType: "inline-size",
   border: "1px solid var(--border-default)",
@@ -54,7 +55,8 @@ const groupStyle = css({ display: "block" })
 
 const COLUMNS = {
   display: "grid",
-  gridTemplateColumns: "minmax(220px, 420px) 144px 132px minmax(140px, 1fr)",
+  gridTemplateColumns:
+    "minmax(220px, 420px) 144px 132px minmax(140px, 190px) minmax(180px, 1fr)",
   alignItems: "center",
   gap: "var(--space-3)",
 }
@@ -77,7 +79,7 @@ const headStyle = css({
     textTransform: "none",
   },
   "& > th:not(:has(a))": { display: "none" },
-  "@container (width >= 720px)": {
+  "@container (width >= 900px)": {
     ...COLUMNS,
     minHeight: "40px",
     padding: "0 18px",
@@ -102,7 +104,7 @@ const rowStyle = css({
   "& > td": { minWidth: 0, padding: 0 },
   // The avatar stands in the padding, and the rest under the name.
   "& > td:first-child": { flex: "1 1 calc(100% + 40px)", marginLeft: "-40px" },
-  "@container (width >= 720px)": {
+  "@container (width >= 900px)": {
     ...COLUMNS,
     padding: "10px 18px",
     "& > td:first-child": { marginLeft: 0 },
@@ -140,6 +142,9 @@ export function PersonsTable(handle: Handle<{ persons: PersonList }>) {
               </th>
               <th role="columnheader" scope="col">
                 Místo narození
+              </th>
+              <th role="columnheader" scope="col">
+                Rodiče
               </th>
             </tr>
           </thead>
@@ -189,13 +194,16 @@ function renderSortColumn(
 }
 
 function renderPerson(person: PersonListRow, view: PersonListView) {
-  const { gender, id, life } = person
+  const { first_name, gender, id, life, parents, role } = person
   const years = writeLifeYears(life)
   const place = life.birth?.place ?? null
+  const description =
+    first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
   return (
     <tr data-pressable="" data-rmx-key={id} key={id} mix={rowStyle} role="row">
       <td role="cell">
         <PersonName
+          description={description}
           href={routes.persons.edit.href(
             { personId: id },
             { searchParams: toSearchParams(view) }
@@ -223,6 +231,7 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
       >
         {place ?? "místo neuvedeno"}
       </td>
+      <ParentsCell parents={parents} />
     </tr>
   )
 }

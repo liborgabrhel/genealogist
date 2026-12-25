@@ -4,6 +4,7 @@ import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
 import { newRow } from "./new-row.ts"
+import { findPersonRoles } from "./person-roles.server.ts"
 import { events, eventTypes, personEvents, persons } from "./tables.ts"
 
 /*
@@ -84,18 +85,21 @@ export async function findLifeEvents(
       .orderBy(persons.first_name)
       .all()
     const others = links.filter(({ id }) => id !== personId)
+    const owners = others.filter(({ role }) => role === "own")
+    const roles = await findPersonRoles(
+      database,
+      owners.map(({ id }) => id)
+    )
     found[row.key as LifeEventKey] = {
       id: row.id,
       name: row.name,
       hasNote: row.note !== null || row.description !== null,
       date: fromSpanColumns(row),
       place: row.place,
-      coOwners: others
-        .filter(({ role }) => role === "own")
-        .map(({ firstName, id, lastName }) => ({
-          id,
-          name: writePersonName(firstName, lastName),
-        })),
+      coOwners: owners.map(({ firstName, id, lastName }) => ({
+        id,
+        name: writePersonName(firstName, lastName, roles.get(id)),
+      })),
       isUnrecorded: others.some(({ role }) => role === null),
       hasRelated: others.some(({ role }) => role === "related"),
     }

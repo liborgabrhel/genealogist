@@ -27,6 +27,8 @@ type Props = {
   person: PersonRecord
   /** The list under the dialog. */
   persons: PersonList
+  /** What stands for a missing first name, which tells that the right person is open (12p). */
+  role?: string
   values: PersonValues
 }
 
@@ -34,9 +36,9 @@ type Props = {
 export function EditPersonPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, isUnsaved, values } = handle.props
-    const { person, persons } = handle.props
+    const { person, persons, role } = handle.props
+    const { first_name, last_name } = person
     const searchParams = toSearchParams(persons.view)
-    const name = writePersonName(person.first_name, person.last_name)
 
     return (
       <PersonsPage
@@ -44,13 +46,14 @@ export function EditPersonPage(handle: Handle<Props>) {
           <Dialog
             closeHref={hrefToList(persons.view)}
             isUnsaved={isUnsaved}
-            lossNotice={`Změny u osoby ${name} se neuloží.`}
+            lossNotice={`Změny u osoby ${writePersonName(first_name, last_name)} se neuloží.`}
             recordId={person.id}
           >
             <DialogHeader>
               <DialogTitle isFocused={!isUnsaved}>Upravit osobu</DialogTitle>
               <p>
-                {name} · <code>{shortenId(person.id)}</code>
+                {writePersonName(first_name, last_name, role)} ·{" "}
+                <code>{shortenId(person.id)}</code>
               </p>
             </DialogHeader>
             <DialogForm
