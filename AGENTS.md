@@ -41,7 +41,8 @@ the IDE; use Write only for new files.
   (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with
-  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. It scrolls as a whole,
+  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`, which stand there without
+  it when there is nothing to fill in. It scrolls as a whole,
   and only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
   the island `DialogGuard` asks before a change is lost (`log 0009`). A question about a record is a
   `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
@@ -181,7 +182,7 @@ the user anything.
   (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
-  the design canvas, an empty one, or one of 248 persons), a reset, the messages, the pages of
+  the design canvas, an empty one, a married pair, or one of 248 persons), a reset, the messages, the pages of
   missing records, and a trouble (slow answers, a database that cannot be saved to or read, a failure on
   every page). It never opens a database file and forgets everything when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
   server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start`
