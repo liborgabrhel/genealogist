@@ -13,7 +13,7 @@ const personStyle = css({
   gap: "10px",
   minWidth: 0,
   overflowWrap: "anywhere",
-  "& > :first-child": { marginTop: "7px" },
+  "& > :first-child": { display: "flex", marginTop: "7px" },
   "& > :last-child": { minWidth: 0 },
 })
 
@@ -52,13 +52,16 @@ export function PersonDetails(handle: Handle<{ person: PersonChoice }>) {
     const children = writeChildren(person)
     return (
       <span mix={personStyle}>
-        <PersonAvatar
-          firstName={firstName}
-          gender={gender}
-          isLiving={isLiving}
-          isOutlined
-          lastName={lastName}
-        />
+        {/* A reader begins with the name, by which the row is known. */}
+        <span aria-hidden="true">
+          <PersonAvatar
+            firstName={firstName}
+            gender={gender}
+            isLiving={isLiving}
+            isOutlined
+            lastName={lastName}
+          />
+        </span>
         <span>
           <span mix={namesStyle}>
             <span>{writePersonName(firstName, lastName)}</span>

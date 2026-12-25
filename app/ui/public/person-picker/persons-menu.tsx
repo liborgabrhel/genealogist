@@ -13,6 +13,7 @@ type Props = {
   found: PersonChoice[] | undefined
   /** The id of the listbox, which starts those of its options. */
   id: string
+  isSingle: boolean
   onChoose: (person: PersonChoice) => void
   onNode: (node: HTMLElement) => void
   search: string
@@ -113,7 +114,8 @@ const noticeStyle = css({
 /** Who can be chosen, in a layer under the field (12c). It keeps the focus where it is. */
 export function PersonsMenu(handle: Handle<Props>) {
   return () => {
-    const { active, chosen, found = [], id, onChoose, search } = handle.props
+    const { active, chosen, found = [], id, isSingle } = handle.props
+    const { onChoose, search } = handle.props
     const isNobodyFound = handle.props.found?.length === 0
     return (
       <div
@@ -125,7 +127,15 @@ export function PersonsMenu(handle: Handle<Props>) {
         ]}
         popover="manual"
       >
-        <div aria-label="Nabídka osob" id={id} mix={listStyle} role="listbox">
+        <div
+          aria-label="Nabídka osob"
+          aria-multiselectable={isSingle ? undefined : true}
+          id={id}
+          mix={listStyle}
+          role="listbox"
+          // Chromium would stop at it with Tab, because it scrolls.
+          tabIndex={-1}
+        >
           {found.slice(0, MENU_LENGTH).map((person, index) => {
             const isChosen = chosen.includes(person.id)
             return (

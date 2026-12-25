@@ -66,6 +66,12 @@ export function ChosenPersons(handle: Handle<Props>) {
               mix={[
                 removeStyle,
                 on("click", (event) => onRemove(person, event)),
+                // The focus goes on to the next cross, and a held key would press that one too.
+                on("keydown", (event) => {
+                  if (event.repeat && event.key !== "Tab") {
+                    event.preventDefault()
+                  }
+                }),
               ]}
               type="button"
             >

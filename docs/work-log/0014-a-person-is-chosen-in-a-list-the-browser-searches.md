@@ -42,6 +42,13 @@ given other persons, and lets go of a chosen one who is not among them.
   a part of the window.
 - Nothing in the app chooses one person yet, and nothing calls `findFittingRoles()`. #30 is the first,
   and it adds to the menu the sentence about whom a role leaves out (12c), which has no words yet.
+- When the browser allows a script that then does not load, the field does not work and the select stays
+  hidden, as with the calendar of a `DateField`. Showing the select until the script runs would move the
+  form at each visit.
+- The picker tells nobody around it what was chosen. A form that has to know (#30) reads the select, and
+  the picker then sends its `change`.
+- With nobody to offer the field does not open. A form says that in its own words, as the one for a photo
+  does.
 - #36 adds its offer to the menu where nobody is found, and has the typed text at hand.
 
 ## Turned down

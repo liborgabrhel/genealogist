@@ -63,8 +63,9 @@ export const PersonPicker = clientEntry(
     let isOpen = false
     let active: number | undefined
     let announcement = ""
-    /** The form could not be sent because of what `findRefusal()` says. */
-    let isRefused = false
+    /** Why the form could not be sent, until it is put right. */
+    let refusal: string | undefined
+    let people: PersonChoice[] = []
     /** The errors the person has already answered; the server's next ones are another array. */
     let settledErrors: string[] | undefined
 
@@ -81,6 +82,8 @@ export const PersonPicker = clientEntry(
       Math.min(findPersons(handle.props.persons, search).length, MENU_LENGTH)
 
     function open() {
+      // A menu of nobody would have nothing to say.
+      if (handle.props.persons.length === 0 && search.trim() === "") return
       isOpen = true
       // The first of the alphabet is no find.
       active = search.trim() === "" || countShown() === 0 ? undefined : 0
@@ -93,7 +96,7 @@ export const PersonPicker = clientEntry(
 
     function setSearch(next: string) {
       search = next
-      if (search.trim() === "") isRefused = false
+      if (refusal !== undefined && search.trim() === "") refusal = findRefusal()
     }
 
     function setChosen(next: string[]) {
@@ -137,8 +140,8 @@ export const PersonPicker = clientEntry(
     }
 
     function press(event: KeyboardEvent) {
-      // The key belongs to the letter that is being composed.
-      if (event.isComposing) return
+      // The key belongs to the letter that is being composed. Safari says so only by the code.
+      if (event.isComposing || event.keyCode === 229) return
       const { key } = event
       if (key === "ArrowDown" || key === "ArrowUp") {
         event.preventDefault()
@@ -172,7 +175,7 @@ export const PersonPicker = clientEntry(
     function refuse(event: Event) {
       // What is wrong stands under the field, where it stays, instead of in a bubble.
       event.preventDefault()
-      isRefused = true
+      refusal = findRefusal()
       if (input.form?.querySelector(":invalid:not(fieldset)") === input) {
         input.focus()
       }
@@ -243,10 +246,11 @@ export const PersonPicker = clientEntry(
         chosen = adopt(chosen, defaultIds)
       }
       const byId = new Map(persons.map((person) => [person.id, person]))
-      const people = chosen.flatMap((id) => byId.get(id) ?? [])
+      const gone = people.find(({ id }) => chosen.includes(id) && !byId.has(id))
+      if (gone !== undefined) announcement = `Odebráno: ${speakPerson(gone)}`
+      people = chosen.flatMap((id) => byId.get(id) ?? [])
       chosen = people.map(({ id }) => id)
 
-      const refusal = isRefused ? findRefusal() : undefined
       const errors =
         handle.props.errors === settledErrors ? undefined : handle.props.errors
       handle.queueTask(syncPage)
@@ -293,6 +297,7 @@ export const PersonPicker = clientEntry(
               chosen={chosen}
               found={isOpen ? findPersons(persons, search) : undefined}
               id={menuId}
+              isSingle={isSingle}
               onChoose={pick}
               onNode={(node) => (menu = node)}
               search={search}

@@ -15,7 +15,10 @@ import { PersonPicker } from "./component.tsx"
 async function openPicker(testContext: TestContext) {
   const { close, database } = openDatabase(":memory:")
   const assets = createAssets("test")
+  const answers: Promise<Response>[] = []
   testContext.after(async () => {
+    // A page may still be on its way when the test has seen what it wanted.
+    await Promise.allSettled(answers)
     await assets.close()
     await close()
   })
@@ -52,7 +55,11 @@ async function openPicker(testContext: TestContext) {
     )
   })
   const page = await testContext.serve(
-    await createTestServer((request) => router.fetch(request))
+    await createTestServer((request) => {
+      const answer = router.fetch(request)
+      answers.push(answer)
+      return answer
+    })
   )
   await page.goto("/pick", { waitUntil: "networkidle" })
   const field = page.getByRole("combobox", { name: "Osoba" })
@@ -87,12 +94,12 @@ describe("the choice of one person", () => {
     await page.getByText("Vyber osobu.").waitFor()
     assert.equal(new URL(page.url()).search, "")
     await field.fill("anna nováková")
+    await page.getByText("Vyber osobu.").waitFor()
     await field.press("Enter")
-    assert.equal(await page.getByText("Vyber osobu.").count(), 0)
+    await page.getByText("Vyber osobu.").waitFor({ state: "detached" })
     assert.equal(await chosen.count(), 1)
     await send()
     await page.waitForURL("**/pick?person=anna-novakova")
-    await page.waitForLoadState("networkidle")
   })
 
   it("lets go of somebody who is no longer offered", async (testContext) => {
@@ -106,6 +113,7 @@ describe("the choice of one person", () => {
     await showOthers()
 
     await chosen.waitFor({ state: "detached" })
+    await page.getByText("Odebráno: Josef Novotný, ").waitFor()
     assert.equal(await readSent(), "")
     await field.click()
     const options = page.locator("[popover]:popover-open [role=option]")

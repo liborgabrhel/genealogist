@@ -131,9 +131,13 @@ describe("the choice of persons", () => {
 
     await page.keyboard.press("Tab")
     assert.equal(await readFocused(page), `Odebrat: ${ANNA}`)
-    await page.keyboard.press("Enter")
+    await page.keyboard.down("Enter")
     await page.getByText(`Odebráno: ${ANNA}`).waitFor()
     assert.equal(await readFocused(page), `Odebrat: ${NAMESAKE}`)
+    // Held, the key repeats.
+    await page.keyboard.down("Enter")
+    await page.keyboard.up("Enter")
+    assert.deepEqual(await readChosen(page), [NAMESAKE, JOSEF])
     await page.keyboard.press("Enter")
     await page.keyboard.press("Enter")
     await page.waitForFunction(
@@ -169,7 +173,7 @@ describe("the choice of persons", () => {
     assert.match((await field.getAttribute("aria-activedescendant"))!, /-0$/)
     await field.press("Tab")
     assert.equal(await getMenu(page).count(), 0)
-    assert.deepEqual(await readChosen(page), [JOSEF])
+    assert.equal(await readFocused(page), `Odebrat: ${JOSEF}`)
   })
 
   it("does not save a name nobody was chosen by", async (testContext) => {
