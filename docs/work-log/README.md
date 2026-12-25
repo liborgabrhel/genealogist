@@ -31,7 +31,7 @@ Code comments cite an entry by its number (`log 0001`).
 | --- | --- | --- | --- |
 | [0001](0001-remix-3-on-node-sqlite.md) | The app runs on Remix 3 and `node:sqlite` | 2026-12-24 | |
 | [0002](0002-the-theme-is-a-cookie-the-server-reads.md) | The theme is a cookie the server reads | 2026-12-24 | |
-| [0003](0003-the-browser-checks-a-form-first.md) | The browser checks a form first, and the button keeps it from being sent twice | 2026-12-24 | |
+| [0003](0003-the-browser-checks-a-form-first.md) | The browser checks a form first, and the button keeps it from being sent twice | 2026-12-24 | [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) |
 | [0004](0004-a-message-is-a-cookie-timed-by-css.md) | A message is a cookie the next page clears, and CSS times it | 2026-12-24 | |
 | [0006](0006-a-date-is-one-text-with-its-precision-in-a-column.md) | A date is one text in the form, with its precision in a column | 2026-12-24 | |
 | [0007](0007-one-fade-for-pages-and-themes-started-in-two-ways.md) | One fade for pages and themes, started in two ways | 2026-12-24 | |
@@ -40,3 +40,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | |
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | |
 | [0012](0012-what-is-deleted-is-kept-for-an-hour.md) | What is deleted is gone at once and kept beside the archive for an hour | 2026-12-25 | |
+| [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) | A form carries a key, and a second one gets the first answer | 2026-12-25 | |

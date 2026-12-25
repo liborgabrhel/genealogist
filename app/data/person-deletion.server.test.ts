@@ -24,7 +24,7 @@ import {
   restorePerson,
   summarizeDeletion,
 } from "./person-deletion.server.ts"
-import { startCleaning } from "./remove-expired-changes.server.ts"
+import { startCleaning } from "./remove-expired-rows.server.ts"
 import * as tables from "./tables.ts"
 
 const JOSEF = "josef-novotny"

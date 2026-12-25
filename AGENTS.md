@@ -31,6 +31,13 @@ the IDE; use Write only for new files.
 - **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
   error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
   (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`.
+- **A form sent twice** is saved once, and a new form does nothing for it. `Form` and `DialogForm` draw a
+  `FormKey`, and `answerFormOnce()` in `app/middleware/` gives the same key with the same values the
+  answer of the first submission, for an hour. It remembers only a 303, so an action that has saved its
+  form answers with `redirectWithMessage()`, by which a form that stays open gets a new key, and one that
+  has not returns the page. The same key with other values is another
+  submission. A `QuestionDialog` has no key, so its action answers a second submission itself
+  (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with the
   `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. Every way out is the link to

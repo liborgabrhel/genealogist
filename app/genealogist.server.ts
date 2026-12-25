@@ -6,7 +6,7 @@ import {
   openDatabase,
   readDatabaseName,
 } from "./data/database.server.ts"
-import { startCleaning } from "./data/remove-expired-changes.server.ts"
+import { startCleaning } from "./data/remove-expired-rows.server.ts"
 import { createAppRouter } from "./router.ts"
 
 type Environment = {
@@ -44,14 +44,35 @@ export async function createGenealogist(
     isLogging: NODE_ENV !== "test",
   })
 
+  /** The forms being answered, also those the browser no longer waits for. */
+  const forms = new Set<Promise<Response>>()
+
+  /**
+   * Answers a form to the end even when the browser gives up on it, as it does when the form is sent
+   * again. The router would drop the answer to a form that is saved by then, and the second one needs
+   * it (log 0013).
+   */
+  async function answerForm(request: Request): Promise<Response> {
+    const answer = router.fetch(request, { signal: null })
+    forms.add(answer)
+    try {
+      return await answer
+    } finally {
+      forms.delete(answer)
+    }
+  }
+
   return {
     async close() {
       await cleaning.stop()
+      await Promise.allSettled(forms)
       await Promise.allSettled([assets.close(), connection.close()])
     },
     async fetch(request) {
       try {
-        return await router.fetch(request)
+        return request.method === "POST"
+          ? await answerForm(request)
+          : await router.fetch(request)
       } catch (error) {
         // A request the browser gave up on rejects with its own abort reason.
         if (request.signal.aborted && error === request.signal.reason) {

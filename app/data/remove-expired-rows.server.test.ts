@@ -15,12 +15,13 @@ import {
 } from "./database.server.ts"
 import { newRow } from "./new-row.ts"
 import { deletePerson } from "./person-deletion.server.ts"
-import { startCleaning } from "./remove-expired-changes.server.ts"
-import { keptChanges, keptRows, persons } from "./tables.ts"
+import { startCleaning } from "./remove-expired-rows.server.ts"
+import { rememberSentForm } from "./sent-forms.server.ts"
+import { keptChanges, keptRows, persons, sentForms } from "./tables.ts"
 
 const NAME = "Nezaměnitelný"
 
-describe("what is kept of a deleted person", () => {
+describe("what is kept for an hour", () => {
   let folder: string
   let path: string
 
@@ -43,11 +44,12 @@ describe("what is kept of a deleted person", () => {
     })
   }
 
-  /** Whether the name is anywhere in the files of the database. */
-  const isNameInFiles = () =>
+  /** Whether the text is anywhere in the files of the database. */
+  const isInFiles = (text: string) =>
     readdirSync(folder).some((file) =>
-      readFileSync(join(folder, file)).includes(NAME)
+      readFileSync(join(folder, file)).includes(text)
     )
+  const isNameInFiles = () => isInFiles(NAME)
 
   const clean = async (database: Database) => {
     await (await startCleaning(database)).stop()
@@ -102,5 +104,27 @@ describe("what is kept of a deleted person", () => {
     const app = await startTestApp(path)
     assert.equal(isNameInFiles(), false)
     await app.close()
+  })
+
+  it("goes with the answers to the forms sent more than an hour ago", async () => {
+    const { close, database } = openDatabase(path)
+    await migrateDatabase(database)
+    for (const [key, minutes] of [
+      ["old", 61],
+      ["new", 59],
+    ] as const) {
+      const answer: [string, string][] = [["Set-Cookie", `${NAME} ${key}`]]
+      await rememberSentForm(database, key, "", answer)
+      await database.update(sentForms, key, {
+        created_at: new Date(Date.now() - minutes * 60 * 1000).toISOString(),
+      })
+    }
+
+    await clean(database)
+    const left = await database.query(sentForms).select("id").all()
+    assert.deepEqual(left, [{ id: "new" }])
+    assert.equal(isInFiles(`${NAME} old`), false)
+    assert.ok(isInFiles(`${NAME} new`))
+    await close()
   })
 })

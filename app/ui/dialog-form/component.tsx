@@ -1,6 +1,7 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
 import { FormFailure } from "../form-failure/component.tsx"
+import { FormKey } from "../form-key/component.tsx"
 
 type Props = {
   action: string
@@ -38,6 +39,7 @@ export function DialogForm(handle: Handle<Props>) {
         method="post"
         mix={formStyle}
       >
+        <FormKey />
         {/* Always here: a screen reader reads only what comes into a region it already knows. */}
         <div mix={errorsStyle} role="alert">
           {errors.length > 0 && (

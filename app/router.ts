@@ -18,6 +18,7 @@ import resourcesController from "./actions/resources/controller.ts"
 import treeController from "./actions/tree/controller.tsx"
 import { serveAssets } from "./assets.ts"
 import { answerErrors } from "./middleware/answer-errors.tsx"
+import { answerFormOnce } from "./middleware/answer-form-once.ts"
 import { countForPanel } from "./middleware/count-for-panel.ts"
 import { loadDatabase } from "./middleware/database.ts"
 import { refuseForms } from "./middleware/refuse-forms.ts"
@@ -62,7 +63,8 @@ export function createAppRouter(dependencies: Dependencies) {
      * The order matters: `cop()` refuses a form sent from another site before its body is read,
      * files are answered before anything a page needs, `takeMessage()` and `countForPanel()` wrap
      * what `render()` installs, `answerErrors()` stands between them because its page has a message
-     * but counts nothing, and `refuseForms()` answers what `formData()` throws below it.
+     * but counts nothing, `refuseForms()` answers what `formData()` throws below it, and
+     * `answerFormOnce()` reads what it has parsed.
      */
     middleware: [
       ...(isLogging ? [logger()] : []),
@@ -80,6 +82,7 @@ export function createAppRouter(dependencies: Dependencies) {
       countForPanel(database),
       refuseForms(MAX_FILE_SIZE),
       formData({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }),
+      answerFormOnce(database),
     ],
   })
 
