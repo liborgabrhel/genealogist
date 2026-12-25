@@ -28,7 +28,7 @@ async function openList(testContext: TestContext, hasScript = true) {
 
 const getField = (page: Page) => page.getByRole("searchbox")
 
-const getNames = (page: Page) => page.locator("tbody a")
+const getNames = (page: Page) => page.locator("tbody td:first-child a")
 
 const readSearch = (page: Page) =>
   page.evaluate(() => decodeURIComponent(location.search))

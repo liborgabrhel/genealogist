@@ -25,7 +25,7 @@ const personStyle = css({
   gap: "10px",
   minWidth: 0,
   color: "var(--text-primary)",
-  "@container (width >= 900px)": { alignItems: "center" },
+  "@container (width >= 960px)": { alignItems: "center" },
 })
 
 /* Beside each other in a stacked row, below each other in a column (12n, 12k). */
@@ -34,7 +34,7 @@ const TEXTS = {
   flexWrap: "wrap",
   alignItems: "baseline",
   gap: "0 var(--space-2)",
-  "@container (width >= 900px)": {
+  "@container (width >= 960px)": {
     flexDirection: "column",
     flexWrap: "nowrap",
     alignItems: "stretch",
@@ -46,8 +46,8 @@ const namesStyle = css({
   minWidth: 0,
   paddingBlock: "3px",
   overflowWrap: "anywhere",
-  "@container (width >= 900px)": {
-    ...TEXTS["@container (width >= 900px)"],
+  "@container (width >= 960px)": {
+    ...TEXTS["@container (width >= 960px)"],
     paddingBlock: 0,
   },
 })

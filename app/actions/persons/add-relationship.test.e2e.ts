@@ -1,0 +1,268 @@
+import * as assert from "remix/assert"
+import { createTestServer } from "remix/node-fetch-server/test"
+import { describe, it, type TestContext } from "remix/test"
+
+import { EMPTY_ARCHIVE, type FakeArchive } from "../../fake/fake-archive.ts"
+import { createFakeGenealogist } from "../../fake/fake-genealogist.server.ts"
+import { NOVOTNY_FAMILY } from "../../fake/novotny-family.ts"
+
+const PATH = "/persons/add-relationship/anna-novakova"
+
+type Page = Awaited<ReturnType<TestContext["serve"]>>
+
+/** The app at a page, the form of a relationship to Anna Nováková unless told otherwise. */
+async function openApp(
+  testContext: TestContext,
+  { archive = NOVOTNY_FAMILY, path = PATH, hasScript = true } = {}
+) {
+  const app = await createFakeGenealogist(archive as FakeArchive, "test")
+  testContext.after(() => app.close())
+  const server = await createTestServer(app.fetch)
+  const served = await testContext.serve(server)
+  let page = served
+  if (!hasScript) {
+    const context = await served
+      .context()
+      .browser()!
+      .newContext({ baseURL: server.baseUrl, javaScriptEnabled: false })
+    testContext.after(() => context.close())
+    page = await context.newPage()
+  }
+  await page.setViewportSize({ width: 1000, height: 900 })
+  await page.goto(path, { waitUntil: "networkidle" })
+  return page
+}
+
+const getOption = (page: Page, name: string) =>
+  page.getByRole("radio", { name })
+
+const getField = (page: Page) =>
+  page.getByRole("combobox", { name: "Druhá osoba" })
+
+/** The lines of the preview that are in sight, as they are read. */
+const readPreview = async (page: Page) => {
+  const lines = await page
+    .getByRole("group", { name: "Co se uloží" })
+    .getByRole("listitem")
+    .allInnerTexts()
+  return lines.map((line) => line.replaceAll(/\s+/g, " "))
+}
+
+const readRelative = (page: Page) =>
+  page
+    .locator("#page-dialog form")
+    .first()
+    .evaluate((form: HTMLFormElement) => new FormData(form).get("relative"))
+
+const save = (page: Page) =>
+  page.getByRole("button", { name: "Uložit" }).click()
+
+describe("the form of a relationship in a browser", () => {
+  it("shows both sides as they will be saved, and leads back to the list", async (testContext) => {
+    const page = await openApp(testContext, { path: "/persons" })
+    const link = page.getByRole("link", {
+      name: "Přidat vztah k osobě Anna Nováková",
+    })
+    await link.click()
+    await page.locator("#page-dialog:modal").waitFor()
+    assert.ok(await getOption(page, "Rodič").first().isVisible())
+    assert.deepEqual(await readPreview(page), [
+      "Nejdřív vyber vztah, potom osobu. Vztah tu uvidíš z obou stran.",
+    ])
+
+    await getOption(page, "Partner i bývalý").check()
+    await page.getByText("O jaký vztah jde?").waitFor()
+    assert.deepEqual(await readPreview(page), ["Vyber, o jaký vztah jde."])
+    await getOption(page, "Bývalé manželství").check()
+    assert.deepEqual(await readPreview(page), [
+      "druhá osoba dříve v manželství s osobou Anna Nováková",
+      "Vyber druhou osobu.",
+    ])
+    await getField(page).fill("vilém")
+    await getField(page).press("Enter")
+    const preview = await readPreview(page)
+    assert.match(
+      preview[0]!,
+      /^Vilém Kučera .*bývalý manžel osoby Anna Nováková$/
+    )
+    assert.match(
+      preview[1]!,
+      /^Anna Nováková .*bývalá manželka osoby Vilém Kučera$/
+    )
+
+    await save(page)
+    await page
+      .getByText("Uloženo — Vilém Kučera, bývalý manžel osoby Anna Nováková")
+      .waitFor()
+    assert.equal(new URL(page.url()).pathname, "/persons")
+    await page.waitForFunction(() =>
+      document.activeElement?.textContent?.startsWith("Přidat vztah")
+    )
+  })
+
+  it("lets go of whom another role leaves out, and gives them back", async (testContext) => {
+    const page = await openApp(testContext)
+    await getOption(page, "Nevlastní rodič").check()
+    await getField(page).fill("josef novotný")
+    await getField(page).press("Enter")
+    assert.equal(await readRelative(page), "josef-novotny")
+
+    // The parent they are already.
+    await getOption(page, "Rodič otec").check()
+    const released = page.locator("p:has(strong:has-text('Odebráno: Josef'))")
+    await released.waitFor()
+    assert.match(
+      await released.innerText(),
+      /Nabídka vynechává už zapsané rodiče a všechny potomky\.$/
+    )
+    assert.equal(await readRelative(page), "")
+    assert.equal((await readPreview(page))[1], "Vyber druhou osobu.")
+
+    await getOption(page, "Nevlastní rodič").check()
+    await released.waitFor({ state: "detached" })
+    await page.getByRole("button", { name: /^Odebrat: Josef/ }).waitFor()
+    assert.equal(await readRelative(page), "josef-novotny")
+  })
+
+  it("says why somebody is not among those it offers", async (testContext) => {
+    const page = await openApp(testContext)
+    const menu = page.locator("[popover]:popover-open")
+    await getOption(page, "Rodič otec").check()
+
+    await getField(page).fill("josef")
+    await menu.getByRole("option").first().waitFor()
+    await menu.getByText("Nabídka vynechává už zapsané rodiče").waitFor()
+    await getField(page).fill("eva nov")
+    await menu.getByText("Pro „eva nov“ se nikdo nenašel").waitFor()
+    await menu.getByText("Nabídka vynechává už zapsané rodiče").waitFor()
+    await getField(page).fill("anna nov")
+    await menu
+      .getByText(
+        "Osoba Anna Nováková v nabídce není, protože k ní přidáváš vztah."
+      )
+      .waitFor()
+  })
+
+  it("asks at the field for what is missing", async (testContext) => {
+    const page = await openApp(testContext)
+    const readFocus = () =>
+      page.evaluate(() => {
+        const element = document.activeElement as HTMLInputElement
+        return `${element.name}:${element.value}`
+      })
+
+    await getOption(page, "Partner i bývalý").check()
+    await save(page)
+    await page.locator('[role="combobox"][aria-invalid="true"]').waitFor()
+    await getField(page).fill("vilém")
+    await getField(page).press("Enter")
+    await save(page)
+    await page.locator('[role="radiogroup"][aria-invalid="true"]').waitFor()
+    await page.waitForFunction(
+      () => (document.activeElement as HTMLInputElement).name === "partnership"
+    )
+    assert.equal(await readFocus(), "partnership:spouse")
+    assert.equal(await readRelative(page), "vilem-kucera")
+  })
+
+  it("says when a role leaves nobody, and stops at the role", async (testContext) => {
+    const page = await openApp(testContext, {
+      archive: {
+        ...EMPTY_ARCHIVE,
+        persons: ["Adam", "Berta"].map((firstName) => ({
+          key: firstName.toLowerCase(),
+          firstName,
+          lastName: "Zkušební",
+          isAlive: false,
+          parents: [],
+        })),
+        relationships: [["adam", "spouse", "berta"]],
+      },
+      path: "/persons/add-relationship/adam",
+    })
+    await getOption(page, "Partner i bývalý").check()
+    await getOption(page, "Manželství i po").check()
+    await page.getByText("Pro volbu „Partner“ není koho vybrat").waitFor()
+    assert.equal(await getField(page).isVisible(), false)
+    assert.deepEqual(await readPreview(page), [
+      "Změň volbu „Partner“ a pak vyber druhou osobu.",
+    ])
+
+    await save(page)
+    await page.waitForFunction(
+      () => (document.activeElement as HTMLInputElement).value === "partner"
+    )
+    assert.equal(new URL(page.url()).pathname, "/persons/add-relationship/adam")
+    await getOption(page, "Rodič otec").check()
+    assert.ok(await getField(page).isVisible())
+  })
+
+  it("works without a script, and refuses who does not fit", async (testContext) => {
+    const page = await openApp(testContext, { hasScript: false })
+    const select = page.locator('select[name="relative"]')
+    assert.deepEqual(await readPreview(page), [
+      "Nejdřív vyber vztah, potom osobu.",
+    ])
+    await getOption(page, "Rodič otec").check()
+    assert.deepEqual(await readPreview(page), [
+      "druhá osoba rodič osoby Anna Nováková",
+    ])
+
+    await select.selectOption("josef-novotny")
+    await save(page)
+    await page
+      .getByText("S osobou Josef Novotný nejde tento vztah přidat.")
+      .waitFor()
+    assert.ok(await getOption(page, "Rodič otec").isChecked())
+    assert.equal(await select.inputValue(), "")
+    await select.selectOption("vilem-kucera")
+    await save(page)
+    await page
+      .getByText("Uloženo — Vilém Kučera, otec osoby Anna Nováková")
+      .waitFor()
+  })
+
+  it("lets go of somebody who stopped fitting while it was open", async (testContext) => {
+    const page = await openApp(testContext)
+    const form = { role: "parent", relative: "vilem-kucera" }
+    await getOption(page, "Rodič otec").check()
+    await getField(page).fill("vilém")
+    await getField(page).press("Enter")
+    // The same relationship from another window.
+    const headers = { Origin: new URL(page.url()).origin }
+    await page.request.post(PATH, { form, headers })
+
+    await save(page)
+    await page
+      .getByText("S osobou Vilém Kučera nejde tento vztah přidat.")
+      .waitFor()
+    await page.getByText("Odebráno: Vilém Kučera").first().waitFor()
+    assert.equal(await readRelative(page), "")
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute("role") === "combobox"
+    )
+  })
+
+  it("asks before it is closed with something chosen", async (testContext) => {
+    const page = await openApp(testContext)
+    await getOption(page, "Rodič otec").check()
+    await page.keyboard.press("Escape")
+    await page.getByText("Vztah k osobě Anna Nováková se neuloží.").waitFor()
+  })
+
+  it("closes at once when there is nobody else in the archive", async (testContext) => {
+    const page = await openApp(testContext, {
+      archive: {
+        ...EMPTY_ARCHIVE,
+        persons: [
+          { key: "adam", lastName: "Zkušební", isAlive: false, parents: [] },
+        ],
+      },
+      path: "/persons/add-relationship/adam",
+    })
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByText("V archivu není nikdo další").waitFor()
+    await page.keyboard.press("Escape")
+    await page.locator("#page-dialog").waitFor({ state: "detached" })
+  })
+})
