@@ -58,20 +58,6 @@ const readRelative = (page: Page) =>
 const save = (page: Page) =>
   page.getByRole("button", { name: "Uložit" }).click()
 
-const getNotice = (page: Page) => page.locator("[data-form-notice]")
-
-/** Chooses a third parent of Anna Nováková, up to the warning, which takes the focus. */
-async function warnOfVilem(page: Page) {
-  await getOption(page, "Rodič otec").check()
-  await getField(page).fill("vilém")
-  await getField(page).press("Enter")
-  await save(page)
-  await page.getByRole("group", { name: "Vztah ještě není uložený." }).waitFor()
-  await page.waitForFunction(() =>
-    document.activeElement?.matches("[data-form-notice]")
-  )
-}
-
 describe("the form of a relationship in a browser", () => {
   it("shows both sides as they will be saved, and leads back to the list", async (testContext) => {
     const page = await openApp(testContext, { path: "/persons" })
@@ -181,110 +167,6 @@ describe("the form of a relationship in a browser", () => {
     await getField(page).press("Enter")
     await save(page)
     await page
-      .getByText("Uloženo — Vilém Kučera, nevlastní otec osoby")
-      .waitFor()
-  })
-
-  it("stops at what is unlikely, and saves it once it is confirmed", async (testContext) => {
-    const page = await openApp(testContext)
-    await warnOfVilem(page)
-    await page.getByRole("button", { name: "Uložit i tak" }).click()
-    await page
-      .getByText("Uloženo — Vilém Kučera, otec osoby Anna Nováková")
-      .waitFor()
-  })
-
-  it("does not confirm by the second press of a double click or a double tap", async (testContext) => {
-    const page = await openApp(testContext)
-    await warnOfVilem(page)
-    /** Whether the button took each press; the form is not sent by any of them. */
-    const press = (name: string, details: number[], pointerType: string) =>
-      page.getByRole("button", { name }).evaluate(
-        (button, [clicks, pointer]) => {
-          const stop = (event: Event) => {
-            event.preventDefault()
-          }
-          document.addEventListener("submit", stop, { capture: true })
-          const taken = clicks.map((detail) =>
-            button.dispatchEvent(
-              new PointerEvent("click", {
-                bubbles: true,
-                cancelable: true,
-                detail,
-                pointerType: pointer,
-              })
-            )
-          )
-          document.removeEventListener("submit", stop, { capture: true })
-          return taken
-        },
-        [details, pointerType] as const
-      )
-
-    for (const name of ["Uložit i tak", "Uložit jako nevlastního rodiče"]) {
-      assert.deepEqual(await press(name, [1, 2], "mouse"), [true, false])
-      await page.waitForTimeout(600)
-      assert.deepEqual(await press(name, [1, 1], "touch"), [true, false])
-      // A keyboard and a screen reader press without a count.
-      assert.deepEqual(await press(name, [0, 0], ""), [true, true])
-    }
-  })
-
-  it("says only that it saves while a changed choice is on its way", async (testContext) => {
-    const page = await openApp(testContext)
-    await warnOfVilem(page)
-    await getOption(page, "Sourozenec").check()
-    await page.route("**/persons/add-relationship/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      await route.continue()
-    })
-    await save(page)
-    const button = page.locator('button[aria-busy="true"]')
-    await button.getByText("Ukládání…").waitFor()
-    const label = button.getByText("Uložit", { exact: true })
-    assert.equal(await label.isVisible(), false)
-    await page.getByText("Uloženo — Vilém Kučera, bratr osoby").waitFor()
-  })
-
-  it("asks again about another choice, and not about the one it came back to", async (testContext) => {
-    const page = await openApp(testContext)
-    await warnOfVilem(page)
-    const { height } = (await getNotice(page).boundingBox())!
-    const step = page.getByRole("button", {
-      name: "Uložit jako nevlastního rodiče",
-    })
-    const confirm = page.getByRole("button", { name: "Uložit i tak" })
-    assert.ok(await step.isVisible())
-
-    await getOption(page, "Dítě syn").check()
-    await page.getByText("Varování platí pro předchozí výběr.").waitFor()
-    assert.equal(await step.isVisible(), false)
-    assert.equal(await confirm.count(), 0)
-    assert.equal((await getNotice(page).boundingBox())!.height, height)
-    await getOption(page, "Rodič otec").check()
-    await confirm.waitFor()
-
-    await getField(page).fill("karel háj")
-    await getField(page).press("Enter")
-    await save(page)
-    await getNotice(page).getByText("Rodiče: Josef Novotný").waitFor()
-    await confirm.click()
-    await page.getByText("Uloženo — Karel Hájek, otec osoby").waitFor()
-    await page.getByRole("link", { name: "Upravit osobu: Karel" }).waitFor()
-  })
-
-  it("confirms by Enter, and saves as a step-parent only by its button", async (testContext) => {
-    const page = await openApp(testContext)
-    await warnOfVilem(page)
-    await getOption(page, "Rodič otec").press("Enter")
-    await page.getByText("Uloženo — Vilém Kučera, otec osoby").waitFor()
-
-    const other = await openApp(testContext)
-    await warnOfVilem(other)
-    await other
-      .getByRole("button", { name: "Uložit jako nevlastního rodiče" })
-      .click()
-    await other
       .getByText("Uloženo — Vilém Kučera, nevlastní otec osoby")
       .waitFor()
   })

@@ -34,22 +34,28 @@ export const SubmitButton = clientEntry(
   function SubmitButton(handle: Handle<Props>) {
     let isSent = false
     let isWaiting = false
+    let pointerType = "mouse"
     let tappedAt = -Infinity
+
+    /** Not every browser says with the click what made it. */
+    function rememberPointer(event: PointerEvent) {
+      pointerType = event.pointerType
+    }
 
     /**
      * The page may come back between the two presses of a double click, with a button that now confirms
-     * what nobody has read yet (14k). A finger makes two single clicks, which only the time tells.
+     * what nobody has read yet (14k). A finger makes two single clicks, which only the time tells. A
+     * click of a keyboard has no count.
      */
     function stopSecondPress(event: MouseEvent) {
-      const { target } = event
+      const { detail, target, timeStamp } = event
       if (!(target instanceof Element && target.closest('[type="submit"]'))) {
         return
       }
-      const isTap =
-        event instanceof PointerEvent && event.pointerType === "touch"
+      const isTap = detail > 0 && pointerType !== "mouse"
       const isSecond =
-        event.detail > 1 || (isTap && event.timeStamp - tappedAt < DOUBLE_TAP)
-      if (isTap) tappedAt = event.timeStamp
+        detail > 1 || (isTap && timeStamp - tappedAt < DOUBLE_TAP)
+      if (isTap) tappedAt = timeStamp
       if (isSecond) event.preventDefault()
     }
 
@@ -102,6 +108,9 @@ export const SubmitButton = clientEntry(
                 },
                 { signal }
               )
+              button.form?.addEventListener("pointerdown", rememberPointer, {
+                signal,
+              })
               button.form?.addEventListener("click", stopSecondPress, {
                 signal,
               })

@@ -49,17 +49,15 @@ export async function checkRelationship(
   const relatives = await findRelatives(database, ids)
   const ofChild = relatives.get(child.id)!
   const birthOf = ({ id }: PersonRow) => lives.get(id)!.birth?.date ?? null
-  const parentIds = ofChild.parents.map(({ id }) => id)
-  const parentLives = await findLives(database, parentIds)
   const pair: ParentAndChild = {
     parent: { id: parent.id, gender: parent.gender, birth: birthOf(parent) },
     child: {
       id: child.id,
       birth: birthOf(child),
-      parents: parentIds.map((id) => ({
+      parents: ofChild.parents.map(({ id, life }) => ({
         id,
-        birth: parentLives.get(id)!.birth?.date ?? null,
-        death: parentLives.get(id)!.death?.date ?? null,
+        birth: life.birth?.date ?? null,
+        death: life.death?.date ?? null,
       })),
       stepParentIds: ofChild.stepParents.map(({ id }) => id),
     },

@@ -37,6 +37,11 @@ of its kind, the persons and every fact its sentence states. The save finds the 
 transaction and stores the relationship only when each of them has its key there. Another person, another
 role or a date corrected meanwhile is asked about again.
 
+**The second press of a double click sends nothing.** The answer can arrive between the two, and the second
+one would confirm a warning nobody has read. The `SubmitButton` stops it for every button of its form, in
+every form: by the count of a click, and by half a second between two taps, which are not counted. A
+keyboard is let through.
+
 **The strip knows by CSS that it is out of date.** A `FormNotice` is given the selector of the form with
 the answers it is about, and turns grey for any other, without a script too (14k).
 
