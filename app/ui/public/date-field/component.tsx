@@ -21,6 +21,8 @@ type Props = {
   errors?: string[]
   /** Takes one date and no span, for what happened at one moment. */
   isSingle?: boolean
+  /** Of a single date, the text the archive has: one from before may be a span. */
+  recordedText?: string
   name: string
 }
 
@@ -127,13 +129,13 @@ export function DateField(handle: Handle<Props>) {
   let settledErrors: string[] | undefined
 
   /**
-   * Whether the text is a span the field does not take. One that came with the form is in the archive
-   * from before, and is refused only once somebody writes in the field.
+   * Whether the text is a span the field does not take. One the archive has from before is refused only
+   * once somebody writes in the field.
    */
   function isRefusedSpan() {
     return (
       handle.props.isSingle === true &&
-      text !== (handle.props.defaultValue ?? "") &&
+      text !== handle.props.recordedText &&
       readDateSpan(text)?.end != null
     )
   }

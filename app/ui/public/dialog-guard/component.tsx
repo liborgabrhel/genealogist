@@ -70,6 +70,7 @@ export const DialogGuard = clientEntry(
   import.meta.url,
   function DialogGuard(handle: Handle<Props>) {
     const titleId = `dialog-guard-${handle.id}`
+    const noticeId = `${titleId}-notice`
     let question: HTMLDialogElement
     /** What the person was about to do when the question came. */
     let leave = () => {}
@@ -82,10 +83,16 @@ export const DialogGuard = clientEntry(
       )!
       const { pathname } = location
       let isSending = false
+      /** From the press on, because a browser may announce one save as two navigations. */
+      let isSubmitted = false
       let isPressedInside = false
+      /** The last field with the focus, for a dialog the browser has closed by itself. */
+      let lastField: EventTarget | null = null
+      let lastSelection: [number, number] | null = null
 
       const isLosing = () =>
         !isSending &&
+        !isSubmitted &&
         !isDiscarded &&
         (handle.props.isUnsaved || hasChanges(form))
 
@@ -101,17 +108,22 @@ export const DialogGuard = clientEntry(
         "cancel",
         (event) => {
           if (event.target !== dialog) return
+          if (!event.cancelable) return
           event.preventDefault()
           closeLink.click()
         },
         { signal }
       )
-      // A browser lets nobody refuse Escape twice in a row, and the address would stay without the form.
+      // A browser lets nobody refuse Escape twice in a row, and the address would stay without the
+      // form. The way out comes after it, so that its question lies on top.
       dialog.addEventListener(
         "close",
         (event) => {
           if (event.target !== dialog || dialog.open) return
-          if (dialog.isConnected) dialog.showModal()
+          if (!dialog.isConnected) return
+          dialog.showModal()
+          if (lastField instanceof HTMLElement) lastField.focus()
+          closeLink.click()
         },
         { signal }
       )
@@ -138,9 +150,47 @@ export const DialogGuard = clientEntry(
       )
 
       form.addEventListener(
+        "focusin",
+        ({ target }) => {
+          lastField = target
+        },
+        { signal }
+      )
+      form.addEventListener(
+        "focusout",
+        ({ target }) => {
+          lastSelection = readSelection(target)
+        },
+        { signal }
+      )
+      // Chrome gives the focus back to a field without its caret, and typing would do nothing.
+      question.addEventListener(
+        "close",
+        () => {
+          const field = document.activeElement
+          if (field === lastField && isText(field) && lastSelection) {
+            field.setSelectionRange(...lastSelection)
+          }
+        },
+        { signal }
+      )
+      form.addEventListener(
         "input",
         () => {
           isDiscarded = false
+          isSubmitted = false
+        },
+        { signal }
+      )
+      // The browser shows what is wrong only at a field that is drawn.
+      form.addEventListener("invalid", ({ target }) => unfold(target), {
+        capture: true,
+        signal,
+      })
+      form.addEventListener(
+        "submit",
+        () => {
+          isSubmitted = true
         },
         { signal }
       )
@@ -156,13 +206,14 @@ export const DialogGuard = clientEntry(
             // The page says what went wrong; here only the wait ends.
           }
           isSending = false
+          isSubmitted = false
           if (!signal.aborted) focusInvalid(form)
         },
         { signal }
       )
 
       // Before the listener of the runtime, which leaves a navigation that was refused alone.
-      window.navigation.addEventListener(
+      window.navigation?.addEventListener(
         "navigate",
         (event) => {
           if (!event.cancelable || event.formData !== null || !isLosing())
@@ -181,14 +232,17 @@ export const DialogGuard = clientEntry(
               window.navigation.navigate(url)
             }
           }
-          if (!question.open) question.showModal()
+          question.close()
+          question.showModal()
         },
         { capture: true, signal }
       )
       window.addEventListener(
         "beforeunload",
         (event) => {
-          if (isLosing()) event.preventDefault()
+          if (!isLosing()) return
+          event.preventDefault()
+          event.returnValue = ""
         },
         { signal }
       )
@@ -205,6 +259,7 @@ export const DialogGuard = clientEntry(
 
     return () => (
       <dialog
+        aria-describedby={noticeId}
         aria-labelledby={titleId}
         mix={[
           questionStyle,
@@ -219,7 +274,7 @@ export const DialogGuard = clientEntry(
       >
         <div mix={contentStyle}>
           <h2 id={titleId}>Zavřít bez uložení?</h2>
-          <p>{handle.props.lossNotice}</p>
+          <p id={noticeId}>{handle.props.lossNotice}</p>
           <div mix={actionsStyle}>
             <Button autofocus mix={on("click", () => question.close())}>
               Zpět do formuláře
@@ -245,9 +300,27 @@ export const DialogGuard = clientEntry(
 function focusInvalid(form: HTMLFormElement) {
   const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]')
   if (invalid === null) return
-  const option =
-    invalid.querySelector<HTMLElement>(":checked") ??
-    invalid.querySelector<HTMLElement>("input")
+  unfold(invalid)
+  const option = invalid.matches('[role="radiogroup"]')
+    ? invalid.querySelector<HTMLElement>("input:checked")
+    : null
   const field = option ?? invalid
   field.focus()
+}
+
+type TextField = HTMLInputElement | HTMLTextAreaElement
+
+const isText = (field: EventTarget | null): field is TextField =>
+  field instanceof HTMLTextAreaElement ||
+  (field instanceof HTMLInputElement && field.type === "text")
+
+function readSelection(field: EventTarget | null): [number, number] | null {
+  if (!isText(field)) return null
+  return [field.selectionStart ?? 0, field.selectionEnd ?? 0]
+}
+
+/** Opens the folded part of the form that a field is in. */
+function unfold(field: EventTarget | null) {
+  const details = field instanceof Element ? field.closest("details") : null
+  if (details !== null) details.open = true
 }

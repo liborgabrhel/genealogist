@@ -141,4 +141,21 @@ describe("the field of a date", () => {
       .getByRole("option", { name: "Zkušební sňatek" })
     assert.match((await option.textContent())!, /\(2\. 1923\)/)
   })
+
+  it("keeps a refused span refused where one date is wanted", async (testContext) => {
+    const { page } = await openEvent(testContext)
+    const birth = page.getByLabel("Datum narození")
+    const refusal = page.getByText("Rozmezí se tu nedá uložit.")
+    await page.reload({ waitUntil: "networkidle" })
+    await page.getByLabel("Příjmení", { exact: true }).fill("Zkušební")
+    await birth.fill("1940–1948")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.locator('[aria-invalid="true"]').waitFor()
+
+    await birth.press("End")
+    await page.keyboard.type("0")
+    await page.keyboard.press("Backspace")
+    assert.equal(await birth.inputValue(), "1940–1948")
+    assert.equal(await refusal.count(), 1)
+  })
 })

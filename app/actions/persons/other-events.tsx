@@ -66,7 +66,7 @@ export function OtherEvents(handle: Handle<Props>) {
       ownEventsToConnect: own,
       relatedEventsToConnect: related,
     } = values
-    // An error is only about what was filled in, so it cannot be left folded either.
+    // An error is only about what was filled in. `DialogGuard` unfolds what somebody folded over it.
     const isUsed = eventsToCreate.length + own.length + related.length > 0
 
     return (

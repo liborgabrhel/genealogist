@@ -9,6 +9,7 @@ type Props = {
   errors?: string[]
   label: string
   name: string
+  recordedText: string
 }
 
 /** The one date of a birth or a death. */

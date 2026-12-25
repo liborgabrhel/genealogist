@@ -101,6 +101,41 @@ describe("a dialog that is a page", () => {
     await waitForList(page)
   })
 
+  it("keeps the question on top however often Escape is pressed", async (testContext) => {
+    const page = await openApp(testContext)
+    const question = getQuestion(page)
+    await openAnna(page)
+    const note = page.getByLabel("Poznámka")
+    await note.fill("Zkouška")
+
+    // The browser lets the page refuse only the first of them.
+    for (const isAsked of [true, false, true]) {
+      await page.keyboard.press("Escape")
+      await question.waitFor({ state: isAsked ? "visible" : "hidden" })
+    }
+    await page.getByRole("button", { name: "Zpět do formuláře" }).click()
+    await question.waitFor({ state: "hidden" })
+    await page.keyboard.type("!")
+    assert.equal(await note.inputValue(), "Zkouška!")
+    await page.getByRole("link", { name: "Zrušit" }).click()
+    await page.getByRole("button", { name: "Zahodit změny" }).click()
+    await waitForList(page)
+  })
+
+  it("saves in a browser that announces one save as two navigations", async (testContext) => {
+    const page = await openApp(testContext)
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, "NavigationPrecommitController")
+    })
+    await page.reload({ waitUntil: "networkidle" })
+    await openAnna(page)
+    await page.getByLabel("Poznámka").fill("Zkouška")
+
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.getByText("Uloženo — osoba Anna Nováková").waitFor()
+    await waitForList(page)
+  })
+
   it("leaves when the changes are given up", async (testContext) => {
     const page = await openApp(testContext)
 
@@ -160,6 +195,32 @@ describe("a dialog that is a page", () => {
       (await getQuestion(page).textContent()) ?? "",
       /Nová osoba se neuloží\./
     )
+  })
+
+  it("unfolds what is to be corrected", async (testContext) => {
+    const page = await openApp(testContext, "/persons/add-person")
+    await page.getByLabel("Příjmení", { exact: true }).fill("Nová")
+    const fold = page.locator("summary")
+    const readName = () =>
+      page.evaluate(() => document.activeElement?.getAttribute("name"))
+    await fold.click()
+    await page.getByRole("button", { name: "Přidat událost" }).click()
+    await fold.click()
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.getAttribute("name") ===
+        "eventsToCreate[0].type"
+    )
+
+    await page.keyboard.type("Sňatek")
+    for (const label of ["Vlastní události", "Související události"]) {
+      await page.getByLabel(label).selectOption({ index: 0 })
+    }
+    await fold.click()
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.getByText("Každou událost vyber jen v jednom").waitFor()
+    assert.equal(await readName(), "relatedEventsToConnect")
   })
 
   it("leaves the list where it was", async (testContext) => {
