@@ -34,7 +34,8 @@ the IDE; use Write only for new files.
 - **A form sent twice** is saved once, and a new form does nothing for it. `Form` and `DialogForm` draw a
   `FormKey`, and `answerFormOnce()` in `app/middleware/` gives the same key with the same values the
   answer of the first submission, for an hour. It remembers only a 303, so an action that has saved its
-  form redirects, and one that has not returns the page. The same key with other values is another
+  form answers with `redirectWithMessage()`, by which a form that stays open gets a new key, and one that
+  has not returns the page. The same key with other values is another
   submission. A `QuestionDialog` has no key, so its action answers a second submission itself
   (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
