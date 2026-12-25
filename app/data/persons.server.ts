@@ -38,8 +38,10 @@ export type PersonData = {
   religiousAffiliation: string | null
   note: string | null
   birth: LifeEventChange
-  /** Counts only when the person is not marked as living. */
+  /** Of somebody marked as living nothing changes. */
   death: LifeEventChange
+  /** The id of the death the form said it would take away. One written since it was opened stays. */
+  deathToRemove: string | null
 }
 
 export type NewPerson = PersonData & {
@@ -78,9 +80,7 @@ export async function createPerson(
   })
 
   await saveLifeEvent(transaction, personRow.id, "birth", null, person.birth)
-  if (!person.isAlive) {
-    await saveLifeEvent(transaction, personRow.id, "death", null, person.death)
-  }
+  await saveLifeEvent(transaction, personRow.id, "death", null, person.death)
 
   const typeIds = await saveEventTypes(
     transaction,

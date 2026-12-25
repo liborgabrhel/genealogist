@@ -9,6 +9,7 @@ import {
   type RecordedLifeEvents,
 } from "../../data/life-events.server.ts"
 import { findLives } from "../../data/person-lives.server.ts"
+import { isRemoved } from "../../data/person-record.server.ts"
 import { type NewPerson } from "../../data/persons.server.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { isDeathBeforeBirth } from "../../utils/partial-date.ts"
@@ -58,10 +59,15 @@ export async function checkEvents(
   const types = await listEventTypes(database)
   const ownEvents: OwnEvent[] = [
     ...LIFE_EVENT_KEYS.flatMap((key) => {
-      if (key === "death" && person.isAlive) return []
+      if (key === "death" && isRemoved(recorded.death, person)) return []
       const facts = applyChange(recorded[key], person[key])
       const field = lifeEventFieldName(key, "date")
-      return facts ? [{ date: facts.date, dateField: field, field, key }] : []
+      // The switch hides a death written since the form was opened.
+      const dateField =
+        key === "death" && person.isAlive
+          ? lifeEventFieldName("birth", "date")
+          : field
+      return facts ? [{ date: facts.date, dateField, field, key }] : []
     }),
     ...eventsToConnect
       .filter(({ role }) => role === "own")
@@ -116,6 +122,8 @@ function findReversed(ownEvents: OwnEvent[]): FieldErrors {
   }
 }
 
+type LifeEventDates = { date: DateSpan } | null
+
 /** A birth or a death that is somebody else's too must stay possible for them, whom no field shows. */
 async function findReversedCoOwners(
   database: Database,
@@ -126,8 +134,7 @@ async function findReversedCoOwners(
   for (const key of LIFE_EVENT_KEYS) {
     const event = recorded[key]
     const { date } = person[key]
-    if (event === null || date === undefined) continue
-    if (key === "death" && person.isAlive) continue
+    if (event === null || !date) continue
     // Emptied, it is only taken from this person.
     if (applyChange(event, person[key]) === null) continue
 
@@ -136,7 +143,13 @@ async function findReversedCoOwners(
       event.coOwners.map(({ id }) => id)
     )
     const messages = event.coOwners.flatMap(({ id, name }) => {
-      const { birth, death } = lives.get(id)!
+      const life = lives.get(id)!
+      const [birth, death] = LIFE_EVENT_KEYS.map((other) =>
+        // The form may correct the other event for them as well.
+        recorded[other]?.coOwners.some((owner) => owner.id === id)
+          ? (applyChange(recorded[other], person[other]) ?? recorded[other])
+          : life[other]
+      ) as [LifeEventDates, LifeEventDates]
       if (key === "birth") {
         if (death === null || !isDeathBeforeBirth(date, death.date)) return []
         return `U osoby ${name} by úmrtí ${write(death.date)} vycházelo dřív než narození. Zkontroluj datum narození.`

@@ -17,7 +17,11 @@ import {
 } from "../../fake/fake-archive.ts"
 import { writeArchive } from "../../fake/write-archive.server.ts"
 import { writeDateSpan } from "../../utils/public/date-text.ts"
-import { parsePersonForm, toPersonValues } from "./person-form.ts"
+import {
+  DEATH_TO_REMOVE,
+  parsePersonForm,
+  toPersonValues,
+} from "./person-form.ts"
 import { savePerson } from "./save-person.ts"
 
 const PERSONS: FakePerson[] = ["anna", "karel", "eva"].map((key) => ({
@@ -59,6 +63,7 @@ describe("saving the birth and the death of a person", () => {
       if (typeof value === "string") form.set(name, value)
     }
     if (values.isAlive) form.set("isAlive", "on")
+    if (person.death) form.set(DEATH_TO_REMOVE, person.death.id)
     for (const [key, texts] of Object.entries({ birth, death })) {
       for (const [name, value] of Object.entries(texts)) {
         form.set(`${key}.${name}`, value)
@@ -67,7 +72,7 @@ describe("saving the birth and the death of a person", () => {
     return form
   }
 
-  async function send(id: string, form: FormData) {
+  async function send(id: string | undefined, form: FormData) {
     const { errors, person } = parsePersonForm(form)
     if (person === undefined) return { errors, kind: "invalid" }
     return savePerson(connection.database, person, id)
@@ -139,6 +144,18 @@ describe("saving the birth and the death of a person", () => {
     await send("anna", form)
 
     assert.deepEqual(await readEvents(), [["1935", "Čáslav", "anna:own"]])
+  })
+
+  it("tells a date nobody knows from an emptied field", async () => {
+    await write(birth(["anna", "karel"], { place: undefined }), death(["eva"]))
+
+    await edit("anna", { "birth.date": "neznámé" })
+    await edit("eva", { "death.date": "neznámé" })
+    await edit("eva", { "death.place": "" })
+    assert.deepEqual((await readEvents()).sort(), [
+      ["datum neznámé", null, "anna:own karel:own"],
+      ["datum neznámé", null, "eva:own"],
+    ])
   })
 
   it("leaves a span from before alone and refuses a new one", async () => {
@@ -214,6 +231,28 @@ describe("saving the birth and the death of a person", () => {
       ])
     })
 
+    it("keeps a death written since the form was opened", async () => {
+      await write(birth(["anna"]))
+      await edit("anna", { isAlive: "on" })
+      const form = await open("anna")
+      const other = await open("anna")
+      other.delete("isAlive")
+      other.set("death.date", "2019")
+      await send("anna", other)
+
+      form.set("note", "Zkouška")
+      assert.equal((await send("anna", form)).kind, "saved")
+      assert.equal((await readEvents())[1]?.[0], "2019")
+      const anna = await connection.database.find(persons, "anna")
+      assert.equal(anna?.is_alive, false)
+      assert.equal(anna?.note, "Zkouška")
+
+      // The switch hides the field of the death, so the error is at the other one.
+      form.set("birth.date", "2020")
+      const { errors } = await send("anna", form)
+      assert.deepEqual(Object.keys(errors), ["birth.date"])
+    })
+
     it("does not read the hidden fields of the death", async () => {
       await write()
       const outcome = await edit("anna", {
@@ -251,6 +290,18 @@ describe("saving the birth and the death of a person", () => {
       }
     })
 
+    it("takes two shared events that are corrected at once", async () => {
+      await write(
+        birth(["anna", "karel"], { date: "1834" }),
+        death(["anna", "karel"], { date: "1840" })
+      )
+
+      const dates = { "birth.date": "1934", "death.date": "1940" }
+      assert.equal((await edit("anna", dates)).kind, "saved")
+      const back = { "birth.date": "1834", "death.date": "1840" }
+      assert.equal((await edit("karel", back)).kind, "saved")
+    })
+
     it("counts the others whose event is changed", async () => {
       await write(
         birth(["anna", "karel"]),
@@ -271,6 +322,58 @@ describe("saving the birth and the death of a person", () => {
           "U osoby karel Zkušební by úmrtí vycházelo dřív než narození 14.\u00A03.\u00A01934. Zkontroluj datum úmrtí.",
         ],
       })
+    })
+  })
+
+  describe("of somebody new", () => {
+    const add = (fields: Record<string, string>) => {
+      const form = new FormData()
+      form.set("lastName", "Nová")
+      for (const [name, value] of Object.entries(fields)) form.set(name, value)
+      return send(undefined, form)
+    }
+    const newEvent = (type: string, date: string) => ({
+      "eventsToCreate[0].name": "",
+      "eventsToCreate[0].type": type,
+      "eventsToCreate[0].date": date,
+    })
+    const readIsAlive = async () =>
+      (await connection.database.findOne(persons, {
+        where: { last_name: "Nová" },
+      }))!.is_alive
+
+    it("writes both, and the death turns the switch off", async () => {
+      await write()
+
+      await add({ "birth.date": "1934", "death.date": "2019" })
+      assert.deepEqual(
+        (await readEvents()).map(([date]) => date),
+        ["1934", "2019"]
+      )
+      assert.equal(await readIsAlive(), false)
+    })
+
+    it("lets a death among the other events turn it off", async () => {
+      await write()
+
+      await add({ isAlive: "on", ...newEvent("Úmrtí", "2019") })
+      assert.equal(await readIsAlive(), false)
+    })
+
+    it("compares the dates with the other events", async () => {
+      await write(birth(["anna"], { date: "1950" }))
+      const [event] = await connection.database.query(events).all()
+
+      const created = await add({
+        "birth.date": "1934",
+        ...newEvent("úmrtí", "1930"),
+      })
+      assert.deepEqual(Object.keys(created.errors), ["eventsToCreate[0].date"])
+      const connected = await add({
+        "death.date": "1940",
+        ownEventsToConnect: event!.id,
+      })
+      assert.deepEqual(Object.keys(connected.errors), ["death.date"])
     })
   })
 

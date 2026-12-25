@@ -3,7 +3,7 @@ import { basename, dirname } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
 
-import { type Database } from "remix/data-table"
+import { type Database, rawSql } from "remix/data-table"
 import { loadMigrations } from "remix/data-table/migrations/node"
 import { createSqliteDatabase } from "remix/data-table/sqlite"
 
@@ -60,6 +60,9 @@ export async function migrateDatabase(database: Database): Promise<void> {
   await database.migrate(await loadMigrations(MIGRATIONS_DIRECTORY))
 }
 
+/* It changes no row, and any table would do. */
+const TAKE_WRITE_LOCK = rawSql("UPDATE persons SET id = id WHERE 0")
+
 const queues = new WeakMap<Database, Promise<unknown>>()
 
 /**
@@ -67,12 +70,19 @@ const queues = new WeakMap<Database, Promise<unknown>>()
  *
  * The app has one connection, and SQLite refuses a second `BEGIN` on it while another transaction
  * waits on an `await`, so every write goes through here.
+ *
+ * The lock for writing is taken first. SQLite refuses a transaction that has read before it writes at
+ * once, without the wait for another program.
  */
 export function runTransaction<T>(
   database: Database,
   run: (transaction: Database) => Promise<T>
 ): Promise<T> {
-  const turn = () => database.transaction(run)
+  const turn = () =>
+    database.transaction(async (transaction) => {
+      await transaction.exec(TAKE_WRITE_LOCK)
+      return run(transaction)
+    })
   const current = (queues.get(database) ?? Promise.resolve()).then(turn, turn)
   queues.set(
     database,

@@ -30,8 +30,13 @@ export type RecordedLifeEvent = LifeEventFacts & {
 
 export type RecordedLifeEvents = Record<LifeEventKey, RecordedLifeEvent | null>
 
-/** What the form changes. A part that is left out stays as the archive has it. */
-export type LifeEventChange = Partial<LifeEventFacts>
+/**
+ * What the form changes. A part that is left out stays as the archive has it, and `null` is a field
+ * somebody emptied, which a date they wrote as unknown is not.
+ */
+export type LifeEventChange = { date?: DateSpan | null; place?: string | null }
+
+const UNKNOWN_DATE: DateSpan = { start: { precision: "unknown" }, end: null }
 
 /** The person's own birth and death with all that hangs on them. */
 export async function findLifeEvents(
@@ -98,20 +103,14 @@ export async function findLifeEvents(
   return found
 }
 
-/** The event as the form leaves it, or `null` when nothing is known of when or where it was. */
+/** The event as the form leaves it, or `null` when both of its fields are empty. */
 export function applyChange(
   recorded: LifeEventFacts | null,
   change: LifeEventChange
 ): LifeEventFacts | null {
-  const { date, place }: LifeEventFacts = {
-    date: { start: { precision: "unknown" }, end: null },
-    place: null,
-    ...recorded,
-    ...change,
-  }
-  const isDateKnown =
-    date.start.year !== undefined || date.end?.year !== undefined
-  return isDateKnown || place !== null ? { date, place } : null
+  const { date = null, place = null } = { ...recorded, ...change }
+  if (date === null && place === null) return null
+  return { date: date ?? UNKNOWN_DATE, place }
 }
 
 /**
@@ -141,7 +140,8 @@ export async function saveLifeEvent(
     }
   }
   await transaction.update(events, recorded.id, {
-    ...(change.date && toSpanColumns(change.date)),
+    ...(change.date !== undefined &&
+      toSpanColumns(change.date ?? UNKNOWN_DATE)),
     ...(change.place !== undefined && { place: change.place }),
     updated_at: new Date().toISOString(),
   })

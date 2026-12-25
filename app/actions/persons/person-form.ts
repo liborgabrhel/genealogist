@@ -41,6 +41,9 @@ export type PersonValues = {
   eventsToCreate: EventValues[]
 }
 
+/** The hidden field with the id of the death that _Žijící_ takes away. */
+export const DEATH_TO_REMOVE = "deathToRemove"
+
 export const EMPTY_PERSON: PersonValues = {
   firstName: "",
   lastName: "",
@@ -147,6 +150,9 @@ export function parsePersonForm(formData: FormData): {
       ...texts,
       birth: birth.change,
       death: death.change,
+      deathToRemove: texts.isAlive
+        ? readText(formData, DEATH_TO_REMOVE) || null
+        : null,
       eventsToConnect,
       eventsToCreate,
     },

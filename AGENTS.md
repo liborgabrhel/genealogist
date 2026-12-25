@@ -57,9 +57,9 @@ the IDE; use Write only for new files.
 - **An event** has a type, and the app tells a birth from other events by the type's `key`, never by its
   name. The link to a person says in `role` whether the event is their `own` or only `related` to them.
   Their birth, death and state come from `findLives()` in `app/data/person-lives.server.ts`, and no
-  screen reads them another way (`log 0008`). The form of a person writes the birth and the death as
-  fields; what it does with the event is `writeLifeEvent()` in `app/data/life-events.server.ts`
-  (`log 0009`).
+  screen that shows them reads them another way (`log 0008`). The form of a person writes the birth and
+  the death as fields, so it reads the whole events with `findLifeEvents()` and saves them with
+  `saveLifeEvent()`, both in `app/data/life-events.server.ts` (`log 0009`).
 
 ## Database
 

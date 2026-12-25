@@ -19,8 +19,9 @@ island `DialogGuard` then calls `showModal()`. **There is one way out, the link 
 Escape and a press beside the dialog press it, and so the question before a change is lost has one
 place too: the `navigate` event, which Back goes through as well.
 
-**The form writes what was changed since it was opened**, compared with the values that came with it.
-Another window may have corrected the rest.
+**Of the birth and the death the form writes what was changed since it was opened**, compared with the
+values that came with it. Another window may have corrected the rest. An empty field and _neznámé_ are
+two things: only the first says that nothing is recorded.
 
 | Birth or death in the form | What is written |
 | --- | --- |
@@ -29,7 +30,7 @@ Another window may have corrected the rest.
 | both emptied, somebody else's too | only the link of this person goes |
 | both emptied, with a name, a note or a related person | the event stays, at an unknown date |
 | both emptied, nothing else in it | the event is deleted |
-| _Žijící_ turned on over a recorded death | the event is deleted with all that is in it; only the link, when it is or may be somebody else's too |
+| _Žijící_ on, over a death the form has shown | the event is deleted with all that is in it; only the link, when it is or may be somebody else's too |
 
 **A death certain to come before the birth is refused**, also for the others whose event is changed. An
 estimate never is.
@@ -42,6 +43,11 @@ The migration recognises the usual words and puts any other text at the end of t
 - A birth or a death whose role is NULL is not in the form, and typing it again makes a second event.
   Its role can be written only with #34, whose form has to refuse a death before a birth as well, and so
   does that of #33.
+- The other fields of a person are written whole, so of two windows with one person the later one wins.
+- A death written while the form of a living person was open stays, and they are deceased. The form sends
+  the id of the death its warning names, and takes away no other.
+- `runTransaction()` takes the lock for writing first, because this save reads before it writes and SQLite
+  would refuse it at once while another program writes.
 - A death taken from a person cannot be given back in the app until #34.
 - **The browser lets a page refuse Back once for each thing the person does in it**, so two quick presses
   leave without the question. Without a script nothing asks.

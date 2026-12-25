@@ -11,6 +11,7 @@ import { Switch } from "../../ui/public/switch/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { lifeEventFieldName, type LifeEventValues } from "./life-event-form.ts"
 import { describeRecorded, describeRemoval } from "./life-event-sentences.ts"
+import { DEATH_TO_REMOVE } from "./person-form.ts"
 import { LifeEventDate } from "./public/life-event-date.tsx"
 
 type Props = {
@@ -126,6 +127,7 @@ export function LifeEventFields(handle: Handle<Props>) {
             errors={errors[nameOf("date")]}
             label={texts.date}
             name={nameOf("date")}
+            recordedText={values.recordedDate}
           />
           <Field errors={errors[nameOf("place")]}>
             <FieldLabel>{texts.place}</FieldLabel>
@@ -157,6 +159,12 @@ export function LifeEventFields(handle: Handle<Props>) {
             ) : (
               <div data-tone="warning" data-when-living="">
                 {describeRemoval(recorded)}
+                {/* Only what the sentence names is taken away, not a death written since. */}
+                <input
+                  type="hidden"
+                  name={DEATH_TO_REMOVE}
+                  value={recorded.id}
+                />
               </div>
             )}
           </div>

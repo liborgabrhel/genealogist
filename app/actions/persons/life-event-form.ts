@@ -79,8 +79,10 @@ export function parseLifeEvent(
     return { change, errors: {} }
   }
   const date = schema.parseSafe(singleDate, values.date)
-  if (date.success)
-    return { change: { ...change, date: date.value }, errors: {} }
+  if (date.success) {
+    change.date = values.date.trim() === "" ? null : date.value
+    return { change, errors: {} }
+  }
   const { "": messages = [] } = toFieldErrors(date.issues)
   return { change, errors: { [lifeEventFieldName(key, "date")]: messages } }
 }
