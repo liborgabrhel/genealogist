@@ -22,6 +22,11 @@ export function isReversed({ start, end }: DateSpan): boolean {
   return isBefore(end, start)
 }
 
+/** Whether a death is certain to come before the birth. Of a death written as a span, all of it. */
+export function isDeathBeforeBirth(birth: DateSpan, death: DateSpan): boolean {
+  return isReversed({ start: birth.start, end: death.end ?? death.start })
+}
+
 /**
  * Sorts by the start: in one year the days and months first, a month at its beginning, then the year
  * alone, `okolo` and an estimate (15b). What has no year at all goes last.

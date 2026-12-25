@@ -2,11 +2,11 @@ import * as assert from "remix/assert"
 import { parseSafe } from "remix/data-schema"
 import { describe, it } from "remix/test"
 
-import { dateSpan } from "./form-date.ts"
+import { dateSpan, singleDate } from "./form-date.ts"
 
 /** What the form says is wrong with the text, with ordinary spaces. */
-function refuse(text: unknown): string[] {
-  const result = parseSafe(dateSpan, text)
+function refuse(text: unknown, schema = dateSpan): string[] {
+  const result = parseSafe(schema, text)
   if (result.success) return []
   return result.issues.map(({ message }) => message.replaceAll("\u00A0", " "))
 }
@@ -48,5 +48,17 @@ describe("the date of a form", () => {
     const [error = ""] = refuse("1948–1940")
     assert.match(error, /^Konec je před začátkem\./)
     assert.deepEqual(refuse("12. 5. 1940 – 1940"), [])
+  })
+
+  it("takes no span where one date is wanted", () => {
+    const span =
+      "Rozmezí se tu nedá uložit. Napiš jedno datum, nebo pole nech prázdné."
+
+    assert.deepEqual(refuse("okolo 1940", singleDate), [])
+    assert.deepEqual(refuse("1940–1948", singleDate), [span])
+    assert.deepEqual(refuse("31. 2. 1940 – 1948", singleDate), [span])
+    assert.deepEqual(refuse("po válce", singleDate), [
+      "Tohle datum nejde přečíst. Zkus třeba 12. 5. 1923, 9. 1940 nebo 1931.",
+    ])
   })
 })

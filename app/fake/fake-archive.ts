@@ -3,6 +3,8 @@
  * the row's id, so an address such as `/tree/anna-novakova` still works after the data are reset.
  */
 
+import { type Gender } from "../data/genders.ts"
+
 export type FakeEvent = {
   /** As somebody would write it in a form: `12. 5. 1923`, `okolo 1868`, `1940–1948`, `neznámé`. */
   date: string
@@ -22,8 +24,9 @@ export type FakeEvent = {
 
 export type FakePerson = {
   birthLastName?: string
-  firstName: string
-  gender: "female" | "male"
+  /** Left out where only the last name is known. */
+  firstName?: string
+  gender?: Gender
   isAlive: boolean
   key: string
   lastName: string

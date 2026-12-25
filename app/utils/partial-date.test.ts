@@ -3,6 +3,7 @@ import { describe, it } from "remix/test"
 
 import {
   compareDateSpans,
+  isDeathBeforeBirth,
   isInCalendar,
   isReversed,
   writeAge,
@@ -17,6 +18,19 @@ describe("dates that are not whole", () => {
     assert.equal(isInCalendar(read("29. 2. 1923").start), false)
     assert.equal(isInCalendar(read("31. 4. 1923").start), false)
     assert.equal(isInCalendar(read("2. 1923").start), true)
+  })
+
+  it("have a death before a birth only when all of it is", () => {
+    const check = (birth: string, death: string) =>
+      isDeathBeforeBirth(read(birth), read(death))
+
+    assert.equal(check("14. 3. 1934", "13. 3. 1934"), true)
+    assert.equal(check("1950", "1940–1948"), true)
+    // They may have died in the last of those years.
+    assert.equal(check("1945", "1940–1948"), false)
+    assert.equal(check("1950", "1940–?"), false)
+    assert.equal(check("1950", "okolo 1940"), false)
+    assert.equal(check("neznámé", "1940"), false)
   })
 
   it("end before they start only when that is certain", () => {

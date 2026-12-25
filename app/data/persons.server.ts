@@ -1,10 +1,15 @@
 import { type Database } from "remix/data-table"
 
 import { type DateSpan } from "../utils/public/date-text.ts"
-import { runTransaction } from "./database.server.ts"
 import { toSpanColumns } from "./date-columns.ts"
 import { type EventRole } from "./event-columns.ts"
 import { saveEventTypes } from "./event-types.server.ts"
+import { type Gender } from "./genders.ts"
+import {
+  findLifeEvents,
+  type LifeEventChange,
+  saveLifeEvent,
+} from "./life-events.server.ts"
 import { newRow } from "./new-row.ts"
 import { events, personEvents, persons, type PersonRow } from "./tables.ts"
 
@@ -21,16 +26,23 @@ export type NewEvent = {
   role: EventRole
 }
 
-export type NewPerson = {
-  firstName: string
+/** What the form of a person says, for a new one and one that is there. */
+export type PersonData = {
+  firstName: string | null
   lastName: string
   birthLastName: string | null
   isAlive: boolean
-  gender: string | null
+  gender: Gender | null
   nationality: string | null
   ethnicity: string | null
   religiousAffiliation: string | null
   note: string | null
+  birth: LifeEventChange
+  /** Counts only when the person is not marked as living. */
+  death: LifeEventChange
+}
+
+export type NewPerson = PersonData & {
   eventsToCreate: NewEvent[]
   eventsToConnect: { id: string; role: EventRole }[]
 }
@@ -54,59 +66,71 @@ export async function isPersonKnown(
   return (await database.query(persons).where({ id }).count()) > 0
 }
 
-/** Writes a person together with their new events and the links to the existing ones. */
-export function createPerson(
-  database: Database,
+/** Writes a person together with their events and the links to the existing ones. */
+export async function createPerson(
+  transaction: Database,
   person: NewPerson
 ): Promise<void> {
-  return runTransaction(database, async (transaction) => {
-    const personRow = newRow()
-    await transaction.create(persons, {
-      ...personRow,
-      first_name: person.firstName,
-      last_name: person.lastName,
-      birth_last_name: person.birthLastName,
-      is_alive: person.isAlive,
-      gender: person.gender,
-      nationality: person.nationality,
-      ethnicity: person.ethnicity,
-      religious_affiliation: person.religiousAffiliation,
-      note: person.note,
-    })
-
-    const typeIds = await saveEventTypes(
-      transaction,
-      person.eventsToCreate.map(({ type }) => type)
-    )
-    const links = [...person.eventsToConnect]
-    for (const {
-      date,
-      name,
-      note,
-      place,
-      role,
-      type,
-    } of person.eventsToCreate) {
-      const eventRow = newRow()
-      await transaction.create(events, {
-        ...eventRow,
-        name,
-        type_id: typeIds.get(type)!,
-        ...toSpanColumns(date),
-        place,
-        note,
-      })
-      links.push({ id: eventRow.id, role })
-    }
-    if (links.length > 0) {
-      await transaction.createMany(
-        personEvents,
-        links.map(({ id, role }) => ({
-          person_id: personRow.id,
-          event_id: id,
-          role,
-        }))
-      )
-    }
+  const personRow = newRow()
+  await transaction.create(persons, {
+    ...personRow,
+    ...toPersonColumns(person),
   })
+
+  await saveLifeEvent(transaction, personRow.id, "birth", null, person.birth)
+  if (!person.isAlive) {
+    await saveLifeEvent(transaction, personRow.id, "death", null, person.death)
+  }
+
+  const typeIds = await saveEventTypes(
+    transaction,
+    person.eventsToCreate.map(({ type }) => type)
+  )
+  const links = [...person.eventsToConnect]
+  for (const { date, name, note, place, role, type } of person.eventsToCreate) {
+    const eventRow = newRow()
+    await transaction.create(events, {
+      ...eventRow,
+      name,
+      type_id: typeIds.get(type)!,
+      ...toSpanColumns(date),
+      place,
+      note,
+    })
+    links.push({ id: eventRow.id, role })
+  }
+  if (links.length > 0) {
+    await transaction.createMany(
+      personEvents,
+      links.map(({ id, role }) => ({
+        person_id: personRow.id,
+        event_id: id,
+        role,
+      }))
+    )
+  }
+
+  // A death among the other events says more than the switch, which is on from the start (12f).
+  if (person.isAlive) {
+    const { death } = await findLifeEvents(transaction, personRow.id)
+    if (death !== null) {
+      await transaction.update(persons, personRow.id, { is_alive: false })
+    }
+  }
+}
+
+export function toPersonColumns(person: PersonData) {
+  const { birthLastName, lastName } = person
+  return {
+    first_name: person.firstName,
+    last_name: lastName,
+    // Empty means the same as today (12b).
+    birth_last_name: birthLastName === lastName ? null : birthLastName,
+    is_alive: person.isAlive,
+    gender: person.gender,
+    nationality: person.nationality,
+    ethnicity: person.ethnicity,
+    religious_affiliation: person.religiousAffiliation,
+    note: person.note,
+  }
 }

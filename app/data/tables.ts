@@ -2,6 +2,7 @@ import { column, table, type TableRow } from "remix/data-table"
 
 import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
 import { EVENT_ROLES, EVENT_TYPE_KEYS } from "./event-columns.ts"
+import { GENDERS } from "./genders.ts"
 
 /*
  * The tables as `db/migrations` creates them. The SQL there is the source of truth and
@@ -21,7 +22,7 @@ export const persons = table({
     last_name: column.text(),
     birth_last_name: column.text().nullable(),
     is_alive: column.boolean(),
-    gender: column.text().nullable(),
+    gender: column.enum(GENDERS).nullable(),
     nationality: column.text().nullable(),
     ethnicity: column.text().nullable(),
     religious_affiliation: column.text().nullable(),

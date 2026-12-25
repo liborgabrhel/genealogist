@@ -6,6 +6,7 @@ import {
   keepTogether,
   readDateNumbers,
   readDateSpan,
+  SPAN_REFUSAL,
   splitSides,
   writePartialDate,
 } from "./public/date-text.ts"
@@ -18,9 +19,8 @@ export const dateSpan = createSchema<unknown, DateSpan>((value, context) => {
 
   const span = readDateSpan(text)
   if (span === undefined) {
-    const shapes = ["12. 5. 1923", "9. 1940", "1931"].map(keepTogether)
     return fail(
-      `Tohle datum nejde přečíst. Zkus třeba ${shapes.join(", ")} nebo 1940–1948.`,
+      `${UNREADABLE} ${DAY}, ${MONTH}, 1931 nebo 1940–1948.`,
       context.path
     )
   }
@@ -32,6 +32,25 @@ export const dateSpan = createSchema<unknown, DateSpan>((value, context) => {
   }
   return { value: span }
 })
+
+/** The date of a `DateField` that takes no span, as that of a birth (15c). */
+export const singleDate = createSchema<unknown, DateSpan>((value, context) => {
+  const text = typeof value === "string" ? value : ""
+  // First, so that a span with a day that never was is not corrected in vain.
+  if (readDateSpan(text)?.end) return fail(SPAN_REFUSAL, context.path)
+
+  const calendarFault = findCalendarFault(text)
+  if (calendarFault) return fail(calendarFault, context.path)
+  const span = readDateSpan(text)
+  if (span === undefined) {
+    return fail(`${UNREADABLE} ${DAY}, ${MONTH} nebo 1931.`, context.path)
+  }
+  return { value: span }
+})
+
+const UNREADABLE = "Tohle datum nejde přečíst. Zkus třeba"
+const DAY = keepTogether("12. 5. 1923")
+const MONTH = keepTogether("9. 1940")
 
 /** What is wrong with a date that is written well but was never in the calendar. */
 function findCalendarFault(text: string): string | undefined {

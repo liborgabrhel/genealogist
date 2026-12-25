@@ -31,6 +31,10 @@ export type DateSpan = {
   end: PartialDate | null
 }
 
+/** What a field that takes one date says to a span, before it is sent and after (15c). */
+export const SPAN_REFUSAL =
+  "Rozmezí se tu nedá uložit. Napiš jedno datum, nebo pole nech prázdné."
+
 /** Reads one date. An empty text is an unknown one; `undefined` is a text that says no date. */
 export function readPartialDate(text: string): PartialDate | undefined {
   const trimmed = text.trim()
