@@ -22,6 +22,9 @@ type Props = {
 /** A quicker answer shows no wait, which would only flicker. */
 const WAIT_DELAY = 300
 
+/** Two taps closer than this are one double tap, in milliseconds. */
+const DOUBLE_TAP = 500
+
 /**
  * The main button of a form. While the form is on its way it says so and the form cannot be sent
  * again, which would save the record twice. Without a script it is an ordinary submit button.
@@ -31,6 +34,30 @@ export const SubmitButton = clientEntry(
   function SubmitButton(handle: Handle<Props>) {
     let isSent = false
     let isWaiting = false
+    let pointerType = "mouse"
+    let tappedAt = -Infinity
+
+    /** Not every browser says with the click what made it. */
+    function rememberPointer(event: PointerEvent) {
+      pointerType = event.pointerType
+    }
+
+    /**
+     * The page may come back between the two presses of a double click, with a button that now confirms
+     * what nobody has read yet (14k). A finger makes two single clicks, which only the time tells. A
+     * click of a keyboard has no count.
+     */
+    function stopSecondPress(event: MouseEvent) {
+      const { detail, target, timeStamp } = event
+      if (!(target instanceof Element && target.closest('[type="submit"]'))) {
+        return
+      }
+      const isTap = detail > 0 && pointerType !== "mouse"
+      const isSecond =
+        detail > 1 || (isTap && timeStamp - tappedAt < DOUBLE_TAP)
+      if (isTap) tappedAt = timeStamp
+      if (isSecond) event.preventDefault()
+    }
 
     async function follow(event: NavigationEvent, signal: AbortSignal) {
       isSent = true
@@ -81,6 +108,12 @@ export const SubmitButton = clientEntry(
                 },
                 { signal }
               )
+              button.form?.addEventListener("pointerdown", rememberPointer, {
+                signal,
+              })
+              button.form?.addEventListener("click", stopSecondPress, {
+                signal,
+              })
             })}
             type="submit"
             variant={variant}

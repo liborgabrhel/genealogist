@@ -5,6 +5,7 @@ import { PAGE_TITLE_ID } from "../page-title/component.tsx"
 import { MessageAction } from "../public/message-action/component.tsx"
 import { MessageClose } from "../public/message-close/component.tsx"
 import { ToneMark } from "../tone-mark/component.tsx"
+import { MessageNotes } from "./message-notes.tsx"
 
 /*
  * How long a message stays is an animation, so it needs no script, and the pointer or the focus on
@@ -43,6 +44,15 @@ const messageStyle = css({
   '&[data-stay="long"]': {
     animation: "message-leave var(--motion-long) var(--ease-leave) 10s both",
   },
+  // As long as an action for each note, because each takes a decision (14m).
+  '&[data-stay="notes"]': {
+    alignItems: "flex-start",
+    animation:
+      "message-leave var(--motion-long) var(--ease-leave) var(--message-stay) both",
+  },
+  '&[data-notes="1"]': { "--message-stay": "10s" },
+  '&[data-notes="2"]': { "--message-stay": "20s" },
+  '&[data-notes="3"]': { "--message-stay": "30s" },
   "&:hover, &:focus-within": {
     "--message-clock": "paused",
     animationPlayState: "paused",
@@ -78,26 +88,37 @@ const secondsStyle = css({
   "&::after": { content: 'counter(message-seconds) " s"' },
 })
 
-/** One message: 4 seconds, 10 with an action, and one that failed until it is closed (10c). */
+/**
+ * One message: 4 seconds, 10 with an action and for each note, and one that failed until it is closed
+ * (10c).
+ */
 export function AppMessage(handle: Handle<{ message: Message }>) {
   // A page drawn over another one keeps its elements; a new key starts the clock again.
   const key = crypto.randomUUID()
 
   return () => {
-    const { action, text, tone } = handle.props.message
-    let stay: "short" | "long" | undefined
-    if (tone !== "danger") stay = action === undefined ? "short" : "long"
+    const { action, notes, text, tone } = handle.props.message
+    let stay: "short" | "long" | "notes" | undefined
+    if (tone !== "danger") {
+      if (action !== undefined) stay = "long"
+      else stay = notes === undefined ? "short" : "notes"
+    }
 
     return (
       <div
         data-message=""
+        data-notes={notes?.length}
         data-rmx-key={key}
         data-stay={stay}
         data-tone={tone}
         mix={messageStyle}
       >
         <ToneMark tone={tone} />
-        <span mix={textStyle}>{text}</span>
+        {notes === undefined ? (
+          <span mix={textStyle}>{text}</span>
+        ) : (
+          <MessageNotes notes={notes} text={text} />
+        )}
         {action !== undefined && (
           <MessageAction
             focusId={PAGE_TITLE_ID}

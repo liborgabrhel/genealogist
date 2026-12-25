@@ -43,6 +43,11 @@ export function toRelationshipType(
   return toRole(role) as Exclude<RelationshipRole, "partner"> | undefined
 }
 
+/** The answer of the form that asks for a relationship of this type. */
+export function toFormRole(type: RelationshipType): RelationshipRole {
+  return toRole(type) ?? "partner"
+}
+
 /** The role a control holds, `undefined` for an empty one. */
 export function toRole(value: string): RelationshipRole | undefined {
   return RELATIONSHIP_ROLES.find((role) => role === value)

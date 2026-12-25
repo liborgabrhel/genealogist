@@ -44,6 +44,37 @@ describe("a message for the next page", () => {
     )
   })
 
+  it("carries what follows from it, as much as a cookie holds", () => {
+    const link = { label: "Upravit osobu", path: "/persons", subject: "Eva" }
+    const notes = [{ text: "První." }, { link, text: "Druhá." }]
+    assert.deepEqual(
+      carry({ notes, text: "Uloženo", tone: "info" })?.notes,
+      notes
+    )
+
+    const long = ["1", "2", "3"].map((number) => ({
+      text: number + "ě".repeat(199),
+    }))
+    const message: Message = {
+      notes: long,
+      text: "ě".repeat(100),
+      tone: "info",
+    }
+    assert.ok(toMessageCookie(message).split(";")[0]!.length < 4096)
+    assert.deepEqual(carry(message)?.notes, long.slice(0, 2))
+    assert.equal(carry(message)?.text, message.text)
+  })
+
+  it("keeps the text of a note whose link leads to another server", () => {
+    const link = { label: "Upravit", path: "//elsewhere.test", subject: "Eva" }
+    const message = readRaw({
+      notes: [{ link, text: "Druhá." }, 7, { text: "" }],
+      text: "Uloženo",
+      tone: "info",
+    })
+    assert.deepEqual(message?.notes, [{ text: "Druhá." }])
+  })
+
   it("is ignored when it is none of ours", () => {
     assert.equal(readMessage(requestWith("other=1")), undefined)
     assert.equal(

@@ -84,6 +84,9 @@ export const buttonStyle = css({
       "--button-line": "var(--border-default)",
       "--button-text": "var(--text-muted)",
     },
+    '[data-form-notice][data-tone="warning"] &:not(:hover)': {
+      "--button-line": "var(--warning-line)",
+    },
   },
   '&[data-variant="quiet"]': {
     "--button-fill": "transparent",
@@ -137,8 +140,11 @@ export const buttonStyle = css({
     "&:hover": { "--button-fill": "var(--danger-pressed)" },
   },
 
-  // Beside a field that is as high (12n).
-  "@media (width < 48rem)": { "[data-page-actions] &": { minHeight: "44px" } },
+  // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n).
+  "@media (width < 48rem)": {
+    ":is([data-page-actions], [data-form-notice]) &": { minHeight: "44px" },
+    "[data-form-notice] &": { whiteSpace: "normal" },
+  },
 
   "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },
   '&[aria-busy="true"]': { cursor: "progress" },

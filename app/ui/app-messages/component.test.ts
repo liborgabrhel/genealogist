@@ -50,6 +50,20 @@ describe("the messages of a page", () => {
     assert.doesNotMatch(page, /aria-label="Zavřít"/)
   })
 
+  it("keeps one longer for every note, and lets it be closed", async () => {
+    const { page } = await open({
+      notes: [{ text: "První." }, { text: "Druhá." }],
+      text: "Uloženo",
+      tone: "info",
+    })
+    const [element = ""] = /<div[^>]* data-message=[^>]*>/.exec(page) ?? []
+
+    assert.match(element, / data-notes="2"/)
+    assert.match(element, / data-stay="notes"/)
+    assert.match(page, /<li>První\.<\/li><li>Druhá\.<\/li>/)
+    assert.match(page, /aria-label="Zavřít"/)
+  })
+
   it("lets a failure stay, in the region that is read at once", async () => {
     const { page } = await open({ text: "Nahrání selhalo", tone: "danger" })
     const [element = ""] = /<div[^>]* data-message=[^>]*>/.exec(page) ?? []

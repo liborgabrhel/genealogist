@@ -9,7 +9,12 @@ import {
   requiredText,
   toFieldErrors,
 } from "../../utils/form-values.ts"
-import { PARTNERSHIPS, RELATIONSHIP_ROLES } from "./public/relationship-role.ts"
+import {
+  PARTNERSHIPS,
+  RELATIONSHIP_ROLES,
+  type RelationshipRole,
+  toRole,
+} from "./public/relationship-role.ts"
 import {
   PARTNERSHIP_REQUIRED,
   RELATIVE_REQUIRED,
@@ -29,6 +34,23 @@ export const EMPTY_RELATIONSHIP: RelationshipValues = {
   partnership: "",
   relative: "",
   note: "",
+}
+
+/** The name under which the form sends back the key of each warning it shows, to confirm it (14k). */
+export const CONFIRMED_WARNING = "confirmedWarning"
+
+/** The name of the button that saves a third parent, or the child of one, as a step-relative (14k). */
+export const SAVE_AS_STEP = "saveAsStep"
+
+const STEP_ROLES: Partial<Record<string, RelationshipRole>> = {
+  parent: "step-parent",
+  child: "step-child",
+}
+
+/** The role that was chosen, or the one the button puts in its place. */
+function readRole(formData: FormData): string {
+  const role = readText(formData, "role")
+  return formData.has(SAVE_AS_STEP) ? (STEP_ROLES[role] ?? role) : role
 }
 
 /** One of the offered answers. Another text comes only from outside the form. */
@@ -69,7 +91,8 @@ export function parseRelationshipForm(
   }
   if (!form.success || partner?.success === false) return { errors }
 
-  const { note, relative, role } = form.value
+  const { note, relative } = form.value
+  const role = toRole(readRole(formData))!
   const type = role === "partner" ? partner!.value.partnership : role
   return {
     errors,
@@ -79,7 +102,7 @@ export function parseRelationshipForm(
 
 export function readRelationshipValues(formData: FormData): RelationshipValues {
   return {
-    role: readText(formData, "role"),
+    role: readRole(formData),
     partnership: readText(formData, "partnership"),
     relative: readText(formData, "relative"),
     note: readText(formData, "note"),

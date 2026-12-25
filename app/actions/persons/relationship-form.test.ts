@@ -44,6 +44,15 @@ describe("the form of a relationship", () => {
     assert.equal(readType(fields), "sibling")
   })
 
+  it("makes a step-relative of a parent and a child, when asked to", () => {
+    const readAsStep = (role: string) =>
+      readType({ role, partnership: "spouse", saveAsStep: "yes" })
+    assert.equal(readAsStep("parent"), "step-parent")
+    assert.equal(readAsStep("child"), "step-child")
+    assert.equal(readAsStep("sibling"), "sibling")
+    assert.equal(readAsStep("partner"), "spouse")
+  })
+
   it("asks for every answer that is missing or unknown", () => {
     const readErrors = (fields: Record<string, string>) =>
       Object.keys(parseRelationshipForm(fillForm(fields), "anna").errors)

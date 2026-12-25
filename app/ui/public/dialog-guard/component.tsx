@@ -317,11 +317,17 @@ export const DialogGuard = clientEntry(
 )
 
 /**
- * The field to correct first, or in a group the option that holds, or the first one. When the form is
- * refused as a whole, it is the field the browser would stop at, which the server has emptied. One that
- * is not in sight says so by its `invalid`, and whoever has hidden it knows where to go instead.
+ * What to read before the form is sent again. Without it the field to correct first, or in a group the
+ * option that holds, or the first one. When the form is refused as a whole, it is the field the browser
+ * would stop at, which the server has emptied. One that is not in sight says so by its `invalid`, and
+ * whoever has hidden it knows where to go instead.
  */
 function focusInvalid(form: HTMLFormElement) {
+  const notice = form.querySelector<HTMLElement>("[data-form-notice]")
+  if (notice !== null) {
+    notice.focus()
+    return
+  }
   const invalid =
     form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
     form.querySelector<HTMLInputElement>("input:invalid")
