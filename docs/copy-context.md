@@ -57,6 +57,8 @@ ale všude najednou.
 - **příjmení** a **rodné příjmení**: rodné se vyplní, jen když se od příjmení liší. Prázdné znamená
   _stejné_, ne _neznámé_.
 - **žijící**: označení osoby. Že je vypnuté, neříká, kdy ani jestli je známo datum úmrtí.
+- **Pohlaví**: `Muž`, `Žena` nebo `Neuvedeno`. _Neuvedeno_ znamená, že ho archiv nemá, nic jiného. Není
+  to _neznámé_, tak se jmenuje přesnost data.
 - **vztah**: kým je jedna osoba pro druhou, třeba rodič, dítě nebo partner. Ne _vazba_ ani _spojení_.
 - **událost**: něco, co se stalo jedné nebo více osobám, třeba narození, sňatek nebo stěhování. Název
   mít nemusí, pak se místo něj zobrazí její typ: `Narození: Anna Nováková`.
@@ -64,6 +66,8 @@ ale všude najednou.
     úmrtí má osoba nejvýš jedno a její roky se čtou z nich.
   - **související událost**: s osobou souvisí, ale není její vlastní, třeba narození syna u jeho matky.
     Neříká, že u ní osoba byla.
+  - Narození a úmrtí mají ve formuláři osoby svá pole, všechny ostatní události jsou v oddílu
+    `Další události`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:
   `celé datum`, `měsíc a rok`, `jen rok`, `okolo roku`, `neznámé`. Všechny jsou platná odpověď.
   - **okolo roku**: rok je jen přibližný. Ne _asi_, _cca_ ani _kolem_.
@@ -80,7 +84,7 @@ ale všude najednou.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
 
-Akce mají ustálená slovesa: osoba nebo událost se **přidá**, fotka se **nahraje**, formulář se **uloží**
+Akce mají ustálená slovesa: osoba nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**
 nebo **zruší**, věc, která už v archivu je, se k jiné **připojí**. **Smazat** znamená, že z archivu zmizí,
 **odebrat**, že se jen odpojí.
 

@@ -18,6 +18,7 @@ import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
 import { Field } from "../../ui/public/field/component.tsx"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
+import { writePersonName } from "../../utils/person-name.ts"
 import { Document } from "../document.tsx"
 import { type PhotoValues } from "./photo-form.ts"
 import { PhotoType } from "./public/photo-type.tsx"
@@ -93,7 +94,7 @@ export function AddPhotoPage(handle: Handle<Props>) {
                   >
                     {persons.map((person) => (
                       <option key={person.id} value={person.id}>
-                        {person.first_name} {person.last_name}
+                        {writePersonName(person.first_name, person.last_name)}
                       </option>
                     ))}
                   </FieldSelect>
@@ -108,7 +109,7 @@ export function AddPhotoPage(handle: Handle<Props>) {
                 <ButtonLink href={routes.photos.index.href()}>
                   Zrušit
                 </ButtonLink>
-                <SubmitButton waitingLabel="Ukládám">Uložit</SubmitButton>
+                <SubmitButton waitingLabel="Ukládání…">Uložit</SubmitButton>
               </FormActions>
             </Form>
           </PageBody>

@@ -21,6 +21,8 @@ export type FieldContext = {
   describedBy: string | undefined
   isInvalid: boolean
   isRequired: boolean
+  /** What `FieldGroupLabel` is found by, where no `<label>` can point at the control. */
+  labelId: string
 }
 
 const fieldStyle = css({
@@ -62,6 +64,7 @@ export function Field(handle: Handle<Props, FieldContext>) {
         undefined,
       isInvalid,
       isRequired,
+      labelId: `${controlId}-label`,
     })
 
     return (

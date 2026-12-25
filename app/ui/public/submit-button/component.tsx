@@ -11,7 +11,7 @@ import { Button } from "../button/component.tsx"
 
 type Props = {
   children: RemixNode
-  /** What the button says while the form is on its way, _Ukládám_. */
+  /** What the button says while the form is on its way, _Ukládání…_. */
   waitingLabel: string
 }
 

@@ -36,3 +36,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0006](0006-a-date-is-one-text-with-its-precision-in-a-column.md) | A date is one text in the form, with its precision in a column | 2026-12-24 | |
 | [0007](0007-one-fade-for-pages-and-themes-started-in-two-ways.md) | One fade for pages and themes, started in two ways | 2026-12-24 | |
 | [0008](0008-a-birth-is-known-by-a-key-and-whose-it-is-by-a-role.md) | A birth is known by the key of its type, and whose it is by a role | 2026-12-25 | |
+| [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | |

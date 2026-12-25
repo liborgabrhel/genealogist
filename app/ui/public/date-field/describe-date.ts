@@ -2,6 +2,7 @@ import {
   keepTogether,
   type PartialDate,
   readDateSpan,
+  SPAN_REFUSAL,
 } from "../../../utils/public/date-text.ts"
 
 /** How the archive read the text of a date, a line for each side of a span. */
@@ -27,6 +28,8 @@ const MONTHS = [
   ["prosince", "prosinec"],
 ] as const
 
+const UNFINISHED = "Zatím se to nedá přečíst jako datum."
+
 /**
  * The sentence under a date field (15c). It says what was read and never that it will be saved,
  * because the browser does not know whether the day exists. The months are taken by their number for
@@ -34,8 +37,13 @@ const MONTHS = [
  *
  * @param isLeft Whether the person has finished: until then a text that makes no date yet is only
  *   half written.
+ * @param isSingle Whether the field takes one date only.
  */
-export function describeDate(text: string, isLeft: boolean): DateDescription {
+export function describeDate(
+  text: string,
+  isLeft: boolean,
+  isSingle = false
+): DateDescription {
   if (text.trim() === "") {
     return calm("Datum není povinné. Prázdné pole se uloží jako neznámé.")
   }
@@ -43,11 +51,14 @@ export function describeDate(text: string, isLeft: boolean): DateDescription {
   if (span === undefined) {
     return isLeft
       ? warn("Jako datum se to nedá přečíst. Oprav to, nebo text smaž.")
-      : calm("Zatím se to nedá přečíst jako datum.")
+      : calm(UNFINISHED)
   }
 
   const { start, end } = span
   if (end === null) return describeOne(start)
+  if (isSingle) {
+    return isLeft ? warn(SPAN_REFUSAL) : calm(UNFINISHED)
+  }
   return {
     lines: [`Začátek: ${nameSide(start)}`, `Konec: ${nameSide(end)}`],
     isWarning: [start, end].some(({ precision }) => precision === "unknown"),

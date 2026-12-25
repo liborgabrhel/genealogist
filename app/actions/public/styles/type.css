@@ -14,7 +14,9 @@
   --type-title: 600 1.5625rem / 2rem var(--font-serif);
   /* The app's name beside its mark (02e), 19 / 24. */
   --type-mark: 600 1.1875rem / 1.5rem var(--font-serif);
-  /* A name in a list, 16 / 24. */
+  /* The question of a small dialog (02f), 20 / 26. */
+  --type-question: 600 1.25rem / 1.625rem var(--font-serif);
+  /* A name in a list or of a part of a form, 16 / 24. */
   --type-name: 600 1rem / 1.5rem var(--font-serif);
   /* A note, longer reading, 16 / 26. */
   --type-note: 400 1rem / 1.625rem var(--font-sans);

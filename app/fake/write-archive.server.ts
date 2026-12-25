@@ -90,11 +90,11 @@ export async function writeArchive(
       archive.persons.map((person) => ({
         ...newRow(),
         id: person.key,
-        first_name: person.firstName,
+        first_name: person.firstName ?? null,
         last_name: person.lastName,
         birth_last_name: person.birthLastName ?? null,
         is_alive: person.isAlive,
-        gender: person.gender,
+        gender: person.gender ?? null,
         nationality: person.nationality ?? null,
         religious_affiliation: person.religiousAffiliation ?? null,
         note: person.note ?? null,

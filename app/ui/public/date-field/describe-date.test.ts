@@ -35,6 +35,22 @@ describe("the sentence under a date", () => {
     )
   })
 
+  it("takes a span for a text not finished where one date is wanted", () => {
+    const describe = (isLeft: boolean) => {
+      const { isWarning, lines } = describeDate("1940–1948", isLeft, true)
+      return [isWarning, ...lines]
+    }
+
+    assert.deepEqual(describe(false), [
+      false,
+      "Zatím se to nedá přečíst jako datum.",
+    ])
+    assert.deepEqual(describe(true), [
+      true,
+      "Rozmezí se tu nedá uložit. Napiš jedno datum, nebo pole nech prázdné.",
+    ])
+  })
+
   it("does not turn a day that never was into another one", () => {
     assert.equal(read("31. 2. 1923"), "Celé datum: 31. února 1923.")
   })

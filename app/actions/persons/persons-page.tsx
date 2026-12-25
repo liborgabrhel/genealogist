@@ -1,4 +1,4 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type PersonListItem } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
@@ -9,18 +9,31 @@ import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
+import { writePersonName } from "../../utils/person-name.ts"
 import { Document } from "../document.tsx"
 
-export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
+type Props = {
+  /** A `Dialog` over the list. */
+  dialog?: RemixNode
+  persons: PersonListItem[]
+  /** The name of the dialog, which is the page then. */
+  title?: string
+}
+
+export function PersonsPage(handle: Handle<Props>) {
   return () => {
-    const { persons } = handle.props
+    const { dialog, persons, title = "Osoby" } = handle.props
     return (
-      <Document title="Osoby">
+      <Document dialog={dialog} title={title}>
         <Page>
           <PageHeader>
             <PageTitle>Osoby</PageTitle>
             <PageActions>
-              <ButtonLink href={routes.persons.add.href()} variant="primary">
+              <ButtonLink
+                data-rmx-reset-scroll="manual"
+                href={routes.persons.add.href()}
+                variant="primary"
+              >
                 <IconPlus />
                 Přidat osobu
               </ButtonLink>
@@ -29,9 +42,14 @@ export function PersonsPage(handle: Handle<{ persons: PersonListItem[] }>) {
           <PageBody>
             {persons.length > 0 ? (
               <ul mix={css({ font: "var(--type-name)" })}>
-                {persons.map((person) => (
-                  <li key={person.id}>
-                    {person.first_name} {person.last_name}
+                {persons.map(({ first_name, id, last_name }) => (
+                  <li key={id}>
+                    <a
+                      data-rmx-reset-scroll="manual"
+                      href={routes.persons.edit.href({ personId: id })}
+                    >
+                      {writePersonName(first_name, last_name)}
+                    </a>
                   </li>
                 ))}
               </ul>

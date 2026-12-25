@@ -21,13 +21,32 @@ describe("reading the person form", () => {
     const { person } = parse({
       firstName: " Marie ",
       lastName: "Nováková",
-      gender: "  ",
+      nationality: "  ",
     })
 
     assert.equal(person?.firstName, "Marie")
-    assert.equal(person?.gender, null)
-    assert.deepEqual(parse({ firstName: " ", lastName: "x" }).errors, {
-      firstName: ["Vyplň toto pole"],
+    assert.equal(person?.nationality, null)
+  })
+
+  it("wants the last name alone", () => {
+    const { errors, person } = parse({ firstName: " ", lastName: "Nováková" })
+
+    assert.deepEqual(errors, {})
+    assert.equal(person?.firstName, null)
+    assert.deepEqual(Object.keys(parse({ firstName: "Marie" }).errors), [
+      "lastName",
+    ])
+  })
+
+  it("takes only a sex the form offers", () => {
+    const read = (gender: string) => parse({ gender, lastName: "Nováková" })
+
+    assert.equal(read("female").person?.gender, "female")
+    assert.equal(read("").person?.gender, null)
+    assert.deepEqual(read("žena").errors, {
+      gender: [
+        "Původní údaj o pohlaví se nepodařilo převzít. Zkontroluj volbu a znovu ulož formulář.",
+      ],
     })
   })
 })

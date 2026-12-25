@@ -8,19 +8,26 @@ import {
 } from "../../../utils/public/date-text.ts"
 import { FieldInput } from "../field-input/component.tsx"
 import { Field } from "../field/component.tsx"
-import { choosePrecision, isPressed } from "./choose-precision.ts"
+import { type Choice, choosePrecision, isPressed } from "./choose-precision.ts"
 import { type DateDescription, describeDate } from "./describe-date.ts"
 
 type Props = {
   /** The `FieldLabel`. */
   children: RemixNode
   defaultValue?: string
+  /** The id of what else is said of the date, read last. */
+  describedBy?: string
   /** Why the server refused the date, shown until the text can be read again. */
   errors?: string[]
+  /** Takes one date and no span, for what happened at one moment. */
+  isSingle?: boolean
+  /** Of a single date, the text the archive has: one from before may be a span. */
+  recordedText?: string
   name: string
 }
 
-const HINT = `Napiš, co víš: ${keepTogether("12. 5. 1923")}, ${keepTogether("9. 1940")} nebo 1931. Co trvalo déle: 1940–1948.`
+const SINGLE_HINT = `Napiš, co víš: ${keepTogether("12. 5. 1923")}, ${keepTogether("9. 1940")} nebo 1931.`
+const HINT = `${SINGLE_HINT} Co trvalo déle: 1940–1948.`
 
 const PRECISION_NAMES: Record<DatePrecision, string> = {
   day: "celé datum",
@@ -121,9 +128,23 @@ export function DateField(handle: Handle<Props>) {
   /** The errors the person has already answered; the server's next ones are another array. */
   let settledErrors: string[] | undefined
 
+  /**
+   * Whether the text is a span the field does not take. One the archive has from before is refused only
+   * once somebody writes in the field.
+   */
+  function isRefusedSpan() {
+    return (
+      handle.props.isSingle === true &&
+      text !== handle.props.recordedText &&
+      readDateSpan(text)?.end != null
+    )
+  }
+
+  const isAccepted = () => readDateSpan(text) !== undefined && !isRefusedSpan()
+
   function setText(next: string) {
     text = next
-    if (readDateSpan(text) !== undefined) settledErrors = handle.props.errors
+    if (isAccepted()) settledErrors = handle.props.errors
   }
 
   /** Takes over a text that came to the control without a key pressed here. */
@@ -137,7 +158,10 @@ export function DateField(handle: Handle<Props>) {
   }
 
   function choose(precision: DatePrecision) {
-    const choice = choosePrecision(typed, text, precision)
+    const isSpan = handle.props.isSingle && readDateSpan(text)?.end != null
+    const choice: Choice | undefined = isSpan
+      ? { selection: [0, text.length] }
+      : choosePrecision(typed, text, precision)
     question = undefined
     if (choice !== undefined && "text" in choice) {
       setText(choice.text)
@@ -156,11 +180,11 @@ export function DateField(handle: Handle<Props>) {
     if (question !== undefined) return { isWarning: false, lines: [question] }
     // An error of the server already says how the text was read.
     if (errors?.length) return { isWarning: false, lines: [] }
-    return describeDate(text, isLeft)
+    return describeDate(text, isLeft, isRefusedSpan())
   }
 
   return () => {
-    const { children, name } = handle.props
+    const { children, describedBy, isSingle, name } = handle.props
     if (handle.props.defaultValue !== defaultValue) {
       // The runtime keeps the field when a link leads to the same form of another record.
       defaultValue = handle.props.defaultValue
@@ -172,7 +196,11 @@ export function DateField(handle: Handle<Props>) {
 
     return (
       <div mix={dateFieldStyle}>
-        <Field describedBy={descriptionId} errors={errors} hint={HINT}>
+        <Field
+          describedBy={[descriptionId, describedBy].filter(Boolean).join(" ")}
+          errors={errors}
+          hint={isSingle ? SINGLE_HINT : HINT}
+        >
           {children}
           <FieldInput
             autoComplete="off"
@@ -185,7 +213,7 @@ export function DateField(handle: Handle<Props>) {
               }),
               on("input", () => {
                 // Once left, a text that cannot be read is wrong until it can be.
-                if (readDateSpan(text) !== undefined) isLeft = false
+                if (isAccepted()) isLeft = false
                 question = undefined
                 typed = input.value
                 setText(typed)

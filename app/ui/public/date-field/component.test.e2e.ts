@@ -10,10 +10,13 @@ async function openEvent(testContext: TestContext) {
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
   await page.goto("/persons/add-person", { waitUntil: "networkidle" })
+  await page.locator("summary").click()
   await page.getByRole("button", { name: "Přidat událost" }).click()
 
-  const input = page.getByLabel("Datum")
-  const group = page.getByRole("group", { name: "Přesnost data" })
+  const input = page.getByLabel("Datum", { exact: true })
+  const group = page
+    .getByRole("group", { name: "1. nová událost" })
+    .getByRole("group", { name: "Přesnost data" })
   const press = (name: string) => group.getByRole("button", { name }).click()
   /** The pressed buttons, those of one side in brackets. */
   const readPressed = () =>
@@ -137,5 +140,22 @@ describe("the field of a date", () => {
       .getByLabel("Vlastní události")
       .getByRole("option", { name: "Zkušební sňatek" })
     assert.match((await option.textContent())!, /\(2\. 1923\)/)
+  })
+
+  it("keeps a refused span refused where one date is wanted", async (testContext) => {
+    const { page } = await openEvent(testContext)
+    const birth = page.getByLabel("Datum narození")
+    const refusal = page.getByText("Rozmezí se tu nedá uložit.")
+    await page.reload({ waitUntil: "networkidle" })
+    await page.getByLabel("Příjmení", { exact: true }).fill("Zkušební")
+    await birth.fill("1940–1948")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.locator('[aria-invalid="true"]').waitFor()
+
+    await birth.press("End")
+    await page.keyboard.type("0")
+    await page.keyboard.press("Backspace")
+    assert.equal(await birth.inputValue(), "1940–1948")
+    assert.equal(await refusal.count(), 1)
   })
 })

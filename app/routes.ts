@@ -15,6 +15,7 @@ export const routes = route({
     add: get("/persons/add-person"),
     create: post("/persons/add-person"),
     edit: get("/persons/edit-person/:personId"),
+    update: post("/persons/edit-person/:personId"),
   },
 
   photos: {

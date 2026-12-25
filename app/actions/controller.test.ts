@@ -27,8 +27,8 @@ describe("the pages", () => {
     ["/tree/anna-novakova", "Rodokmen"],
     ["/tree/anna-novakova/detail/anna-novakova", "Rodokmen"],
     ["/persons", "Osoby"],
-    ["/persons/add-person", "Přidat osobu"],
-    ["/persons/edit-person/anna-novakova", "Upravit osobu"],
+    ["/persons/add-person", "Osoby"],
+    ["/persons/edit-person/anna-novakova", "Osoby"],
     ["/photos", "Fotky"],
     ["/photos/add-photo", "Nahrát fotku"],
     ["/photos/edit-photo/anna-svatebni-portret", "Upravit fotku"],
@@ -54,6 +54,23 @@ describe("the pages", () => {
 
       assert.equal(response.status, 200)
       assert.deepEqual(readTitles(await response.text()), [title])
+    })
+  }
+
+  for (const [path, title] of [
+    ["/persons/add-person", "Přidat osobu"],
+    ["/persons/edit-person/anna-novakova", "Upravit osobu"],
+  ] as const) {
+    it(`draws ${path} as a dialog over a page nobody can reach`, async () => {
+      const page = await (await app.get(path)).text()
+
+      const [, titleId] = /<dialog[^>]* aria-labelledby="([^"]+)"/.exec(page)!
+      assert.match(page, new RegExp(`<h2 id="${titleId}"[^>]*>${title}</h2>`))
+      assert.match(page, new RegExp(`<title>Genealogist \\| ${title}</title>`))
+      assert.match(page, /<dialog[^>]* open/)
+      for (const part of ["a", "aside", "main"]) {
+        assert.match(page, new RegExp(`<${part} [^>]*inert`), part)
+      }
     })
   }
 

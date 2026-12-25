@@ -6,6 +6,7 @@ import { PageBody } from "../ui/page-body/component.tsx"
 import { PageHeader } from "../ui/page-header/component.tsx"
 import { PageTitle } from "../ui/page-title/component.tsx"
 import { Page } from "../ui/page/component.tsx"
+import { shortenId } from "../utils/shorten-id.ts"
 import { Document } from "./document.tsx"
 
 const RECORDS = {
@@ -63,9 +64,4 @@ export function renderMissingRecord(
     </Document>,
     { status: 404 }
   )
-}
-
-/** The two ends of an id, enough to tell it from another. */
-function shortenId(id: string): string {
-  return id.length > 10 ? `${id.slice(0, 4)}…${id.slice(-3)}` : id
 }

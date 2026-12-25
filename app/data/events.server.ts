@@ -1,6 +1,7 @@
 import { and, type Database, eq, inList, isNull } from "remix/data-table"
 
 import { compareDateSpans } from "../utils/partial-date.ts"
+import { writePersonName } from "../utils/person-name.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import { type EventTypeKey } from "./event-columns.ts"
@@ -67,23 +68,32 @@ async function listOwnersOfUnnamedEvents(
 
   const owners = new Map<string, string[]>()
   for (const { eventId, firstName, lastName } of rows) {
-    const name = [firstName, lastName].filter(Boolean).join(" ")
+    const name = writePersonName(firstName, lastName)
     owners.set(eventId, [...(owners.get(eventId) ?? []), name])
   }
   return owners
 }
 
-/** The key of each event's type by the event's id; an id that names no event is not in it. */
-export async function findEventKeys(
+/** The date and the key of the type by the event's id; an id that names no event is not in it. */
+export async function findEvents(
   database: Database,
   ids: string[]
-): Promise<Map<string, EventTypeKey | null>> {
+): Promise<Map<string, { date: DateSpan; key: EventTypeKey | null }>> {
   if (ids.length === 0) return new Map()
   const rows = await database
     .query(events)
     .join(eventTypes, eq(events.type_id, eventTypes.id))
     .where(inList(events.id, ids))
-    .select({ id: events.id, key: eventTypes.key })
+    .select({
+      id: events.id,
+      key: eventTypes.key,
+      date: events.date,
+      date_precision: events.date_precision,
+      end_date: events.end_date,
+      end_date_precision: events.end_date_precision,
+    })
     .all()
-  return new Map(rows.map(({ id, key }) => [id, key]))
+  return new Map(
+    rows.map((row) => [row.id, { date: fromSpanColumns(row), key: row.key }])
+  )
 }

@@ -30,7 +30,10 @@ function death(person: string, date: string, place = "Kutná Hora") {
 /**
  * The made-up family of the design canvas, with the names and the years of its tree (11a). It has
  * what a real archive has: a missing parent, a child who died in its first year, a date of every
- * precision (15b), an event nobody said whose it is, photos of nobody known.
+ * precision (15b), an event nobody said whose it is, photos of nobody known. The Malý family beside
+ * it has what the form of a person treats apart (12g): a birth of twins, a death that takes a name, a
+ * note and somebody else with it, one that may be another person's too, a birth that is a span, and
+ * a man known by his last name alone.
  */
 export const NOVOTNY_FAMILY: FakeArchive = {
   persons: [
@@ -129,6 +132,23 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       isAlive: true,
       nationality: "česká",
       parents: ["jiri-novak", "anna-novakova"],
+    },
+    { key: "maly", lastName: "Malý", isAlive: false, parents: [] },
+    {
+      key: "alois-maly",
+      firstName: "Alois",
+      lastName: "Malý",
+      gender: "male",
+      isAlive: false,
+      parents: [],
+    },
+    {
+      key: "rozalie-mala",
+      firstName: "Rozálie",
+      lastName: "Malá",
+      gender: "female",
+      isAlive: false,
+      parents: [],
     },
   ],
   marriages: [
@@ -234,6 +254,25 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     {
       ...birth("eva-novakova", "10. 9. 1962", "Praha"),
       related: ["jiri-novak", "anna-novakova"],
+    },
+    birth("maly", "1838–1842", "Křesetice"),
+    death("maly", "1901", "Křesetice"),
+    {
+      date: "3. 2. 1875",
+      name: "Narození dvojčat Malých",
+      persons: ["alois-maly", "rozalie-mala"],
+      place: "Křesetice",
+      type: "birth",
+    },
+    {
+      ...death("alois-maly", "9. 1916", "Halič"),
+      name: "Padl na frontě",
+      note: "Podle zápisu na pomníku v Křeseticích.",
+      related: ["terezie-novotna"],
+    },
+    {
+      ...death("rozalie-mala", "okolo 1950", "Křesetice"),
+      unrecorded: ["terezie-novotna"],
     },
   ],
   residences: [

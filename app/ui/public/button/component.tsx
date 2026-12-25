@@ -11,7 +11,7 @@ type Props = Omit<ElementProps<"button">, "aria-busy" | "class"> &
   ButtonLook & {
     /** Shows `waitingLabel`. The button keeps the focus, so its owner refuses another press. */
     isWaiting?: boolean
-    /** What the button says while it waits, _Ukládám_. Its place is kept, so nothing moves. */
+    /** What the button says while it waits, _Ukládání…_. Its place is kept, so nothing moves. */
     waitingLabel?: string
   }
 
