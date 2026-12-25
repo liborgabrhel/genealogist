@@ -33,7 +33,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
-| 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12c, 12e, 12k, 12m–12n | the list, picking a person, checks; the list in detail, its search, on a phone |
+| 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12e, 12k, 12m–12n | the list, checks; the list in detail, its search, on a phone |
+| 12 Výběr osoby     | `12-Vyber-osoby.dc.html`  | 12c, 12t–12v | choosing one person or several: the keys, without a script, the side of the menu, on a phone |
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |
 | 12 Formulář osoby  | `12-Formular-osoby.dc.html` | 12b, 12f–12j | add and edit, a birth that is shared, leaving, errors, saving |
 | 12 Smazání osoby   | `12-Smazani-osoby.dc.html` | 12d, 12q–12s | the question before a person is deleted, its states and words, on a phone, the messages after it |
