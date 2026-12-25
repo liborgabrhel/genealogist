@@ -54,11 +54,15 @@ export async function isPersonKnown(
   return (await database.query(persons).where({ id }).count()) > 0
 }
 
-/** Writes a person together with their events and the links to the existing ones. */
+/**
+ * Writes a person together with their events and the links to the existing ones.
+ *
+ * @returns The id they were given.
+ */
 export async function createPerson(
   transaction: Database,
   person: NewPerson
-): Promise<void> {
+): Promise<string> {
   const personRow = newRow()
   await transaction.create(persons, {
     ...personRow,
@@ -103,6 +107,7 @@ export async function createPerson(
       await transaction.update(persons, personRow.id, { is_alive: false })
     }
   }
+  return personRow.id
 }
 
 export function toPersonColumns(person: PersonData) {

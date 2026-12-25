@@ -4,7 +4,6 @@ import { createAction } from "remix/router"
 import { findFittingRoles } from "../../data/fitting-roles.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
-import { type NewRelationship } from "../../data/relationships.server.ts"
 import { type PersonRow } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
 import { type FieldErrors, readTexts } from "../../utils/form-values.ts"
@@ -26,7 +25,10 @@ import {
   readRelationshipValues,
 } from "./relationship-form.ts"
 import { writeNote, writeRefusal } from "./relationship-sentences.ts"
-import { saveRelationship } from "./save-relationship.ts"
+import {
+  type AskedRelationship,
+  saveRelationship,
+} from "./save-relationship.ts"
 
 /** Shows the empty form of a relationship to the person. */
 export const openRelationshipForm = createAction(
@@ -116,8 +118,8 @@ const nameOf = ({ first_name, last_name }: PersonRow) =>
   writePersonName(first_name, last_name)
 
 function describeSaved(
-  { personId, relativeId, type }: NewRelationship,
-  { notes, people }: Extract<Outcome, { kind: "saved" }>,
+  { personId, type }: AskedRelationship,
+  { notes, people, relativeId }: Extract<Outcome, { kind: "saved" }>,
   searchParams: ReturnType<typeof toSearchParams>
 ): Pick<Message, "notes" | "text"> {
   const findName = (id: string) => nameOf(people.get(id)!)
@@ -146,14 +148,14 @@ function describeSaved(
 /** The line that would lead back to its start, for the page to draw. */
 function findCircle(
   outcome: Outcome | undefined,
-  relationship: NewRelationship | undefined
+  relationship: AskedRelationship | undefined
 ) {
   if (outcome?.kind !== "unfit" || outcome.refusal.reason !== "cycle") {
     return undefined
   }
   return {
     ids: outcome.refusal.line,
-    relativeId: relationship!.relativeId,
+    relativeId: outcome.relative.id,
     // Nobody else can stand on a line of parents and children twice.
     type: relationship!.type as "parent" | "child",
   }
@@ -161,9 +163,10 @@ function findCircle(
 
 function describeRefusal(
   outcome: Outcome | undefined,
-  relationship: NewRelationship | undefined
+  relationship: AskedRelationship | undefined
 ): FieldErrors {
   if (outcome?.kind === "refused") return { "": [outcome.reason] }
+  if (outcome?.kind === "invalid") return outcome.errors
   if (outcome?.kind === "missing-relative") {
     return {
       "": ["Vztah se neuložil. Vybraná osoba už v archivu není."],
