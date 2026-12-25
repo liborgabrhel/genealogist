@@ -207,7 +207,10 @@ export const DialogGuard = clientEntry(
           }
           isSending = false
           isSubmitted = false
-          if (!signal.aborted) focusInvalid(form)
+          if (signal.aborted) return
+          // What was refused is said at the top, and a dialog that scrolls as a whole may be at its end.
+          dialog.scrollTop = 0
+          focusInvalid(form)
         },
         { signal }
       )
@@ -248,13 +251,14 @@ export const DialogGuard = clientEntry(
       )
 
       // The link the dialog was opened by leads to its address, whatever parameters it carries. A
-      // save may have moved the record to another page of the list, and the link with it.
+      // save may have moved the record to another page of the list, and the link with it. The way out
+      // of a dialog that came after this one may lead here too.
       signal.addEventListener("abort", () => {
         setTimeout(() => {
           const path = CSS.escape(pathname)
           const opener =
             document.querySelector<HTMLElement>(
-              `a[href="${path}"], a[href^="${path}?"]`
+              `a:not([data-dialog-close]):is([href="${path}"], [href^="${path}?"])`
             ) ?? document.querySelector("h1")
           // The list stays where it was; a form that is new here is still at its start.
           const isInDialog = opener?.closest("dialog") !== null

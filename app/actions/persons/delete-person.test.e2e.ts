@@ -61,8 +61,13 @@ describe("deleting a person in a browser", () => {
       assert.equal(await row.count(), 0)
       if (hasScript) await waitForFocus(page, "Osoby")
 
+      await page.evaluate(() => scrollTo(0, 300))
       await page.getByRole("button", { name: "Vrátit" }).click()
       await page.getByText("Vráceno — osoba Josef Novotný").waitFor()
+      if (hasScript) {
+        await waitForFocus(page, "Osoby")
+        assert.equal(await page.evaluate(() => scrollY), 300)
+      }
       assert.equal(await readAddress(page), `/persons${VIEW}`)
       assert.equal(await row.count(), 1)
     }
@@ -117,6 +122,36 @@ describe("deleting a person in a browser", () => {
     await page.getByRole("button", { name: "Smazat osobu" }).focus()
     const end = await readBox()
     assert.ok(end.bottom <= 384, `ends at ${end.bottom}`)
+  })
+
+  it("has the focus on what it asks when the person is not in the list", async (testContext) => {
+    const page = await openForm(testContext)
+    await page.goto("/persons/edit-person/josef-novotny?search=zzz", {
+      waitUntil: "networkidle",
+    })
+    await askToDelete(page)
+    await waitForQuestion(page)
+    await page.waitForTimeout(500)
+    await waitForQuestion(page)
+  })
+
+  it("shows why it was refused, however far it is scrolled", async (testContext) => {
+    const page = await openForm(testContext)
+    await page.setViewportSize({ width: 390, height: 500 })
+    await askToDelete(page)
+    await waitForQuestion(page)
+    await page.request.post(`${CONTROLS_PATH}/trouble`, {
+      form: { trouble: "locked" },
+    })
+
+    await page.getByRole("button", { name: "Smazat osobu" }).click()
+    const refusal = page.getByText("Smazat se nepovedlo, databázi používá")
+    await refusal.waitFor()
+    await page.waitForFunction(
+      () => document.querySelector("#page-dialog")!.scrollTop === 0
+    )
+    const box = (await refusal.boundingBox())!
+    assert.ok(box.y > 0 && box.y + box.height < 500, `at ${box.y}`)
   })
 
   it("asks first about what was not saved in the form", async (testContext) => {

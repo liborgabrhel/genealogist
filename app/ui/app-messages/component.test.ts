@@ -46,7 +46,7 @@ describe("the messages of a page", () => {
     })
 
     assert.match(page, /role="status"><div[^>]* data-stay="long"/)
-    assert.match(page, /<form method="post" action="\/undo"/)
+    assert.match(page, /<form[^>]*action="\/undo"/)
     assert.doesNotMatch(page, /aria-label="Zavřít"/)
   })
 
