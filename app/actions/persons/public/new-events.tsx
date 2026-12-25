@@ -1,6 +1,7 @@
 import { clientEntry, css, type Handle, on } from "remix/component"
 
 import { Button } from "../../../ui/public/button/component.tsx"
+import { Checkbox } from "../../../ui/public/checkbox/component.tsx"
 import { DateField } from "../../../ui/public/date-field/component.tsx"
 import { FieldColumns } from "../../../ui/public/field-columns/component.tsx"
 import { FieldInput } from "../../../ui/public/field-input/component.tsx"
@@ -15,7 +16,11 @@ type Props = {
   errors: Record<string, string[]>
   /** The events the form was sent with. */
   events: EventValues[]
+  /** What the type is offered from; another text makes a new type. */
+  eventTypes: string[]
 }
+
+type TextField = Exclude<keyof EventValues, "isRelated">
 
 const EMPTY_EVENT: EventValues = {
   name: "",
@@ -23,6 +28,7 @@ const EMPTY_EVENT: EventValues = {
   date: "",
   place: "",
   note: "",
+  isRelated: false,
 }
 
 const rowsStyle = css({
@@ -56,6 +62,7 @@ const legendStyle = css({
 export const NewEvents = clientEntry(
   import.meta.url,
   function NewEvents(handle: Handle<Props>) {
+    const eventTypesId = `event-types-${handle.id}`
     let nextKey = 0
     const toRow = (values: EventValues): EventRow => ({
       key: nextKey++,
@@ -73,9 +80,14 @@ export const NewEvents = clientEntry(
 
       return (
         <>
+          <datalist id={eventTypesId}>
+            {handle.props.eventTypes.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
           <div mix={rowsStyle}>
             {rows.map((row, index) => {
-              const control = (name: keyof EventValues) => ({
+              const control = (name: TextField) => ({
                 name: eventFieldName(index, name),
                 defaultValue: row.values[name],
               })
@@ -86,13 +98,16 @@ export const NewEvents = clientEntry(
                 <fieldset key={row.key} mix={rowStyle}>
                   <legend mix={legendStyle}>{index + 1}. nová událost</legend>
                   <FieldColumns>
-                    <Field errors={findErrors("name")} isRequired>
-                      <FieldLabel>Název</FieldLabel>
-                      <FieldInput {...control("name")} />
-                    </Field>
                     <Field errors={findErrors("type")} isRequired>
                       <FieldLabel>Typ události</FieldLabel>
-                      <FieldInput {...control("type")} />
+                      <FieldInput {...control("type")} list={eventTypesId} />
+                    </Field>
+                    <Field
+                      errors={findErrors("name")}
+                      hint="Když název nevyplníš, archiv místo něj zobrazí typ události."
+                    >
+                      <FieldLabel>Název</FieldLabel>
+                      <FieldInput {...control("name")} />
                     </Field>
                     <DateField errors={findErrors("date")} {...control("date")}>
                       <FieldLabel>Datum</FieldLabel>
@@ -105,6 +120,14 @@ export const NewEvents = clientEntry(
                   <Field errors={findErrors("note")}>
                     <FieldLabel>Poznámka</FieldLabel>
                     <FieldTextArea {...control("note")} />
+                  </Field>
+                  <Field hint="Když políčko necháš prázdné, událost bude vlastní této osobě.">
+                    <Checkbox
+                      name={eventFieldName(index, "isRelated")}
+                      defaultChecked={row.values.isRelated}
+                    >
+                      Událost s osobou jen souvisí
+                    </Checkbox>
                   </Field>
                   <Button
                     mix={[

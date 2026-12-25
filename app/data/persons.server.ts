@@ -1,28 +1,24 @@
-import { type Database, inList } from "remix/data-table"
+import { type Database } from "remix/data-table"
 
-import { compareDateSpans } from "../utils/partial-date.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { runTransaction } from "./database.server.ts"
-import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
+import { toSpanColumns } from "./date-columns.ts"
+import { type EventRole } from "./event-columns.ts"
+import { saveEventTypes } from "./event-types.server.ts"
 import { newRow } from "./new-row.ts"
-import {
-  events,
-  type EventRow,
-  personEvents,
-  persons,
-  type PersonRow,
-} from "./tables.ts"
+import { events, personEvents, persons, type PersonRow } from "./tables.ts"
 
 export type PersonListItem = Pick<PersonRow, "id" | "first_name" | "last_name">
 
-export type EventListItem = Pick<EventRow, "id" | "name"> & { date: DateSpan }
-
 export type NewEvent = {
-  name: string
+  /** The type stands in for a missing name. */
+  name: string | null
+  /** The name of the type; one that no type has makes a new type. */
   type: string
   date: DateSpan
   place: string | null
   note: string | null
+  role: EventRole
 }
 
 export type NewPerson = {
@@ -36,7 +32,7 @@ export type NewPerson = {
   religiousAffiliation: string | null
   note: string | null
   eventsToCreate: NewEvent[]
-  eventsToConnect: string[]
+  eventsToConnect: { id: string; role: EventRole }[]
 }
 
 export function listPersons(
@@ -56,39 +52,6 @@ export async function isPersonKnown(
   id: string
 ): Promise<boolean> {
   return (await database.query(persons).where({ id }).count()) > 0
-}
-
-/** The events in the order they happened, those of one date by name. */
-export async function listEvents(database: Database): Promise<EventListItem[]> {
-  const rows = await database
-    .query(events)
-    .select(
-      "id",
-      "name",
-      "date",
-      "date_precision",
-      "end_date",
-      "end_date_precision"
-    )
-    .orderBy("name")
-    .all()
-  return rows
-    .map((row) => ({ id: row.id, name: row.name, date: fromSpanColumns(row) }))
-    .toSorted((first, second) => compareDateSpans(first.date, second.date))
-}
-
-/** Which of the ids name no event, e.g. one deleted since the form was opened. */
-export async function findMissingEvents(
-  database: Database,
-  ids: string[]
-): Promise<string[]> {
-  if (ids.length === 0) return []
-  const found = await database
-    .query(events)
-    .select("id")
-    .where(inList("id", ids))
-    .all()
-  return ids.filter((id) => !found.some((event) => event.id === id))
 }
 
 /** Writes a person together with their new events and the links to the existing ones. */
@@ -111,21 +74,38 @@ export function createPerson(
       note: person.note,
     })
 
-    const newEvents = person.eventsToCreate.map(({ date, ...event }) => ({
-      ...newRow(),
-      ...event,
-      ...toSpanColumns(date),
-    }))
-    if (newEvents.length > 0) await transaction.createMany(events, newEvents)
-
-    const eventIds = [
-      ...newEvents.map((event) => event.id),
-      ...person.eventsToConnect,
-    ]
-    if (eventIds.length > 0) {
+    const typeIds = await saveEventTypes(
+      transaction,
+      person.eventsToCreate.map(({ type }) => type)
+    )
+    const links = [...person.eventsToConnect]
+    for (const {
+      date,
+      name,
+      note,
+      place,
+      role,
+      type,
+    } of person.eventsToCreate) {
+      const eventRow = newRow()
+      await transaction.create(events, {
+        ...eventRow,
+        name,
+        type_id: typeIds.get(type)!,
+        ...toSpanColumns(date),
+        place,
+        note,
+      })
+      links.push({ id: eventRow.id, role })
+    }
+    if (links.length > 0) {
       await transaction.createMany(
         personEvents,
-        eventIds.map((id) => ({ person_id: personRow.id, event_id: id }))
+        links.map(({ id, role }) => ({
+          person_id: personRow.id,
+          event_id: id,
+          role,
+        }))
       )
     }
   })

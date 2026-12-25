@@ -10,18 +10,17 @@ import {
   type OpenDatabase,
 } from "./database.server.ts"
 import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
+import { listEventTypes } from "./event-types.server.ts"
 import { newRow } from "./new-row.ts"
 import { events } from "./tables.ts"
 
 const MIGRATION = "20261224151719"
 
-function insertEvent(database: Database, name: string, columns: object) {
-  return database.create(events, {
-    ...newRow(),
-    name,
-    type: "test",
-    ...columns,
-  })
+async function insertEvent(database: Database, name: string, columns: object) {
+  const [type] = await listEventTypes(database)
+  const row = { ...newRow(), name, type_id: type!.id, ...columns }
+  await database.create(events, row)
+  return row.id
 }
 
 describe("the migration that adds the precision of dates", () => {
@@ -95,16 +94,8 @@ describe("the migration that adds the precision of dates", () => {
       "1940–?",
       "?–okolo 1948",
     ]) {
-      const { id } = await database.create(
-        events,
-        {
-          ...newRow(),
-          name: text,
-          type: "test",
-          ...toSpanColumns(readDateSpan(text)!),
-        },
-        { returnRow: true }
-      )
+      const span = toSpanColumns(readDateSpan(text)!)
+      const id = await insertEvent(database, text, span)
       const row = await database.query(events).where({ id }).first()
       assert.equal(
         writeDateSpan(fromSpanColumns(row!)),

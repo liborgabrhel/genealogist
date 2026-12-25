@@ -19,40 +19,18 @@ function child(
   }
 }
 
-function birth(
-  person: string,
-  name: string,
-  date: string,
-  place = "Kutná Hora"
-) {
-  return {
-    date,
-    name: `Narození: ${name}`,
-    persons: [person],
-    place,
-    type: "birth",
-  }
+function birth(person: string, date: string, place = "Kutná Hora") {
+  return { date, persons: [person], place, type: "birth" }
 }
 
-function death(
-  person: string,
-  name: string,
-  date: string,
-  place = "Kutná Hora"
-) {
-  return {
-    date,
-    name: `Úmrtí: ${name}`,
-    persons: [person],
-    place,
-    type: "death",
-  }
+function death(person: string, date: string, place = "Kutná Hora") {
+  return { date, persons: [person], place, type: "death" }
 }
 
 /**
  * The made-up family of the design canvas, with the names and the years of its tree (11a). It has
  * what a real archive has: a missing parent, a child who died in its first year, a date of every
- * precision (15b), photos of nobody known.
+ * precision (15b), an event nobody said whose it is, photos of nobody known.
  */
 export const NOVOTNY_FAMILY: FakeArchive = {
   persons: [
@@ -159,19 +137,18 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     ["jiri-novak", "anna-novakova"],
   ],
   events: [
-    birth("antonin-novotny", "Antonín Novotný", "11. 6. 1866", "Křesetice"),
-    death("antonin-novotny", "Antonín Novotný", "20. 2. 1938", "Křesetice"),
-    birth("terezie-novotna", "Terezie Malá", "3. 10. 1872", "Křesetice"),
-    death("terezie-novotna", "Terezie Novotná", "28. 12. 1949", "Křesetice"),
-    birth("vaclav-dvorak", "Václav Dvořák", "okolo 1868"),
+    birth("antonin-novotny", "11. 6. 1866", "Křesetice"),
+    death("antonin-novotny", "20. 2. 1938", "Křesetice"),
+    birth("terezie-novotna", "3. 10. 1872", "Křesetice"),
+    death("terezie-novotna", "28. 12. 1949", "Křesetice"),
+    birth("vaclav-dvorak", "okolo 1868"),
     {
-      ...death("vaclav-dvorak", "Václav Dvořák", "1931", "Křesetice"),
+      ...death("vaclav-dvorak", "1931", "Křesetice"),
       note: "Rok podle úmrtního listu, den a měsíc na dokumentu nečitelné.",
     },
-    birth("josef-novotny", "Josef Novotný", "8. 3. 1902", "Křesetice"),
+    birth("josef-novotny", "8. 3. 1902", "Křesetice"),
     {
       date: "12. 5. 1923",
-      name: "Sňatek: Josef Novotný a Marie Dvořáková",
       persons: JOSEF_AND_MARIE,
       place: "Kutná Hora, sv. Jakub",
       type: "marriage",
@@ -183,27 +160,33 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       persons: ["josef-novotny"],
       type: "moving",
     },
-    death("josef-novotny", "Josef Novotný", "30. 1. 1978"),
-    birth("marie-novotna", "Marie Dvořáková", "14. 8. 1905"),
-    death("marie-novotna", "Marie Novotná", "5. 11. 1989"),
-    birth("vojtech-novotny", "Vojtěch Novotný", "2. 4. 1924"),
-    death("vojtech-novotny", "Vojtěch Novotný", "19. 7. 1998"),
-    birth("frantisek-novotny", "František Novotný", "9. 10. 1926"),
-    death("frantisek-novotny", "František Novotný", "22. 3. 1991"),
-    birth("jaroslav-novotny", "Jaroslav Novotný", "30. 5. 1928"),
-    death("jaroslav-novotny", "Jaroslav Novotný", "11. 12. 1996"),
-    birth("helena-novotna", "Helena Novotná", "26. 1. 1931"),
-    death("helena-novotna", "Helena Novotná", "4. 9. 2018"),
-    birth("ludmila-novotna", "Ludmila Novotná", "7. 2. 1933"),
-    death("ludmila-novotna", "Ludmila Novotná", "21. 6. 1933"),
-    birth("anna-novakova", "Anna Novotná", "14. 3. 1934"),
+    death("josef-novotny", "30. 1. 1978"),
+    birth("marie-novotna", "14. 8. 1905"),
+    death("marie-novotna", "5. 11. 1989"),
+    {
+      ...birth("vojtech-novotny", "2. 4. 1924"),
+      related: ["marie-novotna"],
+    },
+    death("vojtech-novotny", "19. 7. 1998"),
+    birth("frantisek-novotny", "9. 10. 1926"),
+    death("frantisek-novotny", "22. 3. 1991"),
+    birth("jaroslav-novotny", "30. 5. 1928"),
+    death("jaroslav-novotny", "11. 12. 1996"),
+    birth("helena-novotna", "26. 1. 1931"),
+    death("helena-novotna", "4. 9. 2018"),
+    birth("ludmila-novotna", "7. 2. 1933"),
+    {
+      ...death("ludmila-novotna", "21. 6. 1933"),
+      related: ["marie-novotna"],
+    },
+    birth("anna-novakova", "14. 3. 1934"),
     {
       date: "9. 1940",
       name: "Nástup do obecné školy: Anna Novotná",
       note: "Obecná škola v Jiráskových sadech, dle školní matriky.",
       persons: ["anna-novakova"],
       place: "Kutná Hora",
-      type: "education",
+      type: "Vzdělání",
     },
     {
       date: "1940–1948",
@@ -211,7 +194,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       note: "Školní vysvědčení dochována za roky 1942 a 1946.",
       persons: ["anna-novakova"],
       place: "Kutná Hora",
-      type: "education",
+      type: "Vzdělání",
     },
     {
       date: "1953",
@@ -219,30 +202,39 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       note: "Učitelka 1. stupně, podle vzpomínek Evy.",
       persons: ["anna-novakova"],
       place: "Obecná škola, Kutná Hora",
-      type: "employment",
+      type: "Zaměstnání",
     },
     {
       date: "1957?",
-      name: "Sňatek: Jiří Novák a Anna Novotná",
       note: "Rok odvozen z narození prvního dítěte a korespondence. Přesné datum chybí.",
       persons: ["jiri-novak", "anna-novakova"],
       type: "marriage",
     },
-    death("anna-novakova", "Anna Nováková", "2. 11. 2019", "Praha"),
-    birth("karel-novotny", "Karel Novotný", "18. 8. 1936"),
-    death("karel-novotny", "Karel Novotný", "6. 5. 2002"),
-    birth("bozena-novotna", "Božena Novotná", "1. 12. 1939"),
+    {
+      date: "1972",
+      name: "Rodinný sraz v Křeseticích",
+      persons: [],
+      place: "Křesetice",
+      type: "Setkání",
+      unrecorded: ["vojtech-novotny", "helena-novotna"],
+    },
+    death("anna-novakova", "2. 11. 2019", "Praha"),
+    birth("karel-novotny", "18. 8. 1936"),
+    death("karel-novotny", "6. 5. 2002"),
+    birth("bozena-novotna", "1. 12. 1939"),
     {
       date: "neznámé",
-      name: "Úmrtí: Božena Novotná",
       note: "Rok úmrtí nikdo neví.",
       persons: ["bozena-novotna"],
       type: "death",
     },
-    birth("jiri-novak", "Jiří Novák", "23. 7. 1930", "Kolín"),
-    death("jiri-novak", "Jiří Novák", "15. 2. 2011", "Praha"),
-    birth("petr-novak", "Petr Novák", "27. 4. 1959"),
-    birth("eva-novakova", "Eva Nováková", "10. 9. 1962", "Praha"),
+    birth("jiri-novak", "23. 7. 1930", "Kolín"),
+    death("jiri-novak", "15. 2. 2011", "Praha"),
+    birth("petr-novak", "27. 4. 1959"),
+    {
+      ...birth("eva-novakova", "10. 9. 1962", "Praha"),
+      related: ["jiri-novak", "anna-novakova"],
+    },
   ],
   residences: [
     {

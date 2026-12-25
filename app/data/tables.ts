@@ -1,6 +1,7 @@
 import { column, table, type TableRow } from "remix/data-table"
 
 import { DATE_PRECISIONS } from "../utils/public/date-text.ts"
+import { EVENT_ROLES, EVENT_TYPE_KEYS } from "./event-columns.ts"
 
 /*
  * The tables as `db/migrations` creates them. The SQL there is the source of truth and
@@ -116,13 +117,22 @@ export const documents = table({
   },
 })
 
+export const eventTypes = table({
+  name: "event_types",
+  columns: {
+    id: column.text(),
+    key: column.enum(EVENT_TYPE_KEYS).nullable(),
+    name: column.text(),
+    ...timestamps,
+  },
+})
+
 export const events = table({
   name: "events",
   columns: {
     id: column.text(),
-    name: column.text(),
+    name: column.text().nullable(),
     description: column.text().nullable(),
-    type: column.text(),
     date: column.text().nullable(),
     place: column.text().nullable(),
     note: column.text().nullable(),
@@ -130,6 +140,7 @@ export const events = table({
     date_precision: column.enum(DATE_PRECISIONS),
     end_date: column.text().nullable(),
     end_date_precision: column.enum(DATE_PRECISIONS).nullable(),
+    type_id: column.text(),
   },
 })
 
@@ -159,11 +170,16 @@ export const personDocuments = table({
 
 export const personEvents = table({
   name: "person_events",
-  columns: { person_id: column.text(), event_id: column.text() },
+  columns: {
+    person_id: column.text(),
+    event_id: column.text(),
+    role: column.enum(EVENT_ROLES).nullable(),
+  },
   primaryKey: ["person_id", "event_id"],
 })
 
 export type PersonRow = TableRow<typeof persons>
 export type PhotoTypeRow = TableRow<typeof photoTypes>
 export type PhotoRow = TableRow<typeof photos>
+export type EventTypeRow = TableRow<typeof eventTypes>
 export type EventRow = TableRow<typeof events>

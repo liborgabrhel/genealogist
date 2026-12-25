@@ -1,6 +1,8 @@
 import { type Database } from "remix/data-table"
 
 import { toSpanColumns } from "../data/date-columns.ts"
+import { type EventRole } from "../data/event-columns.ts"
+import { saveEventTypes } from "../data/event-types.server.ts"
 import { newRow } from "../data/new-row.ts"
 import {
   documents,
@@ -63,16 +65,21 @@ export async function writeArchive(
     target_person_id: target,
     type_id: idOf(relationshipTypeRows.ids, type),
   })
-  const eventRows = archive.events.map((event) => ({
-    ...newRow(),
-    name: event.name,
-    type: event.type,
-    ...toSpanColumns(readDate(event.date)),
-    place: event.place ?? null,
-    note: event.note ?? null,
-  }))
 
   await database.transaction(async (transaction) => {
+    const eventTypeIds = await saveEventTypes(
+      transaction,
+      archive.events.map(({ type }) => type)
+    )
+    const eventRows = archive.events.map((event) => ({
+      ...newRow(),
+      name: event.name ?? null,
+      type_id: idOf(eventTypeIds, event.type),
+      ...toSpanColumns(readDate(event.date)),
+      place: event.place ?? null,
+      note: event.note ?? null,
+    }))
+
     await transaction.createMany(professions, professionRows.rows)
     await transaction.createMany(photoTypes, photoTypeRows.rows)
     await transaction.createMany(documentTypes, documentTypeRows.rows)
@@ -119,11 +126,19 @@ export async function writeArchive(
     await transaction.createMany(events, eventRows)
     await transaction.createMany(
       personEvents,
-      archive.events.flatMap((event, index) =>
-        event.persons.map((person) => ({
-          person_id: person,
-          event_id: eventRows[index]!.id,
-        }))
+      archive.events.flatMap(
+        ({ persons: owners, related = [], unrecorded = [] }, index) => {
+          const link = (role: EventRole | null) => (person: string) => ({
+            person_id: person,
+            event_id: eventRows[index]!.id,
+            role,
+          })
+          return [
+            ...owners.map(link("own")),
+            ...related.map(link("related")),
+            ...unrecorded.map(link(null)),
+          ]
+        }
       )
     )
 

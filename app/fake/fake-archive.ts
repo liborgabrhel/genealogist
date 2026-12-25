@@ -6,11 +6,18 @@
 export type FakeEvent = {
   /** As somebody would write it in a form: `12. 5. 1923`, `okolo 1868`, `1940–1948`, `neznámé`. */
   date: string
-  name: string
+  /** The type stands in for a missing one. */
+  name?: string
   note?: string
+  /** Whose event it is. */
   persons: string[]
   place?: string
+  /** On whose timeline it is too. */
+  related?: string[]
+  /** The key of a type the app recognises, or the name of any other. */
   type: string
+  /** Linked before the archive asked whose event it is. */
+  unrecorded?: string[]
 }
 
 export type FakePerson = {
