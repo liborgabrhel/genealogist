@@ -1,6 +1,6 @@
 import { type Database } from "remix/data-table"
 
-import { foldText } from "../utils/fold-text.ts"
+import { foldText } from "../utils/public/fold-text.ts"
 import { newRow } from "./new-row.ts"
 import { type EventTypeRow, eventTypes } from "./tables.ts"
 

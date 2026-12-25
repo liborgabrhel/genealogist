@@ -1,9 +1,9 @@
 import { type Database } from "remix/data-table"
 
-import { foldText } from "../utils/fold-text.ts"
 import { compareDateSpans } from "../utils/partial-date.ts"
 import { writePersonRole } from "../utils/person-role.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
+import { hasWords, readSearchWords } from "../utils/public/search-words.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
 import { birthOf, compareNames } from "./person-order.ts"
 import { findRelatives, type Relative } from "./relationships.server.ts"
@@ -74,9 +74,11 @@ export async function findPersonList(
     return life ? [{ ...person, life }] : []
   })
 
-  const words = foldText(view.search).split(/\s+/)
+  const words = readSearchWords(view.search)
   const found = everybody
-    .filter((person) => hasWords(person, words))
+    .filter(({ birth_last_name, first_name, last_name }) =>
+      hasWords([first_name, last_name, birth_last_name], words)
+    )
     .toSorted((first, second) => comparePersons(first, second, view))
   const pageCount = Math.max(1, Math.ceil(found.length / PERSONS_ON_PAGE))
   const page = Math.min(view.page, pageCount)
@@ -127,13 +129,6 @@ async function addRelatives(
     const role = first_name === null ? writePersonRole(gender, known) : null
     return { ...person, parents: known.parents, role }
   })
-}
-
-function hasWords(person: ListedPerson, words: string[]): boolean {
-  const names = [person.first_name, person.last_name, person.birth_last_name]
-    .filter((name) => name !== null)
-    .map(foldText)
-  return words.every((word) => names.some((name) => name.includes(word)))
 }
 
 function comparePersons(
