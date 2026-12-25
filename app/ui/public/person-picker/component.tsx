@@ -45,7 +45,8 @@ const pickerStyle = css({
 
 /**
  * Finds somebody the archive has, tells them from a namesake and adds them to the form (12c): one person,
- * or several. Without a script it is a `<select>`, which also keeps the choice when there is one.
+ * or several. Without a script it is a `<select>`, which also keeps the choice when there is one, and says
+ * by its `change` that it is another, also when somebody was let go.
  */
 export const PersonPicker = clientEntry(
   import.meta.url,
@@ -59,6 +60,8 @@ export const PersonPicker = clientEntry(
     let defaultKey = (handle.props.defaultIds ?? []).join()
     /** The last chosen one first. */
     let chosen = handle.props.defaultIds ?? []
+    /** Whom the form around knows of. */
+    let announced = chosen
     let search = ""
     let isOpen = false
     let active: number | undefined
@@ -209,6 +212,13 @@ export const PersonPicker = clientEntry(
           option.value === ""
             ? chosen.length === 0
             : chosen.includes(option.value)
+      }
+      if (chosen.toSorted().join() !== announced.toSorted().join()) {
+        announced = chosen
+        // The browser says these only of what a person did to the select.
+        for (const type of ["input", "change"]) {
+          select.dispatchEvent(new Event(type, { bubbles: true }))
+        }
       }
       // The browser cannot show what is wrong at a control that is not drawn.
       select.required = false
