@@ -32,19 +32,16 @@ export async function findPersonChoices(
         compareNames(first, second) ||
         compareDateSpans(birthOf(first), birthOf(second))
     )
-    .map(({ first_name, gender, id, life, ...person }) => {
-      const { spoken, text } = writeLifeYears(life)
-      return {
-        id,
-        firstName: first_name,
-        lastName: person.last_name,
-        birthLastName: person.birth_last_name,
-        role: roles.get(id) ?? null,
-        gender,
-        isLiving: life.state.kind === "living",
-        years: { spoken, text },
-        birthPlace: life.birth?.place ?? null,
-        childCount: children.get(id)?.length ?? 0,
-      }
-    })
+    .map(({ first_name, gender, id, life, ...person }) => ({
+      id,
+      firstName: first_name,
+      lastName: person.last_name,
+      birthLastName: person.birth_last_name,
+      role: roles.get(id) ?? null,
+      gender,
+      isLiving: life.state.kind === "living",
+      years: writeLifeYears(life),
+      birthPlace: life.birth?.place ?? null,
+      childCount: children.get(id)?.length ?? 0,
+    }))
 }

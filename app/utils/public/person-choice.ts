@@ -8,8 +8,8 @@ export type PersonChoice = {
   role: string | null
   gender: "male" | "female" | null
   isLiving: boolean
-  /** _1902–1978_, for the eye and for a screen reader. */
-  years: { text: string; spoken: string }
+  /** _1902–1978_, for the eye and for a screen reader, as `writeLifeYears()` writes them. */
+  years: { text: string; spoken: string; isIncomplete: boolean }
   birthPlace: string | null
   /** Those the archive knows of. */
   childCount: number

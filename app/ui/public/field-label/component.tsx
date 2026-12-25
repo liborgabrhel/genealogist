@@ -9,9 +9,12 @@ const labelStyle = css({
 
 /** The name of a `Field`'s control. */
 export function FieldLabel(handle: Handle<{ children: RemixNode }>) {
-  return () => (
-    <label htmlFor={handle.context.get(Field).controlId} mix={labelStyle}>
-      {handle.props.children}
-    </label>
-  )
+  return () => {
+    const { controlId, labelId } = handle.context.get(Field)
+    return (
+      <label htmlFor={controlId} id={labelId} mix={labelStyle}>
+        {handle.props.children}
+      </label>
+    )
+  }
 }
