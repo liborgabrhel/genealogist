@@ -71,6 +71,23 @@ describe("a change that is kept", () => {
 
   const find = async (id: string) => (await database.find(persons, id))!
 
+  async function createEvent(typeId: string) {
+    const row = newRow()
+    await database.create(events, {
+      ...row,
+      name: null,
+      description: null,
+      type_id: typeId,
+      date: null,
+      date_precision: "unknown",
+      end_date: null,
+      end_date_precision: null,
+      place: null,
+      note: null,
+    })
+    return (await database.find(events, row.id))!
+  }
+
   it("gives a row the values it had", async () => {
     const josef = await find(JOSEF)
     const id = await change(async (kept) => {
@@ -167,6 +184,43 @@ describe("a change that is kept", () => {
     assert.equal(await database.find(eventTypes, type.id), null)
   })
 
+  it("keeps what comes back, when an older change has nothing to give it", async () => {
+    const [old, joined] = ["Svatba", "Obřad"].map((name) => ({
+      ...newRow(),
+      name,
+      key: null,
+    }))
+    await database.createMany(eventTypes, [old!, joined!])
+    const event = await createEvent(old!.id)
+    const joining = await change(async (kept) => {
+      await kept.update(events, event, { type_id: joined!.id })
+      await kept.remove(eventTypes, [old!])
+    })
+    await database.create(eventTypes, { ...old!, id: "another" })
+    await undo(joining)
+
+    const row = (await database.find(events, event.id))!
+    const deletion = await change((kept) => kept.remove(events, [row]))
+    assert.deepEqual(await undo(deletion), [])
+    assert.deepEqual(await database.find(events, event.id), row)
+  })
+
+  it("gives a moved link back once the person it went to is back", async () => {
+    const link = { person_id: JOSEF, photo_id: "photo" }
+    const joining = await change((kept) =>
+      kept.update(personPhotos, link, { person_id: MARIE })
+    )
+    const marie = await find(MARIE)
+    const deletion = await change(async (kept) => {
+      await kept.remove(personPhotos, [{ ...link, person_id: MARIE }])
+      await kept.remove(persons, [marie])
+    })
+
+    assert.equal((await undo(joining)).length, 1)
+    await undo(deletion)
+    assert.deepEqual(await database.query(personPhotos).all(), [link])
+  })
+
   it("leaves a row it changed twice as it is when what it pointed at is gone", async () => {
     const [first, second] = ["Křest", "Biřmování"].map((name) => ({
       ...newRow(),
@@ -174,23 +228,10 @@ describe("a change that is kept", () => {
       key: null,
     }))
     await database.createMany(eventTypes, [first!, second!])
-    const event = {
-      ...newRow(),
-      name: null,
-      description: null,
-      type_id: first!.id,
-      date: null,
-      date_precision: "unknown" as const,
-      end_date: null,
-      end_date_precision: null,
-      place: null,
-      note: null,
-    }
-    await database.create(events, event)
+    const event = await createEvent(first!.id)
     const id = await change(async (kept) => {
-      const row = (await database.find(events, event.id))!
-      await kept.update(events, row, { type_id: second!.id })
-      const changed = { ...row, type_id: second!.id }
+      await kept.update(events, event, { type_id: second!.id })
+      const changed = { ...event, type_id: second!.id }
       await kept.update(events, changed, { note: "Jiná" })
     })
     await database.delete(eventTypes, first!.id)

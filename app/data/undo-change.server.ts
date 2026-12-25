@@ -37,6 +37,8 @@ export type LeftOutRow = { table: AnyTable; earlier: RowValues }
 const UNIQUE = 2067
 const PRIMARY_KEY = 1555
 
+type Outcome = NonNullable<KeptRow["outcome"]>
+
 type PutBack = { kept: KeptRow; key: RowValues; table: AnyTable }
 
 /**
@@ -59,8 +61,11 @@ export async function undoChange(
       const isOutdated =
         kept.change_id !== change.id &&
         (await isLifeEventReplaced(transaction, row))
-      if (!isOutdated && (await putRowBack(transaction, row))) putBack.push(row)
-      else await writeOutcome(transaction, kept, "replaced")
+      const outcome = isOutdated
+        ? "replaced"
+        : await putRowBack(transaction, row)
+      if (outcome === "returned") putBack.push(row)
+      else await writeOutcome(transaction, kept, outcome)
     }
     const returned = await leaveOutOrphans(transaction, putBack)
     for (const row of putBack) {
@@ -87,7 +92,7 @@ export async function undoChange(
 function writeOutcome(
   transaction: Database,
   { change_id, position }: KeptRow,
-  outcome: KeptRow["outcome"]
+  outcome: Outcome
 ) {
   return transaction.update(keptRows, { change_id, position }, { outcome })
 }
@@ -140,31 +145,31 @@ async function isLifeEventReplaced(
   return recorded[event.key] !== null
 }
 
-/** Whether the row is as it was before the change. */
 async function putRowBack(
   transaction: Database,
   { kept, key, table }: PutBack
-): Promise<boolean> {
+): Promise<Outcome> {
   const earlier = JSON.parse(kept.earlier) as RowValues
   if (kept.later === null) {
-    return isWritten(transaction.create(table, earlier))
+    return tryToWrite(transaction.create(table, earlier))
   }
   const later = JSON.parse(kept.later) as RowValues
   const row = (await transaction.find(table, key)) as RowValues | null
+  if (row === null) return "waiting"
   // What somebody has written since is newer than what the change replaced.
-  if (row === null || !hasValues(row, later)) return false
-  return isWritten(transaction.update(table, key, earlier))
+  if (!hasValues(row, later)) return "replaced"
+  return tryToWrite(transaction.update(table, key, earlier))
 }
 
-/** `false` when another row has by now a value that only one may have, such as the name of a type. */
-async function isWritten(write: Promise<unknown>): Promise<boolean> {
+/** Another row may have by now a value that only one can have, such as the name of a type. */
+async function tryToWrite(write: Promise<unknown>): Promise<Outcome> {
   try {
     await write
-    return true
+    return "returned"
   } catch (error) {
     const { cause } = error as { cause?: { errcode?: number } }
     if (cause?.errcode === UNIQUE || cause?.errcode === PRIMARY_KEY) {
-      return false
+      return "replaced"
     }
     throw error
   }
@@ -178,30 +183,10 @@ async function leaveOutOrphans(
   transaction: Database,
   putBack: PutBack[]
 ): Promise<PutBack[]> {
-  /** From the first step of the change, the one put back last. */
-  const steps = putBack.toReversed()
-  const orphans = new Set<PutBack>()
-  for (const table of new Set(putBack.map((row) => row.table))) {
-    const name = getTableName(table)
-    const { rows: violations = [] } = await transaction.exec(
-      rawSql(`PRAGMA foreign_key_check(${name})`)
-    )
-    for (const { rowid } of violations) {
-      const { rows = [] } = await transaction.exec(
-        rawSql(`SELECT * FROM ${name} WHERE rowid = ?`, [rowid])
-      )
-      // Whatever the change did to this row, any step of it may hold what is gone.
-      let key = toJson(readKey(table, rows[0]!))
-      for (const step of steps) {
-        if (step.table !== table || toJson(currentKey(step)) !== key) continue
-        orphans.add(step)
-        key = toJson(step.key)
-      }
-    }
-  }
-  if (orphans.size === 0) return putBack
+  const orphans = await findOrphans(transaction, putBack)
+  if (orphans.length === 0) return putBack
 
-  for (const orphan of steps.filter((step) => orphans.has(step))) {
+  for (const orphan of orphans) {
     const { kept, key, table } = orphan
     if (kept.later === null) await transaction.delete(table, key)
     else {
@@ -212,13 +197,46 @@ async function leaveOutOrphans(
   // Deleting one row deletes those that belong to it, which were put back with it.
   const rest: PutBack[] = []
   for (const row of putBack) {
-    if (orphans.has(row)) continue
+    if (orphans.includes(row)) continue
     const { table } = row
     if ((await transaction.find(table, currentKey(row))) !== null) {
       rest.push(row)
     }
   }
-  return rest
+  // What an earlier change put into the same row may point at something that is gone too.
+  return leaveOutOrphans(transaction, rest)
+}
+
+/** The rows that point at one that is gone, in the order they have to be taken away. */
+async function findOrphans(
+  transaction: Database,
+  putBack: PutBack[]
+): Promise<PutBack[]> {
+  const lastFirst = putBack.toReversed()
+  const orphans = new Set<PutBack>()
+  for (const table of new Set(putBack.map((row) => row.table))) {
+    const name = getTableName(table)
+    const { rows: violations = [] } = await transaction.exec(
+      rawSql(`PRAGMA foreign_key_check(${name})`)
+    )
+    for (const { rowid } of violations) {
+      const { rows = [] } = await transaction.exec(
+        rawSql(`SELECT * FROM ${name} WHERE rowid = ?`, [rowid])
+      )
+      // Any step of the change that wrote the row last may hold what is gone. Those of another change
+      // stay, because the row may be right without this one.
+      let key = toJson(readKey(table, rows[0]!))
+      let changeId: string | undefined
+      for (const step of lastFirst) {
+        if (step.table !== table || toJson(currentKey(step)) !== key) continue
+        changeId ??= step.kept.change_id
+        if (step.kept.change_id !== changeId) break
+        orphans.add(step)
+        key = toJson(step.key)
+      }
+    }
+  }
+  return lastFirst.filter((row) => orphans.has(row))
 }
 
 /** The key the row has once it is back, which the change may have written over. */

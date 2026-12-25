@@ -23,7 +23,9 @@ says so. There are two kinds of it. A row whose other side is gone waits, so whe
 back too, their relationship comes with them. A value that somebody has replaced since is settled for
 good, whatever is taken back later: a column they corrected, a name that only one row may have, and a
 shared birth or death of somebody who has another one by then, or who lives. The database would let that
-last one through, because only the app holds one birth and one death to a person (`log 0008`).
+last one through, because only the app holds one birth and one death to a person (`log 0008`). The
+message says it once, when the change itself is taken back. A row that is settled later, because another
+person came back, was said to be missing then.
 
 **An event that nobody else is linked to is deleted with the person.** The app shows events only through
 persons, so nothing would lead to it any more. An event that is linked to somebody else stays, as photos
@@ -46,6 +48,8 @@ return says the same as the first.
 
 - What can be taken back is written through `keepChange()`, never beside it. A new thing to take back is
   a kind in `kept-change-kinds.ts`, and one change may hold any number of rows and records.
+- Two changes of the same row have to be taken back from the later one. The earlier one finds a value it
+  did not write and settles for it. Deleting persons never does that, joining two records (#54) can.
 - A new table that points at a person, an event or a relationship has to be handled by `deletePerson()`.
   A test compares the whole database before and after, and another walks the foreign keys.
 - A kept row is JSON and refuses the content of a file. Deleting a photo or a document needs another
