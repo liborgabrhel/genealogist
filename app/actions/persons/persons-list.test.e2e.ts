@@ -127,6 +127,27 @@ describe("the list of persons in a browser", () => {
     await page.locator('input[type="search"]:focus').waitFor()
   })
 
+  it("loses no word typed around another press, and closes no form for it", async (testContext) => {
+    const page = await openList(testContext)
+    const field = getField(page)
+    await field.pressSequentially("horak")
+    await page.getByRole("link", { name: "Roky" }).click()
+    await page.waitForURL("**/persons?search=horak&sort=birth")
+    assert.equal(await field.inputValue(), "horak")
+
+    await page.route("**/persons/edit-person/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800))
+      await route.continue()
+    })
+    await getNames(page).first().click()
+    await field.pressSequentially("ova")
+    await page.locator("#page-dialog:modal").waitFor()
+    // Longer than the pause after which the word would be searched for.
+    await page.waitForTimeout(700)
+    assert.equal(await page.locator("#page-dialog:modal").count(), 1)
+    await waitForValue(page, "horak")
+  })
+
   it("is the same one after the form of a person, with the focus on the name", async (testContext) => {
     const page = await openList(testContext)
     const view = "?search=horak&sort=birth&page=2"

@@ -22,6 +22,8 @@ const linkStyle = css({
   alignItems: "center",
   gap: "5px",
   minHeight: "44px",
+  marginInline: "-6px",
+  paddingInline: "6px",
   color: "var(--text-secondary)",
   textDecoration: "none",
   textUnderlineOffset: "3px",

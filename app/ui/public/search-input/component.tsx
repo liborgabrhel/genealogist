@@ -63,6 +63,8 @@ export const SearchInput = clientEntry(
       let latest: Promise<AbortSignal> | null = null
       let isOtherPageAwaited = false
       let isTypedSince = false
+      /** A word the list has not answered: its pause runs, or its search is on the way. */
+      let isUnanswered = false
 
       const search = () => input.form?.requestSubmit()
 
@@ -75,18 +77,22 @@ export const SearchInput = clientEntry(
 
       function type() {
         isTypedSince = true
+        isUnanswered = true
         searchAfterPause()
       }
 
       async function followPage(event: Event) {
-        const { element, finished } = event as NavigationEvent
+        const { element, finished, to } = event as NavigationEvent
         const isOwnSearch = element === input.form
         // The link that gives the search up is gone with it, and the focus would be too.
         const isGivenUp = element?.matches("[data-gives-search-up]") ?? false
+        // A sorting or a page knows only the search before, so the word is searched for after it.
+        const isSameList =
+          element !== null && !isGivenUp && isSamePage(to, input.form?.action)
         clearTimeout(pause)
         latest = finished
         isOtherPageAwaited = !isOwnSearch
-        isTypedSince = false
+        isTypedSince = isUnanswered && isSameList && !isOwnSearch
 
         const isShown = await finished.then(
           ({ aborted }) => !aborted,
@@ -97,8 +103,14 @@ export const SearchInput = clientEntry(
         isOtherPageAwaited = false
         if (isShown && isOwnSearch) showStart(input)
         if (isShown && isGivenUp) input.focus()
-        if (isTypedSince && !isOwnSearch) searchAfterPause()
-        else if (isShown && !isOwnSearch) input.value = handle.props.search
+        // Under a dialog that has opened meanwhile, a search would close it.
+        const isCovered = input.closest("[inert]") !== null
+        if (isTypedSince && !isCovered) {
+          if (!isOwnSearch) searchAfterPause()
+          return
+        }
+        isUnanswered = false
+        if (isShown && !isOwnSearch) input.value = handle.props.search
       }
 
       input.addEventListener("input", type, { signal })
@@ -133,6 +145,10 @@ export const SearchInput = clientEntry(
     }
   }
 )
+
+const isSamePage = (address: string, other = "") =>
+  new URL(address, location.href).pathname ===
+  new URL(other, location.href).pathname
 
 /** The field stays in view over a scrolled list, whose start the found ones would be above. */
 function showStart(input: HTMLInputElement) {
