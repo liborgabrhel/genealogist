@@ -30,7 +30,8 @@ the IDE; use Write only for new files.
 - **Forms work without a script.** An island (`clientEntry`) is added only for what HTML cannot do.
 - **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
   error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
-  (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`.
+  (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`. One of several
+  options that need a word of explanation is a `FieldTile` in `FieldTiles`.
 - **A form sent twice** is saved once, and a new form does nothing for it. `Form` and `DialogForm` draw a
   `FormKey`, and `answerFormOnce()` in `app/middleware/` gives the same key with the same values the
   answer of the first submission, for an hour. It remembers only a 303, so an action that has saved its
@@ -75,11 +76,13 @@ the IDE; use Write only for new files.
   screen that shows them reads them another way (`log 0008`). The form of a person writes the birth and
   the death as fields, so it reads the whole events with `findLifeEvents()` and saves them with
   `saveLifeEvent()`, both in `app/data/life-events.server.ts` (`log 0009`).
-- **A relationship** has one of the types in `app/data/relationship-types.ts` and is two rows, one from
+- **A relationship** has one of the types in `app/utils/public/relationship-types.ts` and is two rows, one from
   each side, which the database keeps together. A row reads "source is `type` of target". Only
   `app/data/relationships.server.ts` reads and writes them: `createRelationships()` writes both rows and
   `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
-  Siblings come from the parents they share (`log 0011`).
+  Siblings come from the parents they share (`log 0011`). A form asks for a role, in which a partner of
+  any kind is one, and `toRelationshipType()` makes the type of it. Each save asks `findFittingRoles()`
+  again in its own transaction, as `saveRelationship()` in `app/actions/persons/` does (`log 0015`).
 - **A person without a first name** is told by their role, _otec osoby Alois Malý_, wherever they have to
   be told from others. Nothing stores it: `findPersonRoles()` in `app/data/person-roles.server.ts` reads
   it, and the list of persons has it from `findPersonList()`. A list shows it as the `description` of a
@@ -89,8 +92,10 @@ the IDE; use Write only for new files.
 - **A person is chosen** in a `PersonPicker`, `app/ui/public/person-picker/`, one or several, from what
   `findPersonChoices()` in `app/data/person-choices.server.ts` reads. A hidden `<select>` holds the choice
   and is the control when there is no script. The picker knows no roles: a form gives it only those who
-  fit, by `findFittingRoles()` in `app/data/fitting-roles.server.ts`. A search among names, here and in
-  the list, is `app/utils/public/search-words.ts` (`log 0014`).
+  fit, by `findFittingRoles()` in `app/data/fitting-roles.server.ts`, and as `omission` those who do not,
+  with the sentence that says why. A form hears of a new choice by the `change` of that `<select>`
+  (`log 0015`). A search among names, here and in the list, is `app/utils/public/search-words.ts`
+  (`log 0014`).
 - **What can be taken back** is deleted and changed through `keepChange()` in
   `app/data/kept-changes.server.ts`, which keeps the earlier rows for an hour, and `undoChange()` brings
   them back. A person is deleted only by `deletePerson()` in `app/data/person-deletion.server.ts`, with

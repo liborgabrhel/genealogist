@@ -39,7 +39,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 12 Formulář osoby  | `12-Formular-osoby.dc.html` | 12b, 12f–12j | add and edit, a birth that is shared, leaving, errors, saving |
 | 12 Smazání osoby   | `12-Smazani-osoby.dc.html` | 12d, 12q–12s | the question before a person is deleted, its states and words, on a phone, the messages after it |
 | 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
-| 14 Vztahy          | `14-Vztahy.dc.html`       | 14a–14e | add a relationship, all of one person's, checks, a cycle, an empty slot    |
+| 14 Přidat vztah    | `14-Pridat-vztah.dc.html` | 14a, 14f–14j | add a relationship, the kind of a partner, whom a role leaves out, errors, without a script, on a phone |
+| 14 Vztahy          | `14-Vztahy.dc.html`       | 14b–14e | all relationships of one person, checks, a cycle, an empty slot            |
 | 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
 | 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |
 | 17 Fotky           | `17-Fotky.dc.html`        | 17a–17b | the grid with bulk upload, one photo                                       |
