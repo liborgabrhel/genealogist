@@ -4,6 +4,7 @@ import { loadMigrations } from "remix/data-table/migrations/node"
 import { afterEach, beforeEach, describe, it } from "remix/test"
 
 import { openDatabase, type OpenDatabase } from "./database.server.ts"
+import { findEventType, listEventTypes } from "./event-types.server.ts"
 
 const MIGRATION = "20261225081906"
 const BEFORE = "20261224151719"
@@ -148,6 +149,48 @@ describe("the migration that makes the types of events a table", () => {
       ]
     )
     assert.deepEqual(await read("SELECT count(*) FROM event_types"), [[9]])
+  })
+
+  it("tells the same texts apart as the app does", async () => {
+    const texts = [
+      "Narození".normalize("NFD"),
+      "ÚMRTÍ".normalize("NFD"),
+      "Škôlka",
+      "ŠKÔLKA".normalize("NFD"),
+      "Übersiedlung",
+      "übersiedlung",
+      "Křest",
+      "Biřmování",
+      "PŮST".normalize("NFD"),
+      "půst",
+    ]
+    await writeOldEvents(
+      connection.database,
+      texts.map((type) => ({ type }))
+    )
+    await migrate()
+
+    const types = await listEventTypes(connection.database)
+    assert.deepEqual(
+      (await readTypes()).map(([, name]) => name),
+      texts.map((text) => findEventType(types, text)?.name)
+    )
+    assert.equal(types.length, 5 + 5)
+  })
+
+  it("drops a name that only repeats the type", async () => {
+    await writeOldEvents(connection.database, [
+      { type: "birth", name: "Narození " },
+      { type: "birth", name: "Narození Anny" },
+      { type: "Křest", name: "Křest" },
+    ])
+    await migrate()
+
+    assert.deepEqual(await read("SELECT name FROM events ORDER BY id"), [
+      [null],
+      ["Narození Anny"],
+      [null],
+    ])
   })
 
   it("names the type nobody wrote, also where somebody typed that name", async () => {

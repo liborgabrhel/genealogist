@@ -1,7 +1,10 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
 type Props = {
-  /** `FieldLabel`, then the control: `FieldInput`, `FieldSelect` or `FieldTextArea`. */
+  /**
+   * `FieldLabel`, then the control: `FieldInput`, `FieldSelect` or `FieldTextArea`. A `Checkbox` stands
+   * alone, because it is its own label.
+   */
   children: RemixNode
   /** The id of what else describes the control, read after the hint. */
   describedBy?: string

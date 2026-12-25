@@ -47,14 +47,20 @@ WITH RECURSIVE
       coalesce(nullif(trim(type, char(9, 10, 13, 32, 160)), ''), 'Neurčený typ')
     FROM events
   ),
-  -- `lower()` changes no letter with an accent.
+  -- `lower()` changes no letter with an accent. The last ones are accents that a pasted text may hold
+  -- as characters of their own, after the letter.
   letters (position, letter, plain) AS (
     VALUES
       (1, 'Á', 'a'), (2, 'á', 'a'), (3, 'Č', 'c'), (4, 'č', 'c'), (5, 'Ď', 'd'), (6, 'ď', 'd'),
       (7, 'É', 'e'), (8, 'é', 'e'), (9, 'Ě', 'e'), (10, 'ě', 'e'), (11, 'Í', 'i'), (12, 'í', 'i'),
       (13, 'Ň', 'n'), (14, 'ň', 'n'), (15, 'Ó', 'o'), (16, 'ó', 'o'), (17, 'Ř', 'r'), (18, 'ř', 'r'),
       (19, 'Š', 's'), (20, 'š', 's'), (21, 'Ť', 't'), (22, 'ť', 't'), (23, 'Ú', 'u'), (24, 'ú', 'u'),
-      (25, 'Ů', 'u'), (26, 'ů', 'u'), (27, 'Ý', 'y'), (28, 'ý', 'y'), (29, 'Ž', 'z'), (30, 'ž', 'z')
+      (25, 'Ů', 'u'), (26, 'ů', 'u'), (27, 'Ý', 'y'), (28, 'ý', 'y'), (29, 'Ž', 'z'), (30, 'ž', 'z'),
+      (31, 'Ä', 'a'), (32, 'ä', 'a'), (33, 'Ĺ', 'l'), (34, 'ĺ', 'l'), (35, 'Ľ', 'l'), (36, 'ľ', 'l'),
+      (37, 'Ô', 'o'), (38, 'ô', 'o'), (39, 'Ö', 'o'), (40, 'ö', 'o'), (41, 'Ŕ', 'r'), (42, 'ŕ', 'r'),
+      (43, 'Ü', 'u'), (44, 'ü', 'u'),
+      (45, char(769), ''), (46, char(780), ''), (47, char(778), ''), (48, char(776), ''),
+      (49, char(770), '')
   ),
   words (text, name, word, position) AS (
     SELECT text, name, lower(name), 0 FROM texts
@@ -63,7 +69,7 @@ WITH RECURSIVE
     FROM words
     JOIN letters ON letters.position = words.position + 1
   )
-SELECT text, name, word FROM words WHERE position = 30;
+SELECT text, name, word FROM words WHERE position = (SELECT max(position) FROM letters);
 
 UPDATE event_type_texts SET type_id = (
   SELECT id FROM event_types WHERE key = CASE
@@ -117,9 +123,12 @@ ALTER TABLE events DROP COLUMN type;
 CREATE INDEX events_type_id ON events (type_id);
 DROP TABLE event_type_texts;
 
--- The name of the type stands in for a missing name.
+-- The name of the type stands in for a missing name, so one that only repeats it says nothing.
 ALTER TABLE events ALTER COLUMN name DROP NOT NULL;
-UPDATE events SET name = NULL WHERE trim(name, char(9, 10, 13, 32, 160)) = '';
+UPDATE events SET name = NULL
+WHERE trim(name, char(9, 10, 13, 32, 160)) IN (
+  '', (SELECT event_types.name FROM event_types WHERE event_types.id = events.type_id)
+);
 
 -- `own`: it is the person's event, their birth or their wedding. `related`: it is on their timeline
 -- and is somebody else's, as the birth of a son is on his mother's. NULL: the link is older than this
@@ -131,7 +140,8 @@ UPDATE person_events SET role = 'own' WHERE event_id IN (
   SELECT event_id FROM person_events GROUP BY event_id HAVING count(*) = 1
 );
 
--- The death of somebody marked as living is more likely that of a person near to them.
+-- The death of somebody marked as living is that of a person near to them, or the mark is wrong: a form
+-- for a new person starts with it on. Nothing here says which.
 UPDATE person_events SET role = NULL
 WHERE person_id IN (SELECT id FROM persons WHERE is_alive = 1)
   AND event_id IN (

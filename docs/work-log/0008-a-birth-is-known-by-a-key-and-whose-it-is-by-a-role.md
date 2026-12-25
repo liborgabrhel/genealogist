@@ -31,6 +31,8 @@ more persons, for the death of somebody marked as living and for the second birt
 
 - The migration cannot see one mistake: the birth of a son that was linked to his mother alone is now
   hers. The role of an event that exists can be corrected in the app only with #34.
+- The form for a new person starts with _Žijící_ on, so a death left open may be the person's own with the
+  mark forgotten. Until its role is written, they are shown as living.
 - **At most one own birth and one own death a person** is held by `checkEvents()` in the form, not by the
   database, which knows the type only through another table. Whatever else writes a link or changes a
   type has to hold it too: #33, #34, #54 and #77.

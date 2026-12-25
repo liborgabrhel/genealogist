@@ -47,7 +47,7 @@ describe("a page that failed", () => {
     const page = await (
       await send("/persons/add-person", {
         body: new URLSearchParams({
-          eventsToConnect: "any",
+          ownEventsToConnect: "any",
           firstName: "Marie",
           lastName: "Zkušební",
         }),

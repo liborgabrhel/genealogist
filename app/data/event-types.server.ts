@@ -19,15 +19,18 @@ export async function listEventTypes(
 }
 
 /**
- * The type a text names. Case, accents and the space around it make no other type, as in the
- * migration that made the table.
+ * The type a text names, or has as its key. Case, accents and the space around it make no other type,
+ * as in the migration that made the table.
  */
 export function findEventType(
   types: EventTypeListItem[],
   text: string
 ): EventTypeListItem | undefined {
   const word = foldName(text)
-  return types.find((type) => foldName(type.name) === word)
+  return (
+    types.find((type) => foldName(type.name) === word) ??
+    types.find((type) => type.key === word)
+  )
 }
 
 /** Finds the types the texts name, creates the missing ones, and returns the id for every text. */

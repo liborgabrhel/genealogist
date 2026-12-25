@@ -2,7 +2,7 @@ import { type Database } from "remix/data-table"
 
 import { toSpanColumns } from "../data/date-columns.ts"
 import { type EventRole } from "../data/event-columns.ts"
-import { listEventTypes, saveEventTypes } from "../data/event-types.server.ts"
+import { saveEventTypes } from "../data/event-types.server.ts"
 import { newRow } from "../data/new-row.ts"
 import {
   documents,
@@ -44,19 +44,6 @@ function readDate(text: string): DateSpan {
   return date
 }
 
-/** Creates the types the app does not come with, and returns every type's id by its key or name. */
-async function writeEventTypes(
-  transaction: Database,
-  { events }: FakeArchive
-): Promise<Map<string, string>> {
-  const builtIn = (await listEventTypes(transaction)).flatMap(({ id, key }) =>
-    key === null ? [] : [[key, id] as [string, string]]
-  )
-  const ids = new Map(builtIn)
-  const names = events.map(({ type }) => type).filter((type) => !ids.has(type))
-  return new Map([...ids, ...(await saveEventTypes(transaction, names))])
-}
-
 /** Writes a described archive into an empty, migrated database. */
 export async function writeArchive(
   database: Database,
@@ -80,7 +67,10 @@ export async function writeArchive(
   })
 
   await database.transaction(async (transaction) => {
-    const eventTypeIds = await writeEventTypes(transaction, archive)
+    const eventTypeIds = await saveEventTypes(
+      transaction,
+      archive.events.map(({ type }) => type)
+    )
     const eventRows = archive.events.map((event) => ({
       ...newRow(),
       name: event.name ?? null,
