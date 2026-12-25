@@ -11,10 +11,12 @@ export type PersonLife = {
   birth: LifeEvent | null
   death: LifeEvent | null
   /**
-   * `age` is the one at death, _85 let_ or _~63 let_. It is `null` when a year it is counted from is
-   * not known, which the design calls _Datum neznámé_ (00c, 12a).
+   * `age` is the one at death, _85 let_ or _~63 let_, or `null` when it cannot be counted. `isUndated`
+   * is somebody whose year of birth or death is not known, _Datum neznámé_ in the design (00c, 12a).
    */
-  state: { kind: "living" } | { kind: "deceased"; age: string | null }
+  state:
+    | { kind: "living" }
+    | { kind: "deceased"; age: string | null; isUndated: boolean }
 }
 
 /**
@@ -79,5 +81,8 @@ function findState(
     birth !== null && death !== null
       ? writeAge(birth.date.start, death.date)
       : undefined
-  return { kind: "deceased", age: age ?? null }
+  const isUndated =
+    birth?.date.start.year === undefined ||
+    (death?.date.start.year ?? death?.date.end?.year) === undefined
+  return { kind: "deceased", age: age ?? null, isUndated }
 }

@@ -118,6 +118,13 @@ describe("the list of persons in a browser", () => {
     await page.getByText("Strana 1 z 5").waitFor()
     await waitForValue(page, "")
     await page.locator('input[type="search"]:focus').waitFor()
+
+    await field.fill("nikdo takový")
+    await page
+      .locator('a[data-gives-search-up]:has-text("Zrušit hledání")')
+      .press("Enter")
+    await waitForValue(page, "")
+    await page.locator('input[type="search"]:focus').waitFor()
   })
 
   it("is the same one after the form of a person, with the focus on the name", async (testContext) => {

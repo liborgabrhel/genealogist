@@ -49,13 +49,13 @@ const labelStyle = css({
 })
 
 /**
- * Whether a person lives, always in a word (00c, 02d). _Datum neznámé_ is a deceased one whose age
- * nobody can count.
+ * Whether a person lives, always in a word (00c, 02d). _Datum neznámé_ is a deceased one whose year
+ * of birth or death is not known.
  */
 export function PersonState(handle: Handle<Props>) {
   return () => {
     const { gender, state } = handle.props
-    const isUndated = state.kind === "deceased" && state.age === null
+    const isUndated = state.kind === "deceased" && state.isUndated
     return (
       <span data-state={isUndated ? "undated" : state.kind} mix={labelStyle}>
         {state.kind === "living"

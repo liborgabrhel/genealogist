@@ -33,7 +33,7 @@ Hláška s chybou sama nezmizí. Otázka vždycky řekne, o které místo jde.
 
 - `Vyplň příjmení, bez něj osobu nejde uložit.` Rozkaz a hned důvod.
 - `Podle matriky, ne podle dnešního zápisu.` Nápověda řekne to, co z popisku není poznat.
-- `Zatím tu nejsou žádné osoby.` Prázdno se konstatuje, nelituje.
+- `Zatím tu nejsou žádné fotky.` Prázdno se konstatuje, nelituje.
 - `Uloženo — nová osoba Marie Nováková` Nejdřív výsledek, za pomlčkou čeho se týká, bez tečky.
 - `Uložit se nepovedlo, databázi používá jiný program.` Co se stalo a proč.
 

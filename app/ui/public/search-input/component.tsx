@@ -52,7 +52,8 @@ const canSearchWhileTyping = () =>
  * What is typed stays: the answer to the field's own search never writes into it. A page that
  * changes in place would leave it there after any other change too, a link that gives the search up
  * or a step back, so after those this writes what the address says. What is typed while such a page
- * is on its way is searched for once it is there.
+ * is on its way is searched for once it is there. A link marked `data-gives-search-up` hands the focus
+ * over to the field.
  */
 export const SearchInput = clientEntry(
   import.meta.url,
@@ -79,10 +80,9 @@ export const SearchInput = clientEntry(
 
       async function followPage(event: Event) {
         const { element, finished } = event as NavigationEvent
-        const { form } = input
-        const isOwnSearch = element === form
+        const isOwnSearch = element === input.form
         // The link that gives the search up is gone with it, and the focus would be too.
-        const isGivenUp = !isOwnSearch && element?.closest("form") === form
+        const isGivenUp = element?.matches("[data-gives-search-up]") ?? false
         clearTimeout(pause)
         latest = finished
         isOtherPageAwaited = !isOwnSearch

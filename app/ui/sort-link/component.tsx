@@ -27,6 +27,8 @@ const linkStyle = css({
   textUnderlineOffset: "3px",
   "& svg": { flex: "none", color: "var(--text-muted)" },
   "&:hover": { color: "var(--text-primary)", textDecoration: "underline" },
+  // As high as the head of the list, which would cut off a ring around it.
+  "&:focus-visible": { outlineOffset: "-3px" },
   "&[data-direction]": {
     color: "var(--text-primary)",
     "& svg": { color: "var(--accent-text)" },

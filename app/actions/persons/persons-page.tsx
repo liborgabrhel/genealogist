@@ -112,7 +112,13 @@ export function PersonsPage(handle: Handle<Props>) {
                       Hledá se v křestním jméně, příjmení i rodném příjmení.
                       Zkus jiné slovo nebo jen část jména.
                     </p>
-                    <ButtonLink href={clearHref}>Zrušit hledání</ButtonLink>
+                    <ButtonLink
+                      data-gives-search-up=""
+                      data-rmx-reset-focus="manual"
+                      href={clearHref}
+                    >
+                      Zrušit hledání
+                    </ButtonLink>
                   </EmptyNotice>
                 )}
               </div>

@@ -7,7 +7,7 @@ import {
 } from "./public/date-text.ts"
 
 export type LifeYears = {
-  /** _1934–2019_, _okolo 1868 – 1931_ or _1939–?_. It breaks only after the dash. */
+  /** _1934–2019_, _okolo 1868 – 1931_ or _1939–?_. It breaks after the dash and after _až_. */
   text: string
   /** The same for a screen reader, which would skip the dash and the question mark. */
   spoken: string
@@ -34,9 +34,7 @@ function toLifeYears(born: string, died: string, spoken: string): LifeYears {
   // The spaces are those of a span of dates (15b).
   const isSpaced = /\s/.test(born + died)
   return {
-    text: isSpaced
-      ? `${keepTogether(`${born} –`)} ${keepTogether(died)}`.trim()
-      : `${born}–${died}`,
+    text: isSpaced ? `${born}\u00A0– ${died}`.trim() : `${born}–${died}`,
     spoken,
     isIncomplete: (born + died).includes("?"),
   }
@@ -46,8 +44,9 @@ function toLifeYears(born: string, died: string, spoken: string): LifeYears {
 function writeYears(date?: DateSpan): string {
   if (date === undefined) return "?"
   const { end, start } = date
-  if (end === null || end.year === start.year) return writeYear(start)
-  return `${writeYear(start)} až ${writeYear(end)}`
+  const first = keepTogether(writeYear(start))
+  if (end === null || end.year === start.year) return first
+  return `${first}\u00A0až ${keepTogether(writeYear(end))}`
 }
 
 function writeYear(date: PartialDate): string {

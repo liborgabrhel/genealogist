@@ -12,7 +12,9 @@ function write(birth: string | null, death: string | null, isLiving = false) {
   const { isIncomplete, spoken, text } = writeLifeYears({
     birth: toEvent(birth),
     death: toEvent(death),
-    state: isLiving ? { kind: "living" } : { kind: "deceased", age: null },
+    state: isLiving
+      ? { kind: "living" }
+      : { kind: "deceased", age: null, isUndated: false },
   })
   assert.equal(isIncomplete, text.includes("?"))
   return [text.replaceAll("\u00A0", " "), spoken]
@@ -67,12 +69,19 @@ describe("the years of a life", () => {
     assert.equal(write(null, null, true)[0], "?–")
   })
 
-  it("break only after the dash", () => {
+  it("break only after the dash and between the sides of a span", () => {
     const { text } = writeLifeYears({
       birth: { date: readDateSpan("okolo 1868")!, place: null },
       death: { date: readDateSpan("okolo 1931")!, place: null },
-      state: { kind: "deceased", age: null },
+      state: { kind: "deceased", age: null, isUndated: false },
     })
     assert.equal(text, "okolo\u00A01868\u00A0– okolo\u00A01931")
+
+    const { text: spanned } = writeLifeYears({
+      birth: { date: readDateSpan("okolo 1838 – okolo 1842")!, place: null },
+      death: { date: readDateSpan("1901")!, place: null },
+      state: { kind: "deceased", age: null, isUndated: false },
+    })
+    assert.equal(spanned, "okolo\u00A01838\u00A0až okolo\u00A01842\u00A0– 1901")
   })
 })

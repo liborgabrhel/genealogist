@@ -95,6 +95,7 @@ export function SearchField(handle: Handle<Props>) {
         {search !== "" && (
           <a
             aria-label="Zrušit hledání"
+            data-gives-search-up=""
             data-rmx-reset-focus="manual"
             href={clearHref}
             mix={clearStyle}

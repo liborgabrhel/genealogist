@@ -91,6 +91,36 @@ describe("the life of a person", () => {
     ])
   })
 
+  it("is undated only without a year of the birth or the death", async () => {
+    const lives = [
+      { birth: "1934", death: "2019", isUndated: false },
+      { birth: "1938?", death: "1990", isUndated: false },
+      { birth: "neznámé", death: "1990", isUndated: true },
+      { birth: "1934", death: "neznámé", isUndated: true },
+      // The age cannot be counted, but both years are there.
+      { birth: "okolo 1901", death: "1900", isUndated: false },
+    ].map((life, index) => ({ ...life, key: `person-${index}` }))
+    await write(
+      lives.map(({ key }) => person(key)),
+      lives.flatMap(({ birth, death, key }) => [
+        { date: birth, persons: [key], type: "birth" as const },
+        { date: death, persons: [key], type: "death" as const },
+      ])
+    )
+
+    const found = await findLives(
+      connection.database,
+      lives.map(({ key }) => key)
+    )
+    assert.deepEqual(
+      lives.map(({ key }) => {
+        const { state } = found.get(key)!
+        return state.kind === "deceased" && state.isUndated
+      }),
+      lives.map(({ isUndated }) => isUndated)
+    )
+  })
+
   it("leaves out an event nobody said whose it is", async () => {
     await write(
       [person("anna", true)],
