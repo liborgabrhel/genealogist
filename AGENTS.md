@@ -33,6 +33,7 @@ making a change there:
 - `app-persons`: the list of persons, the page of one, a person without a first name, the picker;
 - `app-events`: a date that says less than a day, an event, a birth and a death;
 - `app-relationships`: how a relationship is stored, asked for and checked;
+- `app-tree`: who is in the family tree, where they stand, and whose tree opens;
 - `app-kept-changes`: what is deleted and can be brought back.
 
 **What a change adds goes into the rule of its part**, not here: this file is read in every session, so
@@ -132,8 +133,8 @@ the user anything.
   (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
-  the design canvas, an empty one, a married pair, or one of 248 persons), a reset, the messages, the pages of
-  persons about whom little or something unusual is known, those of missing records, and a trouble
+  the design canvas, an empty one, a married pair, one of 248 persons, or a family with a circle and four
+  parents), a reset, the messages, the trees worth a look, the pages of persons about whom little or something unusual is known, those of missing records, and a trouble
   (slow answers, a database that cannot be saved to or read, a failure on every page). It never opens a
   database file and forgets everything when it stops or restarts, which it does after every edit of a
   source. A second one at the same time takes another port, `PORT=44520 pnpm app:fake`. A change to HMR or to how the server starts is checked with
