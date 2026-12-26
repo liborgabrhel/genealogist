@@ -50,6 +50,7 @@ const eventStyle = css({
   "&::before": {
     content: '""',
     gridArea: "1 / 1",
+    boxSizing: "border-box",
     width: "11px",
     height: "11px",
     marginTop: "6px",
