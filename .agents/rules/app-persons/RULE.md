@@ -35,6 +35,8 @@ paths:
   Its parts are `person-head.tsx`, `person-timeline.tsx`, `person-relationships.tsx` and
   `person-facts.tsx`. What the archive does not have is a `MissingFact`, a word that leads to the form
   where it is filled in. A part of the page comes with its content and is never drawn empty (`log 0018`).
+  The panel beside a tree is read by the same query and made of the same small parts, so a change to them
+  changes it too (`app-tree`).
   The card of the relationships leads to their overview, `/persons/relationships/:personId`, the one place
   where a relationship is corrected and deleted: `relationships-page.tsx`, its address written by
   `hrefToRelationships()` (`log 0019`).

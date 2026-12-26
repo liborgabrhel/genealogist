@@ -6,7 +6,7 @@ const headerStyle = css({
   alignItems: "center",
   gap: "var(--space-2) var(--space-4)",
   // A page without a button is as high as one with it, so the title stands still between them.
-  // `scroll-padding-top` in `global.css` follows this height.
+  // `scroll-padding-top` in `global.css` and the standing tree in `tree-page.tsx` follow this height.
   minHeight: "65px",
   padding: "var(--space-3) var(--space-6)",
   backgroundColor: "var(--bg-surface)",

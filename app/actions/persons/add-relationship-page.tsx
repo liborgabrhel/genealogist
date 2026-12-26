@@ -22,11 +22,14 @@ import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
 import { toOriginParams } from "./dialog-origin.ts"
 import { type PersonValues } from "./person-form.ts"
-import { PersonPage } from "./person-page.tsx"
+import {
+  hrefToPersonOrigin,
+  type PersonOrigin,
+  PersonOriginPage,
+} from "./person-origin.tsx"
 import { PersonsPage } from "./persons-page.tsx"
 import {
   hrefToList,
-  hrefToPerson,
   hrefToRelationships,
   toSearchParams,
 } from "./persons-view.ts"
@@ -50,16 +53,13 @@ import { StepSiblingAdvice } from "./step-sibling-advice.tsx"
 import { selectAnswers } from "./warned-answers.ts"
 
 /**
- * What the form was opened from: a row of the list, the page of the person, or the overview of their
- * relationships.
+ * What the form was opened from: a row of the list, the overview of the relationships of the person,
+ * their page, or the tree around them.
  */
 export type RelationshipOrigin =
   | { kind: "list"; persons: PersonList }
-  | {
-      kind: "person" | "relationships"
-      profile: PersonProfile
-      view: PersonListView
-    }
+  | { kind: "relationships"; profile: PersonProfile; view: PersonListView }
+  | PersonOrigin
 
 type Props = {
   /** The database refused the relationship, not the form. */
@@ -94,7 +94,7 @@ const partStyle = css({
   gap: "var(--space-4)",
 })
 
-/** The form of a relationship to a person, over their page or over the list of persons (14a). */
+/** The form of a relationship to a person, over the page it was opened from (14a). */
 export function AddRelationshipPage(handle: Handle<Props>) {
   const previewId = `relationship-${handle.id}`
 
@@ -272,13 +272,18 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
       <PersonsPage dialog={dialog} persons={origin.persons} title={title} />
     )
   }
-  const { kind, profile, view } = origin
-  const page = { dialog, profile, title, view }
-  return kind === "person" ? (
-    <PersonPage {...page} />
-  ) : (
-    <RelationshipsPage {...page} />
-  )
+  if (origin.kind === "relationships") {
+    const { profile, view } = origin
+    return (
+      <RelationshipsPage
+        dialog={dialog}
+        profile={profile}
+        title={title}
+        view={view}
+      />
+    )
+  }
+  return <PersonOriginPage dialog={dialog} origin={origin} title={title} />
 }
 
 /** Where the form leads back to, whether it is closed or saved. */
@@ -288,7 +293,7 @@ export function hrefToOrigin(
   view: PersonListView
 ): string {
   if (kind === "list") return hrefToList(view)
-  return kind === "person"
-    ? hrefToPerson(personId, view)
-    : hrefToRelationships(personId, view)
+  return kind === "relationships"
+    ? hrefToRelationships(personId, view)
+    : hrefToPersonOrigin(kind, personId, view)
 }

@@ -38,6 +38,14 @@ paths:
 - **Stepsiblings are not in it**, nor in the number, because the step-parents who join them are not drawn.
 - **For a screen reader** each generation is a list under its title and a node is one sentence, written in
   `person-node.tsx`. What is drawn in it is hidden from the reader, and so are the lines.
+- **The panel beside it** is about the anchor (11k–11o): `tree-panel.tsx` from `findPersonProfile()`, made of
+  the parts of the page of a person. It names everybody the archive has around them, whom the tree does not
+  draw too, and every name leads to a tree. Its dialogs carry `from=tree`, lie over the tree and lead back to
+  it (`log 0023`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
+- **Only the page scrolls down.** From 880 px of content the tree stands still beside the panel, by the
+  `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts into it. In a
+  narrower one the panel is under the legend.
+- **A new anchor is a new canvas**, by its `data-rmx-key`; under a dialog it stays as it was.
 - **A tree wider than the window** scrolls in itself, and opens with the anchor in the middle: by
   `scroll-initial-target`, and by the island `AnchorInMiddle` where the browser does not have that. On the
   way from another tree the anchor has the focus.

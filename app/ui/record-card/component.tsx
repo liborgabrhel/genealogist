@@ -10,6 +10,8 @@ type Props = {
   foot?: RemixNode
   /** What an address with this fragment leads to. */
   fragment?: string
+  /** The level of its heading, 3 where the record itself is only a part of the page. */
+  level?: 2 | 3
   title: string
 }
 
@@ -27,6 +29,13 @@ const cardStyle = css({
     color: "var(--text-secondary)",
     overflowWrap: "anywhere",
   },
+  // The panel is already a surface of its own, so its cards are only divided (02i).
+  "[data-side-panel] > &": {
+    padding: "var(--space-4) var(--side-padding) 22px",
+    borderWidth: "1px 0 0",
+    borderRadius: 0,
+    backgroundColor: "transparent",
+  },
 })
 
 const headStyle = css({
@@ -34,7 +43,7 @@ const headStyle = css({
   flexWrap: "wrap",
   alignItems: "baseline",
   gap: "2px var(--space-3)",
-  "& > h2": { font: "var(--type-question)" },
+  "& > :is(h2, h3)": { font: "var(--type-question)" },
   "& > span": {
     color: "var(--text-muted)",
     font: "var(--type-hint)",
@@ -66,11 +75,20 @@ export function RecordCard(handle: Handle<Props>) {
   const titleId = `record-card-${handle.id}`
 
   return () => {
-    const { action, children, count, foot, fragment, title } = handle.props
+    const {
+      action,
+      children,
+      count,
+      foot,
+      fragment,
+      level = 2,
+      title,
+    } = handle.props
+    const Heading = level === 2 ? "h2" : "h3"
     return (
       <section id={fragment} aria-labelledby={titleId} mix={cardStyle}>
         <div mix={headStyle}>
-          <h2 id={titleId}>{title}</h2>
+          <Heading id={titleId}>{title}</Heading>
           {count !== undefined && <span>{count}</span>}
           {action}
         </div>

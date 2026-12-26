@@ -1,5 +1,6 @@
 import { css } from "remix/component"
 
+/* As high as `LEGEND_HEIGHT` where it stands in one line. */
 const legendStyle = css({
   display: "flex",
   flexWrap: "wrap",

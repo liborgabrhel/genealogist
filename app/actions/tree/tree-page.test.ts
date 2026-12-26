@@ -184,7 +184,8 @@ describe("the tree of a tangled family", () => {
   it("shows a grandfather who is a child of the anchor in every place", async () => {
     const { page } = await pages.get("/tree/viktor-vrana")
 
-    assert.equal(page.match(/href="\/tree\/gustav-vrana"/g)?.length, 3)
+    const [tree] = page.split(/<section[^>]* data-side-panel/)
+    assert.equal(tree!.match(/href="\/tree\/gustav-vrana"/g)?.length, 3)
     assert.equal(readItems(readList(page, "Rodiče")).length, 4)
   })
 

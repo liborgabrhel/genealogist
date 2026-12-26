@@ -256,11 +256,11 @@ export const DialogGuard = clientEntry(
       )
 
       // The link the dialog was opened by leads to its address, whatever parameters it carries. Of
-      // several it is the one that was pressed; a gap that was filled in is gone, and the first is the
-      // button that stays. A save may have moved the record to another page of the list, and the link
-      // with it, and what comes after a deletion is another page. The way out of a dialog that came
-      // after this one may lead here too, and so may a link of the page that lies `inert` under that
-      // dialog.
+      // several it is the one that was pressed. A gap that was filled in is gone, and then it is the
+      // button that stays: only the other gaps carry `data-opener`. A save may have moved the record to
+      // another page of the list, and the link with it, and what comes after a deletion is another page.
+      // The way out of a dialog that came after this one may lead here too, and so may a link of the page
+      // that lies `inert` under that dialog.
       signal.addEventListener("abort", () => {
         setTimeout(() => {
           const path = CSS.escape(pathname)
@@ -271,6 +271,7 @@ export const DialogGuard = clientEntry(
           ]
           const opener =
             links.find((link) => readOpenerName(link) === openerName) ??
+            links.find(({ dataset }) => dataset.opener === undefined) ??
             links[0] ??
             findNextFocus(handle.props.nextFocusId)
           if (opener === null) {

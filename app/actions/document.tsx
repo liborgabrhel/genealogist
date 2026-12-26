@@ -15,6 +15,8 @@ type Props = {
   children: RemixNode
   /** A `Dialog` over the page, which then only shows through. */
   dialog?: RemixNode
+  /** The page's own path, when a dialog over it has one in another part of the app. */
+  path?: string
   /** The page's own name; the app's name precedes it. */
   title: string
 }
@@ -33,9 +35,9 @@ const RENDER_BLOCKING = { blocking: "render" }
 /** The HTML shell of every page. */
 export function Document(handle: Handle<Props>) {
   return () => {
-    const { children, dialog, title } = handle.props
+    const { request, url } = getContext()
+    const { children, dialog, path = url.pathname, title } = handle.props
     const { scriptEntry, stylesheetHref } = getPageAssets()
-    const { request } = getContext()
     const theme = readTheme(request)
     const hasDialog = dialog !== undefined
     // The answer to a form is the same page with its errors, and those come at once (10d). So does the
@@ -82,7 +84,7 @@ export function Document(handle: Handle<Props>) {
           <SkipLink inert={hasDialog} />
           {/* Early on, so that a keyboard reaches a message before it leaves. */}
           <AppMessages />
-          <AppPanel inert={hasDialog} />
+          <AppPanel inert={hasDialog} path={path} />
           <AppBody inert={hasDialog}>{children}</AppBody>
           {dialog}
         </body>

@@ -13,9 +13,9 @@ import { MissingNode } from "./missing-node.tsx"
 import { PersonNode } from "./person-node.tsx"
 import { AnchorInMiddle } from "./public/anchor-in-middle.tsx"
 import {
-  layOutTree,
   type ParentPlaces,
   type PersonPlace,
+  type TreeLayout,
 } from "./tree-layout.ts"
 import { COUNT_WIDTH, NODE_HEIGHT } from "./tree-measures.ts"
 import { TreeRow } from "./tree-row.tsx"
@@ -23,6 +23,7 @@ import { TreeRow } from "./tree-row.tsx"
 type Props = {
   /** The anchor gets the focus when the page opens. */
   isAnchorFocused: boolean
+  layout: TreeLayout
   tree: FamilyTree
 }
 
@@ -59,8 +60,7 @@ const nobodyStyle = css({
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
-    const { isAnchorFocused, tree } = handle.props
-    const layout = layOutTree(tree)
+    const { isAnchorFocused, layout, tree } = handle.props
     const { children, grandparents, height, isAlone, middle, parents, width } =
       layout
     const anchorId = tree.anchor.id

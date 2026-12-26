@@ -34,6 +34,9 @@ export const BOTTOM_PADDING = 16
 /** For the sentence under an anchor who has nobody. */
 export const SENTENCE_HEIGHT = 50
 
+/** The legend under the tree, with the line over it. */
+export const LEGEND_HEIGHT = 41
+
 export const PARENTS_TOP = -156
 export const GRANDPARENTS_TOP = PARENTS_TOP - 156
 export const CHILDREN_TOP = 168
