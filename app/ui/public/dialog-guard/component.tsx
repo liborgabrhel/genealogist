@@ -331,7 +331,11 @@ function focusInvalid(form: HTMLFormElement) {
   const invalid =
     form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
     form.querySelector<HTMLInputElement>("input:invalid")
-  if (invalid === null) return
+  if (invalid === null) {
+    // Nothing was refused: the page came back because it was asked for something else.
+    form.querySelector<HTMLElement>("[autofocus]")?.focus()
+    return
+  }
   if (invalid instanceof HTMLInputElement && invalid.closest("[hidden]")) {
     invalid.checkValidity()
     return

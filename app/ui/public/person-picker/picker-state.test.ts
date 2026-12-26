@@ -6,6 +6,7 @@ import {
   adopt,
   choose,
   explainOmission,
+  findFirstActive,
   findPersons,
   moveActive,
 } from "./picker-state.ts"
@@ -65,6 +66,17 @@ describe("the state of a person picker", () => {
     assert.equal(explain("kovář", 0), undefined)
     assert.equal(explain(" ", 0), undefined)
     assert.equal(explainOmission("josef", 0, {}), undefined)
+  })
+
+  it("marks a new person only where nobody of that name is known", () => {
+    const open = { foundCount: 0, isNewOffered: true, isOmitting: false }
+    assert.equal(findFirstActive({ ...open, search: "nov" }), 0)
+    assert.equal(findFirstActive({ ...open, search: " " }), undefined)
+    const omitting = { ...open, isOmitting: true, search: "nov" }
+    assert.equal(findFirstActive(omitting), undefined)
+    assert.equal(findFirstActive({ ...omitting, foundCount: 2 }), 0)
+    const without = { ...open, isNewOffered: false, search: "nov" }
+    assert.equal(findFirstActive(without), undefined)
   })
 
   it("moves among the options round and round", () => {

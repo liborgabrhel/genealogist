@@ -3,7 +3,7 @@ import { birth, death } from "./fake-life.ts"
 
 /**
  * Two persons who are married to each other, so there is nobody left to be a partner of either (14g).
- * When one of them is deleted, the other has nobody to be connected with.
+ * When one of them is deleted, the other can be connected only with a new person.
  */
 export const MARRIED_PAIR: FakeArchive = {
   ...EMPTY_ARCHIVE,

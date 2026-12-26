@@ -12,6 +12,7 @@ import {
   adopt,
   choose,
   explainOmission,
+  findFirstActive,
   findPersons,
   MENU_LENGTH,
   moveActive,
@@ -27,9 +28,18 @@ type Props = {
   /** Why the server refused the choice, shown until it is another. */
   errors?: string[]
   hint?: string
+  /** A heading over the picker says the same as its label. */
+  isLabelHidden?: boolean
+  /**
+   * The menu offers to write down somebody new under the typed name. The picker only empties itself and
+   * says so by `NEW_PERSON_EVENT`, with the name as its `detail`.
+   */
+  isNewOffered?: boolean
   isRequired?: boolean
   /** One person, whom the next choice replaces. */
   isSingle?: boolean
+  /** Another answer of the form stands in for the choice, which is kept but asked for no more. */
+  isUnused?: boolean
   label: string
   name: string
   /** Those another answer of the form leaves out, whom the search does find in the archive (14g). */
@@ -41,9 +51,14 @@ type Props = {
   persons: PersonChoice[]
   /** What the field says when nobody is chosen and somebody has to be. */
   requiredError?: string
+  /** What the field says when a name was typed and nobody chosen by it. */
+  searchError?: string
   /** Whom the form is about, who is told of only when the search finds nobody else. */
   subject?: Omission
 }
+
+/** Bubbles from the picker when the offer of a new person is taken. */
+export const NEW_PERSON_EVENT = "person-picker:new-person"
 
 const pickerStyle = css({
   // Each menu hangs from the field of its own picker.
@@ -88,15 +103,23 @@ export const PersonPicker = clientEntry(
 
     /** Why the form cannot be sent as it is. A name nobody was chosen by would be lost without a word. */
     function findRefusal(): string | undefined {
-      if (search.trim() !== "") {
-        return "Vyber osobu z nabídky, nebo smaž text v poli."
-      }
-      const { isRequired, requiredError = "Vyber osobu." } = handle.props
+      const {
+        isRequired,
+        isUnused,
+        requiredError = "Vyber osobu.",
+        searchError = "Vyber osobu z nabídky, nebo smaž text v poli.",
+      } = handle.props
+      if (isUnused) return undefined
+      if (search.trim() !== "") return searchError
       return isRequired && chosen.length === 0 ? requiredError : undefined
     }
 
     const countShown = () =>
       Math.min(findPersons(handle.props.persons, search).length, MENU_LENGTH)
+
+    /** A new person needs a name to be offered under. */
+    const isNewOffered = () =>
+      handle.props.isNewOffered === true && search.trim() !== ""
 
     function open() {
       // A menu of nobody would have nothing to say.
@@ -105,8 +128,14 @@ export const PersonPicker = clientEntry(
         return
       }
       isOpen = true
-      // The first of the alphabet is no find.
-      active = search.trim() === "" || countShown() === 0 ? undefined : 0
+      const foundCount = countShown()
+      active = findFirstActive({
+        foundCount,
+        isNewOffered: isNewOffered(),
+        isOmitting:
+          explainOmission(search, foundCount, handle.props) !== undefined,
+        search,
+      })
     }
 
     function close() {
@@ -125,13 +154,27 @@ export const PersonPicker = clientEntry(
       settledErrors = handle.props.errors
     }
 
-    function pick(person: PersonChoice) {
-      setChosen(choose(chosen, person.id, handle.props.isSingle === true))
+    function clearSearch() {
       setSearch("")
       input.value = ""
       close()
+    }
+
+    function pick(person: PersonChoice) {
+      setChosen(choose(chosen, person.id, handle.props.isSingle === true))
+      clearSearch()
       announcement = `Vybráno: ${speakPerson(person)}`
       void handle.update()
+    }
+
+    function addNew() {
+      const detail = search.trim()
+      clearSearch()
+      announcement = ""
+      void handle.update()
+      picker.dispatchEvent(
+        new CustomEvent(NEW_PERSON_EVENT, { bubbles: true, detail })
+      )
     }
 
     function remove(person: PersonChoice) {
@@ -177,15 +220,16 @@ export const PersonPicker = clientEntry(
           active = moveActive(
             active,
             key === "ArrowDown" ? 1 : -1,
-            countShown()
+            countShown() + (isNewOffered() ? 1 : 0)
           )
         } else open()
       } else if (key === "Enter") {
         // It chooses, and never sends a form somebody is still filling in.
         event.preventDefault()
         if (!isOpen || active === undefined) return
-        const person = findPersons(handle.props.persons, search)[active]
-        if (person !== undefined) pick(person)
+        // The offer of a new person stands after those that are drawn, not after all that are found.
+        if (active === countShown()) addNew()
+        else pick(findPersons(handle.props.persons, search)[active]!)
         return
       } else if (key === "Escape" && isOpen) {
         // The dialog around stays open.
@@ -229,6 +273,7 @@ export const PersonPicker = clientEntry(
     /** Writes into the page what no attribute can say. */
     function syncPage(signal: AbortSignal) {
       if (signal.aborted) return
+      if (handle.props.isUnused) input.value = ""
       for (const option of select.options) {
         option.selected =
           option.value === ""
@@ -274,7 +319,13 @@ export const PersonPicker = clientEntry(
 
     return () => {
       const { hint, isRequired, isSingle = false, label, name } = handle.props
-      const { defaultIds = [], omission, persons } = handle.props
+      const { defaultIds = [], isLabelHidden, isUnused } = handle.props
+      const { omission, persons } = handle.props
+      if (isUnused) {
+        search = ""
+        refusal = undefined
+        close()
+      }
       if (defaultIds.join() !== defaultKey) {
         // The runtime keeps the picker when the form comes back, or belongs to another record.
         defaultKey = defaultIds.join()
@@ -313,11 +364,12 @@ export const PersonPicker = clientEntry(
             hint={hint}
             isRequired={isRequired}
           >
-            <FieldLabel>{label}</FieldLabel>
+            <FieldLabel isHidden={isLabelHidden}>{label}</FieldLabel>
             <SearchBox
               activeId={
                 active === undefined ? undefined : `${menuId}-${active}`
               }
+              isNewOffered={handle.props.isNewOffered === true}
               isOpen={isOpen}
               menuId={menuId}
               onInput={type}
@@ -348,16 +400,19 @@ export const PersonPicker = clientEntry(
               chosen={chosen}
               found={found}
               id={menuId}
+              isNewOffered={isOpen && isNewOffered()}
               isSingle={isSingle}
               omission={
                 found && explainOmission(search, found.length, handle.props)
               }
+              onAdd={addNew}
               onChoose={pick}
               onNode={(node) => (menu = node)}
               search={search}
             />
             <PersonSelect
               defaultIds={defaultIds}
+              isNewOffered={handle.props.isNewOffered === true}
               isSingle={isSingle}
               name={name}
               onNode={(node) => (select = node)}

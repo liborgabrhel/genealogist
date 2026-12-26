@@ -2,9 +2,11 @@ import { css, type Handle } from "remix/component"
 
 import { FormNoticeTitle } from "../../ui/form-notice-title/component.tsx"
 import { FormNotice } from "../../ui/form-notice/component.tsx"
+import { Button } from "../../ui/public/button/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { NAMESAKE_OF } from "./relationship-form.ts"
 import { writeCircle } from "./relationship-sentences.ts"
 
 type Props = {
@@ -105,8 +107,23 @@ export function RelationshipCircle(handle: Handle<Props>) {
         </ol>
         <p>
           Zkontroluj, jestli nejde o jmenovce a jestli tyhle vztahy sedí. Vyber
-          jinou osobu. Když v archivu chybí, nejdřív ji přidej ze seznamu osob.
+          jinou osobu, nebo přidej novou.
         </p>
+        {relative !== undefined && (
+          <div>
+            {/* Nobody is chosen now, which must not stop the form on the way to somebody new. */}
+            <Button
+              formNoValidate
+              name={NAMESAKE_OF}
+              type="submit"
+              value={relative.id}
+            >
+              {relative.firstName === null
+                ? `Přidat jinou osobu s příjmením ${relative.lastName}`
+                : `Přidat jinou osobu jménem ${writePersonName(relative.firstName, relative.lastName)}`}
+            </Button>
+          </div>
+        )}
       </FormNotice>
     )
   }

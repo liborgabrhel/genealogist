@@ -8,6 +8,7 @@ import { writeOption } from "./describe-person.ts"
 
 type Props = {
   defaultIds: string[]
+  isNewOffered: boolean
   isSingle: boolean
   name: string
   onNode: (select: HTMLSelectElement) => void
@@ -25,18 +26,23 @@ const boxStyle = css({
  */
 export function PersonSelect(handle: Handle<Props>) {
   return () => {
-    const { defaultIds, isSingle, name, onNode, persons } = handle.props
+    const { defaultIds, isNewOffered, isSingle, name } = handle.props
+    const { onNode, persons } = handle.props
     const field = handle.context.get(Field)
+    const { required, ...attributes } = fieldAttributes(field)
     return (
       <div mix={boxStyle}>
         <select
-          {...fieldAttributes(field)}
+          {...attributes}
           aria-labelledby={field.labelId}
+          aria-required={required || undefined}
           defaultValue={isSingle ? (defaultIds[0] ?? "") : defaultIds}
           id={undefined}
           mix={[selectStyle, ref((node) => onNode(node as HTMLSelectElement))]}
           multiple={!isSingle}
           name={name}
+          // Hidden while a new person stands in for the choice, it would stop the form without a word.
+          required={required && !isNewOffered}
         >
           {isSingle && <option value="">Nikdo nevybrán</option>}
           {persons.map((person) => (

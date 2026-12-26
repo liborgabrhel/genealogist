@@ -1,7 +1,6 @@
 import * as assert from "remix/assert"
 import { afterEach, beforeEach, describe, it } from "remix/test"
 
-import { EMPTY_ARCHIVE } from "../../fake/fake-archive.ts"
 import {
   createFakeGenealogist,
   type FakeGenealogist,
@@ -295,32 +294,5 @@ describe("adding a relationship", () => {
     assert.match(page, /databázi používá jiný program.*Zkusit znovu/s)
     assert.ok(readChosen(page).includes("vilem-kucera"))
     assert.match(page, />Zkouška<\/textarea>/)
-  })
-
-  it("has no form for the only person in the archive", async () => {
-    await app.close()
-    app = await createFakeGenealogist(
-      {
-        ...EMPTY_ARCHIVE,
-        persons: [
-          { key: "anna", lastName: "Nováková", isAlive: false, parents: [] },
-        ],
-      },
-      "test"
-    )
-    const { page } = await request("/persons/add-relationship/anna?search=nov")
-
-    assert.match(page, /V archivu není nikdo další/)
-    assert.ok(page.includes('href="/persons/add-person?search=nov"'))
-    assert.doesNotMatch(page, /name="role"/)
-
-    // The other one was deleted while the form was open.
-    const refused = await request("/persons/add-relationship/anna", {
-      role: "parent",
-      relative: "nobody",
-    })
-    assert.equal(refused.response.status, 400)
-    assert.match(refused.page, /Vztah se neuložil\. Vybraná osoba už v archivu/)
-    assert.match(refused.page, /V archivu není nikdo další/)
   })
 })

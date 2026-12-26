@@ -54,6 +54,12 @@ export const CONFIRMED_WARNING = "confirmedWarning"
 /** The name of the button that saves a third parent, or the child of one, as a step-relative (14k). */
 export const SAVE_AS_STEP = "saveAsStep"
 
+/**
+ * The name of the button that saves nothing and turns the form to a new person of the same name as the
+ * one whose id it holds (14d).
+ */
+export const NAMESAKE_OF = "namesakeOf"
+
 const STEP_ROLES: Partial<Record<string, RelationshipRole>> = {
   parent: "step-parent",
   child: "step-child",
