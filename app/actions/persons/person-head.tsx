@@ -1,13 +1,11 @@
 import { css, type Handle } from "remix/component"
 
-import { type LifeEvent } from "../../data/person-lives.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { PersonState } from "../../ui/person-state/component.tsx"
-import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
-import { describeDate } from "../../utils/describe-date.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
-import { MissingFact } from "./missing-fact.tsx"
+import { LifeEventFact } from "./life-event-fact.tsx"
+import { PersonSubtitle } from "./person-subtitle.tsx"
 
 type Props = {
   /** The form of the person, where what is missing is filled in. */
@@ -55,43 +53,39 @@ const lifeStyle = css({
 export function PersonHead(handle: Handle<Props>) {
   return () => {
     const { formHref, profile } = handle.props
-    const { life, person, roles } = profile
-    const { birth_last_name, first_name, gender, id, last_name } = person
-    const role = roles.get(id)
+    const { life, person } = profile
+    const { first_name, gender, last_name } = person
     return (
       <div mix={headStyle}>
         <div>
           <PageTitle size="record">
             {writePersonName(first_name, last_name)}
           </PageTitle>
-          {first_name === null && (
-            <p>
-              {role ?? (
-                <MissingFact href={formHref} outcome="doplnit křestní jméno">
-                  křestní jméno neuvedeno
-                </MissingFact>
-              )}
-            </p>
-          )}
-          {birth_last_name !== null && (
-            <p>
-              <span aria-hidden="true">roz.</span>
-              <span mix={hiddenTextStyle}>rodné příjmení</span>{" "}
-              {birth_last_name}
-            </p>
-          )}
+          <PersonSubtitle formHref={formHref} profile={profile} />
         </div>
         <div mix={lifeStyle}>
           <PersonState gender={gender} hasAge state={life.state} />
           <dl>
             <div>
               <dt>Narození</dt>
-              <dd>{renderLifeEvent(life.birth, "narození", formHref)}</dd>
+              <dd>
+                <LifeEventFact
+                  event={life.birth}
+                  formHref={formHref}
+                  name="narození"
+                />
+              </dd>
             </div>
             {life.state.kind === "deceased" && (
               <div>
                 <dt>Úmrtí</dt>
-                <dd>{renderLifeEvent(life.death, "úmrtí", formHref)}</dd>
+                <dd>
+                  <LifeEventFact
+                    event={life.death}
+                    formHref={formHref}
+                    name="úmrtí"
+                  />
+                </dd>
               </div>
             )}
           </dl>
@@ -99,44 +93,4 @@ export function PersonHead(handle: Handle<Props>) {
       </div>
     )
   }
-}
-
-/** An event that is not in the archive is one gap, one without a date and a place has two. */
-function renderLifeEvent(
-  event: LifeEvent | null,
-  name: "narození" | "úmrtí",
-  formHref: string
-) {
-  if (event === null) {
-    return (
-      <MissingFact href={formHref} outcome={`doplnit ${name}`}>
-        neuvedeno
-      </MissingFact>
-    )
-  }
-  const { doubt, spoken, text } = describeDate(event.date)
-  const date = doubt === undefined ? text : `${text} ${doubt}`
-  const { end, start } = event.date
-  return (
-    <>
-      {start.precision === "unknown" || end?.precision === "unknown" ? (
-        <MissingFact
-          href={formHref}
-          isDate
-          outcome={`doplnit datum ${name}`}
-          spoken={spoken}
-        >
-          {date}
-        </MissingFact>
-      ) : (
-        date
-      )}
-      {" · "}
-      {event.place ?? (
-        <MissingFact href={formHref} outcome={`doplnit místo ${name}`}>
-          místo neuvedeno
-        </MissingFact>
-      )}
-    </>
-  )
 }
