@@ -247,9 +247,7 @@ export const TreeControls = clientEntry(
       })
       sizeObserver.observe(canvas)
       const drawingObserver = new MutationObserver(() => treeMover.keepView())
-      for (const drawn of [canvas, canvas.firstElementChild!]) {
-        drawingObserver.observe(drawn, { attributeFilter: ["style"] })
-      }
+      drawingObserver.observe(canvas, { attributeFilter: ["style"] })
       signal.addEventListener("abort", () => {
         sizeObserver.disconnect()
         drawingObserver.disconnect()
@@ -258,6 +256,8 @@ export const TreeControls = clientEntry(
     }
 
     return () => {
+      // Another tree may be as large as the one before, so its canvas would not tell.
+      handle.queueTask(() => mover?.keepView())
       const isSmallest = findNextScale(scale, "smaller") === undefined
       const isLargest = findNextScale(scale, "larger") === undefined
       const value = writeScale(scale)

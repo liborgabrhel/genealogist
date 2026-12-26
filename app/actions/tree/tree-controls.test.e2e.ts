@@ -1,6 +1,7 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
+import { MARRIED_PAIR } from "../../fake/married-pair.ts"
 import {
   assertNear,
   drag,
@@ -153,20 +154,22 @@ describe("the scale of another tab", () => {
 })
 
 describe("a tree with somebody new", () => {
-  async function addRelative(page: Page, role: string) {
+  async function addRelative(page: Page, roles: string[], name: string) {
     await page.getByRole("link", { name: /^Přidat vztah/ }).click()
     await page.locator("#page-dialog:modal").waitFor()
-    await page.getByRole("radio", { name: role }).first().check()
+    for (const role of roles) {
+      await page.getByRole("radio", { name: role }).first().check()
+    }
     const field = page.getByRole("combobox", { name: "Druhá osoba" })
-    await field.fill("vilém")
+    await field.fill(name)
     await field.press("Enter")
     await page.getByRole("button", { name: "Uložit" }).click()
-    await page.locator("[data-tree] a", { hasText: "Vilém Kučera" }).waitFor()
+    await page.locator("[data-tree] a", { hasText: name }).waitFor()
   }
 
   it("keeps the person in the middle there", async (testContext) => {
     const page = await openTree(testContext, { id: "petr-novak" })
-    await addRelative(page, "Sourozenec")
+    await addRelative(page, ["Sourozenec"], "Vilém Kučera")
     assertNear((await readTree(page)).anchor.left, 0)
     assert.ok(await isDone(page, /^Vycentrovat/))
   })
@@ -177,7 +180,7 @@ describe("a tree with somebody new", () => {
     await waitForScale(page, 1.25)
     await drag(page, EMPTY, { left: -60, top: 0 })
     const before = await readTree(page)
-    await addRelative(page, "Sourozenec")
+    await addRelative(page, ["Sourozenec"], "Vilém Kučera")
     const after = await readTree(page)
     assertNear(after.anchor.left, before.anchor.left)
     assert.ok(after.left > before.left + 50)
@@ -186,6 +189,34 @@ describe("a tree with somebody new", () => {
     await findControl(page, /^Vycentrovat/).click()
     await waitForCentre(page)
     assertNear((await readTree(page)).anchor.left, 0)
+  })
+
+  it("keeps them there when the tree is as large as it was", async (testContext) => {
+    const children = ["a", "b", "c", "d"].map((key) => ({
+      key,
+      firstName: key,
+      lastName: "Králová",
+      isAlive: true,
+      parents: ["adam-kral", "berta-kralova"],
+    }))
+    const page = await openTree(testContext, {
+      archive: {
+        ...MARRIED_PAIR,
+        persons: [...MARRIED_PAIR.persons, ...children],
+        relationships: [],
+      },
+      id: "adam-kral",
+      width: 390,
+    })
+    const measure = () =>
+      page
+        .locator("[data-tree] > div")
+        .evaluate((tree: HTMLElement) => [tree.style.width, tree.style.height])
+    const size = await measure()
+    await addRelative(page, ["Partner i bývalý", "Manželství"], "Berta Králová")
+    assert.deepEqual(await measure(), size)
+    assertNear((await readTree(page)).anchor.left, 0)
+    assert.ok(await isDone(page, /^Vycentrovat/))
   })
 })
 

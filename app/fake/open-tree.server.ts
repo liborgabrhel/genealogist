@@ -12,9 +12,9 @@ export type Place = { left: number; top: number }
 
 export async function openTree(
   testContext: TestContext,
-  { id = "anna-novakova", width = 1280 } = {}
+  { archive = NOVOTNY_FAMILY, id = "anna-novakova", width = 1280 } = {}
 ) {
-  const app = await createFakeGenealogist(NOVOTNY_FAMILY, "test")
+  const app = await createFakeGenealogist(archive, "test")
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
   await page.setViewportSize({ width, height: 900 })
