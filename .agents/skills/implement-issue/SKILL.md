@@ -128,10 +128,9 @@ report — except for what is listed below, which is always asked.
 1. **The app's Gates** — every one must pass. Fix and re-run until green; report failures with their
    output, never paper over them. A gate that checks formatting can fail on a Markdown file written
    this turn, not on the code — the app's **Traps** say when and how to format it.
-2. **See it**, if the change is user-visible, as the app's **Seeing a change** says (the dev server
-   on a database of its own), and confirm the behaviour the issue asked for. **Be honest about
-   reach:** what you could not drive is handed to the user as a named check, never reported as
-   passed.
+2. **See it**, if the change is user-visible, as the app's **Seeing a change** says, and confirm
+   the behaviour the issue asked for. **Be honest about reach:** what you could not drive is handed to
+   the user as a named check, never reported as passed.
 3. **Re-read the acceptance criteria** — the plan's explicit list plus anything the issue's prose
    asked for — and check each against the actual diff, the documents included. Name anything unmet;
    do not claim work that isn't done.

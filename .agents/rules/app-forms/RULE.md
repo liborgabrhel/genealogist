@@ -1,0 +1,58 @@
+---
+name: app-forms
+description: |
+  How a form and a dialog are built, what keeps a form from being saved twice, and what the app says after it.
+
+  Trigger for:
+  - Adding or changing a form, a field, a dialog or a question
+  - Writing an action that saves something
+
+  DO NOT trigger for:
+  - How a date is typed and read, which is `app-events`
+  - Choosing a person, which is `app-persons`
+paths:
+  - "app/actions/{persons,photos}/**/*.{ts,tsx}"
+  - "app/actions/refuse-save.ts"
+  - "app/middleware/**/*"
+  - "app/ui/{button-link,dialog*,field*,form*,question-dialog*}/**/*"
+  - "app/ui/public/{button,dialog-guard,field*,submit-button}/**/*"
+  - "app/utils/{form-*,message}.ts"
+---
+
+# Forms and dialogs
+
+- **A form** is a `Form` of `Field`s, each a `FieldLabel` and its control; `Field` ties the hint or the
+  error to it. It ends with `FormActions`, whose `SubmitButton` keeps it from being sent twice
+  (`log 0003`). Another button is a `Button`, and a link drawn as one a `ButtonLink`. One of several
+  options that need a word of explanation is a `FieldTile` in `FieldTiles`.
+- **It is parsed and validated beside its controller** (`person-form.ts`), never in a page. A query that
+  saves it runs in `refuseSave()`, so a database that refuses it returns the form with its values.
+- **A form sent twice** is saved once, and a new form does nothing for it. `Form` and `DialogForm` draw a
+  `FormKey`, and `answerFormOnce()` in `app/middleware/` gives the same key with the same values the
+  answer of the first submission, for an hour. It remembers only a 303, so an action that has saved its
+  form answers with `redirectWithMessage()`, by which a form that stays open gets a new key, and one that
+  has not returns the page. The same key with other values is another submission. A `QuestionDialog` has
+  no key, so its action answers a second submission itself (`log 0013`).
+- **What the app says after an action** is a message: `redirectWithMessage()` in `app/utils/message.ts`
+  sends it with the redirect, in a cookie that the next page shows and clears. What follows from the
+  action are its `notes`. How long it stays, and that it waits under the pointer or the focus, is CSS
+  (`log 0004`).
+
+## A dialog with an address
+
+It is a page over another one: `Document` takes a `Dialog` as `dialog`, draws it open over the `Page`
+and makes the rest `inert`.
+
+- **Its parts** are a `DialogHeader` with the `DialogTitle` and a `DialogForm` of a `DialogBody` and a
+  `DialogFooter`. It scrolls as a whole, and only the footer stands at the foot of the window.
+- **Every way out** is the link to `closeHref`, and the island `DialogGuard` asks before a change is lost
+  (`log 0009`) and gives the focus back to the link that was pressed. When that link is gone with what
+  was deleted, `nextFocusId` names what gets the focus instead (`log 0019`).
+- **The page under it** is the one it was opened from: a dialog of a person lies over their page, one that
+  corrects a relationship over the overview of their relationships, and one that is opened elsewhere too
+  carries `from` in its address, which only `app/actions/persons/dialog-origin.ts` reads and writes
+  (`log 0018`).
+- **What has to be read before the form is sent again**, and takes more than a sentence, is a
+  `FormNotice` with a `FormNoticeTitle`, given as `notice`.
+- **A question about a record** is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the
+  answer does and the `QuestionDialogActions`.

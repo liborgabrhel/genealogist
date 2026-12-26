@@ -11,6 +11,9 @@ description: |
 
   DO NOT trigger for:
   - Which token a length comes from
+paths:
+  - "app/**/*.tsx"
+  - "app/ui/**/*-style.ts"
 ---
 
 # Layout

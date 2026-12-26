@@ -7,8 +7,12 @@ description: |
   - Writing or editing a rule (`.agents/rules/`), a skill (`.agents/skills/`) or the conventions in `AGENTS.md`
 
   DO NOT trigger for:
-  - `docs/`, which describes the app as it is and names its real files
+  - `docs/` and the rules named `app-*`, which describe the app as it is and name its real files
   - Code comments and TSDoc `@example` blocks next to the code they describe
+paths:
+  - "**/.agents/rules/**/*.md"
+  - "**/.agents/skills/**/*.md"
+  - "**/AGENTS.md"
 ---
 
 # Generic Guidance Examples

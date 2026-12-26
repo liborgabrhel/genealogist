@@ -10,6 +10,8 @@ description: |
 
   DO NOT trigger for:
   - Commit messages, PR bodies and issue text, which are exactly where history belongs
+paths:
+  - "**/*.{ts,tsx,css,sql}"
 ---
 
 # Comments
