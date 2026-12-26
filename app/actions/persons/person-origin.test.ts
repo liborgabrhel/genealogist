@@ -20,7 +20,7 @@ const readWayOut = (page: string) =>
 const readAction = (page: string) =>
   /<form[^>]* action="([^"]+)"/.exec(readDialog(page))?.[1]
 
-const isOverTree = (page: string) => page.includes("data-tree")
+const isOverTree = (page: string) => page.includes('data-tree=""')
 
 describe("a dialog opened from a tree", () => {
   let pages: OpenPages

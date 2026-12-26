@@ -29,6 +29,17 @@
     scroll-padding-bottom: 96px;
   }
 
+  @media (scripting: enabled) {
+    /* Nor under the buttons over a tree, which stand at the top of the window or under the header. */
+    html:has([data-tree-controls]) {
+      scroll-padding-top: 69px;
+
+      @media (width >= 48rem) {
+        scroll-padding-top: 130px;
+      }
+    }
+  }
+
   body {
     display: grid;
     /* The panel over the page, and beside it once both fit. */

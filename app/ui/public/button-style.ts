@@ -79,6 +79,11 @@ export const buttonStyle = css({
       "--button-line": "var(--border-default)",
       "--button-text": "var(--text-muted)",
     },
+    '&[aria-disabled="true"]': {
+      "--button-fill": "transparent",
+      "--button-line": "var(--border-default)",
+      "--button-text": "var(--text-muted)",
+    },
     '&[aria-busy="true"]': {
       "--button-fill": "var(--bg-surface-raised)",
       "--button-line": "var(--border-default)",
@@ -141,9 +146,9 @@ export const buttonStyle = css({
   },
 
   // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n) and at
-  // the foot of a record (13h) and in the panel beside a tree (11m).
+  // the foot of a record (13h), in the panel beside a tree (11m) and over the tree (02j).
   "@media (width < 48rem)": {
-    ":is([data-page-actions], [data-form-notice], [data-record-foot], [data-side-panel]) &":
+    ":is([data-page-actions], [data-form-notice], [data-record-foot], [data-side-panel], [data-tree-controls]) &":
       {
         minHeight: "44px",
       },
@@ -151,5 +156,7 @@ export const buttonStyle = css({
   },
 
   "&:disabled": { borderStyle: "dashed", cursor: "not-allowed" },
+  // It has nothing to do just now, and keeps the focus until it has (02j).
+  '&[aria-disabled="true"]': { borderStyle: "dashed", cursor: "default" },
   '&[aria-busy="true"]': { cursor: "progress" },
 })

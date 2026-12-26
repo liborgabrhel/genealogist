@@ -1,4 +1,5 @@
 import { css, type Handle, type RemixNode } from "remix/component"
+import { getContext } from "remix/middleware/async-context"
 
 import { type FamilyTree } from "../../data/family-tree.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
@@ -7,11 +8,12 @@ import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { readTreeScale } from "../../utils/tree-scale.ts"
 import { Document } from "../document.tsx"
 import { TreeCanvas } from "./tree-canvas.tsx"
 import { layOutTree } from "./tree-layout.ts"
 import { TreeLegend } from "./tree-legend.tsx"
-import { LEGEND_HEIGHT } from "./tree-measures.ts"
+import { CONTROLS_HEIGHT, LEGEND_HEIGHT } from "./tree-measures.ts"
 import { TreePanel } from "./tree-panel.tsx"
 import { TreeTitle } from "./tree-title.tsx"
 
@@ -35,6 +37,8 @@ const containerStyle = css({ containerType: "inline-size" })
  * counted into the height, so there the legend ends that much under the edge.
  */
 const partsStyle = css({
+  "--controls-height": `${CONTROLS_HEIGHT}px`,
+  "@media (scripting: none)": { "--controls-height": "0px" },
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   "& > div": { minWidth: 0 },
@@ -74,12 +78,15 @@ export function TreePage(handle: Handle<Props>) {
           <div mix={containerStyle}>
             <div
               mix={partsStyle}
-              style={{ "--tree-height": `${layout.height + LEGEND_HEIGHT}px` }}
+              style={{
+                "--tree-height": `calc(${layout.height + LEGEND_HEIGHT}px + var(--controls-height))`,
+              }}
             >
-              <div>
+              <div data-tree-column="">
                 <TreeCanvas
                   isAnchorFocused={isAnchorFocused}
                   layout={layout}
+                  scale={readTreeScale(getContext().request)}
                   tree={tree}
                 />
                 <TreeLegend />

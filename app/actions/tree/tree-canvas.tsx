@@ -11,28 +11,58 @@ import { countSiblings } from "../persons/sibling-counts.ts"
 import { DrawnLines } from "./drawn-lines.tsx"
 import { MissingNode } from "./missing-node.tsx"
 import { PersonNode } from "./person-node.tsx"
-import { AnchorInMiddle } from "./public/anchor-in-middle.tsx"
+import { TreeControls } from "./public/tree-controls.tsx"
 import {
   type ParentPlaces,
   type PersonPlace,
   type TreeLayout,
 } from "./tree-layout.ts"
-import { COUNT_WIDTH, NODE_HEIGHT } from "./tree-measures.ts"
+import { COUNT_WIDTH, HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
 import { TreeRow } from "./tree-row.tsx"
 
 type Props = {
   /** The anchor gets the focus when the page opens. */
   isAnchorFocused: boolean
   layout: TreeLayout
+  /** 1 for 100 %. */
+  scale: number
   tree: FamilyTree
 }
 
-/* Alone it scrolls, never the page: the header and the legend stay (11e). */
+/*
+ * Alone it scrolls, never the page: the header and the legend stay (11e). It is as high as the tree at
+ * 100 %, whatever the scale, and the tree in it is `zoom`ed, so that it stays text and the canvas knows how
+ * far it goes (11q, log 0024). Only the script scrolls it down, so a wheel and a finger get to the page.
+ */
 const canvasStyle = css({
+  display: "grid",
+  gridTemplateColumns: "100%",
+  alignItems: "safe center",
   overflowX: "auto",
+  overflowY: "hidden",
+  // What gets the focus is seen whole.
+  scrollPadding: "24px",
   backgroundColor: "var(--bg-canvas)",
-  "& > div": { position: "relative", isolation: "isolate", minWidth: "100%" },
+  // The script takes two fingers when it is there and the page is not zoomed.
+  touchAction: "manipulation",
+  "& > div": {
+    position: "relative",
+    isolation: "isolate",
+    minWidth: "100%",
+    zoom: "var(--tree-scale)",
+  },
   "& ul": { margin: 0, padding: 0, listStyle: "none" },
+  "[data-can-move] + &": {
+    cursor: "grab",
+    WebkitUserSelect: "none",
+    userSelect: "none",
+  },
+  "[data-is-held] + &": {
+    cursor: "grabbing",
+    "& > div": { pointerEvents: "none" },
+  },
+  // Nothing would lead back from another scale.
+  "@media (scripting: none)": { "--tree-scale": "1 !important" },
 })
 
 const countStyle = css({
@@ -60,7 +90,7 @@ const nobodyStyle = css({
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
-    const { isAnchorFocused, layout, tree } = handle.props
+    const { isAnchorFocused, layout, scale, tree } = handle.props
     const { children, grandparents, height, isAlone, middle, parents, width } =
       layout
     const anchorId = tree.anchor.id
@@ -127,68 +157,82 @@ export function TreeCanvas(handle: Handle<Props>) {
 
     return (
       // A new element for each anchor, because one that stays keeps how far it was scrolled.
-      <div data-rmx-key={anchorId} data-tree="" mix={canvasStyle}>
-        <div style={{ width: `${width}px`, height: `${height}px` }}>
-          {grandparents !== null && (
-            <TreeRow row={grandparents} title="Prarodiče">
-              {grandparents.couples.flatMap((couple) =>
-                renderParents(couple, grandparents.top, false)
+      <div data-rmx-key={anchorId}>
+        <TreeControls
+          anchor={{
+            left: middle.anchor.left + HALF_NODE,
+            top: middle.anchor.top + NODE_HEIGHT / 2,
+          }}
+          name={writePersonName(tree.anchor.first_name, tree.anchor.last_name)}
+          scale={scale}
+          size={{ height, width }}
+        />
+        <div
+          data-tree=""
+          mix={canvasStyle}
+          style={{ "--tree-scale": scale, gridTemplateRows: `${height}px` }}
+        >
+          <div style={{ width: `${width}px`, height: `${height}px` }}>
+            {grandparents !== null && (
+              <TreeRow row={grandparents} title="Prarodiče">
+                {grandparents.couples.flatMap((couple) =>
+                  renderParents(couple, grandparents.top, false)
+                )}
+              </TreeRow>
+            )}
+            <TreeRow row={parents} title="Rodiče">
+              {renderParents(parents, parents.top, true)}
+            </TreeRow>
+            <TreeRow row={middle}>
+              {middle.siblings.length > 0 && (
+                <ul aria-label="Sourozenci" role="list">
+                  {middle.others !== null && (
+                    <li
+                      mix={countStyle}
+                      style={placeAt(middle.others, middle.top)}
+                    >
+                      <span aria-hidden="true">
+                        +{countSiblings(middle.others.siblings)}
+                      </span>
+                      <span mix={hiddenTextStyle}>
+                        Kromě tří zobrazených ještě{" "}
+                        {countSiblings(middle.others.siblings)}
+                      </span>
+                    </li>
+                  )}
+                  {middle.siblings.map((place) =>
+                    renderPerson(place, middle.top, { hasKinship: true })
+                  )}
+                </ul>
+              )}
+              <PersonNode
+                anchorId={anchorId}
+                isAnchor
+                isFocused={isAnchorFocused}
+                person={tree.anchor}
+                style={placeAt(middle.anchor, middle.top)}
+              />
+              {middle.partners.length > 0 && (
+                <ul aria-label="Partneři" role="list">
+                  {middle.partners.map((place) =>
+                    renderPerson(place, middle.top, { hasKinship: true })
+                  )}
+                </ul>
+              )}
+              {isAlone && (
+                <p mix={nobodyStyle}>V tomhle rodokmenu není nikdo další.</p>
               )}
             </TreeRow>
-          )}
-          <TreeRow row={parents} title="Rodiče">
-            {renderParents(parents, parents.top, true)}
-          </TreeRow>
-          <TreeRow row={middle}>
-            {middle.siblings.length > 0 && (
-              <ul aria-label="Sourozenci" role="list">
-                {middle.others !== null && (
-                  <li
-                    mix={countStyle}
-                    style={placeAt(middle.others, middle.top)}
-                  >
-                    <span aria-hidden="true">
-                      +{countSiblings(middle.others.siblings)}
-                    </span>
-                    <span mix={hiddenTextStyle}>
-                      Kromě tří zobrazených ještě{" "}
-                      {countSiblings(middle.others.siblings)}
-                    </span>
-                  </li>
+            {children !== null && (
+              <TreeRow row={children} title="Děti">
+                {children.places.map((place) =>
+                  renderPerson(place, children.top)
                 )}
-                {middle.siblings.map((place) =>
-                  renderPerson(place, middle.top, { hasKinship: true })
-                )}
-              </ul>
+              </TreeRow>
             )}
-            <PersonNode
-              anchorId={anchorId}
-              isAnchor
-              isFocused={isAnchorFocused}
-              person={tree.anchor}
-              style={placeAt(middle.anchor, middle.top)}
-            />
-            {middle.partners.length > 0 && (
-              <ul aria-label="Partneři" role="list">
-                {middle.partners.map((place) =>
-                  renderPerson(place, middle.top, { hasKinship: true })
-                )}
-              </ul>
-            )}
-            {isAlone && (
-              <p mix={nobodyStyle}>V tomhle rodokmenu není nikdo další.</p>
-            )}
-          </TreeRow>
-          {children !== null && (
-            <TreeRow row={children} title="Děti">
-              {children.places.map((place) =>
-                renderPerson(place, children.top)
-              )}
-            </TreeRow>
-          )}
-          <DrawnLines layout={layout} />
+            <DrawnLines layout={layout} />
+          </div>
         </div>
-        <AnchorInMiddle />
       </div>
     )
   }

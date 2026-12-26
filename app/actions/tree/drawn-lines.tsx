@@ -10,6 +10,7 @@ type Props = {
 /** Those later in the order lie over the ones before. */
 const ORDER: LineKind[] = ["plain", "missing", "direct"]
 
+/* In a smaller tree the lines stay as thick, because the thickness says something (11q). */
 const linesStyle = css({
   position: "absolute",
   top: 0,
@@ -18,15 +19,33 @@ const linesStyle = css({
   "& > path": {
     fill: "none",
     stroke: "var(--g-line)",
-    strokeWidth: "1.5px",
+    strokeWidth: "max(1.5px, 1.5px / var(--tree-scale))",
   },
   '& > path[data-kind="direct"]': {
     stroke: "var(--g-lineage)",
-    strokeWidth: "2.5px",
+    strokeWidth: "max(2.5px, 2.5px / var(--tree-scale))",
   },
   '& > path[data-kind="missing"]': { strokeDasharray: "5 4" },
-  "& > path[data-is-gap]": { stroke: "var(--bg-canvas)", strokeWidth: "6px" },
+  // Where a line goes under another, it is as much wider and higher as the lines are.
+  "& > g": {
+    stroke: "var(--g-line)",
+    strokeWidth: "max(6px, 3.5px / var(--tree-scale))",
+    '&[data-kind="direct"]': { stroke: "var(--g-lineage)" },
+    "& > path": { scale: "max(1, 1 / var(--tree-scale)) 1" },
+    "& > path:first-child": {
+      // Wider than that it would reach the next line.
+      scale: "clamp(1, 1 / var(--tree-scale), 3) 1",
+      stroke: "var(--bg-canvas)",
+    },
+  },
 })
+
+/** Half of each line at 100 %, for the piece of it that goes over the gap. */
+const HALF_THICKNESS: Record<LineKind, number> = {
+  direct: 1.25,
+  missing: 0.75,
+  plain: 0.75,
+}
 
 /** The lines between the nodes, for the eye alone: a node says in words who it is to whom (11e). */
 export function DrawnLines(handle: Handle<Props>) {
@@ -46,10 +65,12 @@ export function DrawnLines(handle: Handle<Props>) {
             .filter((line) => line.kind === kind)
             .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
         )}
-        {crossings.flatMap(({ kind, left, top }) => [
-          <path d={`M${left - 5} ${top}H${left + 5}`} data-is-gap="" />,
-          <path d={`M${left} ${top - 4}V${top + 4}`} data-kind={kind} />,
-        ])}
+        {crossings.map(({ kind, left, top }) => (
+          <g data-kind={kind} style={{ translate: `${left}px ${top}px` }}>
+            <path d="M-5 0H5" />
+            <path d={`M${-HALF_THICKNESS[kind]} 0H${HALF_THICKNESS[kind]}`} />
+          </g>
+        ))}
       </svg>
     )
   }

@@ -1,0 +1,52 @@
+import { type TreeMover } from "./tree-mover.ts"
+
+/** Between a node with the focus and the edge of what is seen, in the canvas and in the window (11t). */
+const CANVAS_SPACE = 24
+const WINDOW_SPACE = 16
+
+/**
+ * Scrolls the canvas and the page as little as it takes to see the whole of a node. The browser would do it
+ * by itself, but it does not count with a tree that stands still while the page scrolls (11l).
+ */
+export function revealNode(node: Element, canvas: Element, mover: TreeMover) {
+  const { height, middle, width } = mover.measureNode(node)
+  mover.scrollBy({
+    left: findShift(middle.left, width / 2 + CANVAS_SPACE, canvas.clientWidth),
+    top: findShift(middle.top, height / 2 + CANVAS_SPACE, canvas.clientHeight),
+  })
+
+  const { top: canvasTop } = canvas.getBoundingClientRect()
+  const nodeMiddle = canvasTop + mover.measureNode(node).middle.top
+  const top = nodeMiddle - height / 2
+  const bottom = nodeMiddle + height / 2
+  const { scrollPaddingBottom, scrollPaddingTop } = getComputedStyle(
+    document.documentElement
+  )
+  // The padding has the space in it already.
+  const firstTop = Number.parseFloat(scrollPaddingTop) || WINDOW_SPACE
+  const lastBottom =
+    innerHeight - (Number.parseFloat(scrollPaddingBottom) || WINDOW_SPACE)
+  if (top < firstTop) {
+    scrollPage(top - measureStuck(canvas) - firstTop)
+  } else if (bottom > lastBottom) {
+    scrollPage(bottom - lastBottom)
+  }
+}
+
+/** How far to scroll for a stretch around the middle to be between 0 and the size. */
+function findShift(middle: number, half: number, size: number): number {
+  // What is larger than the canvas has at least its middle in it.
+  if (half * 2 > size) return middle - size / 2
+  if (middle < half) return middle - half
+  return Math.max(0, middle + half - size)
+}
+
+/** How far under its own place the tree stands beside a longer panel. The page has to go that much more. */
+function measureStuck(canvas: Element): number {
+  const column = canvas.closest("[data-tree-column]")
+  const parts = column?.parentElement
+  if (!column || !parts) return 0
+  return column.getBoundingClientRect().top - parts.getBoundingClientRect().top
+}
+
+const scrollPage = (top: number) => scrollBy({ behavior: "instant", top })

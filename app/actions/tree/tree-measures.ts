@@ -34,6 +34,8 @@ export const BOTTOM_PADDING = 16
 /** For the sentence under an anchor who has nobody. */
 export const SENTENCE_HEIGHT = 50
 
+/** The buttons over the tree, with the line under them. */
+export const CONTROLS_HEIGHT = 49
 /** The legend under the tree, with the line over it. */
 export const LEGEND_HEIGHT = 41
 

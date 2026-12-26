@@ -12,7 +12,8 @@ description: |
 paths:
   - "app/actions/tree/**"
   - "app/data/{family-tree,last-edited-person}.server*.ts"
-  - "app/utils/tree-person*.ts"
+  - "app/utils/tree-{person,scale}*.ts"
+  - "app/utils/public/tree-scale.ts"
 ---
 
 # The tree
@@ -42,10 +43,24 @@ paths:
   the parts of the page of a person. It names everybody the archive has around them, whom the tree does not
   draw too, and every name leads to a tree. Its dialogs carry `from=tree`, lie over the tree and lead back to
   it (`log 0023`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
-- **Only the page scrolls down.** From 880 px of content the tree stands still beside the panel, by the
-  `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts into it. In a
-  narrower one the panel is under the legend.
-- **A new anchor is a new canvas**, by its `data-rmx-key`; under a dialog it stays as it was.
-- **A tree wider than the window** scrolls in itself, and opens with the anchor in the middle: by
-  `scroll-initial-target`, and by the island `AnchorInMiddle` where the browser does not have that. On the
-  way from another tree the anchor has the focus.
+- **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
+  panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
+  into it, the row of the controls too. In a narrower one the panel is under the legend.
+- **The canvas has the height of the tree at 100 %**, whatever the scale. The tree in it is zoomed by the CSS
+  `zoom` and the property `--tree-scale`, so it stays text and links, and a smaller one stands in the middle.
+  What must not shrink or grow with it, a line or the title of a row, divides by that property (`log 0024`).
+- **The scale** is in the cookie `genealogist-tree-scale`, which `app/utils/tree-scale.ts` reads, so the
+  server draws the tree in its size. It holds for every tree until the browser is closed.
+- **A new anchor is a new canvas**, by its `data-rmx-key`, with the same scale. Under a dialog and after it
+  the canvas stays, and `keepView()` in `tree-mover.ts` keeps its scale and the person in their place, also
+  when the dialog has added somebody and the tree is laid out anew.
+- **It opens with the anchor in the middle**, by `scroll-initial-target` and by the island where the browser
+  does not have that. On the way from another tree the anchor has the focus.
+- **`TreeControls` in `public/` moves the tree** (11p–11s): the row over the canvas, the keys `+`, `−` and
+  `Home`, and what the hand does on the canvas. A drag is in `drag-tree.ts`, a wheel with Ctrl or ⌘ and two
+  fingers in `pinch-tree.ts`, a node that gets the focus in `reveal-node.ts`. All of them move it through
+  `tree-mover.ts`, whose sums are in `tree-position.ts`. It counts from the sizes the server knows and from the
+  scroll of the canvas, because browsers measure an element under `zoom` each in its own way.
+- **The state of the island is on its row**, as `data-can-move` and others, and the styles of the canvas read
+  it from there. The canvas is the server's, and a navigation writes its attributes anew.
+- **Without a script** the row is hidden and the tree scrolls sideways.

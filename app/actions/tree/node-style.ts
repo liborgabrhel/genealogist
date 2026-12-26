@@ -33,19 +33,28 @@ export const nodeStyle = css({
     borderColor: "var(--border-strong)",
     boxShadow: "var(--elev-2)",
   },
+  // In a smaller tree the ring is as thick as anywhere else.
+  "&:focus-visible": { outlineWidth: "max(3px, 3px / var(--tree-scale))" },
   "&[data-is-anchor]": {
+    // The border stays 2 px in a smaller tree too, and a border would take the room of the words (11q).
+    "--anchor-border": "var(--accent-solid)",
+    "--anchor-inside":
+      "inset 0 0 0 calc(max(2px, 2px / var(--tree-scale)) - 2px) var(--anchor-border)",
+    "--anchor-halo":
+      "0 0 0 max(4px, 4px / var(--tree-scale)) var(--focus-halo)",
     borderWidth: "2px",
-    borderColor: "var(--accent-solid)",
-    boxShadow: "0 0 0 4px var(--focus-halo)",
+    borderColor: "var(--anchor-border)",
+    boxShadow: "var(--anchor-inside), var(--anchor-halo)",
     scrollInitialTarget: "nearest",
-    scrollSnapAlign: "none center",
+    scrollSnapAlign: "center",
     "&:hover": {
-      borderColor: "var(--accent-hover)",
-      boxShadow: "0 0 0 4px var(--focus-halo), var(--elev-2)",
+      "--anchor-border": "var(--accent-hover)",
+      boxShadow: "var(--anchor-inside), var(--anchor-halo), var(--elev-2)",
     },
     "&:focus-visible": {
-      outlineOffset: "3px",
-      boxShadow: "0 0 0 3px var(--bg-surface-raised)",
+      outlineOffset: "max(3px, 3px / var(--tree-scale))",
+      boxShadow:
+        "var(--anchor-inside), 0 0 0 max(3px, 3px / var(--tree-scale)) var(--bg-surface-raised)",
     },
   },
 })
