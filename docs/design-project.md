@@ -34,6 +34,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
+| 11 Strom osoby     | `11-Strom-osoby.dc.html`  | 11e–11g | the tree as it is built: its head and rows, a node and its states, wider than the window |
+| 11 Příbuzní ve stromu | `11-Pribuzni-ve-stromu.dc.html` | 11h–11j | siblings and their number, more partners and parents, nobody else |
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12e, 12k, 12m–12n | the list, checks; the list in detail, its search, on a phone |
 | 12 Výběr osoby     | `12-Vyber-osoby.dc.html`  | 12c, 12t–12v | choosing one person or several: the keys, without a script, the side of the menu, on a phone |
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |

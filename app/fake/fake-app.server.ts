@@ -21,6 +21,7 @@ import {
 import { createLargeArchive } from "./large-archive.ts"
 import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
+import { TANGLED_FAMILY } from "./tangled-family.ts"
 
 /*
  * The app on made-up data in memory, for trying the pages in a browser (`pnpm app:fake`), with a
@@ -48,6 +49,7 @@ const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
   { key: "empty", label: "An empty archive", create: () => EMPTY_ARCHIVE },
   { key: "pair", label: "A married pair", create: () => MARRIED_PAIR },
+  { key: "tangled", label: "A tangled family", create: () => TANGLED_FAMILY },
   { key: "large", label: "A large archive", create: createLargeArchive },
 ] as const satisfies readonly {
   create: () => FakeArchive
@@ -338,15 +340,32 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >without any</a
           >
           ·
+          <a href="${routes.tree.open.href()}">The tree shown last</a>,
+          <a href="${routes.tree.index.href({ treePersonId: "anna-novakova" })}"
+            >with eight siblings</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "zdenek-hajek" })}"
+            >with three parents and a half-sibling</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "josef-novotny" })}"
+            >wider than the window</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "maly" })}"
+            >of somebody without a first name</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "b-dvorak" })}"
+            >with nobody else</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "viktor-vrana" })}"
+            >with a circle, in the tangled family only</a
+          >
+          ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>
         <p>
           An id in the family is a readable name, so an address stays the same
           after a reset:
-          <a href="${routes.tree.index.href({ treePersonId: "anna-novakova" })}"
-            >the tree of Anna Nováková</a
-          >,
           <a
             href="${routes.resources.photo.href({ photoId: "anna-svatebni-portret" })}"
             >the file of a photo</a

@@ -6,6 +6,8 @@ export const routes = route({
   chooseTheme: post("/theme"),
 
   tree: {
+    // Leads to the tree somebody looked at last.
+    open: get("/tree"),
     index: get("/tree/:treePersonId"),
   },
 

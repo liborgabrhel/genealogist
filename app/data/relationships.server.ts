@@ -37,13 +37,15 @@ export type NewRelationship = {
   note: string | null
 }
 
-export type Relative = Pick<
+/** What is told about anybody in a family, whoever they are to the others. */
+export type PersonInFamily = Pick<
   PersonRow,
   "id" | "first_name" | "last_name" | "gender"
-> & {
+> & { life: PersonLife }
+
+export type Relative = PersonInFamily & {
   /** What they are to the person. */
   type: Kinship
-  life: PersonLife
   /** The row that says so, or `null` when nobody wrote it down, as a sibling with a shared parent. */
   relationshipId: string | null
   note: string | null
@@ -308,10 +310,11 @@ function toParentLinks(
     }))
 }
 
-async function findPeople(
+/** Reads the people by their id; whoever is not in the archive is not in it. */
+export async function findPeople(
   database: Database,
   ids: string[]
-): Promise<Map<string, Omit<Relative, "note" | "relationshipId" | "type">>> {
+): Promise<Map<string, PersonInFamily>> {
   const uniqueIds = [...new Set(ids)]
   if (uniqueIds.length === 0) return new Map()
   const people = await database

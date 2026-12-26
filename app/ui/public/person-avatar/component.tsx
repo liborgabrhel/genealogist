@@ -30,7 +30,12 @@ const avatarStyle = css({
   '&[data-gender="male"]': { borderRadius: "var(--radius-node-man)" },
   '&[data-gender="female"]': { borderRadius: "var(--radius-round)" },
   '&[data-gender="unstated"]': { borderRadius: "var(--radius-node-man) 50%" },
-  "&[data-is-living]": {
+  // Whom the tree is around (11b).
+  "[data-is-anchor] &": {
+    backgroundColor: "var(--accent-subtle)",
+    color: "var(--accent-text)",
+  },
+  "&&[data-is-living]": {
     backgroundColor: "var(--success-subtle)",
     color: "var(--success-text)",
   },

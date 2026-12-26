@@ -49,3 +49,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0019](0019-a-relationship-is-corrected-in-an-overview-and-comes-back-only-where-it-fits.md) | A relationship is corrected in an overview of its own, and comes back only where it still fits | 2026-12-26 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) |
 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) | The kind of a sibling is told from the parents, and never stored | 2026-12-26 | |
 | [0021](0021-a-rule-loads-with-the-files-it-is-about.md) | A rule loads with the files it is about, and how a part of the app works is such a rule | 2026-12-26 | |
+| [0022](0022-a-tree-is-read-in-two-steps-and-a-node-is-a-place.md) | A tree is read in two steps, and a node is a place in it, not a person | 2026-12-26 | |

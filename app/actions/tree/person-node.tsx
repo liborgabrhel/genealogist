@@ -1,0 +1,141 @@
+import { css, type Handle } from "remix/component"
+
+import { type PersonInFamily } from "../../data/relationships.server.ts"
+import { routes } from "../../routes.ts"
+import { IconMan } from "../../ui/icon-man/component.tsx"
+import { IconQuestion } from "../../ui/icon-question/component.tsx"
+import { IconWoman } from "../../ui/icon-woman/component.tsx"
+import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
+import { PersonAvatar } from "../../ui/public/person-avatar/component.tsx"
+import { writePersonName } from "../../utils/public/person-name.ts"
+import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
+import { writeNodeYears } from "./node-years.ts"
+
+type Props = {
+  anchorId: string
+  /** It gets the focus when the page opens. */
+  isFocused?: boolean
+  /** The one the tree is around, in the middle of it. */
+  isAnchor?: boolean
+  /** The kinship written under the node, for those beside the anchor. */
+  kinship?: string
+  person: PersonInFamily
+  /** Who the person is, for a screen reader, which sees no lines: _otec osoby Marie Novotná_. */
+  relation?: string
+  style: { left: string; top: string }
+}
+
+const SEXES = {
+  male: { Icon: IconMan, text: "muž" },
+  female: { Icon: IconWoman, text: "žena" },
+  unstated: { Icon: IconQuestion, text: "pohlaví neuvedeno" },
+}
+
+const wordsStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "1px",
+  minWidth: 0,
+  "& > *": {
+    display: "-webkit-box",
+    overflow: "hidden",
+    WebkitBoxOrient: "vertical",
+  },
+  "& > b": {
+    font: "var(--type-node)",
+    overflowWrap: "anywhere",
+    WebkitLineClamp: 2,
+  },
+  "& > small": {
+    color: "var(--text-muted)",
+    font: "var(--type-node-years)",
+    WebkitLineClamp: 1,
+  },
+  // In a rule of its own: Remix copies a rule by its `cssText`, where a `font` from a property is lost
+  // beside a part of it that is set apart.
+  "&& > small": { fontVariantNumeric: "tabular-nums" },
+  "[data-is-anchor] &": { "& > small": { color: "var(--accent-text)" } },
+  "&&[data-is-incomplete] > small": { color: "var(--warning-strong)" },
+  "&[data-is-long]": {
+    "& > b": { WebkitLineClamp: 1 },
+    // The second line ends beside the sign of the sex.
+    "& > small": { WebkitLineClamp: 2, paddingRight: "15px" },
+  },
+})
+
+const signStyle = css({
+  position: "absolute",
+  right: "9px",
+  bottom: "6px",
+  color: "var(--text-muted)",
+})
+
+const kinshipStyle = css({
+  position: "absolute",
+  top: "calc(100% + 5px)",
+  insetInline: "-1px",
+  color: "var(--text-secondary)",
+  font: "var(--type-detail)",
+  textAlign: "center",
+})
+
+/**
+ * A person in the tree (11b, 11f). It leads to the tree around them, and wherever the anchor stands, to
+ * the page of the person, because their tree is already here.
+ */
+export function PersonNode(handle: Handle<Props>) {
+  return () => {
+    const { anchorId, isAnchor, isFocused, kinship, person, relation, style } =
+      handle.props
+    const { first_name, gender, id, last_name, life } = person
+    const { isIncomplete, isLong, spoken, text } = writeNodeYears(life)
+    const shape = gender ?? "unstated"
+    const sex = SEXES[shape]
+    const name = writePersonName(first_name, last_name)
+    const destination = id === anchorId ? "stránka osoby" : undefined
+    return (
+      <a
+        aria-current={isAnchor ? "true" : undefined}
+        autofocus={isFocused}
+        data-is-anchor={isAnchor ? "" : undefined}
+        data-shape={shape}
+        href={
+          id === anchorId
+            ? routes.persons.show.href({ personId: id })
+            : routes.tree.index.href({ treePersonId: id })
+        }
+        mix={nodeStyle}
+        style={style}
+      >
+        <span
+          aria-hidden="true"
+          mix={nodeFaceStyle}
+          title={join([name, destination, text])}
+        >
+          <PersonAvatar
+            firstName={first_name}
+            gender={gender}
+            isLiving={life.state.kind === "living"}
+            lastName={last_name}
+          />
+          <span
+            data-is-incomplete={isIncomplete ? "" : undefined}
+            data-is-long={isLong ? "" : undefined}
+            mix={wordsStyle}
+          >
+            <b>{name}</b>
+            <small>{text}</small>
+          </span>
+          <sex.Icon mix={signStyle} size={11} />
+          {kinship !== undefined && <span mix={kinshipStyle}>{kinship}</span>}
+        </span>
+        <span mix={hiddenTextStyle}>
+          {join([name, relation, destination, spoken, sex.text])}
+        </span>
+      </a>
+    )
+  }
+}
+
+const join = (parts: (string | undefined)[]) =>
+  parts.filter((part) => part !== undefined).join(", ")

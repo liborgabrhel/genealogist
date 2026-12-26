@@ -147,6 +147,18 @@ ale všude najednou.
   _příloha_ ani _soubor_. Soubor je jen to, co se při nahrání vybírá.
 - **rodokmen**: strom nakreslený z osob a vztahů. Tlačítko na stránce osoby je jen `Rodokmen`, čtečka řekne
   `Rodokmen osoby Anna Nováková`.
+  - Kreslí se kolem jedné osoby a nad ním stojí `Rodokmen` a `osoby Anna Nováková · 1934–2019`. Řady jsou
+    `Prarodiče`, `Rodiče` a `Děti`, řada té osoby nadpis nemá. Čtečka v ní čte `Sourozenci` a `Partneři`.
+  - Klepnutí na kohokoli otevře jeho rodokmen. Jen osoba, čí rodokmen to je, vede na svou stránku a čtečka
+    u ní řekne `Anna Nováková, stránka osoby`.
+  - V kartičce jsou roky `1934–2019`, `1959 · žijící`, `? · žijící` nebo `datum neznámé`. Víc než 17 znaků
+    se zalomí na dva řádky.
+  - Vedle osoby jsou nejvýš tři sourozenci, ostatní jsou číslem: `+5 sourozenců a 2 polorodí`. Nevlastní
+    sourozenci v rodokmenu nejsou.
+  - Kde chybí rodič, je prázdné místo `Rodič neuveden`, vedle zapsaného rodiče `Další rodič neuveden`.
+    Neříká _matka_ ani _otec_.
+  - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
+  - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `prarodiče, rodiče a děti`.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
   Popis může mít i událost ze starších dat, na časové ose je bez nadpisu nad její poznámkou.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
