@@ -41,9 +41,8 @@ the IDE; use Write only for new files.
   (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with
-  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`, which stand there without
-  it when there is nothing to fill in. It scrolls as a whole,
-  and only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
+  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. It scrolls as a whole, and
+  only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
   the island `DialogGuard` asks before a change is lost (`log 0009`). What has to be read before the form
   is sent again, and takes more than a sentence, is a `FormNotice` with a `FormNoticeTitle`, given as
   `notice`. A question about a record is a
@@ -91,7 +90,9 @@ the IDE; use Write only for new files.
   cannot be, and `checkRelationship()` in `app/data/relationship-checks.server.ts` what is unlikely about
   it and what is worth knowing. The rules are in `app/utils/relationship-warnings.ts` and
   `relationship-notes.ts`, and compare dates only by `app/utils/date-bounds.ts`. A form confirms each
-  warning by its key, so another choice is asked about again (`log 0016`).
+  warning by its key, so another choice is asked about again (`log 0016`). A relative who is new is
+  written in the same transaction, and taken back with it whenever the relationship is not saved
+  (`log 0017`).
 - **A person without a first name** is told by their role, _otec osoby Alois Malý_, wherever they have to
   be told from others. Nothing stores it: `findPersonRoles()` in `app/data/person-roles.server.ts` reads
   it, and the list of persons has it from `findPersonList()`. A list shows it as the `description` of a
@@ -103,8 +104,10 @@ the IDE; use Write only for new files.
   and is the control when there is no script. The picker knows no roles: a form gives it only those who
   fit, by `findFittingRoles()` in `app/data/fitting-roles.server.ts`, and as `omission` those who do not,
   with the sentence that says why. A form hears of a new choice by the `change` of that `<select>`
-  (`log 0015`). A search among names, here and in the list, is `app/utils/public/search-words.ts`
-  (`log 0014`).
+  (`log 0015`). With `isNewOffered` the menu ends with the offer of a new person under the typed name. The
+  picker writes nobody down: it sends `NEW_PERSON_EVENT`, and the form around has the fields, the
+  `CorePersonFields` (`log 0017`). A search among names, here and in the list, is
+  `app/utils/public/search-words.ts` (`log 0014`).
 - **What can be taken back** is deleted and changed through `keepChange()` in
   `app/data/kept-changes.server.ts`, which keeps the earlier rows for an hour, and `undoChange()` brings
   them back. A person is deleted only by `deletePerson()` in `app/data/person-deletion.server.ts`, with

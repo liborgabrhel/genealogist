@@ -3,6 +3,7 @@ import { css, type Handle, on, ref } from "remix/component"
 import { writeCount, writeNumber } from "../../../utils/public/count-text.ts"
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { IconCheck } from "../icon-check/component.tsx"
+import { IconPlus } from "../icon-plus/component.tsx"
 import { PersonDetails } from "./person-details.tsx"
 import { MENU_LENGTH } from "./picker-state.ts"
 
@@ -13,7 +14,10 @@ type Props = {
   found: PersonChoice[] | undefined
   /** The id of the listbox, which starts those of its options. */
   id: string
+  /** The last option writes down somebody new under the typed name (14p). */
+  isNewOffered: boolean
   isSingle: boolean
+  onAdd: () => void
   onChoose: (person: PersonChoice) => void
   onNode: (node: HTMLElement) => void
   /** Why somebody the search would find is not here. */
@@ -53,6 +57,13 @@ const menuStyle = css({
   },
 })
 
+const listboxStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  minHeight: 0,
+})
+
+/* Only the persons scroll, so the offer of a new one under them stays in sight. */
 const listStyle = css({
   display: "flex",
   flexDirection: "column",
@@ -91,6 +102,33 @@ const chosenStyle = css({
   font: "var(--type-button-small)",
 })
 
+const newPersonStyle = css({
+  flex: "none",
+  padding: "5px",
+  borderTop: "1px solid var(--border-default)",
+  "& > [role=option]": {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    minHeight: "44px",
+    padding: "6px var(--space-2)",
+    borderRadius: "var(--radius-field)",
+    color: "var(--accent-hover)",
+    cursor: "pointer",
+    font: "var(--type-button)",
+    overflowWrap: "anywhere",
+    "& > svg": { flex: "none" },
+    "& > span": { minWidth: 0 },
+    "&:hover": { backgroundColor: "var(--bg-inset)" },
+    "&[data-is-active]": {
+      outline: "2px solid var(--accent-solid)",
+      outlineOffset: "-2px",
+      backgroundColor: "var(--accent-subtle)",
+      color: "var(--accent-text)",
+    },
+  },
+})
+
 const footerStyle = css({
   flex: "none",
   padding: "var(--space-2) 13px",
@@ -117,8 +155,9 @@ const noticeStyle = css({
 export function PersonsMenu(handle: Handle<Props>) {
   return () => {
     const { active, chosen, found = [], id, isSingle } = handle.props
-    const { omission, onChoose, search } = handle.props
+    const { isNewOffered, omission, onAdd, onChoose, search } = handle.props
     const isNobodyFound = handle.props.found?.length === 0
+    const shown = found.slice(0, MENU_LENGTH)
     return (
       <div
         mix={[
@@ -129,43 +168,62 @@ export function PersonsMenu(handle: Handle<Props>) {
         ]}
         popover="manual"
       >
-        <div
-          aria-label="Nabídka osob"
-          aria-multiselectable={isSingle ? undefined : true}
-          id={id}
-          mix={listStyle}
-          role="listbox"
-          // Chromium would stop at it with Tab, because it scrolls.
-          tabIndex={-1}
-        >
-          {found.slice(0, MENU_LENGTH).map((person, index) => {
-            const isChosen = chosen.includes(person.id)
-            return (
-              <div
-                key={person.id}
-                aria-selected={isChosen}
-                data-is-active={index === active ? "" : undefined}
-                id={`${id}-${index}`}
-                mix={[optionStyle, on("click", () => onChoose(person))]}
-                role="option"
-              >
-                <PersonDetails person={person} />
-                {isChosen && (
-                  <span mix={chosenStyle}>
-                    <IconCheck size={14} />
-                    vybráno
-                  </span>
-                )}
-              </div>
-            )
-          })}
-        </div>
         {isNobodyFound && (
           <div mix={noticeStyle}>
             <strong>Pro „{search.trim()}“ se nikdo nenašel</strong>
             <span>{omission ?? SEARCH_ADVICE}</span>
           </div>
         )}
+        <div
+          aria-label="Nabídka osob"
+          aria-multiselectable={isSingle ? undefined : true}
+          id={id}
+          mix={listboxStyle}
+          role="listbox"
+        >
+          <div
+            mix={listStyle}
+            role="presentation"
+            // Chromium would stop at it with Tab, because it scrolls.
+            tabIndex={-1}
+          >
+            {shown.map((person, index) => {
+              const isChosen = chosen.includes(person.id)
+              return (
+                <div
+                  key={person.id}
+                  aria-selected={isChosen}
+                  data-is-active={index === active ? "" : undefined}
+                  id={`${id}-${index}`}
+                  mix={[optionStyle, on("click", () => onChoose(person))]}
+                  role="option"
+                >
+                  <PersonDetails person={person} />
+                  {isChosen && (
+                    <span mix={chosenStyle}>
+                      <IconCheck size={14} />
+                      vybráno
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          {isNewOffered && (
+            <div mix={newPersonStyle} role="presentation">
+              <div
+                aria-selected={false}
+                data-is-active={shown.length === active ? "" : undefined}
+                id={`${id}-${shown.length}`}
+                mix={on("click", () => onAdd())}
+                role="option"
+              >
+                <IconPlus />
+                <span>Přidat osobu „{search.trim()}“</span>
+              </div>
+            </div>
+          )}
+        </div>
         {found.length > 0 &&
           (found.length > MENU_LENGTH || omission !== undefined) && (
             <div mix={footerStyle}>

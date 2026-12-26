@@ -1,6 +1,7 @@
 # 0014. A person is chosen in a list the browser searches, over a select that keeps the choice
 
 - Date: 2026-12-25
+- Later: 0017
 - Issues: #29
 
 ## Context

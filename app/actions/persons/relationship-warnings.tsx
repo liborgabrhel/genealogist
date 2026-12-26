@@ -1,5 +1,6 @@
 import { css, type Handle } from "remix/component"
 
+import { type NewPerson } from "../../data/persons.server.ts"
 import { AnswerWording } from "../../ui/answer-wording/component.tsx"
 import { FormNoticeTitle } from "../../ui/form-notice-title/component.tsx"
 import { FormNotice } from "../../ui/form-notice/component.tsx"
@@ -14,9 +15,12 @@ import {
 } from "../../utils/relationship-warnings.ts"
 import { CONFIRMED_WARNING, SAVE_AS_STEP } from "./relationship-form.ts"
 import { writeWarning } from "./relationship-sentences.ts"
+import { toNewPersonId } from "./save-relationship.ts"
 
 type Props = {
-  /** Everybody the warnings can name, by their id. */
+  /** Who is written down with the relationship, when the other person is new. */
+  newRelative?: NewPerson
+  /** Everybody else the warnings can name, by their id. */
   people: Map<string, PersonChoice>
   /** What the relative was to become. */
   role: "parent" | "child"
@@ -84,15 +88,15 @@ type ParentsWarning = Extract<RelationshipWarning, { kind: "third-parent" }>
 
 function renderBirths(
   { childBirth, childId, parentBirth, parentId }: BirthWarning,
-  { people }: Props
+  props: Props
 ) {
   return (
     <>
       <p>
-        Rodič: {nameOf(people, parentId)}, narození {writeDateSpan(parentBirth)}
+        Rodič: {nameOf(props, parentId)}, narození {writeDateSpan(parentBirth)}
       </p>
       <p>
-        Dítě: {nameOf(people, childId)}, narození {writeDateSpan(childBirth)}
+        Dítě: {nameOf(props, childId)}, narození {writeDateSpan(childBirth)}
       </p>
       <p data-is-advice="">
         Zkontroluj, kdo je čí rodič, jestli nejde o jmenovce a jestli data sedí.
@@ -103,13 +107,14 @@ function renderBirths(
 
 function renderParents(
   { canBeStep, childId, knownParents }: ParentsWarning,
-  { people, role, validFor }: Props
+  props: Props
 ) {
+  const { people, role, validFor } = props
   // Somebody may have been deleted since the warning was found.
   const parents = knownParents.flatMap(({ id }) => people.get(id) ?? [])
   return (
     <>
-      <p>Dítě: {nameOf(people, childId)}</p>
+      <p>Dítě: {nameOf(props, childId)}</p>
       <p>
         Rodiče:{" "}
         {parents.map(({ firstName, id, lastName, years }, index) => (
@@ -143,7 +148,8 @@ function renderParents(
   )
 }
 
-function nameOf(people: Map<string, PersonChoice>, id: string): string {
-  const person = people.get(id)
+function nameOf({ newRelative, people }: Props, id: string): string {
+  const isNew = newRelative !== undefined && toNewPersonId(newRelative) === id
+  const person = isNew ? newRelative : people.get(id)
   return person ? writePersonName(person.firstName, person.lastName) : ""
 }

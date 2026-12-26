@@ -4,15 +4,20 @@ import { createAction } from "remix/router"
 import { findFittingRoles } from "../../data/fitting-roles.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
-import { type NewRelationship } from "../../data/relationships.server.ts"
 import { type PersonRow } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
-import { type FieldErrors, readTexts } from "../../utils/form-values.ts"
+import {
+  type FieldErrors,
+  readText,
+  readTexts,
+} from "../../utils/form-values.ts"
 import { type Message, redirectWithMessage } from "../../utils/message.ts"
+import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeRelationship } from "../../utils/public/relationship-words.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { AddRelationshipPage } from "./add-relationship-page.tsx"
+import { EMPTY_PERSON } from "./person-form.ts"
 import { hrefToList, readPersonsView, toSearchParams } from "./persons-view.ts"
 import {
   PARTNERSHIPS,
@@ -22,11 +27,16 @@ import {
 import { RELATIVE_REQUIRED } from "./public/relative-sentences.ts"
 import {
   CONFIRMED_WARNING,
+  NAMESAKE_OF,
   parseRelationshipForm,
+  type RelationshipValues,
   readRelationshipValues,
 } from "./relationship-form.ts"
 import { writeNote, writeRefusal } from "./relationship-sentences.ts"
-import { saveRelationship } from "./save-relationship.ts"
+import {
+  type AskedRelationship,
+  saveRelationship,
+} from "./save-relationship.ts"
 
 /** Shows the empty form of a relationship to the person. */
 export const openRelationshipForm = createAction(
@@ -48,6 +58,23 @@ export const submitRelationshipForm = createAction(
   async ({ database, formData, params, render, url }) => {
     const { personId: id } = params
     const values = readRelationshipValues(formData)
+    const namesakeId = readText(formData, NAMESAKE_OF)
+    if (namesakeId !== "") {
+      const choices = await readChoices(database, id)
+      if (choices === undefined) {
+        return renderMissingRecord({ render }, { id, kind: "person" })
+      }
+      const namesake = choices.relatives.find((each) => each.id === namesakeId)
+      return render(
+        <AddRelationshipPage
+          {...choices}
+          isNamesake
+          persons={await findPersonList(database, readPersonsView(url))}
+          values={nameNewRelative(values, namesake)}
+        />
+      )
+    }
+
     const { errors, relationship } = parseRelationshipForm(formData, id)
     const confirmedWarnings = readTexts(formData, CONFIRMED_WARNING)
     const outcome =
@@ -78,6 +105,11 @@ export const submitRelationshipForm = createAction(
         circle={findCircle(outcome, relationship)}
         confirmedWarnings={isRefused ? confirmedWarnings : []}
         errors={{ ...errors, ...describeRefusal(outcome, relationship) }}
+        newRelative={
+          relationship && "newRelative" in relationship
+            ? relationship.newRelative
+            : undefined
+        }
         persons={await findPersonList(database, readPersonsView(url))}
         warnings={outcome?.kind === "unconfirmed" ? outcome.warnings : []}
         values={isRelativeKept ? values : { ...values, relative: "" }}
@@ -86,6 +118,23 @@ export const submitRelationshipForm = createAction(
     )
   }
 )
+
+/** The form turned to somebody who has only the name of the one that cannot be chosen. */
+function nameNewRelative(
+  values: RelationshipValues,
+  namesake: PersonChoice | undefined
+): RelationshipValues {
+  return {
+    ...values,
+    relative: "",
+    relativeSource: "new",
+    newRelative: {
+      ...EMPTY_PERSON,
+      firstName: namesake?.firstName ?? "",
+      lastName: namesake?.lastName ?? "",
+    },
+  }
+}
 
 type Outcome = Awaited<ReturnType<typeof saveRelationship>>
 
@@ -116,13 +165,15 @@ const nameOf = ({ first_name, last_name }: PersonRow) =>
   writePersonName(first_name, last_name)
 
 function describeSaved(
-  { personId, relativeId, type }: NewRelationship,
-  { notes, people }: Extract<Outcome, { kind: "saved" }>,
+  relationship: AskedRelationship,
+  { notes, people, relativeId }: Extract<Outcome, { kind: "saved" }>,
   searchParams: ReturnType<typeof toSearchParams>
 ): Pick<Message, "notes" | "text"> {
+  const { personId, type } = relationship
   const findName = (id: string) => nameOf(people.get(id)!)
   const { gender } = people.get(relativeId)!
-  const text = `Uloženo — ${findName(relativeId)}, ${writeRelationship(type, gender, findName(personId))}`
+  const start = "newRelative" in relationship ? "nová osoba " : ""
+  const text = `Uloženo — ${start}${findName(relativeId)}, ${writeRelationship(type, gender, findName(personId))}`
   if (notes.length === 0) return { text }
   return {
     text,
@@ -146,14 +197,14 @@ function describeSaved(
 /** The line that would lead back to its start, for the page to draw. */
 function findCircle(
   outcome: Outcome | undefined,
-  relationship: NewRelationship | undefined
+  relationship: AskedRelationship | undefined
 ) {
   if (outcome?.kind !== "unfit" || outcome.refusal.reason !== "cycle") {
     return undefined
   }
   return {
     ids: outcome.refusal.line,
-    relativeId: relationship!.relativeId,
+    relativeId: outcome.relative.id,
     // Nobody else can stand on a line of parents and children twice.
     type: relationship!.type as "parent" | "child",
   }
@@ -161,9 +212,10 @@ function findCircle(
 
 function describeRefusal(
   outcome: Outcome | undefined,
-  relationship: NewRelationship | undefined
+  relationship: AskedRelationship | undefined
 ): FieldErrors {
   if (outcome?.kind === "refused") return { "": [outcome.reason] }
+  if (outcome?.kind === "invalid") return outcome.errors
   if (outcome?.kind === "missing-relative") {
     return {
       "": ["Vztah se neuložil. Vybraná osoba už v archivu není."],

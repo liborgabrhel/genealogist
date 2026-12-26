@@ -1,22 +1,18 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type PersonList } from "../../data/person-list.server.ts"
+import { type NewPerson } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
 import { AnswerWording } from "../../ui/answer-wording/component.tsx"
-import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
 import { DialogForm } from "../../ui/dialog-form/component.tsx"
 import { DialogHeader } from "../../ui/dialog-header/component.tsx"
 import { DialogTitle } from "../../ui/dialog-title/component.tsx"
 import { Dialog } from "../../ui/dialog/component.tsx"
-import { EmptyNotice } from "../../ui/empty-notice/component.tsx"
 import { FieldGroupLabel } from "../../ui/field-group-label/component.tsx"
 import { FieldTile } from "../../ui/field-tile/component.tsx"
 import { FieldTiles } from "../../ui/field-tiles/component.tsx"
-import { FormFailure } from "../../ui/form-failure/component.tsx"
-import { IconPlus } from "../../ui/icon-plus/component.tsx"
-import { IconUsers } from "../../ui/icon-users/component.tsx"
 import { FieldLabel } from "../../ui/public/field-label/component.tsx"
 import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
 import { Field } from "../../ui/public/field/component.tsx"
@@ -26,16 +22,18 @@ import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
+import { type PersonValues } from "./person-form.ts"
 import { PersonsPage } from "./persons-page.tsx"
 import { hrefToList, toSearchParams } from "./persons-view.ts"
-import { RelatedPerson } from "./public/related-person.tsx"
+import { type OmittedIds } from "./public/find-omitted.ts"
+import { RelationshipPreview } from "./public/relationship-preview.tsx"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
   type RelationshipRole,
   ROLE_LABELS,
-  toRole,
 } from "./public/relationship-role.ts"
+import { type TypedPerson } from "./public/typed-person.ts"
 import { RelationshipCircle } from "./relationship-circle.tsx"
 import {
   CONFIRMED_WARNING,
@@ -43,6 +41,7 @@ import {
   type RelationshipValues,
 } from "./relationship-form.ts"
 import { RelationshipWarnings } from "./relationship-warnings.tsx"
+import { RelativeFields } from "./relative-fields.tsx"
 import { selectAnswers } from "./warned-answers.ts"
 
 type Props = {
@@ -53,8 +52,11 @@ type Props = {
   /** The keys the form was sent with, so that the same one can be sent again. */
   confirmedWarnings?: string[]
   errors?: FieldErrors
-  /** The ids of those who cannot be this to the person. */
-  omittedIds: Record<RelationshipRole, string[]>
+  /** The form has turned to a new person of the same name as somebody who cannot be chosen. */
+  isNamesake?: boolean
+  /** Who would be saved with the relationship, for the warnings to name. */
+  newRelative?: NewPerson
+  omittedIds: OmittedIds
   /** Whom the relationship is added to. */
   person: PersonChoice
   /** The list under the dialog. */
@@ -105,43 +107,13 @@ export function AddRelationshipPage(handle: Handle<Props>) {
 
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
-    const { confirmedWarnings = [], persons, relatives } = handle.props
+    const { confirmedWarnings = [], isNamesake = false } = handle.props
+    const { persons, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_RELATIONSHIP
-    const validFor = isWarned(handle.props)
-      ? selectAnswers(toRole(values.role)!, values.relative)
-      : undefined
+    const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
     const searchParams = toSearchParams(persons.view)
     const name = writePersonName(person.firstName, person.lastName)
-
-    if (relatives.length === 0) {
-      return renderOver(
-        handle.props,
-        <>
-          <DialogBody>
-            {/* The other person was the last one, and has been deleted since the form was opened. */}
-            {errors[""] && <FormFailure canRetry={false} errors={errors[""]} />}
-            <EmptyNotice>
-              <IconUsers size={24} />
-              <h3>V archivu není nikdo další</h3>
-              <p>
-                K zápisu vztahu potřebuješ dvě osoby. Nejdřív přidej druhou
-                osobu.
-              </p>
-              <ButtonLink
-                data-rmx-reset-scroll="manual"
-                href={routes.persons.add.href(null, { searchParams })}
-                variant="primary"
-              >
-                <IconPlus />
-                Přidat osobu
-              </ButtonLink>
-            </EmptyNotice>
-          </DialogBody>
-          <DialogFooter>{null}</DialogFooter>
-        </>
-      )
-    }
 
     return renderOver(
       handle.props,
@@ -201,23 +173,36 @@ export function AddRelationshipPage(handle: Handle<Props>) {
             </div>
           </div>
           <div mix={partStyle}>
-            <RelatedPerson
+            {/* Somebody new under an old name starts again, whatever was written in the fields. */}
+            <div data-rmx-key={isNamesake ? "namesake" : "relative"}>
+              <RelativeFields
+                errors={errors}
+                isNamesake={isNamesake}
+                omittedIds={omittedIds}
+                person={person}
+                relatives={relatives}
+                values={values}
+              />
+            </div>
+            <RelationshipPreview
               defaultAnswers={{
+                isNew:
+                  relatives.length === 0 || values.relativeSource === "new",
+                newRelative: toTypedPerson(values.newRelative),
                 partnership: values.partnership,
                 relative: values.relative,
                 role: values.role,
               }}
-              errors={errors["relative"]}
+              id={previewId}
               omittedIds={omittedIds}
-              person={person}
-              persons={relatives}
-              previewId={previewId}
+              person={toPreviewed(person)}
+              persons={relatives.map(toPreviewed)}
             />
             <Field
               errors={errors["note"]}
               hint="Třeba odkud to víš nebo co je nejisté."
             >
-              <FieldLabel>Poznámka</FieldLabel>
+              <FieldLabel>Poznámka ke vztahu</FieldLabel>
               <FieldTextArea name="note" defaultValue={values.note} />
             </Field>
           </div>
@@ -241,6 +226,24 @@ export function AddRelationshipPage(handle: Handle<Props>) {
 
 const isWarned = ({ warnings = [] }: Props) => warnings.length > 0
 
+/** What the preview says of anybody, because an island carries everything it is given to the browser. */
+const toPreviewed = (choice: PersonChoice) => ({
+  id: choice.id,
+  firstName: choice.firstName,
+  gender: choice.gender,
+  lastName: choice.lastName,
+  years: choice.years,
+})
+
+const toTypedPerson = (values: PersonValues): TypedPerson => ({
+  birth: { date: values.birth.date },
+  death: { date: values.death.date },
+  firstName: values.firstName,
+  gender: values.gender,
+  isAlive: values.isAlive,
+  lastName: values.lastName,
+})
+
 /** What takes more than a sentence: the circle, or the warnings to confirm. */
 function renderNotice(props: Props, validFor: string | undefined) {
   const { circle, person, relatives, values, warnings = [] } = props
@@ -260,6 +263,7 @@ function renderNotice(props: Props, validFor: string | undefined) {
   if (validFor === undefined) return undefined
   return (
     <RelationshipWarnings
+      newRelative={props.newRelative}
       people={people}
       role={values?.role === "child" ? "child" : "parent"}
       validFor={validFor}
@@ -269,24 +273,19 @@ function renderNotice(props: Props, validFor: string | undefined) {
 }
 
 /** The dialog over the list, with what it holds under its header. */
-function renderOver(
-  { person, persons, relatives, values }: Props,
-  content: RemixNode
-) {
+function renderOver({ person, persons, values }: Props, content: RemixNode) {
   const { firstName, id, lastName, role, years } = person
   return (
     <PersonsPage
       dialog={
         <Dialog
           closeHref={hrefToList(persons.view)}
-          isUnsaved={values !== undefined && relatives.length > 0}
-          lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} se neuloží.`}
+          isUnsaved={values !== undefined}
+          lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
           recordId={id}
         >
           <DialogHeader>
-            <DialogTitle isFocused={relatives.length === 0}>
-              Přidat vztah
-            </DialogTitle>
+            <DialogTitle>Přidat vztah</DialogTitle>
             <p>
               k osobě{" "}
               <strong>

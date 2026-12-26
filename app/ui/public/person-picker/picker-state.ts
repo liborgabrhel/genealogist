@@ -38,6 +38,26 @@ export function explainOmission(
   )?.sentence
 }
 
+/**
+ * The option marked when the menu opens: the first find, but not the first of the alphabet, which is no
+ * find. Without one it is the offer of a new person, the only option then, unless the archive has
+ * somebody of that name whom the form leaves out. One Enter would write them down again (14p).
+ */
+export function findFirstActive({
+  foundCount,
+  isNewOffered,
+  isOmitting,
+  search,
+}: {
+  foundCount: number
+  isNewOffered: boolean
+  isOmitting: boolean
+  search: string
+}): number | undefined {
+  if (search.trim() === "") return undefined
+  return foundCount > 0 || (isNewOffered && !isOmitting) ? 0 : undefined
+}
+
 /** The option an arrow leads to. After the last one comes the first again. */
 export function moveActive(
   active: number | undefined,

@@ -1,89 +1,109 @@
-import { clientEntry, css, type Handle, ref } from "remix/component"
+import { clientEntry, type Handle, ref } from "remix/component"
 
 import { PersonAbsence } from "../../../ui/public/person-absence/component.tsx"
-import { PersonPicker } from "../../../ui/public/person-picker/component.tsx"
+import {
+  NEW_PERSON_EVENT,
+  PersonPicker,
+} from "../../../ui/public/person-picker/component.tsx"
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { writePersonName } from "../../../utils/public/person-name.ts"
-import { RelationshipPreview } from "./relationship-preview.tsx"
+import { findOmitted, type OmittedIds } from "./find-omitted.ts"
+import { ROLE_LABELS, toRole } from "./relationship-role.ts"
 import {
-  RELATIONSHIP_ROLES,
-  type RelationshipRole,
-  ROLE_LABELS,
-  toRole,
-} from "./relationship-role.ts"
-import { OMISSIONS, RELATIVE_REQUIRED } from "./relative-sentences.ts"
-
-type Answers = { partnership: string; relative: string; role: string }
+  OMISSIONS,
+  RELATIVE_REQUIRED,
+  SEARCH_UNFINISHED,
+  writeNobodyLeftAdvice,
+} from "./relative-sentences.ts"
+import { toRelativeSource } from "./relative-source.ts"
+import { splitName } from "./split-name.ts"
 
 type Props = {
-  /** What the form came with. The role and the kind of a partner are controls of the form around. */
-  defaultAnswers: Answers
+  /** What the form came with. All but `relative` are controls of the form around. */
+  defaultAnswers: { isNew: boolean; relative: string; role: string }
   errors?: string[]
-  /** The ids of those who cannot be this to the person. */
-  omittedIds: Record<RelationshipRole, string[]>
+  omittedIds: OmittedIds
   /** Whom the relationship is added to. */
   person: PersonChoice
   /** Everybody else. */
   persons: PersonChoice[]
-  previewId: string
 }
 
-const LABEL = "Druhá osoba"
-
-const partsStyle = css({
-  display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr)",
-  gap: "var(--space-4)",
-})
-
-const nobodyStyle = css({
-  display: "grid",
-  gap: "var(--space-1)",
-  "& > span": { color: "var(--text-secondary)", font: "var(--type-label)" },
-})
-
 /**
- * The other person of a relationship and what will be saved (14a). It offers those who fit the role the
+ * The other person of a relationship, chosen in the archive (14a). It offers those who fit the role the
  * form has now and asks the server nothing. Without a script everybody is offered, and the save refuses.
+ * A name nobody was chosen by it carries over to the fields of a new person (14o).
  */
 export const RelatedPerson = clientEntry(
   import.meta.url,
   function RelatedPerson(handle: Handle<Props>) {
     let parts: HTMLElement
-    let answers = handle.props.defaultAnswers
+    let { isNew, role: roleValue } = handle.props.defaultAnswers
     /** Whether the answers are those of the page, so that somebody can be left out by them. */
     let isRead = false
 
     function readForm(form: HTMLFormElement) {
       const values = new FormData(form)
-      const read = (name: keyof Answers) => String(values.get(name) ?? "")
-      answers = {
-        partnership: read("partnership"),
-        relative: read("relative"),
-        role: read("role"),
-      }
+      roleValue = String(values.get("role") ?? "")
+      isNew =
+        toRelativeSource(String(values.get("relativeSource") ?? "")) === "new"
       isRead = true
       void handle.update()
     }
 
-    /**
-     * The browser asks for the kind of a partner in its turn, before the person. The page itself cannot
-     * require it: without a script it would stop the form at any other role. A new page takes it off.
-     */
-    function requirePartnership(signal: AbortSignal) {
-      if (signal.aborted) return
-      const kinds = parts
-        .closest("form")!
-        .querySelectorAll<HTMLInputElement>('[name="partnership"]')
-      for (const kind of kinds) kind.required = answers.role === "partner"
+    /** The switch of the person was pressed, perhaps with a name half typed. */
+    function carrySearch(form: HTMLFormElement, { target }: Event) {
+      if (!(target instanceof HTMLInputElement)) return
+      if (target.name !== "relativeSource" || !target.checked) return
+      const search = parts.querySelector<HTMLInputElement>("[role=combobox]")
+      if (search?.value.trim()) fillName(form, search.value)
+    }
+
+    function startNewPerson(form: HTMLFormElement, name: string) {
+      fillName(form, name)
+      const source = findInput(form, "relativeSource")
+      source.checked = true
+      // The browser says these only of what a person did to the switch.
+      for (const type of ["input", "change"]) {
+        source.dispatchEvent(new Event(type, { bubbles: true }))
+      }
+      const firstName = findInput(form, "firstName")
+      const isPhone = matchMedia("(width < 48rem)").matches
+      firstName.focus({ preventScroll: isPhone })
+      firstName.setSelectionRange(
+        firstName.value.length,
+        firstName.value.length
+      )
+      // Over the name stands what has just been switched, and that nothing is saved yet (14r).
+      if (isPhone) source.closest("div")!.scrollIntoView({ block: "start" })
     }
 
     handle.queueTask((signal) => {
       if (signal.aborted) return
       const form = parts.closest("form")!
-      form.addEventListener("change", () => readForm(form), {
-        signal: handle.signal,
+      const options = { signal: handle.signal }
+      // On the way down, so that whoever reads the form at the same `change` finds the name in it.
+      form.addEventListener("change", (event) => carrySearch(form, event), {
+        capture: true,
+        ...options,
       })
+      form.addEventListener("change", () => readForm(form), options)
+      parts.addEventListener(
+        NEW_PERSON_EVENT,
+        (event) => startNewPerson(form, (event as CustomEvent<string>).detail),
+        options
+      )
+      // The Enter that took the offer of a new person may still be held when the focus is in a field.
+      form.addEventListener(
+        "keydown",
+        (event) => {
+          const isHeld = event.key === "Enter" && event.repeat
+          if (isHeld && event.target instanceof HTMLInputElement) {
+            event.preventDefault()
+          }
+        },
+        options
+      )
       // The form cannot be sent without a person, and the field that would say so is not in sight.
       parts.addEventListener(
         "invalid",
@@ -92,94 +112,77 @@ export const RelatedPerson = clientEntry(
             form.querySelector<HTMLElement>('[name="role"]:checked')?.focus()
           }
         },
-        { capture: true, signal: handle.signal }
+        { capture: true, ...options }
       )
-      readForm(form)
+      // Only once the browser has taken over what the server drew, which leaves nobody out.
+      queueMicrotask(() => {
+        if (!handle.signal.aborted) readForm(form)
+      })
     })
 
     return () => {
-      const { defaultAnswers, errors, person, persons, previewId } =
-        handle.props
-      const { partnership, relative } = answers
-      const role = toRole(answers.role)
+      const { defaultAnswers, errors, person, persons } = handle.props
+      const role = toRole(roleValue)
       const omittedIds = isRead
-        ? findOmitted(role, handle.props)
+        ? findOmitted(role, handle.props.omittedIds)
         : new Set<string>()
       const offered = persons.filter(({ id }) => !omittedIds.has(id))
       const isNobodyLeft = role !== undefined && offered.length === 0
       const personName = writePersonName(person.firstName, person.lastName)
-      handle.queueTask(requirePartnership)
 
       return (
-        <div mix={[partsStyle, ref((node) => (parts = node as HTMLElement))]}>
-          <div>
-            {/* It stays, because it remembers whom to give back at another role. */}
-            <div hidden={isNobodyLeft}>
-              <PersonPicker
-                isRequired
-                isSingle
-                defaultIds={
-                  defaultAnswers.relative === ""
-                    ? []
-                    : [defaultAnswers.relative]
+        <div mix={ref((node) => (parts = node as HTMLElement))}>
+          {/* It stays, because it remembers whom to give back at another role. */}
+          <div hidden={isNobodyLeft}>
+            <PersonPicker
+              isLabelHidden
+              isNewOffered
+              isRequired
+              isSingle
+              defaultIds={
+                defaultAnswers.relative === "" ? [] : [defaultAnswers.relative]
+              }
+              errors={errors}
+              isUnused={isNew}
+              label="Druhá osoba"
+              name="relative"
+              omission={
+                role && {
+                  persons: persons.filter(({ id }) => omittedIds.has(id)),
+                  sentence: OMISSIONS[role],
                 }
-                errors={errors}
-                label={LABEL}
-                name="relative"
-                omission={
-                  role && {
-                    persons: persons.filter(({ id }) => omittedIds.has(id)),
-                    sentence: OMISSIONS[role],
-                  }
-                }
-                persons={offered}
-                requiredError={RELATIVE_REQUIRED}
-                subject={{
-                  persons: [person],
-                  sentence: `Osoba ${personName} v nabídce není, protože k ní přidáváš vztah.`,
-                }}
-              />
-            </div>
-            <div role="status">
-              {isNobodyLeft && (
-                <div mix={nobodyStyle}>
-                  <span>{LABEL}</span>
-                  <PersonAbsence>
-                    <strong>
-                      Pro volbu „{ROLE_LABELS[role]}“ není koho vybrat
-                    </strong>
-                    {OMISSIONS[role]} Změň volbu „{ROLE_LABELS[role]}“, nebo
-                    zavři dialog a přidej osobu ze seznamu osob.
-                  </PersonAbsence>
-                </div>
-              )}
-            </div>
+              }
+              persons={offered}
+              requiredError={RELATIVE_REQUIRED}
+              searchError={SEARCH_UNFINISHED}
+              subject={{
+                persons: [person],
+                sentence: `Osoba ${personName} v nabídce není, protože k ní přidáváš vztah.`,
+              }}
+            />
           </div>
-          <RelationshipPreview
-            id={previewId}
-            isNobodyLeft={isNobodyLeft}
-            partnership={partnership}
-            person={person}
-            relative={offered.find(({ id }) => id === relative)}
-            role={answers.role}
-          />
+          <div role="status">
+            {isNobodyLeft && (
+              <PersonAbsence>
+                <strong>
+                  Pro volbu „{ROLE_LABELS[role]}“ není koho vybrat
+                </strong>
+                {OMISSIONS[role]} {writeNobodyLeftAdvice(ROLE_LABELS[role])}
+              </PersonAbsence>
+            )}
+          </div>
         </div>
       )
     }
   }
 )
 
-/** Those who cannot be chosen: at a role those who do not fit it, before one those who fit none. */
-function findOmitted(
-  role: RelationshipRole | undefined,
-  { omittedIds, persons }: Props
-): Set<string> {
-  if (role !== undefined) return new Set(omittedIds[role])
-  return new Set(
-    persons
-      .map(({ id }) => id)
-      .filter((id) =>
-        RELATIONSHIP_ROLES.every((each) => omittedIds[each].includes(id))
-      )
-  )
+const findInput = (form: HTMLFormElement, name: string) =>
+  form.querySelector<HTMLInputElement>(`[name="${name}"]`)!
+
+/** Only the names: what else is known of the new person stays as it was. */
+function fillName(form: HTMLFormElement, name: string) {
+  const { firstName, lastName } = splitName(name)
+  findInput(form, "firstName").value = firstName
+  findInput(form, "lastName").value = lastName
 }

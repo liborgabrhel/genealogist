@@ -1,10 +1,9 @@
-import { type PersonLife } from "../data/person-lives.server.ts"
 import {
   type DateSpan,
   keepTogether,
   type PartialDate,
   writePartialDate,
-} from "./public/date-text.ts"
+} from "./date-text.ts"
 
 export type LifeYears = {
   /** _1934–2019_, _okolo 1868 – 1931_ or _1939–?_. It breaks after the dash and after _až_. */
@@ -15,8 +14,15 @@ export type LifeYears = {
   isIncomplete: boolean
 }
 
+/** What the years need of a `PersonLife`, or of a person a form still describes. */
+type Life = {
+  birth: { date: DateSpan } | null
+  death: { date: DateSpan } | null
+  state: { kind: "living" | "deceased" }
+}
+
 /** Writes the years of a life with as much as is known of them (12l). A living person has no end. */
-export function writeLifeYears({ birth, death, state }: PersonLife): LifeYears {
+export function writeLifeYears({ birth, death, state }: Life): LifeYears {
   const born = writeYears(birth?.date)
   const spokenBirth = speakYears("narození", birth?.date)
   if (state.kind === "living") {

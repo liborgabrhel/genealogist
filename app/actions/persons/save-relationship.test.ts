@@ -1,4 +1,5 @@
 import * as assert from "remix/assert"
+import { rawSql } from "remix/data-table"
 import { afterEach, beforeEach, describe, it } from "remix/test"
 
 import {
@@ -6,7 +7,9 @@ import {
   openDatabase,
   type OpenDatabase,
 } from "../../data/database.server.ts"
-import { relationships } from "../../data/tables.ts"
+import { findLives } from "../../data/person-lives.server.ts"
+import { type NewPerson } from "../../data/persons.server.ts"
+import { events, persons, relationships } from "../../data/tables.ts"
 import { EMPTY_ARCHIVE, type FakeEvent } from "../../fake/fake-archive.ts"
 import { birth } from "../../fake/fake-life.ts"
 import { writeArchive } from "../../fake/write-archive.server.ts"
@@ -179,6 +182,152 @@ describe("saving a relationship", () => {
     assert.equal(withoutRelative.kind, "missing-relative")
     assert.equal(withoutPerson.kind, "missing-person")
     assert.deepEqual(await readRows(), [])
+  })
+
+  describe("with a new person", () => {
+    /** Somebody the archive does not have, born and dead when the test says so. */
+    const describePerson = (
+      firstName: string,
+      dates: { birth?: string; death?: string } = {}
+    ): NewPerson => {
+      const toChange = (date?: string) =>
+        date === undefined ? {} : { date: readDateSpan(date)! }
+      return {
+        firstName,
+        lastName: "Nová",
+        birthLastName: null,
+        isAlive: false,
+        gender: "female",
+        nationality: null,
+        ethnicity: null,
+        religiousAffiliation: null,
+        note: null,
+        birth: toChange(dates.birth),
+        death: toChange(dates.death),
+        deathToRemove: null,
+        eventsToConnect: [],
+        eventsToCreate: [],
+      }
+    }
+
+    const saveNew = (
+      personId: string,
+      newRelative: NewPerson,
+      type: RelationshipType,
+      confirmedWarnings?: string[]
+    ) =>
+      saveRelationship(
+        connection.database,
+        { personId, newRelative, type, note: "Zkouška" },
+        confirmedWarnings
+      )
+
+    const readNames = async () => {
+      const rows = await connection.database.query(persons).all()
+      return rows
+        .map(({ first_name, last_name }) => first_name ?? last_name)
+        .toSorted()
+    }
+
+    it("writes the person and both sides", async () => {
+      await write({ anna: [] })
+
+      const outcome = await saveNew(
+        "anna",
+        describePerson("Marie", { birth: "1850" }),
+        "parent"
+      )
+      assert.ok(outcome.kind === "saved")
+      const { relativeId } = outcome
+      assert.equal(outcome.people.get(relativeId)?.first_name, "Marie")
+      assert.deepEqual(await readNames(), ["Marie", "anna"])
+      assert.deepEqual(
+        await readRows(),
+        [
+          `anna child ${relativeId} Zkouška`,
+          `${relativeId} parent anna Zkouška`,
+        ].toSorted()
+      )
+      const lives = await findLives(connection.database, [relativeId])
+      assert.deepEqual(lives.get(relativeId)?.birth?.date, readDateSpan("1850"))
+    })
+
+    it("leaves nobody behind while a warning waits for its answer", async () => {
+      await write({ anna: [] }, [birth("anna", "1872")])
+      const marie = describePerson("Marie", { birth: "1902" })
+
+      const asked = await saveNew("anna", marie, "parent")
+      assert.ok(asked.kind === "unconfirmed")
+      assert.deepEqual(
+        asked.warnings.map(({ childId, kind, parentId }) => [
+          kind,
+          childId,
+          parentId,
+        ]),
+        [["younger-parent", "anna", "new Marie Nová"]]
+      )
+      assert.deepEqual(await readNames(), ["anna"])
+      assert.equal(await connection.database.query(events).count(), 1)
+
+      const keys = asked.warnings.map(writeWarningKey)
+      const other = describePerson("Jana", { birth: "1902" })
+      assert.equal(
+        (await saveNew("anna", other, "parent", keys)).kind,
+        "unconfirmed"
+      )
+      const later = describePerson("Marie", { birth: "1903" })
+      assert.equal(
+        (await saveNew("anna", later, "parent", keys)).kind,
+        "unconfirmed"
+      )
+      assert.equal((await saveNew("anna", marie, "parent", keys)).kind, "saved")
+      assert.deepEqual(await readNames(), ["Marie", "anna"])
+    })
+
+    it("asks about a new parent of somebody who has two", async () => {
+      await write({ jan: [], marie: [], anna: ["jan", "marie"] })
+
+      const asked = await saveNew("anna", describePerson("Eva"), "parent")
+      assert.ok(asked.kind === "unconfirmed")
+      assert.deepEqual(
+        asked.warnings.map(({ kind }) => kind),
+        ["third-parent"]
+      )
+      assert.deepEqual(await readNames(), ["anna", "jan", "marie"])
+    })
+
+    it("refuses dates that cannot be true, and writes nobody", async () => {
+      await write({ anna: [] })
+
+      const outcome = await saveNew(
+        "anna",
+        describePerson("Marie", { birth: "1902", death: "1872" }),
+        "sibling"
+      )
+      assert.ok(outcome.kind === "invalid")
+      assert.deepEqual(Object.keys(outcome.errors), ["death.date"])
+      assert.deepEqual(await readNames(), ["anna"])
+    })
+
+    it("writes nobody when the database refuses the relationship", async () => {
+      await write({ anna: [] })
+      await connection.database.exec(
+        rawSql(
+          `CREATE TRIGGER refuse_all BEFORE INSERT ON relationships
+           BEGIN SELECT RAISE(ABORT, 'refused'); END`
+        )
+      )
+
+      const { kind } = await saveNew("anna", describePerson("Marie"), "sibling")
+      assert.equal(kind, "refused")
+      assert.deepEqual(await readNames(), ["anna"])
+    })
+
+    it("writes nobody when the other one is gone", async () => {
+      const outcome = await saveNew("anna", describePerson("Marie"), "parent")
+      assert.equal(outcome.kind, "missing-person")
+      assert.deepEqual(await readNames(), [])
+    })
   })
 
   it("relates nobody to themselves", async () => {

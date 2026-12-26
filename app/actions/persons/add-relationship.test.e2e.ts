@@ -203,7 +203,7 @@ describe("the form of a relationship in a browser", () => {
     await page.getByText("Pro volbu „Partner“ není koho vybrat").waitFor()
     assert.equal(await getField(page).isVisible(), false)
     assert.deepEqual(await readPreview(page), [
-      "Změň volbu „Partner“ a pak vyber druhou osobu.",
+      "Změň volbu „Partner“, nebo zapni přepínač „Nová osoba“.",
     ])
 
     await save(page)
@@ -290,10 +290,12 @@ describe("the form of a relationship in a browser", () => {
     const page = await openApp(testContext)
     await getOption(page, "Rodič otec").check()
     await page.keyboard.press("Escape")
-    await page.getByText("Vztah k osobě Anna Nováková se neuloží.").waitFor()
+    await page
+      .getByText("Vztah k osobě Anna Nováková ani vyplněné údaje se neuloží.")
+      .waitFor()
   })
 
-  it("closes at once when there is nobody else in the archive any more", async (testContext) => {
+  it("goes on with a new person when there is nobody else in the archive any more", async (testContext) => {
     const page = await openApp(testContext, {
       archive: { ...MARRIED_PAIR, relationships: [] },
       path: "/persons/add-relationship/adam-kral",
@@ -307,13 +309,9 @@ describe("the form of a relationship in a browser", () => {
     await save(page)
     await page.getByText("Vybraná osoba už v archivu není").waitFor()
     await page.getByText("V archivu není nikdo další").waitFor()
-    await page.keyboard.press("Escape")
-    await page.locator("#page-dialog").waitFor({ state: "detached" })
-
-    // Opened again, it has had no form at all.
-    await page.goto("/persons/add-relationship/adam-kral")
-    await page.locator("#page-dialog:modal").waitFor()
-    await page.keyboard.press("Escape")
-    await page.locator("#page-dialog").waitFor({ state: "detached" })
+    assert.ok(await getOption(page, "Rodič otec").isChecked())
+    await page.locator('[name="lastName"]').fill("Král")
+    await save(page)
+    await page.getByText("Uloženo — nová osoba Král").waitFor()
   })
 })

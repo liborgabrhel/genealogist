@@ -1,10 +1,19 @@
-import { type RelationshipRole } from "./public/relationship-role.ts"
+import { NEW_SOURCE_SELECTOR } from "./public/relative-source.ts"
+import { type RelationshipValues } from "./relationship-form.ts"
 
 /**
  * Selects the form while it asks for the relationship a warning was about. The kind of a partner is not
- * among the answers, because only a parent and a child are warned of.
+ * among the answers, because only a parent and a child are warned of. Nor is what a new person is like:
+ * CSS cannot read a text, and the save asks again when it brings another warning.
  */
-export function selectAnswers(role: RelationshipRole, relativeId: string) {
-  const option = `option[value=${JSON.stringify(relativeId)}]`
-  return `:has([name="role"][value="${role}"]:checked):has([name="relative"] > ${option}:checked)`
+export function selectAnswers({
+  relative,
+  relativeSource,
+  role,
+}: Pick<RelationshipValues, "relative" | "relativeSource" | "role">): string {
+  const isRole = `:has([name="role"][value="${role}"]:checked)`
+  const isNew = `:has(${NEW_SOURCE_SELECTOR})`
+  if (relativeSource === "new") return isRole + isNew
+  const option = `option[value=${JSON.stringify(relative)}]`
+  return `${isRole}:not(${isNew}):has([name="relative"] > ${option}:checked)`
 }

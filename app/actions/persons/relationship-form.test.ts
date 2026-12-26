@@ -1,6 +1,7 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
+import { EMPTY_PERSON } from "./person-form.ts"
 import {
   parseRelationshipForm,
   readRelationshipValues,
@@ -68,12 +69,69 @@ describe("the form of a relationship", () => {
     ])
   })
 
+  it("reads a new person instead of the chosen one, without what belongs to the relationship", () => {
+    const { errors, relationship } = parseRelationshipForm(
+      fillForm({
+        relativeSource: "new",
+        firstName: "Marie",
+        lastName: "Nová",
+        gender: "female",
+        "birth.date": "1850",
+        note: "Podle matriky",
+      }),
+      "anna"
+    )
+    assert.deepEqual(errors, {})
+    assert.ok(relationship !== undefined && "newRelative" in relationship)
+    assert.ok(!("relativeId" in relationship))
+    assert.equal(relationship.note, "Podle matriky")
+    const { birth, firstName, gender, isAlive, lastName, note } =
+      relationship.newRelative
+    assert.deepEqual(
+      { firstName, gender, isAlive, lastName, note },
+      {
+        firstName: "Marie",
+        gender: "female",
+        isAlive: false,
+        lastName: "Nová",
+        note: null,
+      }
+    )
+    assert.equal(birth.date?.start.year, 1850)
+  })
+
+  it("asks only for what the chosen way of the other person needs", () => {
+    const readErrors = (fields: Record<string, string>) =>
+      Object.keys(parseRelationshipForm(fillForm(fields), "anna").errors)
+    assert.deepEqual(readErrors({ relativeSource: "new", relative: "" }), [
+      "lastName",
+    ])
+    assert.deepEqual(
+      readErrors({
+        relativeSource: "new",
+        lastName: "Nová",
+        "birth.date": "jaro",
+      }),
+      ["birth.date"]
+    )
+    assert.deepEqual(readErrors({ relative: "", "birth.date": "jaro" }), [
+      "relative",
+    ])
+  })
+
   it("comes back with what was answered", () => {
-    const fields = { role: "partner", note: "Zkouška" }
+    const fields = {
+      role: "partner",
+      relativeSource: "new",
+      lastName: "Nová",
+      note: "Zkouška",
+    }
     assert.deepEqual(readRelationshipValues(fillForm(fields)), {
       role: "partner",
       partnership: "",
+      relativeSource: "new",
       relative: "marie",
+      newRelative: { ...EMPTY_PERSON, isAlive: false, lastName: "Nová" },
       note: "Zkouška",
     })
   })
