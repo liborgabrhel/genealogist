@@ -68,11 +68,11 @@ const groupsStyle = css({
 const countStyle = css({
   position: "relative",
   textUnderlineOffset: "3px",
-  // As high as a finger needs.
+  // Bigger for a finger, but not over the row of a sibling above it.
   "&::before": {
     content: '""',
     position: "absolute",
-    inset: "-12px calc(-1 * var(--space-2))",
+    inset: "0 calc(-1 * var(--space-2)) -12px",
   },
 })
 

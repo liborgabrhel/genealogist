@@ -144,6 +144,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
             <RelationshipRoleFields
               errors={errors}
               focusedRole={isUnsaved ? undefined : RELATIONSHIP_ROLES[0]}
+              isRequired
               question={`Kým je druhá osoba pro osobu ${name}?`}
               values={values}
             />

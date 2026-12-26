@@ -1,6 +1,7 @@
 import { createAction } from "remix/router"
 
 import {
+  findDeletedId,
   type RelationshipRestoration,
   restoreRelationship,
 } from "../../data/relationship-deletion.server.ts"
@@ -14,6 +15,7 @@ import {
   readPersonsView,
 } from "./persons-view.ts"
 import { writeRelationshipRestoration } from "./relationship-deletion-sentences.ts"
+import { toRelationshipElementId } from "./relationship-groups.ts"
 import { TOO_LATE } from "./restoration-sentences.ts"
 
 /**
@@ -36,8 +38,13 @@ export const submitRelationshipRestoration = createAction(
       ? hrefToRelationships(personId, view)
       : hrefToList(view)
     if (refusal !== undefined) {
+      const id = await findDeletedId(database, changeId)
       return redirectWithMessage(page, {
-        action: { label: "Zkusit znovu", path },
+        action: {
+          ...(id !== null && { focusId: toRelationshipElementId(id) }),
+          label: "Zkusit znovu",
+          path,
+        },
         text: refusal,
         tone: "danger",
       })

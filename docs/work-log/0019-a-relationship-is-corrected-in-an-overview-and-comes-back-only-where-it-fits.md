@@ -28,13 +28,16 @@ confirmed once would be asked about again. The form knows beforehand which roles
 `findChangeRefusals()`, and does not let them be chosen (14w).
 
 **A deletion is asked about first**, in a `QuestionDialog` (14x), because what goes with it is not seen in
-the row: the note, and the siblings whom only this parent made siblings. The question is sent with the type
-it was asked about, and is asked again when the relationship is another one by then.
+the row: the note, and the siblings whom only this parent made siblings. The question is sent with
+the `updated_at` of what it was asked about, and is asked again when somebody has changed the relationship
+or its note by then.
 
 **What comes back is judged against what has come since.** `takeAwayClashes()` in
 `app/data/relationship-clashes.server.ts` runs within `undoChange()` after all rows are back, so their order
 does not matter. It takes away again what would close a circle or make the two partners twice. What clashed
-in the archive already at the moment of the deletion comes back as it was.
+in the archive already at the moment of the deletion comes back as it was. Where that cannot be told, because
+a row was edited since or the moment is over an hour old, the relationship stays out: it can be written
+again, and a circle would not be noticed.
 
 **A single relationship that clashes is refused whole**, stays kept and can be tried again within the hour.
 **A person always comes back**, without the relationships that clash, and the message names them. All of them
@@ -48,7 +51,8 @@ carries `nextFocusId`, and the title of the page is the last resort (14y).
 - A half-sibling and a stepsibling (#109) take the place of the word _bratr_ in the row of a sibling. The
   shared parents are already said beside it.
 - Whatever else brings relationships back through `undoChange()`, joined persons (#54) among them, is judged
-  too and has to say what was left out.
+  too and has to say what was left out. `takeAwayClashes()` knows only relationships that were deleted. One
+  that the change moved to somebody else would have to be moved back, not taken away.
 - A new kind of what can be taken back is a line in `app/data/kept-change-kinds.ts` and needs no migration.
 - An edit cannot be taken back. The earlier choice can be written again in the same form.
 - The line of a circle (14d) is read, not pressed: it does not lead to the relationships in it.

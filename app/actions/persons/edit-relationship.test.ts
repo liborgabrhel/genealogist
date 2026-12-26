@@ -98,8 +98,8 @@ describe("changing a relationship", () => {
     ].map(([, value]) => value)
     assert.deepEqual(refused, ["step-parent"])
     assert.match(
-      dialog,
-      /„Nevlastní rodič“: Tenhle vztah už v archivu je\. Druhou osobu/
+      readText(dialog),
+      /\|„Nevlastní rodič“: Tenhle vztah už v archivu je\. Druhou osobu/
     )
   })
 

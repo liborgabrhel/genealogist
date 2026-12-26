@@ -51,6 +51,8 @@ export type StoredRelationship = NewRelationship & {
   /** The row of the other side. */
   inverseId: string
   createdAt: string
+  /** Another one after every edit. */
+  updatedAt: string
 }
 
 export type Relatives = {
@@ -99,6 +101,7 @@ export async function findRelationship(
     type: row.type,
     note: row.note,
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
   }
 }
 

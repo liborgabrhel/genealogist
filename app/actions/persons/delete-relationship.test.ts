@@ -33,6 +33,15 @@ describe("deleting a relationship", () => {
     return readText(readDialog(page))
   }
 
+  /** What the question sends when it is confirmed. */
+  async function readQuestion(path: string) {
+    const { page } = await pages.get(path)
+    return { version: /name="version" value="([^"]+)"/.exec(page)![1]! }
+  }
+
+  const confirm = async (path: string) =>
+    pages.post(path, await readQuestion(path))
+
   const readWayBack = (page: string) =>
     /action="(\/persons\/restore-relationship\/[^"]+)"/.exec(page)?.[1]
 
@@ -86,7 +95,8 @@ describe("deleting a relationship", () => {
       "Zdeněk Hájek, partner",
       VIEW
     )
-    const deleted = await pages.post(path, { type: "partner" })
+    const question = await readQuestion(path)
+    const deleted = await pages.post(path, question)
     assert.equal(deleted.location, overview)
     const after = await pages.follow(deleted.response)
     assert.match(
@@ -103,7 +113,7 @@ describe("deleting a relationship", () => {
     )
 
     // Sent again, it answers with the same way back.
-    const again = await pages.post(path, { type: "partner" })
+    const again = await pages.post(path, question)
     const wayBack = readWayBack(after)!
     assert.equal(readWayBack(await pages.follow(again.response)), wayBack)
 
@@ -121,17 +131,19 @@ describe("deleting a relationship", () => {
 
   it("asks again when the relationship is another one by now", async () => {
     const path = await findQuestion("anna-novakova", "Jiří Novák, manžel")
-    await pages.post(path.replace("delete-", "edit-"), {
-      role: "partner",
-      partnership: "ex-spouse",
-    })
-    const { page, response } = await pages.post(path, { type: "spouse" })
-    assert.equal(response.status, 409)
-    assert.match(
-      readText(readDialog(page)),
-      /\|bývalý manžel osoby Anna Nováková\|/
-    )
-    assert.match(page, /name="type" value="ex-spouse"/)
+    const question = await readQuestion(path)
+    const change = { role: "partner", partnership: "ex-spouse" }
+    for (const [fields, expected] of [
+      [change, /\|bývalý manžel osoby Anna Nováková\|/],
+      // A note written meanwhile would go unseen.
+      [{ ...change, note: "Podle matriky." }, /Smaže se i poznámka: Podle/],
+    ] as const) {
+      await pages.post(path.replace("delete-", "edit-"), fields)
+      const { page, response } = await pages.post(path, question)
+      assert.equal(response.status, 409)
+      assert.match(readText(readDialog(page)), expected)
+    }
+    assert.equal((await confirm(path)).response.status, 303)
   })
 
   it("does not bring back what would close a circle, until it is corrected", async () => {
@@ -140,9 +152,9 @@ describe("deleting a relationship", () => {
       "zdenek-hajek",
       `Vilém Kučera, nevlastní otec`
     )
-    await pages.post(stepPath, { type: "step-parent" })
+    await confirm(stepPath)
     const path = await findQuestion("zdenek-hajek", relative)
-    const deleted = await pages.post(path, { type: "parent" })
+    const deleted = await confirm(path)
     const wayBack = readWayBack(await pages.follow(deleted.response))!
     const child = { role: "child", relative: "vilem-kucera" }
     const { page } = await pages.post(
@@ -166,7 +178,7 @@ describe("deleting a relationship", () => {
     assert.equal(readWayBack(refused), wayBack)
 
     const wrong = await findQuestion("zdenek-hajek", "Vilém Kučera, syn")
-    await pages.post(wrong, { type: "child" })
+    await confirm(wrong)
     assert.match(
       await pages.follow((await pages.post(wayBack)).response),
       /Vráceno — vztah: Vilém Kučera, otec osoby Zdeněk Hájek/
@@ -175,7 +187,7 @@ describe("deleting a relationship", () => {
 
   it("says why else it did not come back", async () => {
     const path = await findQuestion("anna-novakova", "Jiří Novák, manžel")
-    const deleted = await pages.post(path, { type: "spouse" })
+    const deleted = await confirm(path)
     const wayBack = readWayBack(await pages.follow(deleted.response))!
     const restore = async () =>
       pages.follow((await pages.post(wayBack)).response)
@@ -194,7 +206,7 @@ describe("deleting a relationship", () => {
       "anna-novakova",
       "Jiří Novák, bývalý manžel"
     )
-    await pages.post(other, { type: "ex-spouse" })
+    await confirm(other)
     await add("anna-novakova", {
       role: "partner",
       partnership: "spouse",
@@ -223,8 +235,9 @@ describe("deleting a relationship", () => {
   it("offers another try when the database is locked", async (testContext) => {
     testContext.mock.method(console, "error", () => {})
     const path = await findQuestion("anna-novakova", "Jiří Novák, manžel")
+    const question = await readQuestion(path)
     pages.trouble("locked")
-    const refused = await pages.post(path, { type: "spouse" })
+    const refused = await pages.post(path, question)
     assert.equal(refused.response.status, 503)
     assert.match(
       readText(readDialog(refused.page)),
@@ -232,19 +245,21 @@ describe("deleting a relationship", () => {
     )
 
     pages.trouble(undefined)
-    const deleted = await pages.post(path, { type: "spouse" })
+    const deleted = await pages.post(path, question)
     const wayBack = readWayBack(await pages.follow(deleted.response))!
     pages.trouble("locked")
     const page = await pages.follow((await pages.post(wayBack)).response)
     assert.match(page, /Vrátit se nepovedlo, databázi používá jiný program\./)
     assert.equal(readWayBack(page), wayBack)
+    // Whose name gets the focus once the next try succeeds.
+    assert.ok(page.includes(`relationship-${path.split("/").at(-1)}`))
   })
 
   it("says when there is nothing to delete or to bring back", async () => {
     const path = "/persons/delete-relationship/nothing"
     for (const { page, response } of [
       await pages.get(path),
-      await pages.post(path, { type: "parent" }),
+      await pages.post(path, { version: "2020-01-01T00:00:00.000Z" }),
     ]) {
       assert.equal(response.status, 404)
       assert.match(page, /Vztah neexistuje/)

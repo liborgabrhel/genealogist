@@ -307,10 +307,12 @@ describe("the relatives of a person", () => {
         note: "Opačně.",
       })
     })
-    assert.deepEqual(await findRelationship(connection.database, stored.id), {
+    const rewritten = await findRelationship(connection.database, stored.id)
+    assert.deepEqual(rewritten, {
       ...stored,
       type: "child",
       note: "Opačně.",
+      updatedAt: rewritten!.updatedAt,
     })
     const [parent] = (await find("Eva")).parents
     assert.deepEqual(

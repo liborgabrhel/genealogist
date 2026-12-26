@@ -18,6 +18,8 @@ type Props = {
   /** The option that takes the focus when the form opens, without being chosen by it. */
   focusedRole?: string
   hint?: string
+  /** Nothing is chosen yet. Of a relationship in the archive something always is. */
+  isRequired?: boolean
   /** Who the other person is to whom. */
   question: string
   /** What cannot be chosen, which the `hint` gives the reason for. */
@@ -60,11 +62,11 @@ const fieldsStyle = css({
 /** What the other person is, and of a partner which kind (14a, 14f). */
 export function RelationshipRoleFields(handle: Handle<Props>) {
   return () => {
-    const { errors, focusedRole, hint, question } = handle.props
+    const { errors, focusedRole, hint, isRequired, question } = handle.props
     const { refusedRoles = [], values } = handle.props
     return (
       <div mix={fieldsStyle}>
-        <Field errors={errors["role"]} hint={hint} isRequired>
+        <Field errors={errors["role"]} hint={hint} isRequired={isRequired}>
           <FieldGroupLabel>{question}</FieldGroupLabel>
           <FieldTiles name="role" defaultValue={values.role}>
             {RELATIONSHIP_ROLES.map((role) => {

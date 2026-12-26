@@ -99,9 +99,9 @@ the IDE; use Write only for new files.
   the death as fields, so it reads the whole events with `findLifeEvents()` and saves them with
   `saveLifeEvent()`, both in `app/data/life-events.server.ts` (`log 0009`).
 - **A relationship** has one of the types in `app/utils/public/relationship-types.ts` and is two rows, one from
-  each side, which the database keeps together. A row reads "source is `type` of target". Only
-  `app/data/relationships.server.ts` reads and writes them: `createRelationships()` writes both rows and
-  `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
+  each side, which the database keeps together. A row reads "source is `type` of target". New and
+  changed ones are written only by `app/data/relationships.server.ts`: `createRelationships()` writes both
+  rows and `findRelatives()` reads the relatives of the persons it is given, so a list asks for its page only.
   Siblings come from the parents they share (`log 0011`), and only a sibling of whom nothing is written
   down has no `relationshipId`. The id in an address is that of the row whose target is the person whose
   overview it is over. A form asks for a role, in which a partner of any kind is one, and
@@ -134,8 +134,8 @@ the IDE; use Write only for new files.
   `app/data/kept-changes.server.ts`, which keeps the earlier rows for an hour, and `undoChange()` brings
   them back. A person is deleted only by `deletePerson()` in `app/data/person-deletion.server.ts`, with
   the events that nobody else is linked to. A new table that points at a person, an event or a
-  relationship is added there (`log 0012`). A relationship is deleted only by `deleteRelationship()` in
-  `app/data/relationship-deletion.server.ts`. What has come since goes first: a relationship that would
+  relationship is added there (`log 0012`). A relationship is deleted with either of the two, or by
+  `deleteRelationship()` in `app/data/relationship-deletion.server.ts`. What has come since goes first: a relationship that would
   close a circle or be a second one of partners is not brought back, and the message says so
   (`log 0019`).
 

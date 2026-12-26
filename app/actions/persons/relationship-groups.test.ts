@@ -55,5 +55,12 @@ describe("the groups of relationships", () => {
     assert.equal(next("e"), "sibling-e")
     assert.equal(next("f"), "relationship-row-e")
     assert.equal(next("nobody"), undefined)
+
+    const derived = { ...relatives.siblings[0]!, relationshipId: null }
+    const last = [derived, relatives.siblings[1]!]
+    assert.equal(
+      findNextElementId({ ...relatives, siblings: last }, "row-f"),
+      "sibling-e"
+    )
   })
 })

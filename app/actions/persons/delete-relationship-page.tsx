@@ -31,6 +31,8 @@ import {
 import { RelationshipsPage } from "./relationships-page.tsx"
 
 type Props = {
+  /** When the relationship was last changed, which tells it from what it may become meanwhile. */
+  askedVersion: string
   /** Who is a sibling only through the relationship. */
   lostSiblings: LostSiblings | null
   /** Whose overview lies under the question. */
@@ -42,8 +44,8 @@ type Props = {
   view: PersonListView
 }
 
-/** The name under which the question sends the type of the relationship it asked about. */
-export const ASKED_TYPE = "type"
+/** The name under which the question sends what the relationship was when it asked. */
+export const ASKED_VERSION = "version"
 
 const listStyle = css(SIDE_LIST)
 
@@ -80,7 +82,7 @@ const noteStyle = css({
 /** The overview of relationships with the question whether to delete one of them over it (14x). */
 export function DeleteRelationshipPage(handle: Handle<Props>) {
   return () => {
-    const { lostSiblings, profile, refusal } = handle.props
+    const { askedVersion, lostSiblings, profile, refusal } = handle.props
     const { relationshipId, view } = handle.props
     const { life, person, relatives } = profile
     const relative = Object.values(relatives)
@@ -116,7 +118,7 @@ export function DeleteRelationshipPage(handle: Handle<Props>) {
                 <FormFailure canRetry errors={[refusal]} />
               )}
             </div>
-            <input type="hidden" name={ASKED_TYPE} value={type} />
+            <input type="hidden" name={ASKED_VERSION} value={askedVersion} />
             <div mix={sidesStyle}>
               <span>Zapsaný vztah</span>
               {/* Safari takes a list without marks for no list. */}

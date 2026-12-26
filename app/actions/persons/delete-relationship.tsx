@@ -17,7 +17,7 @@ import { redirectWithMessage } from "../../utils/message.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { refuseSave } from "../refuse-save.ts"
 import {
-  ASKED_TYPE,
+  ASKED_VERSION,
   DeleteRelationshipPage,
 } from "./delete-relationship-page.tsx"
 import {
@@ -47,7 +47,8 @@ export const submitRelationshipDeletion = createAction(
     const refusal = await refuseSave(async () => {
       deletion = await runTransaction(database, async (transaction) => {
         const stored = await findRelationship(transaction, id)
-        if (stored !== null && stored.type !== readText(formData, ASKED_TYPE)) {
+        const askedVersion = readText(formData, ASKED_VERSION)
+        if (stored !== null && stored.updatedAt !== askedVersion) {
           return "changed"
         }
         return deleteRelationship(transaction, id)
@@ -97,6 +98,7 @@ async function renderQuestion(
   }
   return render(
     <DeleteRelationshipPage
+      askedVersion={relationship.updatedAt}
       lostSiblings={await findLostSiblings(database, relationship)}
       profile={profile}
       refusal={refusal}

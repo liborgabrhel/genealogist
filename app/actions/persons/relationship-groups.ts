@@ -91,13 +91,15 @@ export function findNextElementId(
   if (sibling !== undefined && sibling.sharedParentIds.length > 0) {
     return toSiblingElementId(sibling.id)
   }
-  for (const { written } of groupRelationships(relatives)) {
+  for (const { derived, written } of groupRelationships(relatives)) {
     const index = written.findIndex(
       (relative) => relative.relationshipId === relationshipId
     )
     if (index === -1) continue
     const next = written[index + 1] ?? written[index - 1]
-    return next && toRelationshipElementId(next.relationshipId)
+    if (next !== undefined) return toRelationshipElementId(next.relationshipId)
+    // The card stays for them, right below where the row was.
+    return derived[0] && toSiblingElementId(derived[0].id)
   }
   return undefined
 }
