@@ -28,16 +28,16 @@ You are the **top session** above the issue pipeline. Each issue goes through `/
 what comes next.
 
 **Read the limits first**: [docs/\_workflow-skills.md](../../../docs/_workflow-skills.md) § Several
-issues at once, whole. They live and change there, so this skill names each one without its number.
-When the section is not there, stop and say so.
+issues at once, whole. This skill names each one without its number. When the section is not there,
+stop and say so.
 
-**You read no code, write none and plan nothing.** Issue texts, plans' file lists, branch names,
-`git diff --name-only` and PR states are what you work from. When a question needs a file opened, it
-belongs to the session of that issue.
+**You read no code, write none and plan nothing.** You work from issue texts, plans' file lists, branch
+names, `git diff --name-only` and PR states. A question that needs a file opened belongs to the session
+of that issue.
 
-**Where it runs.** Starting sessions needs the desktop app (`mcp__ccd_session__start_session`; it
-may be deferred, load it through ToolSearch). Where it does not exist (the CLI, a cloud session), do
-Phases 1 and 2 and print the commands to run by hand instead of Phase 3.
+**Where it runs.** Starting sessions needs `mcp__ccd_session__start_session` of the desktop app, which
+may have to be loaded through ToolSearch. Where it does not exist (the CLI, a cloud session), do Phases 1
+and 2 and print the commands to run by hand instead of Phase 3.
 
 **Session** (`AGENTS.md` § For the workflow skills): the title
 `Epic #<number> <its title in a few words>`, or `Issues #<a>, #<b>`.
@@ -63,16 +63,16 @@ No argument → ask for the epic or the issues, and stop. Do not pick them: that
 3. **Read each open issue** for what it _Waits on_ and what is _Not in scope_.
 4. **Look for another top session** (`mcp__ccd_session_mgmt__list_sessions`): one that is not this
    one and whose title names the epic, or that started the sessions of its issues (`nestedUnder`,
-   `startedBy`). Two top sessions start the same issue twice, so with one there, report and stop at
-   the gate, link it, and go on only when the user says this session takes over.
+   `startedBy`). Two would start the same issue twice, so link it, report, stop at the gate, and go on
+   only when the user says this session takes over.
 5. **Find the work already under way.** A branch counts by the head of its PR or by what
-   `git worktree list` shows checked out. A local branch that only carries the number proves
-   nothing: the app leaves its own `claude/…` branch behind when a session moves to a feature
-   branch, and `list_sessions` may still name that one.
+   `git worktree list` shows checked out. A local branch that only carries the number proves nothing,
+   and neither does the `claude/…` branch a session left for its feature branch, which `list_sessions`
+   may still name.
 6. **Say what each of those sessions is doing**: `working`, or `needs_input`, which waits for the
-   user and goes to the top of the report. An idle one with no PR has stopped for a reason the list
-   does not show: read its last message (`mcp__ccd_session_mgmt__list_events`, the end only) and say
-   it in a few words. `live` only means its process is held, finished sessions too.
+   user and goes to the top of the report. For an idle one with no PR read only its last message
+   (`mcp__ccd_session_mgmt__list_events`) and say in a few words why it stopped. `live` proves nothing:
+   finished sessions have it too.
 
 Give each issue one state:
 
@@ -99,9 +99,8 @@ git merge-base --is-ancestor "$(git merge-base <branch-a> <branch-b>)" origin/de
   && echo independent || echo stacked
 ```
 
-Compare every pair of unmerged branches of the work under way. Ask whether they share unmerged
-commits, never whether one contains the other: a branch that got one more fix is no longer contained
-in the one above it, and still carries it.
+Compare every pair of unmerged branches of the work under way, and never by whether one contains the
+other: a branch that got one more fix is no longer contained in the one that stands on it.
 
 **The files of an issue under way** are three lists together, because a session commits only once
 its gates pass and its branch looks empty until then:
@@ -115,9 +114,8 @@ When none of them tells, treat the issue as overlapping with every other.
 
 **Hold the work under way against every limit**, whether anything is ready or not:
 
-1. **Sessions at once.** Count the issues building or in review, whichever session started them, not
-   only yours. A PR held on purpose, with no session working on it, does not count here; its files
-   still do in 3 and 4.
+1. **Sessions at once.** The issues building or in review, whichever session started them. A PR held on
+   purpose, with no session working on it, does not count here; its files still do in 3 and 4.
 2. **The stack.** The longest chain of unmerged branches standing on each other.
 3. **Shared code.** How many change what everything stands on (migrations, `app/data/tables.ts`, the
    router, shared components, the agent setup), open PRs included.
@@ -125,9 +123,8 @@ When none of them tells, treat the issue as overlapping with every other.
    work-log entries that took the same number. This breaks no limit by itself; it decides the order
    of landing.
 
-**A broken limit starts nothing.** Name every one that is broken, by how much, and which branches
-have to land before it holds again; one landing seldom mends them all. That is a complete result: do
-not look for something small to start beside it.
+**A broken limit starts nothing**, not even something small. Name every one that is broken, by how much,
+and which branches have to land before it holds again. That is a complete result.
 
 **With every limit kept**, take the ready issues in the epic's order, or bugs first and then by age,
 and let one start only if all of them still hold with it.
@@ -136,8 +133,8 @@ and let one start only if all of them still hold with it.
 the same epic is building or in review, different files or not. When it cannot wait, propose it as
 **stacked** on that branch, within the stack's limit, and have the gate ask for that by name.
 
-Between issues of different epics, or of none, the files decide: the ones a plan or a text names.
-Two issues count as overlapping unless their files say otherwise: say that is why one waits.
+Between issues of different epics, or of none, the files a plan or a text names decide. Two issues count
+as overlapping unless their files say otherwise; say that this is why one waits.
 
 **The order of landing**: a stack from its lowest branch up; between branches that do not stand on
 each other, the green PR first, then the one most others wait for. A branch without a PR is in the
@@ -154,19 +151,19 @@ A yes covers the issues it names, once. The next round is asked again.
 
 ### Phase 3 — Clean up, then start
 
-**In this order, never in one batch.** The app can give a new session the folder a finished one
-left, and a clean-up that runs after the start then deletes it under the running session.
+**In this order, never in one batch**: the app can give a new session the folder a finished one left, and
+a clean-up after the start would delete it under the running session.
 
-1. **Finished sessions.** Delete a session with `mcp__ccd_session_mgmt__delete_session`, without asking
-   in words, since the app shows the user a card of its own. It takes the worktree with it, so only when
-   all of this holds:
+1. **Finished sessions.** Delete one with `mcp__ccd_session_mgmt__delete_session`, without asking in
+   words: the app shows the user a card of its own. The worktree goes with it, so only when all of this
+   holds:
    - its PR is merged, and it is neither `working` nor `needs_input`;
    - its last report says the aftermath of `/next-issue` is done. The issue closes at the merge, but
      the handoff is still written to the main checkout's `.remember/` after it;
    - `git -C <worktree> status --short` is empty;
    - no commit is left behind: `git -C <worktree> rev-parse HEAD` is what
      `gh pr view <pr> --json headRefOid --jq .headRefOid` says, or an ancestor of `origin/dev`.
-     Being ahead of `dev` proves nothing, since a squash leaves every branch ahead.
+     Being ahead of `dev` proves nothing: a squash leaves every branch ahead.
 
    Say that the files Git ignores there (a local database, `.env`, `.remember/`) go with it.
    Anything short of that is named and left alone.
@@ -181,10 +178,10 @@ left, and a clean-up that runs after the start then deletes it under the running
    model for mechanical work a check proves.
 
 **Starting a stacked one, tell the session of the branch below** (`SendMessage`) which branch now
-stands on it, since it cannot see one without a PR. From then on it does not rebase, and before its
-merge it retargets the PRs above to `dev`, as
-[docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs says. The rebase it
-leaves to their sessions: a branch checked out in another worktree cannot be rebased from its own.
+stands on it: it cannot see one without a PR. From then on it does not rebase, and before its merge it
+retargets the PRs above to `dev` ([docs/\_branching-model.md](../../../docs/_branching-model.md)
+§ Stacked PRs). Their rebase it leaves to their sessions, because a branch checked out in another
+worktree cannot be rebased from its own.
 
 **The brief** says what the issue does not, and nothing the skills already say:
 
@@ -195,13 +192,13 @@ leaves to their sessions: a branch checked out in another worktree cannot be reb
 - what runs beside it: the other issues, their branches and the files to keep out of. When it cannot
   keep out of them, it stops and says so instead of editing them;
 - for a stacked one: the branch it stands on, that the user agreed to it, that its feature branch is
-  created from that branch and not from `dev`, and that the review and the PR take it as their base
-  until it lands;
+  created from that branch, and that its review and its PR take it as their base, not `dev`, until it
+  lands;
 - what has to land before it. Until that has, its merge question recommends holding, and a stacked
   PR is never merged into the branch below it;
-- the port (`PORT`) of its fake app when another session runs beside it, since both would take the same
-  one. For a change that needs the dev server also its `PORT` and `DATABASE_PATH`: that server takes
-  three ports in a row, so the numbers are at least three apart;
+- when another session runs beside it, a `PORT` of its own for the fake app. For a change that needs the
+  dev server also its `PORT` and `DATABASE_PATH`; that server takes three ports in a row, so the numbers
+  are at least three apart;
 - what its last report holds: the PR, merged or what it waits on, what was not verified, and that
   the aftermath of `/next-issue` is done, its handoff written to the main checkout's `.remember/`.
 
@@ -220,22 +217,21 @@ verified, or what contradicts something you know.
   building **or in review** whose files the merge touched to take the new `dev` in, once its own
   work is committed and never through `git stash`, which every worktree shares:
   - nothing stands on its branch → `git rebase origin/dev`, the force-push asked for there;
-  - **another branch stands on it → `git merge origin/dev`**, which keeps its commits, and the
-    squash hides the merge. A rebase would rewrite them under the branch above, which then looks
-    independent and replays the old ones later;
-  - its branch stood on the merged one → `git rebase --onto origin/dev <child-base>`, read from
-    the branch itself as [docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs
-    says, never from the merged PR's tip. A branch standing on this one
-    in turn moves right after it, `git rebase --onto <this-branch> <its tip before the rebase>`.
+  - **another branch stands on it → `git merge origin/dev`**, never a rebase: that rewrites its commits
+    under the branch above, which then looks independent and replays the old ones later;
+  - its branch stood on the merged one → `git rebase --onto origin/dev <child-base>`, with the base read
+    from the branch itself (`docs/_branching-model.md` § Stacked PRs), never from the merged PR's tip. A
+    branch standing on this one in turn moves right after it,
+    `git rebase --onto <this-branch> <its tip before the rebase>`.
 
   Then go back to Phase 1.
 
 - **Stopped or failed** → say why in a sentence and what it needs. A second session for the same
   issue starts only when the first one is closed.
 
-**One PR lands at a time**, in the order the gate named, each on the user's yes in its own session.
-Two merged together leave the second one's gates speaking about a `dev` that is gone. When the order
-changes, tell the sessions it changes for.
+**One PR lands at a time**, in the order the gate named, each on the user's yes in its own session: of two
+merged together, the second one's gates speak about a `dev` that is gone. When the order changes, tell
+the sessions it changes for.
 
 **When the epic's last issue closes**, go through its _Done when_, tick what the merges verified,
 name what they did not, and offer to close it. The decision is the user's.
