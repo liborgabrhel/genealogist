@@ -149,18 +149,26 @@ export function joinSiblings(
   // Lines of the same parent start beside each other, and beside the one to the anchor.
   const started = new Map<number, number>()
   for (const [index, [key, group]] of byNearest.entries()) {
-    const starts = key.split(" ").map((text) => {
-      const middle = Number(text)
-      const before = started.get(middle) ?? (parents.length > 2 ? 1 : 0)
-      started.set(middle, before + 1)
-      return middle - before * GAP
-    })
-    // Right under a parent the line would go on from theirs. The starts are to the left, so it ends on
-    // the right.
-    const ends = group.map(({ middle }) =>
-      parents.some((parent) => parent.middle === middle) ? middle + GAP : middle
+    const starts = new Map(
+      key.split(" ").map((text) => {
+        const middle = Number(text)
+        const before = started.get(middle) ?? (parents.length > 2 ? 1 : 0)
+        started.set(middle, before + 1)
+        return [middle, middle - before * GAP]
+      })
     )
-    lines.push(...toBundle(HALF_SIBLING_LINES[index]!, starts, ends))
+    // Right under a parent of theirs the line goes straight down. Under another one it would go on from
+    // that one's, whose starts are to the left, so it ends on the right.
+    const ends = group.map(
+      ({ middle }) =>
+        starts.get(middle) ??
+        (parents.some((parent) => parent.middle === middle)
+          ? middle + GAP
+          : middle)
+    )
+    lines.push(
+      ...toBundle(HALF_SIBLING_LINES[index]!, [...starts.values()], ends)
+    )
   }
   return lines
 }
