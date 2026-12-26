@@ -94,10 +94,11 @@ an SVG or an HTML page included, is downloaded, because it could run a script.
 ## Working with agents
 
 [AGENTS.md](AGENTS.md) is the guide for agents, and `docs/_workflow-skills.md` the map of the skills
-that carry an issue from an idea to a merged PR. Link the skills once per clone:
+that carry an issue from an idea to a merged PR. `pnpm install` links the skills and rules from
+`.agents/` to where Claude Code looks for them. After a pull that adds one, do it by hand:
 
 ```bash
-pnpm claude:skills:link
+pnpm claude:link
 ```
 
 ## Docker

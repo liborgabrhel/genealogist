@@ -18,7 +18,8 @@
     "db:status": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db status",
     "db:migrate": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db migrate",
     "db:rollback": "node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js db rollback",
-    "claude:skills:link": "sh ./scripts/link-claude-skills.sh"
+    "claude:link": "sh ./scripts/link-claude.sh",
+    "postinstall": "case \"$CI\" in \"\"|0|false) if [ -e .git ]; then sh ./scripts/link-claude.sh || echo \"linking the agent skills and rules failed; run pnpm claude:link by hand\"; fi;; esac"
   },
   "dependencies": {
     "@paralleldrive/cuid2": "3.3.0",

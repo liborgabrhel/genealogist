@@ -12,6 +12,10 @@ description: |
   DO NOT trigger for:
   - Server code that renders nothing: controllers, middleware, data and domain modules
   - Behaviour with no CSS form (the list under "Where JS stays")
+paths:
+  - "app/**/*.tsx"
+  - "app/ui/**/*.ts"
+  - "app/actions/public/*.ts"
 ---
 
 # CSS Before JS

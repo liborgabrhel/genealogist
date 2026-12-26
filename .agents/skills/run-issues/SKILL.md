@@ -156,8 +156,9 @@ A yes covers the issues it names, once. The next round is asked again.
 **In this order, never in one batch.** The app can give a new session the folder a finished one
 left, and a clean-up that runs after the start then deletes it under the running session.
 
-1. **Finished sessions.** Offer to archive a session, which removes its worktree, only when all of
-   this holds:
+1. **Finished sessions.** Delete a session with `mcp__ccd_session_mgmt__delete_session`, without asking
+   in words, since the app shows the user a card of its own. It takes the worktree with it, so only when
+   all of this holds:
    - its PR is merged, and it is neither `working` nor `needs_input`;
    - its last report says the aftermath of `/next-issue` is done. The issue closes at the merge, but
      the handoff in `.remember/` is still moved out of the worktree after it;
@@ -197,8 +198,9 @@ leaves to their sessions: a branch checked out in another worktree cannot be reb
   until it lands;
 - what has to land before it. Until that has, its merge question recommends holding, and a stacked
   PR is never merged into the branch below it;
-- the port (`PORT`) and the database (`DATABASE_PATH`) for its dev server when another session runs
-  one. The server takes three ports in a row, so the numbers are at least three apart;
+- the port (`PORT`) of its fake app when another session runs beside it, since both would take the same
+  one. For a change that needs the dev server also its `PORT` and `DATABASE_PATH`: that server takes
+  three ports in a row, so the numbers are at least three apart;
 - what its last report holds: the PR, merged or what it waits on, what was not verified, and that
   the aftermath of `/next-issue` is done, its `.remember/` handoff moved to the main checkout.
 

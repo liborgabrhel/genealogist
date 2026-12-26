@@ -11,7 +11,7 @@
 
 /tmp/
 
-# Claude Code: the skills are linked from .agents/skills (pnpm claude:skills:link),
+# Claude Code: the skills and rules are linked from .agents (pnpm install or pnpm claude:link),
 # and the `remix` skill is copied from the installed Remix CLI
 /.claude/*
 !/.claude/agents/

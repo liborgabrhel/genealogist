@@ -11,6 +11,8 @@ description: |
 
   DO NOT trigger for:
   - Components in `app/ui/`, whose layout is Component Files
+paths:
+  - "app/**/*.{ts,tsx}"
 ---
 
 # One Topic per File

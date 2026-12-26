@@ -10,6 +10,8 @@ description: |
 
   DO NOT trigger for:
   - Route-local components inside `app/actions/`, which stay with the controller that owns them
+paths:
+  - "app/ui/**/*.{ts,tsx}"
 ---
 
 # Component Files

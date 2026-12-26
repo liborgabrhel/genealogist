@@ -104,16 +104,19 @@ each, in its own worktree. `/run-issues` is that top session and holds to these 
 - **One session at a time changes what everything stands on**: migrations, `app/data/tables.ts`, the
   router, shared components and the agent setup. The others wait for its merge, then rebase.
 
-Each session runs its dev server on a port and a database of its own (`PORT=…`, `DATABASE_PATH=…`).
-The server takes the two ports after its own too, so the numbers are at least three apart.
+Each session runs the fake app on a port of its own (`PORT=… pnpm app:fake`). One that needs the dev
+server gives it a port and a database of its own (`PORT=…`, `DATABASE_PATH=…`). That server takes the two
+ports after its own too, so the numbers are at least three apart.
 
 ## Where they live
 
 The skills are tracked in `.agents/skills/`. Claude Code looks in `.claude/skills/`, which is
-ignored by Git. `pnpm claude:skills:link` joins the two with one symlink per skill, and copies the
-`remix` skill from the installed Remix CLI. Run it once per clone, after `pnpm install`, and again
-after adding or renaming a skill. It leaves a real directory of that name alone, so an experiment of
-your own can sit there uncommitted.
+ignored by Git. `pnpm claude:link` joins the two with one symlink per skill, and copies the `remix`
+skill from the installed Remix CLI. `pnpm install` runs it at its end; run it by hand after adding,
+renaming or removing a skill. It leaves a real directory of that name alone, so an experiment of your
+own can sit there uncommitted.
 
-The rules in `.agents/rules/` are not skills: `AGENTS.md` names each one and the moment it applies,
-and it is read by its path before acting.
+The rules in `.agents/rules/` are not skills. The same command links each one that lists its files under
+`paths:` into `.claude/rules/`, and Claude Code loads it once it reads or edits one of those files.
+`AGENTS.md` names every rule and the moment it applies, for the rules about a situation, for a plan made
+before a file is open and for other tools.
