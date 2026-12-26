@@ -1,6 +1,7 @@
 # 0012. What is deleted is gone at once and kept beside the archive for an hour
 
 - Date: 2026-12-25
+- Later: 0019
 - Issues: #31
 
 ## Context

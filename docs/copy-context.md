@@ -93,8 +93,13 @@ ale všude najednou.
     dítětem té nad ní.` Slovo _kruh_ ani _linie_ správce nikde nečte.
   - Na stránce osoby má každý příbuzný jen jméno a pod ním slovo `otec`, `dcera` nebo `bývalá manželka`,
     bez `osoby …`: čí je, říká stránka sama. Skupiny jsou `Rodiče`, `Partneři`, `Děti`, `Sourozenci`,
-    `Nevlastní rodiče` a `Nevlastní děti`. Odvození sourozenci jsou jen počtem: `Podle rodičů: 7
-    sourozenců. Jména najdeš na stránce společného rodiče v oddílu Děti.`
+    `Nevlastní rodiče` a `Nevlastní děti`. Odvození sourozenci jsou jen počtem.
+  - **přehled vztahů**: stránka jedné osoby s nadpisem `Vztahy`, kam se chodí vztah opravit. U každého
+    zapsaného je celá poznámka a `Upravit` a `Smazat`. Odvození sourozenci jsou tam jménem v části `Podle
+    rodičů` a u každého stojí společní rodiče, upravit ani smazat je nejde. Kdo je mezi sourozenci zapsaný,
+    a přitom mají společného rodiče, má štítek `také podle rodičů`. Úprava mění, kým ti dva pro sebe jsou,
+    a poznámku, druhou osobu vyměnit nejde. Otázka před smazáním vypíše pod `Co se ještě změní`, co zmizí
+    s ním.
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
     `rodič: Václav Dvořák, další rodič neuveden`, u žádného `rodiče neuvedeni`. Rodičů může být víc
     než dva.
@@ -141,9 +146,12 @@ nebo **zruší**, věc, která už v archivu je, se k jiné **připojí**. **Sma
 **odebrat**, že se jen odpojí. **Vrátit** znamená, že se smazané zase objeví v archivu, hláška pak řekne
 `Vráceno`. Ne _obnovit_.
 
-Vrátit jde jen smazaná osoba, a to tlačítkem v hlášce, která po deseti vteřinách zmizí. S osobou se
-smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události, fotky a
-dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu k němu.
+Vrátit jde jen smazaná osoba a smazaný vztah, a to tlačítkem v hlášce, která po deseti vteřinách zmizí.
+S osobou se smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události,
+fotky a dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu
+k němu. Se vztahem se nesmaže ani jedna z těch dvou osob, jen jeho poznámka. Nevrátí se vztah, se kterým by
+kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Úprava
+se vrátit nedá.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.
 

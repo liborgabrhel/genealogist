@@ -1,7 +1,7 @@
 # 0016. An impossible relationship is refused with its reason, and an unlikely one is confirmed by what the warning says
 
 - Date: 2026-12-25
-- Later: 0017
+- Later: 0017, 0019
 - Issues: #35
 
 ## Context
