@@ -67,6 +67,12 @@ describe("the years in the tree", () => {
     assert.equal(text, "datum neznámé")
     assert.equal(spoken, "rok narození neznámý, rok úmrtí neznámý")
     assert.equal(isIncomplete, true)
+    // Something else may be known of the birth, such as the place.
+    assert.equal(
+      read(deceased(event(unknown()), event(unknown()))).text,
+      "datum neznámé"
+    )
+    assert.equal(read(deceased(event(unknown()), null)).text, "datum neznámé")
   })
 
   it("take two lines when they are longer than 17 characters", () => {

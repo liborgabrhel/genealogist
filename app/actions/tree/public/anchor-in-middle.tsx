@@ -11,6 +11,8 @@ export const AnchorInMiddle = clientEntry(
       <span
         hidden
         mix={ref((element) => {
+          // Where CSS has done it, somebody may have scrolled the tree since.
+          if (CSS.supports("scroll-initial-target", "nearest")) return
           const canvas = element.closest<HTMLElement>("[data-tree]")
           const anchor =
             canvas?.querySelector<HTMLElement>("[data-is-anchor]") ?? null

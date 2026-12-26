@@ -101,10 +101,10 @@ describe("the page of a tree", () => {
 
     assert.equal(siblings.length, 4)
     assert.equal(
-      siblings[0]![0],
+      siblings[1]![0],
       "Vojtěch Novotný, bratr, narození 1924, úmrtí 1998, muž"
     )
-    assert.equal(siblings[3]![0], "Kromě tří zobrazených ještě 5 sourozenců")
+    assert.equal(siblings[0]![0], "Kromě tří zobrazených ještě 5 sourozenců")
     assert.match(readText(page), /\|\+\|?5 sourozenců\|/)
   })
 

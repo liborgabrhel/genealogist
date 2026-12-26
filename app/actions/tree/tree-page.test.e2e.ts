@@ -90,6 +90,28 @@ describe("a tree in a browser", () => {
     })
   }
 
+  it("opens in the middle where CSS does not scroll by itself", async (testContext) => {
+    const page = await openTree(testContext, "/tree/anna-novakova")
+    await page.addInitScript(() => {
+      CSS.supports = () => false
+    })
+    await page.route("**/tree/*", async (route) => {
+      const response = await route.fetch()
+      const body = await response.text()
+      await route.fulfill({
+        response,
+        body: body.replaceAll("scroll-initial-target", "scroll-initial-none"),
+      })
+    })
+    await page.reload({ waitUntil: "networkidle" })
+    await page.getByRole("link", { name: /Josef Novotný, otec,/ }).click()
+    await waitForAnchor(page, "Josef Novotný")
+    assert.ok((await measureOffset(page)) < 1)
+
+    await page.reload({ waitUntil: "networkidle" })
+    assert.ok((await measureOffset(page)) < 1)
+  })
+
   it("keeps every name inside its node", async (testContext) => {
     const page = await openTree(testContext, "/tree/viktor-vrana", {
       archive: TANGLED_FAMILY,

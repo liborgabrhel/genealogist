@@ -20,12 +20,10 @@ type Props = {
 export function TreePage(handle: Handle<Props>) {
   return () => {
     const { isAnchorFocused, tree } = handle.props
-    const { anchor, roles } = tree
-    const { first_name, id, last_name } = anchor
+    const { anchor, role } = tree
+    const { first_name, last_name } = anchor
     const description =
-      first_name === null
-        ? (roles.get(id) ?? "křestní jméno neuvedeno")
-        : undefined
+      first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
     return (
       <Document
         title={`Rodokmen osoby ${writePersonName(first_name, last_name, description)}`}

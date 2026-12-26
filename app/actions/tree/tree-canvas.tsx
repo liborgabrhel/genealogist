@@ -142,9 +142,6 @@ export function TreeCanvas(handle: Handle<Props>) {
           <TreeRow row={middle}>
             {middle.siblings.length > 0 && (
               <ul aria-label="Sourozenci" role="list">
-                {middle.siblings.map((place) =>
-                  renderPerson(place, middle.top, { hasKinship: true })
-                )}
                 {middle.others !== null && (
                   <li
                     mix={countStyle}
@@ -158,6 +155,9 @@ export function TreeCanvas(handle: Handle<Props>) {
                       {countSiblings(middle.others.siblings)}
                     </span>
                   </li>
+                )}
+                {middle.siblings.map((place) =>
+                  renderPerson(place, middle.top, { hasKinship: true })
                 )}
               </ul>
             )}

@@ -62,7 +62,7 @@ const plant = (
     ...relatives,
   },
   parentsOf: new Map(Object.entries(parentsOf)),
-  roles: new Map(),
+  role: null,
 })
 
 /** Every place with its middle as the drawings measure it, from the middle of the anchor. */
@@ -125,6 +125,13 @@ const TREES: Record<string, FamilyTree> = {
   "a half-sibling right under a parent": plant({
     parents: [father("first"), father("second"), mother()],
     siblings: [sibling("of two", "first", "mother")],
+  }),
+  "half-siblings under parents who are not theirs": plant({
+    parents: [father("first"), father("second"), mother()],
+    siblings: [
+      sibling("of the outer two", "first", "mother"),
+      sibling("of the inner two", "second", "mother"),
+    ],
   }),
   "five parents, each with four": plant(
     {
@@ -388,6 +395,17 @@ describe("whoever is in the tree", () => {
               // A sibling of all the same parents branches off the line of the anchor.
               start[1] === otherEnd[1],
             `${start} to ${end}`
+          )
+        }
+      }
+      const siblingLines = listVertical(true)
+      for (const [index, [start, end]] of siblingLines.entries()) {
+        for (const [otherStart, otherEnd] of siblingLines.slice(index + 1)) {
+          assert.ok(
+            start[0] !== otherStart[0] ||
+              end[1] <= otherStart[1] ||
+              otherEnd[1] <= start[1],
+            `${start} to ${end} and ${otherStart} to ${otherEnd}`
           )
         }
       }

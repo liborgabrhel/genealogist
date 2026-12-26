@@ -1,6 +1,6 @@
 import { type Database } from "remix/data-table"
 
-import { findPersonRoles } from "./person-roles.server.ts"
+import { writePersonRole } from "../utils/person-role.ts"
 import {
   findPeople,
   findRelatives,
@@ -15,8 +15,8 @@ export type FamilyTree = {
   relatives: Relatives
   /** The parents of each parent and of each child of the anchor, by the id of that parent or child. */
   parentsOf: Map<string, Relative[]>
-  /** What stands for a missing first name of anybody in the tree, by their id (12p). */
-  roles: Map<string, string>
+  /** What stands for the first name of the anchor when nobody knows it (12p). */
+  role: string | null
 }
 
 /**
@@ -33,22 +33,20 @@ export async function findFamilyTree(
   if (anchor === undefined) return null
 
   const relatives = (await findRelatives(database, [anchorId])).get(anchorId)!
-  const { children, parents, partners, siblings } = relatives
+  const { children, parents } = relatives
   const around = await findRelatives(database, [
     ...new Set([...parents, ...children].map(({ id }) => id)),
   ])
   const parentsOf = new Map(
     [...around].map(([id, { parents }]) => [id, parents])
   )
-  const people = [anchor, ...parents, ...partners, ...siblings, ...children]
   return {
     anchor,
     relatives,
     parentsOf,
-    roles: await findPersonRoles(database, [
-      ...new Set([...people, ...[...parentsOf.values()].flat()].map(toId)),
-    ]),
+    role:
+      anchor.first_name === null
+        ? writePersonRole(anchor.gender, relatives)
+        : null,
   }
 }
-
-const toId = ({ id }: { id: string }) => id

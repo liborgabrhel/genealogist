@@ -155,9 +155,10 @@ export function joinSiblings(
       started.set(middle, before + 1)
       return middle - before * GAP
     })
-    // Right under a parent the line would go on from the one of the anchor.
+    // Right under a parent the line would go on from theirs. The starts are to the left, so it ends on
+    // the right.
     const ends = group.map(({ middle }) =>
-      parents.some((parent) => parent.middle === middle) ? middle - GAP : middle
+      parents.some((parent) => parent.middle === middle) ? middle + GAP : middle
     )
     lines.push(...toBundle(HALF_SIBLING_LINES[index]!, starts, ends))
   }

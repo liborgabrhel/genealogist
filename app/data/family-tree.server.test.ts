@@ -93,17 +93,16 @@ describe("the family tree", () => {
     assert.deepEqual(idsOf(parentsOf.get("father")), ["grandfather"])
   })
 
-  it("describes whoever has no first name, in any generation", async () => {
+  it("describes an anchor who has no first name", async () => {
     const nameless = { ...person("nameless"), firstName: undefined }
     await write([
       nameless,
       person("father", "nameless"),
       person("anchor", "father"),
     ])
-    const { roles } = await find("anchor")
 
-    assert.deepEqual([...roles.keys()], ["nameless"])
-    assert.match(roles.get("nameless")!, /osoby father Zkušební/)
+    assert.match((await find("nameless")).role!, /osoby father Zkušební/)
+    assert.equal((await find("anchor")).role, null)
   })
 
   it("is missing when nobody has the id", async () => {

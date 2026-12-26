@@ -26,10 +26,10 @@ export function writeNodeYears(life: PersonLife): LifeYears & {
   }
 }
 
-function writeText({ birth, death, state }: PersonLife, years: string): string {
+function writeText({ state }: PersonLife, years: string): string {
   if (state.kind === "living") {
     // Without the dash that leaves the end open.
     return `${years.replace(/\s?–$/, "")}\u00A0· žijící`
   }
-  return birth === null && death === null ? "datum neznámé" : years
+  return years === "?–?" ? "datum neznámé" : years
 }
