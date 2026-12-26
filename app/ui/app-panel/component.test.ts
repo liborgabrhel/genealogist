@@ -48,24 +48,24 @@ describe("the panel", () => {
 
     assert.deepEqual(readSections(await (await app.get("/persons")).text()), [
       ["/", undefined, undefined],
+      ["/tree", undefined, undefined],
       ["/persons", "page", "1"],
       ["/photos", undefined, "0"],
     ])
     // The page of a form that came back with errors.
     assert.deepEqual(readSections(await (await add(" ")).text()), [
       ["/", undefined, undefined],
+      ["/tree", undefined, undefined],
       ["/persons", "true", "1"],
       ["/photos", undefined, "0"],
     ])
   })
 
   it("marks nothing on a page outside of the sections", async () => {
-    for (const path of ["/tree/any", "/nope"]) {
-      const sections = readSections(await (await app.get(path)).text())
+    const sections = readSections(await (await app.get("/nope")).text())
 
-      assert.equal(sections.length, 3)
-      assert.ok(sections.every(([, current]) => current === undefined))
-    }
+    assert.equal(sections.length, 4)
+    assert.ok(sections.every(([, current]) => current === undefined))
   })
 
   it("offers three themes and says which is chosen, the system's until then", async () => {

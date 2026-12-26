@@ -4,6 +4,7 @@ import { getRecordCounts } from "../../middleware/count-for-panel.ts"
 import { routes } from "../../routes.ts"
 import { IconHouse } from "../icon-house/component.tsx"
 import { IconImage } from "../icon-image/component.tsx"
+import { IconTree } from "../icon-tree/component.tsx"
 import { IconUsers } from "../icon-users/component.tsx"
 import { PanelBrand } from "./panel-brand.tsx"
 import { PanelGroup } from "./panel-group.tsx"
@@ -51,6 +52,10 @@ export function AppPanel(handle: Handle<{ inert?: boolean }>) {
             <PanelItem href={routes.home.href()}>
               <IconHouse />
               Přehled
+            </PanelItem>
+            <PanelItem href={routes.tree.open.href()}>
+              <IconTree />
+              Rodokmen
             </PanelItem>
             <PanelItem
               count={counts?.persons}

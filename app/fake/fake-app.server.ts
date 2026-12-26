@@ -21,6 +21,7 @@ import {
 import { createLargeArchive } from "./large-archive.ts"
 import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
+import { TANGLED_FAMILY } from "./tangled-family.ts"
 
 /*
  * The app on made-up data in memory, for trying the pages in a browser (`pnpm app:fake`), with a
@@ -48,6 +49,7 @@ const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
   { key: "empty", label: "An empty archive", create: () => EMPTY_ARCHIVE },
   { key: "pair", label: "A married pair", create: () => MARRIED_PAIR },
+  { key: "tangled", label: "A tangled family", create: () => TANGLED_FAMILY },
   { key: "large", label: "A large archive", create: createLargeArchive },
 ] as const satisfies readonly {
   create: () => FakeArchive

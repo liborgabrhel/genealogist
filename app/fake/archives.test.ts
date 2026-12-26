@@ -10,10 +10,12 @@ import { type FakeArchive } from "./fake-archive.ts"
 import { createLargeArchive } from "./large-archive.ts"
 import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
+import { TANGLED_FAMILY } from "./tangled-family.ts"
 
 const ARCHIVES: [string, FakeArchive][] = [
   ["the Novotný family", NOVOTNY_FAMILY],
   ["the married pair", MARRIED_PAIR],
+  ["the tangled family", TANGLED_FAMILY],
   ["the large archive", createLargeArchive()],
 ]
 
