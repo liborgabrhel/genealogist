@@ -49,16 +49,22 @@ describe("the type of a text", () => {
       const { withScript, withoutScript } = await openApp(testContext)
       await withScript.goto(path, { waitUntil: "networkidle" })
       await withoutScript.goto(path, { waitUntil: "networkidle" })
+      // The script has moved every rule of the server into its own sheet.
+      await withScript.waitForFunction(
+        () =>
+          document.adoptedStyleSheets.length > 0 &&
+          !document.querySelector("style[data-rmx-style]")
+      )
 
+      const actual = await readTypes(withScript)
       const expected = await readTypes(withoutScript)
       assert.ok(expected.length > 20)
-      // An island may write a text of its own, so only a type the server did not send counts.
-      const known = new Set(expected)
-      const texts = new Set(expected.map((type) => type.split(": ")[0]))
-      const changed = (await readTypes(withScript)).filter(
-        (type) => texts.has(type.split(": ")[0]!) && !known.has(type)
-      )
-      assert.equal(changed.join("\n"), "")
+      // One by one, because a text may stand on the page twice, each time in another type.
+      for (const type of actual) {
+        const index = expected.indexOf(type)
+        if (index !== -1) expected.splice(index, 1)
+      }
+      assert.equal(expected.join("\n"), "")
     })
   }
 
@@ -76,12 +82,14 @@ describe("the type of a text", () => {
         '500 100px "IBM Plex Sans"',
         '600 100px "IBM Plex Sans"',
         '400 100px "IBM Plex Mono"',
-        '600 100px "Source Serif 4"',
+        // Its letters change with the size, from the smallest in use to the largest.
+        '600 12px "Source Serif 4"',
+        '600 39px "Source Serif 4"',
       ]) {
         const files = await document.fonts.load(font, "0123456789")
         line.style.font = font
         const widths = Array.from("0123456789", (digit) => {
-          line.textContent = digit.repeat(10)
+          line.textContent = digit.repeat(100)
           return Math.round(line.getBoundingClientRect().width)
         })
         measured.push({
