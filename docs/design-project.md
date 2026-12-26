@@ -29,13 +29,16 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | ------------------ | ------------------------- | ------- | -------------------------------------------------------------------------- |
 | 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
 | 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01h | palettes, roles in both themes, type, shapes, icons, contrast, the mark, motion    |
-| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f, 02h | buttons, fields, pickers, person and feedback, the app panel, a dialog, a record: its card, a missing fact, a relative, an event |
+| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f | buttons, fields, pickers, person and feedback, the app panel, a dialog |
+| 02 Záznam          | `02-Zaznam.dc.html`       | 02h–02i | a record: its card, a missing fact, a relative, an event; the panel about one beside what is gone through |
 | 02 Seznam          | `02-Seznam.dc.html`       | 02g     | a search with sorting and pages                                            |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
 | 11 Strom osoby     | `11-Strom-osoby.dc.html`  | 11e–11g | the tree as it is built: its head and rows, a node and its states, wider than the window |
 | 11 Příbuzní ve stromu | `11-Pribuzni-ve-stromu.dc.html` | 11h–11j | siblings and their number, more partners and parents, nobody else |
+| 11 Panel osoby     | `11-Panel-osoby.dc.html`  | 11k–11m | the panel about a person beside their tree, longer or shorter than it, in a narrow window |
+| 11 Obsah panelu    | `11-Obsah-panelu.dc.html` | 11n–11o | who and what is in the panel, to a dialog and back |
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12e, 12k, 12m–12n | the list, checks; the list in detail, its search, on a phone |
 | 12 Výběr osoby     | `12-Vyber-osoby.dc.html`  | 12c, 12t–12v | choosing one person or several: the keys, without a script, the side of the menu, on a phone |
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |

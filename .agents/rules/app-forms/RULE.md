@@ -46,12 +46,15 @@ and makes the rest `inert`.
 - **Its parts** are a `DialogHeader` with the `DialogTitle` and a `DialogForm` of a `DialogBody` and a
   `DialogFooter`. It scrolls as a whole, and only the footer stands at the foot of the window.
 - **Every way out** is the link to `closeHref`, and the island `DialogGuard` asks before a change is lost
-  (`log 0009`) and gives the focus back to the link that was pressed. When that link is gone with what
-  was deleted, `nextFocusId` names what gets the focus instead (`log 0019`).
+  (`log 0009`) and gives the focus back to the link that was pressed. A gap that was
+  filled in leaves it to the button to the same dialog, a link without `data-opener`. When the link is gone
+  with what was deleted, `nextFocusId` names what gets the focus instead (`log 0019`).
 - **The page under it** is the one it was opened from: a dialog of a person lies over their page, one that
   corrects a relationship over the overview of their relationships, and one that is opened elsewhere too
   carries `from` in its address, which only `app/actions/persons/dialog-origin.ts` reads and writes
-  (`log 0018`).
+  (`log 0018`). `PersonOriginPage` draws the page of the person or their tree under it (`log 0023`).
+  A page in another part of the app than the address of the dialog gives `Document` its own `path`, by
+  which the app panel marks the part.
 - **What has to be read before the form is sent again**, and takes more than a sentence, is a
   `FormNotice` with a `FormNoticeTitle`, given as `notice`.
 - **A question about a record** is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the

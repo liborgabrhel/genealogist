@@ -50,3 +50,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) | The kind of a sibling is told from the parents, and never stored | 2026-12-26 | |
 | [0021](0021-a-rule-loads-with-the-files-it-is-about.md) | A rule loads with the files it is about, and how a part of the app works is such a rule | 2026-12-26 | |
 | [0022](0022-a-tree-is-read-in-two-steps-and-a-node-is-a-place.md) | A tree is read in two steps, and a node is a place in it, not a person | 2026-12-26 | |
+| [0023](0023-the-panel-changes-with-the-anchor-and-its-dialogs-lead-back-to-the-tree.md) | The panel beside a tree changes with the anchor, and its dialogs lead back to the tree | 2026-12-26 | |

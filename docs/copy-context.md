@@ -151,6 +151,10 @@ ale všude najednou.
     `Prarodiče`, `Rodiče` a `Děti`, řada té osoby nadpis nemá. Čtečka v ní čte `Sourozenci` a `Partneři`.
   - Klepnutí na kohokoli otevře jeho rodokmen. Jen osoba, čí rodokmen to je, vede na svou stránku a čtečka
     u ní řekne `Anna Nováková, stránka osoby`.
+  - Vedle něj je panel o té osobě: jméno, stav, narození, úmrtí, profese a všichni příbuzní jménem, i ti, které
+    rodokmen nekreslí. Sourozenci tu nejsou počtem. Tlačítka jsou `Upravit osobu` a `Stránka osoby`, čtečka
+    řekne `Stránka osoby Anna Nováková`. Každý příbuzný vede na svůj rodokmen a čtečka u něj řekne `Josef
+    Novotný, rodokmen`.
   - V kartičce jsou roky `1934–2019`, `1959 · žijící`, `? · žijící` nebo `datum neznámé`. Víc než 17 znaků
     se zalomí na dva řádky.
   - Vedle osoby jsou nejvýš tři sourozenci, ostatní jsou číslem: `+5 sourozenců a 2 polorodí`. Nevlastní
