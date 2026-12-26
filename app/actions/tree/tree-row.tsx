@@ -17,7 +17,7 @@ const rowStyle = css({
   "& > h2": {
     position: "sticky",
     left: 0,
-    zIndex: 2,
+    zIndex: 4,
     width: "max-content",
     padding: "var(--space-1) 14px",
     backgroundColor: "var(--g-band)",

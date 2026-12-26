@@ -7,6 +7,9 @@
   --motion-long: 300ms;
   --ease-change: ease;
   --ease-leave: ease-in;
+  /* How long the pointer or the focus rests on something before more is said of it (11u). It is a wait, so
+     it stays for whoever wants less motion. */
+  --rest: 300ms;
 }
 
 /*

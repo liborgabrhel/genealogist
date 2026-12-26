@@ -9,12 +9,16 @@ import {
 } from "../../utils/public/relationship-words.ts"
 import { countSiblings } from "../persons/sibling-counts.ts"
 import { DrawnLines } from "./drawn-lines.tsx"
+import { findNeighbors } from "./find-neighbors.ts"
+import { findWays } from "./find-ways.ts"
 import { MissingNode } from "./missing-node.tsx"
+import { NodeWay } from "./node-way.tsx"
 import { PersonNode } from "./person-node.tsx"
 import { TreeControls } from "./public/tree-controls.tsx"
 import {
   type ParentPlaces,
   type PersonPlace,
+  placeKey,
   type TreeLayout,
 } from "./tree-layout.ts"
 import { COUNT_WIDTH, HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
@@ -67,7 +71,7 @@ const canvasStyle = css({
 
 const countStyle = css({
   position: "absolute",
-  zIndex: 1,
+  zIndex: 2,
   display: "flex",
   alignItems: "center",
   width: `${COUNT_WIDTH}px`,
@@ -94,6 +98,8 @@ export function TreeCanvas(handle: Handle<Props>) {
     const { children, grandparents, height, isAlone, middle, parents, width } =
       layout
     const anchorId = tree.anchor.id
+    const neighbors = findNeighbors(layout)
+    const ways = findWays(layout)
 
     /** From the middle of the canvas, which is wider than the tree in a wide window. */
     const placeAt = (
@@ -113,15 +119,22 @@ export function TreeCanvas(handle: Handle<Props>) {
     ) => {
       const { person } = place
       const kinship = nameRelationship(person.type, person.gender)
+      const key = placeKey(place)
+      const way = ways.get(key)
       return (
         <li key={person.id}>
           <PersonNode
             anchorId={anchorId}
             kinship={hasKinship ? kinship : undefined}
+            neighbors={neighbors.get(key) ?? {}}
             person={person}
+            place={key}
             relation={relation ?? kinship}
             style={placeAt(place, rowTop)}
           />
+          {way !== undefined && (
+            <NodeWay style={placeAt({ left: 0, top: 0 }, rowTop)} way={way} />
+          )}
         </li>
       )
     }
@@ -209,7 +222,9 @@ export function TreeCanvas(handle: Handle<Props>) {
                 anchorId={anchorId}
                 isAnchor
                 isFocused={isAnchorFocused}
+                neighbors={neighbors.get(placeKey(middle.anchor)) ?? {}}
                 person={tree.anchor}
+                place={placeKey(middle.anchor)}
                 style={placeAt(middle.anchor, middle.top)}
               />
               {middle.partners.length > 0 && (

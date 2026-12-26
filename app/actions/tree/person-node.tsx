@@ -8,6 +8,7 @@ import { IconWoman } from "../../ui/icon-woman/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { PersonAvatar } from "../../ui/public/person-avatar/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { type Neighbors } from "./find-neighbors.ts"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
 import { writeNodeYears } from "./node-years.ts"
 
@@ -19,7 +20,11 @@ type Props = {
   isAnchor?: boolean
   /** The kinship written under the node, for those beside the anchor. */
   kinship?: string
+  /** Where the arrow keys lead from here (11t). */
+  neighbors: Neighbors
   person: PersonInFamily
+  /** The key of the place, which the neighbors of others name. */
+  place: string
   /** Who the person is, for a screen reader, which sees no lines: _otec osoby Marie Novotná_. */
   relation?: string
   style: { left: string; top: string }
@@ -82,8 +87,17 @@ const kinshipStyle = css({
  */
 export function PersonNode(handle: Handle<Props>) {
   return () => {
-    const { anchorId, isAnchor, isFocused, kinship, person, relation, style } =
-      handle.props
+    const {
+      anchorId,
+      isAnchor,
+      isFocused,
+      kinship,
+      neighbors,
+      person,
+      place,
+      relation,
+      style,
+    } = handle.props
     const { first_name, gender, id, last_name, life } = person
     const { isIncomplete, isLong, spoken, text } = writeNodeYears(life)
     const shape = gender ?? "unstated"
@@ -94,8 +108,13 @@ export function PersonNode(handle: Handle<Props>) {
       <a
         aria-current={isAnchor ? "true" : undefined}
         autofocus={isFocused}
+        data-down={neighbors.down}
         data-is-anchor={isAnchor ? "" : undefined}
+        data-left={neighbors.left}
+        data-place={place}
+        data-right={neighbors.right}
         data-shape={shape}
+        data-up={neighbors.up}
         href={
           id === anchorId
             ? routes.persons.show.href({ personId: id })

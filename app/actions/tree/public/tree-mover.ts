@@ -1,4 +1,5 @@
 import { limitTreeScale } from "../../../utils/public/tree-scale.ts"
+import { glide, type Motion, wantsLessMotion } from "./glide.ts"
 import {
   type Canvas,
   findPlace,
@@ -26,9 +27,6 @@ type Options = {
   scale: number
 }
 
-/** Lengths of `motion.css` (11r). What the hand does itself has none. */
-type Motion = "--motion-short" | "--motion-long"
-
 export type TreeMover = ReturnType<typeof createTreeMover>
 
 /**
@@ -38,7 +36,9 @@ export type TreeMover = ReturnType<typeof createTreeMover>
 export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
   let tree = getTree()
   let view: View = { left: canvas.scrollLeft, top: canvas.scrollTop, scale }
-  let running: { animation: Animation; end: View } | undefined
+  /** Where a running move ends. */
+  let goal: View | undefined
+  let stop: (() => void) | undefined
 
   const measure = (): Canvas => ({
     size: tree.size,
@@ -63,46 +63,34 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
   /** Puts the tree where a running move would have ended. */
   function finish() {
-    if (running === undefined) return
-    const { animation, end } = running
-    running = undefined
-    animation.cancel()
+    if (goal === undefined) return
+    const end = goal
+    goal = undefined
+    stop?.()
     show(end)
   }
 
-  /** CSS cannot do it, because the scale and the scroll have to change in the same frame. */
   function move(
     findView: (progress: number) => View,
     motion?: Motion,
     onEnd?: () => void
   ) {
     const end = findView(1)
-    if (
-      motion === undefined ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (motion === undefined || wantsLessMotion()) {
       show(end)
       onEnd?.()
       return
     }
-    const style = getComputedStyle(canvas)
-    const animation = canvas.animate([], {
-      duration: Number.parseFloat(style.getPropertyValue(motion)),
-      easing: style.getPropertyValue("--ease-change"),
-    })
-    const own = { animation, end }
-    running = own
-    const step = () => {
-      if (running !== own) return
-      if (animation.playState === "finished" || !canvas.isConnected) {
-        finish()
+    goal = end
+    stop = glide(
+      canvas,
+      motion,
+      (progress) => show(findView(progress)),
+      () => {
+        goal = undefined
         onEnd?.()
-        return
       }
-      show(findView(animation.effect?.getComputedTiming().progress ?? 0))
-      requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
+    )
   }
 
   const findMiddle = (): Point => ({
@@ -118,8 +106,8 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
   return {
     finish,
     /** The view once a running move ends. */
-    getView: () => running?.end ?? readView(),
-    getScale: () => running?.end.scale ?? view.scale,
+    getView: () => goal ?? readView(),
+    getScale: () => goal?.scale ?? view.scale,
     canMove: () => isLargerThan(measure(), view.scale),
 
     /** The person is in the middle, or as near to it as the edges of the tree let them. */
@@ -142,16 +130,17 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       show(limitView(measure(), { ...view, left, top }))
     },
 
-    scrollBy({ left, top }: Point) {
+    /** Says how far it has gone or is going, because the tree ends somewhere. */
+    scrollBy({ left, top }: Point, motion?: Motion): Point {
       finish()
       const start = readView()
-      show(
-        limitView(measure(), {
-          ...start,
-          left: start.left + left,
-          top: start.top + top,
-        })
-      )
+      const end = limitView(measure(), {
+        ...start,
+        left: start.left + left,
+        top: start.top + top,
+      })
+      move((progress) => mix(start, end, progress), motion)
+      return { left: end.left - start.left, top: end.top - start.top }
     },
 
     /** Changes the scale around a place of the canvas: what is seen there stays there. */
