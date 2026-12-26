@@ -145,8 +145,10 @@ async function restore(
     people: new Map([...deleted, ...present].map((each) => [each.id, each])),
   }
 
-  if ((await transaction.find(relationships, row!.id)) !== null) {
-    return { ...answer, outcome: "returned" }
+  const returned = await transaction.find(relationships, row!.id)
+  if (returned !== null) {
+    // It may have been corrected since it came back.
+    return { ...answer, ...toDeleted(returned), outcome: "returned" }
   }
   if (leftOut.length === 0) {
     // It was brought back and deleted again, which is another change.
@@ -158,7 +160,8 @@ async function restore(
     where: { source_person_id: relativeId, target_person_id: personId, type },
   })
   if (again !== null) return { ...answer, outcome: "written-again" }
-  if (leftOut.length === 0) return null
+  // What was given up when the change was taken back is not tried again.
+  if (leftOut.length === 0 || change.undone_at !== null) return null
   if (!PARTNER_TYPES.includes(type)) {
     throw new RestorationRefused({ ...answer, outcome: "circle" })
   }
@@ -172,6 +175,15 @@ async function restore(
     otherType: other?.type,
     outcome: "other-partnership",
   })
+}
+
+/** The id the deleted relationship has once it is back, or `null` when it is too late for it. */
+export async function findDeletedId(
+  database: Database,
+  changeId: string
+): Promise<string | null> {
+  const [row] = await findDeletedRows(database, eq("change_id", changeId))
+  return row?.id ?? null
 }
 
 /** The deletion of a relationship that is not back yet, from the side of the row it is asked by. */

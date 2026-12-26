@@ -128,7 +128,8 @@ export function isExpired() {
   )
 }
 
-const readLimit = () => new Date(Date.now() - KEPT_FOR).toISOString()
+/** Since when every change is still kept. Of what was before, some may be forgotten. */
+export const readLimit = () => new Date(Date.now() - KEPT_FOR).toISOString()
 
 async function readSchemaVersion(database: Database): Promise<number> {
   const { rows } = await database.exec(rawSql("PRAGMA schema_version"))

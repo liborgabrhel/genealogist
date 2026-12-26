@@ -17,7 +17,12 @@ import {
   deleteRelationship,
   restoreRelationship,
 } from "./relationship-deletion.server.ts"
-import { createRelationships } from "./relationships.server.ts"
+import {
+  createRelationships,
+  findRelationship,
+  removeRelationshipRows,
+  rewriteRelationship,
+} from "./relationships.server.ts"
 import { keptChanges, persons, relationships } from "./tables.ts"
 
 type Written = [
@@ -28,6 +33,9 @@ type Written = [
 ]
 
 const LONG_AGO = "2020-01-01T00:00:00.000Z"
+
+/** Of two changes in one millisecond nobody could tell which was first. */
+const nextMoment = () => setTimeout(5)
 
 describe("a deleted relationship", () => {
   let connection: OpenDatabase
@@ -253,10 +261,31 @@ describe("a deleted relationship", () => {
     ] as Written[]) {
       const changeId = await remove(...written)
       assert.equal((await restore(changeId))!.outcome, "returned")
+      await nextMoment()
     }
     const personChange = await removePerson("Adam")
     assert.deepEqual((await bringBack(personChange)).clashingRelatives, [])
     assert.deepEqual(await readRows(), before)
+  })
+
+  it("is told as the archive has it, and tried no more, once it was brought back", async () => {
+    await relate(["Adam", "parent", "Jan"])
+    const id = await findId(["Adam", "parent", "Jan"])
+    const changeId = await remove("Adam", "parent", "Jan")
+    await restore(changeId)
+    const stored = (await findRelationship(database, id))!
+    await runTransaction(database, async (transaction) => {
+      await removeRelationshipRows(transaction, stored)
+      await rewriteRelationship(transaction, { ...stored, type: "step-parent" })
+    })
+    assert.equal((await restore(changeId))!.type, "step-parent")
+
+    await relate(["Jan", "sibling", "Petr"])
+    const sibling = await remove("Jan", "sibling", "Petr")
+    await relate(["Jan", "sibling", "Petr"])
+    assert.equal((await restore(sibling))!.outcome, "written-again")
+    await remove("Jan", "sibling", "Petr")
+    assert.equal(await restore(sibling), null)
   })
 
   it("comes back as a sibling who shares a parent by now", async () => {
@@ -320,12 +349,41 @@ describe("a deleted relationship", () => {
       assert.deepEqual(await list(), ["Adam parent Jan", "Petr parent Adam"])
     })
 
+    it("closes no circle when it is forgotten that the two were never there together", async () => {
+      const minutesAgo = (minutes: number) =>
+        new Date(Date.now() - minutes * 60 * 1000).toISOString()
+
+      await relateLongAgo(["Adam", "parent", "Jan"])
+      const first = await remove("Adam", "parent", "Jan")
+      await relate(["Jan", "parent", "Adam"])
+      await database
+        .query(relationships)
+        .update({ created_at: minutesAgo(63), updated_at: minutesAgo(63) })
+      const second = await remove("Jan", "parent", "Adam")
+      await restore(first)
+      const jan = await removePerson("Jan")
+      assert.equal((await restore(second))!.outcome, "waiting")
+      for (const [changeId, created, undone] of [
+        // Its hour has passed, and with it what says that one was away while the other was there.
+        [first, 64, 61],
+        [second, 62, 9],
+        [jan, 10, null],
+      ] as const) {
+        await database.update(keptChanges, changeId, {
+          created_at: minutesAgo(created),
+          undone_at: undone && minutesAgo(undone),
+        })
+      }
+
+      assert.equal((await bringBack(jan)).clashingRelatives.length, 1)
+      assert.deepEqual(await list(), ["Adam parent Jan"])
+    })
+
     it("does not mind the order in which a circle from before comes back", async () => {
       await relateLongAgo(["Adam", "parent", "Jan"], ["Jan", "parent", "Adam"])
       const before = await readRows()
       const relationship = await remove("Adam", "parent", "Jan")
-      // Of two changes in one millisecond nobody could tell which was first.
-      await setTimeout(5)
+      await nextMoment()
       const adam = await removePerson("Adam")
 
       assert.equal((await restore(relationship))!.outcome, "waiting")

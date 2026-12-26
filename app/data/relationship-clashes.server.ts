@@ -1,7 +1,14 @@
-import { and, type Database, eq, getTableName, inList } from "remix/data-table"
+import {
+  and,
+  type Database,
+  eq,
+  getTableName,
+  gt,
+  inList,
+} from "remix/data-table"
 
 import { INVERSE_TYPES } from "../utils/public/relationship-types.ts"
-import { isKept } from "./kept-changes.server.ts"
+import { isKept, readLimit } from "./kept-changes.server.ts"
 import { findLine, PARTNER_TYPES } from "./relationship-refusal.server.ts"
 import {
   type KeptChangeRow,
@@ -102,7 +109,7 @@ function isOtherSide(row: RelationshipRow, other: RelationshipRow): boolean {
   )
 }
 
-/** The moments of the changes, and what was in the archive at each of them. */
+/** The moments of the changes that can still be judged, and what was in the archive at each of them. */
 async function readHistory(database: Database, changeIds: string[]) {
   const kept = await database
     .query(keptRows)
@@ -124,15 +131,16 @@ async function readHistory(database: Database, changeIds: string[]) {
     kept,
     ({ key }) => (JSON.parse(key) as { id: string }).id
   )
+  // Of an older moment nobody knows any more what was away at it.
   const moments = await database
     .query(keptChanges)
-    .where(inList("id", changeIds))
+    .where(and(inList("id", changeIds), gt("created_at", readLimit())))
     .all()
 
   /**
    * A row that says when it was written may have been away since then, by itself or with a person it
-   * belongs to. One of the same moment counts as newer, because a circle is worse than a relationship
-   * to be written again.
+   * belongs to. What was written or came back in the same moment counts as newer, because a circle is
+   * worse than a relationship to be written again.
    */
   const wasThere = (row: RelationshipRow, moment: KeptChangeRow) =>
     row.updated_at < moment.created_at &&
@@ -142,7 +150,7 @@ async function readHistory(database: Database, changeIds: string[]) {
         ({ changeId, from, until }) =>
           changeId === moment.id ||
           from > moment.created_at ||
-          (until !== null && until <= moment.created_at)
+          (until !== null && until < moment.created_at)
       )
   return { moments, wasThere }
 }
