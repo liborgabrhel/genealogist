@@ -41,6 +41,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 11 Panel osoby     | `11-Panel-osoby.dc.html`  | 11k–11m | the panel about a person beside their tree, longer or shorter than it, in a narrow window |
 | 11 Obsah panelu    | `11-Obsah-panelu.dc.html` | 11n–11o | who and what is in the panel, to a dialog and back |
 | 11 Pohyb po stromu | `11-Pohyb-po-stromu.dc.html` | 11p–11s | the row over the tree, its scales, what the mouse, a touchpad and fingers do, in a narrow window |
+| 11 Cesta ve stromu | `11-Cesta-ve-stromu.dc.html` | 11t–11u | the arrow keys, the way to the person in the middle |
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12e, 12k, 12m–12n | the list, checks; the list in detail, its search, on a phone |
 | 12 Výběr osoby     | `12-Vyber-osoby.dc.html`  | 12c, 12t–12v | choosing one person or several: the keys, without a script, the side of the menu, on a phone |
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |
