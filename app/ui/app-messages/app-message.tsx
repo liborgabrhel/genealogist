@@ -103,6 +103,14 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
       if (action !== undefined) stay = "long"
       else stay = notes === undefined ? "short" : "notes"
     }
+    const actionButton = action !== undefined && (
+      <MessageAction
+        focusId={PAGE_TITLE_ID}
+        label={action.label}
+        path={action.path}
+        returnedId={action.focusId}
+      />
+    )
 
     return (
       <div
@@ -117,15 +125,11 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
         {notes === undefined ? (
           <span mix={textStyle}>{text}</span>
         ) : (
-          <MessageNotes notes={notes} text={text} />
+          <MessageNotes notes={notes} text={text}>
+            {actionButton}
+          </MessageNotes>
         )}
-        {action !== undefined && (
-          <MessageAction
-            focusId={PAGE_TITLE_ID}
-            label={action.label}
-            path={action.path}
-          />
-        )}
+        {notes === undefined && actionButton}
         {stay === "long" ? (
           <span aria-hidden="true" mix={secondsStyle} />
         ) : (

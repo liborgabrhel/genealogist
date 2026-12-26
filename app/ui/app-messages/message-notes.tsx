@@ -1,8 +1,10 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type MessageNote } from "../../utils/message.ts"
 
 type Props = {
+  /** What the message offers to do, under the notes that say when. */
+  children?: RemixNode
   notes: MessageNote[]
   /** What was done, which the notes follow from. */
   text: string
@@ -18,6 +20,7 @@ const notesStyle = css({
     paddingTop: "var(--space-2)",
     borderTop: "1px solid color-mix(in srgb, currentColor 25%, transparent)",
   },
+  "& > form": { marginTop: "var(--space-2)" },
   "& a": {
     color: "var(--toast-action)",
     font: "var(--type-label)",
@@ -29,7 +32,7 @@ const notesStyle = css({
 /** What was done and what follows from it, each on a line of its own (14m). */
 export function MessageNotes(handle: Handle<Props>) {
   return () => {
-    const { notes, text } = handle.props
+    const { children, notes, text } = handle.props
     return (
       <div mix={notesStyle}>
         <p>{text}</p>
@@ -52,6 +55,7 @@ export function MessageNotes(handle: Handle<Props>) {
             </li>
           ))}
         </ul>
+        {children}
       </div>
     )
   }

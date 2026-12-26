@@ -6,6 +6,8 @@ type Props = {
   label: string
   /** Where the button posts to. */
   path: string
+  /** The id of what the button brings back, which gets the focus instead once it is there. */
+  returnedId?: string
 }
 
 const actionStyle = css({
@@ -33,7 +35,7 @@ export const MessageAction = clientEntry(
     let isSent = false
 
     return () => {
-      const { focusId, label, path } = handle.props
+      const { focusId, label, path, returnedId } = handle.props
       return (
         <form
           action={path}
@@ -51,6 +53,15 @@ export const MessageAction = clientEntry(
                 setTimeout(() => {
                   // Somebody may have moved it elsewhere while they waited.
                   if (document.activeElement !== document.body) return
+                  const returned =
+                    returnedId === undefined
+                      ? null
+                      : document.getElementById(returnedId)
+                  if (returned !== null) {
+                    returned.focus({ preventScroll: true })
+                    returned.scrollIntoView({ block: "nearest" })
+                    return
+                  }
                   document
                     .getElementById(focusId)
                     ?.focus({ preventScroll: true })

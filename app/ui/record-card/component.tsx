@@ -6,6 +6,10 @@ type Props = {
   children: RemixNode
   /** How much there is of it, _8 událostí_. */
   count?: string
+  /** A link to the page the part has of its own. */
+  foot?: RemixNode
+  /** What an address with this fragment leads to. */
+  fragment?: string
   title: string
 }
 
@@ -39,20 +43,39 @@ const headStyle = css({
   "& > a": { marginLeft: "auto" },
 })
 
+const footStyle = css({
+  paddingTop: "var(--space-3)",
+  borderTop: "1px solid var(--border-default)",
+  font: "var(--type-label)",
+  "& > a": {
+    position: "relative",
+    textDecoration: "none",
+    textUnderlineOffset: "3px",
+    "&:hover": { textDecoration: "underline" },
+    // As high as a finger needs.
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "-12px calc(-1 * var(--space-2))",
+    },
+  },
+})
+
 /** One part of a record's page, under its own heading (02h). */
 export function RecordCard(handle: Handle<Props>) {
   const titleId = `record-card-${handle.id}`
 
   return () => {
-    const { action, children, count, title } = handle.props
+    const { action, children, count, foot, fragment, title } = handle.props
     return (
-      <section aria-labelledby={titleId} mix={cardStyle}>
+      <section id={fragment} aria-labelledby={titleId} mix={cardStyle}>
         <div mix={headStyle}>
           <h2 id={titleId}>{title}</h2>
           {count !== undefined && <span>{count}</span>}
           {action}
         </div>
         {children}
+        {foot && <div mix={footStyle}>{foot}</div>}
       </section>
     )
   }

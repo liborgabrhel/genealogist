@@ -65,6 +65,18 @@ export function FormNotice(handle: Handle<Props, { titleId: string }>) {
       minWidth: 0,
     },
     "& p": { margin: 0 },
+    "& a": {
+      position: "relative",
+      color: "var(--danger-pressed)",
+      font: "var(--type-label)",
+      textUnderlineOffset: "3px",
+      // As high as a finger needs.
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        inset: "-12px calc(-1 * var(--space-2))",
+      },
+    },
   })
 
   return () => {
