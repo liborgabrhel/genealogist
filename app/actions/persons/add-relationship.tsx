@@ -4,6 +4,7 @@ import { createAction } from "remix/router"
 import { findFittingRoles } from "../../data/fitting-roles.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
+import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { type PersonRow } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
 import {
@@ -16,9 +17,18 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeRelationship } from "../../utils/public/relationship-words.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
-import { AddRelationshipPage } from "./add-relationship-page.tsx"
+import {
+  AddRelationshipPage,
+  type RelationshipOrigin,
+} from "./add-relationship-page.tsx"
+import { isOpenedFrom } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
-import { hrefToList, readPersonsView, toSearchParams } from "./persons-view.ts"
+import {
+  hrefToList,
+  hrefToPerson,
+  readPersonsView,
+  toSearchParams,
+} from "./persons-view.ts"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
@@ -44,11 +54,11 @@ export const openRelationshipForm = createAction(
   async ({ database, params, render, url }) => {
     const { personId: id } = params
     const choices = await readChoices(database, id)
-    if (choices === undefined) {
+    const origin = await readOrigin(database, id, url)
+    if (choices === undefined || origin === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
-    const persons = await findPersonList(database, readPersonsView(url))
-    return render(<AddRelationshipPage {...choices} persons={persons} />)
+    return render(<AddRelationshipPage {...choices} origin={origin} />)
   }
 )
 
@@ -61,7 +71,8 @@ export const submitRelationshipForm = createAction(
     const namesakeId = readText(formData, NAMESAKE_OF)
     if (namesakeId !== "") {
       const choices = await readChoices(database, id)
-      if (choices === undefined) {
+      const origin = await readOrigin(database, id, url)
+      if (choices === undefined || origin === undefined) {
         return renderMissingRecord({ render }, { id, kind: "person" })
       }
       const namesake = choices.relatives.find((each) => each.id === namesakeId)
@@ -69,7 +80,7 @@ export const submitRelationshipForm = createAction(
         <AddRelationshipPage
           {...choices}
           isNamesake
-          persons={await findPersonList(database, readPersonsView(url))}
+          origin={origin}
           values={nameNewRelative(values, namesake)}
         />
       )
@@ -84,14 +95,18 @@ export const submitRelationshipForm = createAction(
 
     if (outcome?.kind === "saved") {
       const view = readPersonsView(url)
-      return redirectWithMessage(hrefToList(view), {
+      const path = isOpenedFrom(url, "list")
+        ? hrefToList(view)
+        : hrefToPerson(id, view)
+      return redirectWithMessage(path, {
         ...describeSaved(relationship!, outcome, toSearchParams(view)),
         tone: "info",
       })
     }
 
     const choices = await readChoices(database, id)
-    if (choices === undefined) {
+    const origin = await readOrigin(database, id, url)
+    if (choices === undefined || origin === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
     const isRefused = outcome?.kind === "refused"
@@ -110,7 +125,7 @@ export const submitRelationshipForm = createAction(
             ? relationship.newRelative
             : undefined
         }
-        persons={await findPersonList(database, readPersonsView(url))}
+        origin={origin}
         warnings={outcome?.kind === "unconfirmed" ? outcome.warnings : []}
         values={isRelativeKept ? values : { ...values, relative: "" }}
       />,
@@ -159,6 +174,20 @@ async function readChoices(database: Database, personId: string) {
     person,
     relatives,
   }
+}
+
+/** The page the dialog lies over; `undefined` when it is of a person who is gone. */
+async function readOrigin(
+  database: Database,
+  personId: string,
+  url: URL
+): Promise<RelationshipOrigin | undefined> {
+  const view = readPersonsView(url)
+  if (isOpenedFrom(url, "list")) {
+    return { kind: "list", persons: await findPersonList(database, view) }
+  }
+  const profile = await findPersonProfile(database, personId)
+  return profile === null ? undefined : { kind: "person", profile, view }
 }
 
 const nameOf = ({ first_name, last_name }: PersonRow) =>

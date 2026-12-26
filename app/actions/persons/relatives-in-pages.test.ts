@@ -36,7 +36,7 @@ describe("the relatives of a person in the pages", () => {
     const page = await get("/persons")
     const row = page
       .match(/<tr[^>]*>.*?<\/tr>/gs)
-      ?.find((html) => html.includes(`/edit-person/${id}"`))
+      ?.find((html) => html.includes(`href="/persons/${id}"`))
     return [...(row ?? "").matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map(([, cell]) =>
       toText(cell)
     )
@@ -69,7 +69,7 @@ describe("the relatives of a person in the pages", () => {
     }
     const page = await get("/persons")
     for (const [id, name] of Object.entries(names)) {
-      const link = new RegExp(`<a[^>]*/edit-person/${id}"[^>]*>(.*?)</a>`, "s")
+      const link = new RegExp(`<a[^>]*"/persons/${id}"[^>]*>(.*?)</a>`, "s")
       assert.equal(toText(link.exec(page)?.[1]), name)
     }
   })

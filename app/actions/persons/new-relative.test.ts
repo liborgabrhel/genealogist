@@ -60,7 +60,10 @@ describe("adding a relationship to a new person", () => {
     const { response } = await request(`${PATH}?search=novak`, FATHER)
 
     assert.equal(response.status, 303)
-    assert.equal(response.headers.get("Location"), "/persons?search=novak")
+    assert.equal(
+      response.headers.get("Location"),
+      "/persons/jiri-novak?search=novak"
+    )
     assert.match(
       readMessage(response),
       /Uloženo — nová osoba František Novák, otec osoby Jiří Novák"/

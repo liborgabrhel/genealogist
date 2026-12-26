@@ -11,8 +11,6 @@ type Props = {
   /** Where the name leads. In an element with `data-pressable` all of that is pressed for it. */
   href?: string
   isLiving: boolean
-  /** What it leads to is a dialog over this page, which stays where it is. */
-  opensDialog?: boolean
   person: Pick<
     PersonRow,
     "birth_last_name" | "first_name" | "gender" | "last_name"
@@ -76,7 +74,6 @@ const detailStyle = css({
 export function PersonName(handle: Handle<Props>) {
   return () => {
     const { description, href, isLiving, person } = handle.props
-    const { opensDialog = false } = handle.props
     const { birth_last_name, first_name, gender, last_name } = person
     const isDescribed = description === undefined ? undefined : ""
     // The description is in the link too, so two people of one last name have links that differ (12p).
@@ -105,12 +102,7 @@ export function PersonName(handle: Handle<Props>) {
               {name}
             </span>
           ) : (
-            <a
-              data-is-described={isDescribed}
-              data-rmx-reset-scroll={opensDialog ? "manual" : undefined}
-              href={href}
-              mix={nameStyle}
-            >
+            <a data-is-described={isDescribed} href={href} mix={nameStyle}>
               {name}
             </a>
           )}

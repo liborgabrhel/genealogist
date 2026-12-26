@@ -245,6 +245,15 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       unrecorded: ["vojtech-novotny", "helena-novotna"],
     },
     death("anna-novakova", "2. 11. 2019", "Praha"),
+    {
+      // After the death, so without an age, and with both of the texts an event can have.
+      date: "8. 11. 2019",
+      description: "Hrob 4/112, společný s Jiřím Novákem.",
+      note: "Datum podle parte v krabici č. 4.",
+      persons: ["anna-novakova"],
+      place: "Kutná Hora, městský hřbitov",
+      type: "Pohřeb",
+    },
     birth("karel-novotny", "18. 8. 1936"),
     death("karel-novotny", "6. 5. 2002"),
     birth("bozena-novotna", "1. 12. 1939"),

@@ -86,7 +86,7 @@ describe("a new person in the form of a relationship", () => {
     await waitForFocus(page, '[name="lastName"]')
 
     await getText(page, "lastName").fill("Novák")
-    await page.getByText("Muž", { exact: true }).click()
+    await page.getByRole("radiogroup").getByText("Muž").click()
     await getText(page, "birth.date").fill("1898")
     await page.getByRole("switch", { name: "Žijící" }).uncheck()
     await getText(page, "death.date").fill("1961")

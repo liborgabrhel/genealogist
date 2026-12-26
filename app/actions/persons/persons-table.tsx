@@ -14,9 +14,10 @@ import { SortLink } from "../../ui/sort-link/component.tsx"
 import { writeNumber } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { AddRelationshipLink } from "./add-relationship-link.tsx"
+import { toOriginParams } from "./dialog-origin.ts"
 import { PersonParents } from "./person-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
-import { hrefToList, toSearchParams } from "./persons-view.ts"
+import { hrefToList, hrefToPerson, toSearchParams } from "./persons-view.ts"
 
 type SortColumn = {
   label: string
@@ -208,12 +209,8 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
       <td role="cell">
         <PersonName
           description={description}
-          href={routes.persons.edit.href(
-            { personId: id },
-            { searchParams: toSearchParams(view) }
-          )}
+          href={hrefToPerson(id, view)}
           isLiving={life.state.kind === "living"}
-          opensDialog
           person={person}
         />
       </td>
@@ -237,7 +234,12 @@ function renderPerson(person: PersonListRow, view: PersonListView) {
         <AddRelationshipLink
           href={routes.persons.addRelationship.href(
             { personId: id },
-            { searchParams: toSearchParams(view) }
+            {
+              searchParams: {
+                ...toSearchParams(view),
+                ...toOriginParams("list"),
+              },
+            }
           )}
           personName={writePersonName(first_name, last_name, role ?? undefined)}
         />

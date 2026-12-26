@@ -6,10 +6,15 @@ import { CONTROLS_PATH, createFakeApp } from "../../fake/fake-app.server.ts"
 
 const VIEW = "?search=novot&sort=birth"
 const FORM = `/persons/edit-person/josef-novotny${VIEW}`
+const PERSON = `/persons/josef-novotny${VIEW}`
 
 type Page = Awaited<ReturnType<TestContext["serve"]>>
 
-async function openForm(testContext: TestContext, hasScript = true) {
+/** The app at a page, the form of Josef Novotný unless told otherwise. */
+async function openApp(
+  testContext: TestContext,
+  { hasScript = true, path = FORM } = {}
+) {
   const app = await createFakeApp({ nodeEnv: "test", slowAnswer: 1500 })
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
@@ -21,7 +26,7 @@ async function openForm(testContext: TestContext, hasScript = true) {
         : route.continue()
     )
   }
-  await page.goto(FORM, { waitUntil: "networkidle" })
+  await page.goto(path, { waitUntil: "networkidle" })
   return page
 }
 
@@ -47,13 +52,16 @@ async function waitForQuestion(page: Page) {
   await waitForFocus(page, "Smazat osobu?")
 }
 
-const askToDelete = (page: Page) =>
-  page.getByRole("link", { name: "Smazat osobu" }).click()
+/** The one that can be pressed: the page under the form has one too, and comes first. */
+const getDeleteLink = (page: Page) =>
+  page.getByRole("link", { name: "Smazat osobu" }).last()
+
+const askToDelete = (page: Page) => getDeleteLink(page).click()
 
 describe("deleting a person in a browser", () => {
   it("deletes and brings back over the same list, with a script and without it", async (testContext) => {
     for (const hasScript of [true, false]) {
-      const page = await openForm(testContext, hasScript)
+      const page = await openApp(testContext, { hasScript })
       await askToDelete(page)
       await getQuestion(page).waitFor()
       if (hasScript) await waitForQuestion(page)
@@ -61,7 +69,7 @@ describe("deleting a person in a browser", () => {
       await page.getByRole("button", { name: "Smazat osobu" }).click()
       await page.getByText("Smazáno — osoba Josef Novotný").waitFor()
       await waitForList(page)
-      const row = page.locator('a[href*="/edit-person/josef-novotny"]')
+      const row = page.locator('a[href*="/persons/josef-novotny"]')
       assert.equal(await row.count(), 0)
       if (hasScript) await waitForFocus(page, "Osoby")
 
@@ -78,7 +86,7 @@ describe("deleting a person in a browser", () => {
   })
 
   it("leaves the focus where somebody moved it while they waited", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     await askToDelete(page)
     await waitForQuestion(page)
     await page.getByRole("button", { name: "Smazat osobu" }).click()
@@ -96,7 +104,7 @@ describe("deleting a person in a browser", () => {
   })
 
   it("leads back to the button in the form, whichever way", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     for (const leave of [
       () => page.keyboard.press("Escape"),
       () => page.mouse.click(20, 300),
@@ -111,15 +119,13 @@ describe("deleting a person in a browser", () => {
       await waitForFocus(page, "Smazat osobu")
       assert.equal(await readAddress(page), FORM)
       // The form scrolled to it, from its start.
-      const link = await page
-        .getByRole("link", { name: "Smazat osobu" })
-        .boundingBox()
+      const link = await getDeleteLink(page).boundingBox()
       assert.ok(link!.y > 0 && link!.y < 600, `at ${link!.y}`)
     }
   })
 
   it("scrolls in the window when it is taller, not inside itself", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     await page.setViewportSize({ width: 320, height: 400 })
     await askToDelete(page)
     await waitForQuestion(page)
@@ -146,19 +152,43 @@ describe("deleting a person in a browser", () => {
     assert.ok(end.bottom <= 384, `ends at ${end.bottom}`)
   })
 
-  it("has the focus on what it asks when the person is not in the list", async (testContext) => {
-    const page = await openForm(testContext)
-    await page.goto("/persons/edit-person/josef-novotny?search=zzz", {
-      waitUntil: "networkidle",
-    })
+  it("keeps the focus on what it asks, over the page with the same button", async (testContext) => {
+    const page = await openApp(testContext)
     await askToDelete(page)
     await waitForQuestion(page)
     await page.waitForTimeout(500)
     await waitForQuestion(page)
   })
 
+  it("leads back to the page of the person when it was opened there", async (testContext) => {
+    const page = await openApp(testContext, { path: PERSON })
+    for (const leave of [
+      () => page.keyboard.press("Escape"),
+      () => page.getByRole("link", { name: "Zrušit", exact: true }).click(),
+    ]) {
+      await askToDelete(page)
+      await waitForQuestion(page)
+      const scroll = await page.evaluate(() => scrollY)
+      assert.ok(scroll > 0)
+
+      await leave()
+      await getQuestion(page).waitFor({ state: "detached" })
+      await waitForFocus(page, "Smazat osobu")
+      assert.equal(await readAddress(page), PERSON)
+      assert.equal(await page.evaluate(() => scrollY), scroll)
+    }
+
+    await askToDelete(page)
+    await waitForQuestion(page)
+    await page.getByRole("button", { name: "Smazat osobu" }).click()
+    await waitForList(page)
+    await waitForFocus(page, "Osoby")
+    // It is another page, so it starts at its top.
+    assert.equal(await page.evaluate(() => scrollY), 0)
+  })
+
   it("shows why it was refused, however far it is scrolled", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     await page.setViewportSize({ width: 390, height: 500 })
     await askToDelete(page)
     await waitForQuestion(page)
@@ -179,7 +209,7 @@ describe("deleting a person in a browser", () => {
   })
 
   it("asks first about what was not saved in the form", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     await page.getByLabel("Poznámka").fill("Zkouška")
 
     await askToDelete(page)
@@ -193,7 +223,7 @@ describe("deleting a person in a browser", () => {
   })
 
   it("cannot be left while the person is being deleted", async (testContext) => {
-    const page = await openForm(testContext)
+    const page = await openApp(testContext)
     await askToDelete(page)
     await waitForQuestion(page)
     await page.request.post(`${CONTROLS_PATH}/trouble`, {

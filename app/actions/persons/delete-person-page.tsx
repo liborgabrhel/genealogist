@@ -1,10 +1,8 @@
 import { css, type Handle } from "remix/component"
 
 import { type DeletionSummary } from "../../data/person-deletion.server.ts"
-import {
-  type PersonList,
-  type PersonListRow,
-} from "../../data/person-list.server.ts"
+import { type PersonListView } from "../../data/person-list.server.ts"
+import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { FormFailure } from "../../ui/form-failure/component.tsx"
 import { PersonName } from "../../ui/person-name/component.tsx"
@@ -19,18 +17,22 @@ import {
   writeDeleted,
   writeKept,
 } from "./deletion-sentences.ts"
+import { toOriginParams } from "./dialog-origin.ts"
+import { PersonPage } from "./person-page.tsx"
 import { PersonParents } from "./person-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
-import { PersonsPage } from "./persons-page.tsx"
-import { toSearchParams } from "./persons-view.ts"
+import { hrefToPerson, toSearchParams } from "./persons-view.ts"
 
 type Props = {
-  person: PersonListRow
-  /** The list under the question. */
-  persons: PersonList
+  /** The question was opened from the form of the person, which it then goes back to. */
+  isFromForm: boolean
+  /** Whom it asks about, with what the page under it says. */
+  profile: PersonProfile
   /** Why the database did not delete the person. */
   refusal?: string
   summary: DeletionSummary
+  /** The list that page leads back to. */
+  view: PersonListView
 }
 
 const personStyle = css({
@@ -84,27 +86,34 @@ const noteStyle = css({
   font: "var(--type-hint)",
 })
 
-/** The list of persons with the question whether to delete one of them over it (12d). */
+/** The page of a person with the question whether to delete them over it (12d). */
 export function DeletePersonPage(handle: Handle<Props>) {
   return () => {
-    const { person, persons, refusal, summary } = handle.props
-    const { first_name, gender, id, life, parents, role } = person
-    const searchParams = toSearchParams(persons.view)
+    const { isFromForm, profile, refusal, summary, view } = handle.props
+    const { life, person, relatives, roles } = profile
+    const { first_name, gender, id } = person
+    const searchParams = toSearchParams(view)
     const deleted = writeDeleted(summary)
     const kept = writeKept(summary)
 
     return (
-      <PersonsPage
+      <PersonPage
         dialog={
           <QuestionDialog
             action={routes.persons.delete.href(
               { personId: id },
-              { searchParams }
+              {
+                searchParams: {
+                  ...searchParams,
+                  ...(isFromForm && toOriginParams("form")),
+                },
+              }
             )}
-            closeHref={routes.persons.edit.href(
-              { personId: id },
-              { searchParams }
-            )}
+            closeHref={
+              isFromForm
+                ? routes.persons.edit.href({ personId: id }, { searchParams })
+                : hrefToPerson(id, view)
+            }
             recordId={id}
           >
             <QuestionDialogTitle>Smazat osobu?</QuestionDialogTitle>
@@ -118,7 +127,7 @@ export function DeletePersonPage(handle: Handle<Props>) {
               <PersonName
                 description={
                   first_name === null
-                    ? (role ?? "křestní jméno neuvedeno")
+                    ? (roles.get(id) ?? "křestní jméno neuvedeno")
                     : undefined
                 }
                 isLiving={life.state.kind === "living"}
@@ -129,7 +138,7 @@ export function DeletePersonPage(handle: Handle<Props>) {
                 <PersonState gender={gender} state={life.state} />
                 <code>{shortenId(id)}</code>
               </div>
-              <PersonParents parents={parents} />
+              <PersonParents parents={relatives.parents} />
             </div>
             <div mix={tallyStyle}>
               {deleted.length > 0 && (
@@ -164,8 +173,9 @@ export function DeletePersonPage(handle: Handle<Props>) {
             </QuestionDialogActions>
           </QuestionDialog>
         }
-        persons={persons}
+        profile={profile}
         title="Smazat osobu"
+        view={view}
       />
     )
   }

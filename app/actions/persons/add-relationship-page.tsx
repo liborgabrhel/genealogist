@@ -1,6 +1,10 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { type PersonList } from "../../data/person-list.server.ts"
+import {
+  type PersonList,
+  type PersonListView,
+} from "../../data/person-list.server.ts"
+import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { type NewPerson } from "../../data/persons.server.ts"
 import { routes } from "../../routes.ts"
 import { AnswerWording } from "../../ui/answer-wording/component.tsx"
@@ -22,9 +26,11 @@ import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
+import { toOriginParams } from "./dialog-origin.ts"
 import { type PersonValues } from "./person-form.ts"
+import { PersonPage } from "./person-page.tsx"
 import { PersonsPage } from "./persons-page.tsx"
-import { hrefToList, toSearchParams } from "./persons-view.ts"
+import { hrefToList, hrefToPerson, toSearchParams } from "./persons-view.ts"
 import { type OmittedIds } from "./public/find-omitted.ts"
 import { RelationshipPreview } from "./public/relationship-preview.tsx"
 import {
@@ -44,6 +50,11 @@ import { RelationshipWarnings } from "./relationship-warnings.tsx"
 import { RelativeFields } from "./relative-fields.tsx"
 import { selectAnswers } from "./warned-answers.ts"
 
+/** What the form was opened from: a row of the list, or the page of the person. */
+export type RelationshipOrigin =
+  | { kind: "list"; persons: PersonList }
+  | { kind: "person"; profile: PersonProfile; view: PersonListView }
+
 type Props = {
   /** The database refused the relationship, not the form. */
   canRetry?: boolean
@@ -57,10 +68,10 @@ type Props = {
   /** Who would be saved with the relationship, for the warnings to name. */
   newRelative?: NewPerson
   omittedIds: OmittedIds
+  /** The page under the dialog, which every way out of it leads to. */
+  origin: RelationshipOrigin
   /** Whom the relationship is added to. */
   person: PersonChoice
-  /** The list under the dialog. */
-  persons: PersonList
   /** Everybody else in the archive. */
   relatives: PersonChoice[]
   /** What the form was sent with, when it comes back with errors. */
@@ -101,18 +112,21 @@ const partStyle = css({
   },
 })
 
-/** The list of persons with the form of a relationship to one of them over it (14a). */
+/** The form of a relationship to a person, over their page or over the list of persons (14a). */
 export function AddRelationshipPage(handle: Handle<Props>) {
   const previewId = `relationship-${handle.id}`
 
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
     const { confirmedWarnings = [], isNamesake = false } = handle.props
-    const { persons, relatives } = handle.props
+    const { origin, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_RELATIONSHIP
     const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
-    const searchParams = toSearchParams(persons.view)
+    const searchParams =
+      origin.kind === "list"
+        ? { ...toSearchParams(origin.persons.view), ...toOriginParams("list") }
+        : toSearchParams(origin.view)
     const name = writePersonName(person.firstName, person.lastName)
 
     return renderOver(
@@ -272,34 +286,43 @@ function renderNotice(props: Props, validFor: string | undefined) {
   )
 }
 
-/** The dialog over the list, with what it holds under its header. */
-function renderOver({ person, persons, values }: Props, content: RemixNode) {
+/** The dialog over the page it was opened from, with what it holds under its header. */
+function renderOver({ origin, person, values }: Props, content: RemixNode) {
   const { firstName, id, lastName, role, years } = person
-  return (
-    <PersonsPage
-      dialog={
-        <Dialog
-          closeHref={hrefToList(persons.view)}
-          isUnsaved={values !== undefined}
-          lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
-          recordId={id}
-        >
-          <DialogHeader>
-            <DialogTitle>Přidat vztah</DialogTitle>
-            <p>
-              k osobě{" "}
-              <strong>
-                {writePersonName(firstName, lastName, role ?? undefined)}
-              </strong>{" "}
-              · <span aria-hidden="true">{years.text}</span>
-              <span mix={hiddenTextStyle}>{years.spoken}</span>
-            </p>
-          </DialogHeader>
-          {content}
-        </Dialog>
+  const title = "Přidat vztah"
+  const dialog = (
+    <Dialog
+      closeHref={
+        origin.kind === "list"
+          ? hrefToList(origin.persons.view)
+          : hrefToPerson(id, origin.view)
       }
-      persons={persons}
-      title="Přidat vztah"
+      isUnsaved={values !== undefined}
+      lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
+      recordId={id}
+    >
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <p>
+          k osobě{" "}
+          <strong>
+            {writePersonName(firstName, lastName, role ?? undefined)}
+          </strong>{" "}
+          · <span aria-hidden="true">{years.text}</span>
+          <span mix={hiddenTextStyle}>{years.spoken}</span>
+        </p>
+      </DialogHeader>
+      {content}
+    </Dialog>
+  )
+  return origin.kind === "list" ? (
+    <PersonsPage dialog={dialog} persons={origin.persons} title={title} />
+  ) : (
+    <PersonPage
+      dialog={dialog}
+      profile={origin.profile}
+      title={title}
+      view={origin.view}
     />
   )
 }

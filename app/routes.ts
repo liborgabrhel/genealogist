@@ -7,11 +7,12 @@ export const routes = route({
 
   tree: {
     index: get("/tree/:treePersonId"),
-    detail: get("/tree/:treePersonId/detail/:detailPersonId"),
   },
 
   persons: {
     index: get("/persons"),
+    // The one address of a person. The words below come before it, whatever the order here.
+    show: get("/persons/:personId"),
     add: get("/persons/add-person"),
     create: post("/persons/add-person"),
     edit: get("/persons/edit-person/:personId"),

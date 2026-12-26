@@ -9,7 +9,7 @@ describe("the row of a person in a browser", () => {
     const app = await createFakeApp({ nodeEnv: "test" })
     testContext.after(() => app.close())
     const page = await testContext.serve(await createTestServer(app.fetch))
-    const row = page.locator('tr:has(a[href*="/edit-person/marie-novotna"])')
+    const row = page.locator('tr:has(a[href="/persons/marie-novotna"])')
     const parents = row.getByRole("cell").nth(4)
     const heading = page.getByRole("columnheader", { name: "Rodiče" })
     const topOf = async (text: string) =>

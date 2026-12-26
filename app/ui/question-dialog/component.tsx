@@ -76,8 +76,8 @@ export function QuestionDialog(handle: Handle<Props, QuestionDialogContext>) {
       >
         <form
           action={action}
+          // The answer leads to another page, which starts at its top.
           data-rmx-reset-focus="manual"
-          data-rmx-reset-scroll="manual"
           method="post"
           mix={surfaceStyle}
         >

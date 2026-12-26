@@ -12,6 +12,7 @@ import { openPerson, submitPerson } from "./edit-person.tsx"
 import { PersonsPage } from "./persons-page.tsx"
 import { readPersonsView } from "./persons-view.ts"
 import { submitRestoration } from "./restore-person.ts"
+import { showPerson } from "./show-person.tsx"
 
 export default createController(routes.persons, {
   actions: {
@@ -20,6 +21,7 @@ export default createController(routes.persons, {
       return render(<PersonsPage persons={persons} />)
     },
 
+    show: showPerson,
     add: openPersonForm,
     create: submitPersonForm,
     edit: openPerson,
