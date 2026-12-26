@@ -2,7 +2,7 @@ import { css, type Handle } from "remix/component"
 
 import { type PersonLife } from "../../data/person-lives.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
-import { writeLifeYears } from "../../utils/life-years.ts"
+import { writeLifeYears } from "../../utils/public/life-years.ts"
 
 const yearsStyle = css({
   fontVariantNumeric: "tabular-nums",

@@ -1,20 +1,17 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { type LifeEvent } from "../data/person-lives.server.ts"
+import { readDateSpan } from "./date-text.ts"
 import { writeLifeYears } from "./life-years.ts"
-import { readDateSpan } from "./public/date-text.ts"
 
 /** Dates as a form takes them; `null` is an event that is not recorded. */
 function write(birth: string | null, death: string | null, isLiving = false) {
-  const toEvent = (text: string | null): LifeEvent | null =>
-    text === null ? null : { date: readDateSpan(text)!, place: null }
+  const toEvent = (text: string | null) =>
+    text === null ? null : { date: readDateSpan(text)! }
   const { isIncomplete, spoken, text } = writeLifeYears({
     birth: toEvent(birth),
     death: toEvent(death),
-    state: isLiving
-      ? { kind: "living" }
-      : { kind: "deceased", age: null, isUndated: false },
+    state: { kind: isLiving ? "living" : "deceased" },
   })
   assert.equal(isIncomplete, text.includes("?"))
   return [text.replaceAll("\u00A0", " "), spoken]
@@ -71,16 +68,16 @@ describe("the years of a life", () => {
 
   it("break only after the dash and between the sides of a span", () => {
     const { text } = writeLifeYears({
-      birth: { date: readDateSpan("okolo 1868")!, place: null },
-      death: { date: readDateSpan("okolo 1931")!, place: null },
-      state: { kind: "deceased", age: null, isUndated: false },
+      birth: { date: readDateSpan("okolo 1868")! },
+      death: { date: readDateSpan("okolo 1931")! },
+      state: { kind: "deceased" },
     })
     assert.equal(text, "okolo\u00A01868\u00A0– okolo\u00A01931")
 
     const { text: spanned } = writeLifeYears({
-      birth: { date: readDateSpan("okolo 1838 – okolo 1842")!, place: null },
-      death: { date: readDateSpan("1901")!, place: null },
-      state: { kind: "deceased", age: null, isUndated: false },
+      birth: { date: readDateSpan("okolo 1838 – okolo 1842")! },
+      death: { date: readDateSpan("1901")! },
+      state: { kind: "deceased" },
     })
     assert.equal(spanned, "okolo\u00A01838\u00A0až okolo\u00A01842\u00A0– 1901")
   })

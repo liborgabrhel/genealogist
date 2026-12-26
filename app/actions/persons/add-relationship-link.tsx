@@ -1,6 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import { IconPlus } from "../../ui/icon-plus/component.tsx"
+import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 
 type Props = {

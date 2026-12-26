@@ -1,6 +1,6 @@
 import { type Database } from "remix/data-table"
 
-import { writeLifeYears } from "../utils/life-years.ts"
+import { writeLifeYears } from "../utils/public/life-years.ts"
 import { compareDateSpans } from "../utils/partial-date.ts"
 import { type PersonChoice } from "../utils/public/person-choice.ts"
 import { findLives } from "./person-lives.server.ts"
