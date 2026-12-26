@@ -163,6 +163,9 @@ ale všude najednou.
     Neříká _matka_ ani _otec_.
   - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
   - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `prarodiče, rodiče a děti`.
+  - Jak velký je, říká **měřítko**, `100 %`. Tlačítka nad ním jsou `Oddálit`, `Přiblížit` a `Vycentrovat`, které
+    vrátí doprostřed osobu, čí rodokmen to je. Čtečka u něj řekne `Vycentrovat osobu Anna Nováková`, po změně
+    `Měřítko 67 %` nebo `Vycentrováno`. Ne _zoom_ ani _zvětšení_.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
   Popis může mít i událost ze starších dat, na časové ose je bez nadpisu nad její poznámkou.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
