@@ -38,6 +38,7 @@ describe("a dialog opened from a tree", () => {
       assert.ok(isOverTree(page))
       assert.equal(readWayOut(page), TREE)
       assert.equal(readAction(page), `${path}?from=tree`)
+      assert.match(page, /<a aria-current="true" href="\/tree"/)
     })
 
     it(`lies over the page of the person otherwise, ${path}`, async () => {
@@ -46,6 +47,7 @@ describe("a dialog opened from a tree", () => {
       assert.ok(!isOverTree(page))
       assert.equal(readWayOut(page), PAGE)
       assert.equal(readAction(page), path)
+      assert.match(page, /<a aria-current="true" href="\/persons"/)
     })
 
     it(`stays over the tree when it comes back with errors, ${path}`, async () => {

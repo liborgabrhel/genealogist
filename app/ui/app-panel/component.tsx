@@ -36,37 +36,45 @@ const navStyle = css({
   flexGrow: 1,
 })
 
+type Props = {
+  inert?: boolean
+  /** Where the page is, by which its part is marked. */
+  path: string
+}
+
 /** What stands beside every page: the parts of the archive that have one, and the theme (02e). */
-export function AppPanel(handle: Handle<{ inert?: boolean }>) {
+export function AppPanel(handle: Handle<Props>) {
   return () => {
+    const { inert, path } = handle.props
     const counts = getRecordCounts()
     return (
-      <aside
-        aria-label="Panel aplikace"
-        inert={handle.props.inert}
-        mix={panelStyle}
-      >
+      <aside aria-label="Panel aplikace" inert={inert} mix={panelStyle}>
         <PanelBrand />
         <nav aria-label="Části archivu" mix={navStyle}>
           <PanelGroup label="Archiv">
-            <PanelItem href={routes.home.href()}>
+            <PanelItem href={routes.home.href()} path={path}>
               <IconHouse />
               Přehled
             </PanelItem>
-            <PanelItem href={routes.tree.open.href()}>
+            <PanelItem href={routes.tree.open.href()} path={path}>
               <IconTree />
               Rodokmen
             </PanelItem>
             <PanelItem
               count={counts?.persons}
               href={routes.persons.index.href()}
+              path={path}
             >
               <IconUsers />
               Osoby
             </PanelItem>
           </PanelGroup>
           <PanelGroup label="Materiál">
-            <PanelItem count={counts?.photos} href={routes.photos.index.href()}>
+            <PanelItem
+              count={counts?.photos}
+              href={routes.photos.index.href()}
+              path={path}
+            >
               <IconImage />
               Fotky
             </PanelItem>

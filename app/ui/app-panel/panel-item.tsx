@@ -1,5 +1,4 @@
 import { css, type Handle, type RemixNode } from "remix/component"
-import { getContext } from "remix/middleware/async-context"
 
 import { writeNumber } from "../../utils/public/count-text.ts"
 import { findCurrent } from "./find-current.ts"
@@ -10,6 +9,8 @@ type Props = {
   /** How many records the section holds; one that counts nothing leaves it out. */
   count?: number
   href: string
+  /** Where the page is. */
+  path: string
 }
 
 const linkStyle = css({
@@ -39,14 +40,10 @@ const countStyle = css({
 /** One section in the panel, the current one marked for the eye and for a screen reader. */
 export function PanelItem(handle: Handle<Props>) {
   return () => {
-    const { children, count, href } = handle.props
+    const { children, count, href, path } = handle.props
     return (
       <li>
-        <a
-          aria-current={findCurrent(href, getContext().url.pathname)}
-          href={href}
-          mix={linkStyle}
-        >
+        <a aria-current={findCurrent(href, path)} href={href} mix={linkStyle}>
           {children}
           {count !== undefined && (
             <span mix={countStyle}>{writeNumber(count)}</span>
