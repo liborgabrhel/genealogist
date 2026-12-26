@@ -74,6 +74,8 @@ export function placeGrandparents(
 const widthOf = (count: number) => count * STEP - GAP
 
 export type ChildGroup = {
+  /** Whose children they are with the anchor, when they stand in the tree. */
+  partnerId: string | undefined
   /** Where the line to the children starts. */
   stem: { middle: number; top: number }
   spots: { person: Relative; middle: number }[]
@@ -100,7 +102,7 @@ export function placeChildren(
       partner === undefined
         ? { middle: 0, top: NODE_BOTTOM }
         : { middle: partner.middle - HALF_STEP, top: NODE_MIDDLE }
-    return [{ people, stem }]
+    return [{ partnerId: partner?.person.id, people, stem }]
   })
   const middles = spreadBlocks(
     groups.map(({ people, stem }) => ({
@@ -109,7 +111,8 @@ export function placeChildren(
     })),
     GROUP_GAP
   )
-  return groups.map(({ people, stem }, index) => ({
+  return groups.map(({ partnerId, people, stem }, index) => ({
+    partnerId,
     stem,
     spots: people.map((person, place) => ({
       person,

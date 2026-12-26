@@ -1,69 +1,19 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { type FamilyTree } from "../../data/family-tree.server.ts"
-import {
-  type PersonInFamily,
-  type Relative,
-  type Sibling,
-} from "../../data/relationships.server.ts"
-import { type Kinship } from "../../utils/public/relationship-types.ts"
+import { type Relative } from "../../data/relationships.server.ts"
 import { layOutTree, type TreeLayout } from "./tree-layout.ts"
 import { COUNT_WIDTH, NODE_HEIGHT, NODE_WIDTH } from "./tree-measures.ts"
-
-const person = (
-  id: string,
-  gender: PersonInFamily["gender"] = "male"
-): PersonInFamily => ({
-  id,
-  first_name: id,
-  last_name: "Zkušební",
-  gender,
-  life: { birth: null, death: null, state: { kind: "living" } },
-})
-
-const relative = (
-  id: string,
-  type: Kinship,
-  gender?: PersonInFamily["gender"]
-): Relative => ({
-  ...person(id, gender),
-  type,
-  relationshipId: id,
-  note: null,
-})
-
-const father = (id = "father") => relative(id, "parent")
-const mother = (id = "mother") => relative(id, "parent", "female")
-const partner = (id: string) => relative(id, "partner", "female")
-const child = (id: string) => relative(id, "child")
-const sibling = (id: string, ...sharedParentIds: string[]): Sibling => ({
-  ...relative(id, "sibling"),
-  type: "sibling",
-  sharedParentIds,
-  joiningParentIds: [],
-})
-const times = <T>(count: number, create: (index: number) => T): T[] =>
-  Array.from({ length: count }, (_, index) => create(index))
-
-const plant = (
-  relatives: Partial<FamilyTree["relatives"]> = {},
-  parentsOf: Record<string, Relative[]> = {}
-): FamilyTree => ({
-  anchor: person("anchor"),
-  relatives: {
-    parents: [],
-    partners: [],
-    children: [],
-    siblings: [],
-    stepParents: [],
-    stepChildren: [],
-    stepSiblings: [],
-    ...relatives,
-  },
-  parentsOf: new Map(Object.entries(parentsOf)),
-  role: null,
-})
+import {
+  child,
+  father,
+  mother,
+  partner,
+  plant,
+  relative,
+  sibling,
+  TREES,
+} from "./tree-samples.ts"
 
 /** Every place with its middle as the drawings measure it, from the middle of the anchor. */
 function readPlaces(layout: TreeLayout) {
@@ -91,103 +41,6 @@ function readPlaces(layout: TreeLayout) {
 
 const listMiddles = (places: { middle: number }[]) =>
   places.map(({ middle }) => middle)
-
-const TREES: Record<string, FamilyTree> = {
-  "the tree of 11a": plant(
-    {
-      parents: [father(), mother()],
-      partners: [partner("wife")],
-      siblings: times(7, (index) =>
-        sibling(`sibling ${index}`, "father", "mother")
-      ),
-      children: [child("son"), child("daughter")],
-    },
-    {
-      father: [father("Antonín"), mother("Terezie")],
-      mother: [father("Václav")],
-      son: [father("anchor"), mother("wife")],
-      daughter: [father("anchor"), mother("wife")],
-    }
-  ),
-  nobody: plant(),
-  "one parent and siblings through him": plant({
-    parents: [father()],
-    siblings: times(3, (index) => sibling(`sibling ${index}`, "father")),
-  }),
-  "three parents and half-siblings": plant({
-    parents: [father("first"), father("second"), mother()],
-    siblings: [
-      sibling("of the second", "second"),
-      sibling("of two", "first", "mother"),
-      sibling("written down"),
-    ],
-  }),
-  "a half-sibling right under a parent": plant({
-    parents: [father("first"), father("second"), mother()],
-    siblings: [sibling("of two", "first", "mother")],
-  }),
-  "half-siblings under parents who are not theirs": plant({
-    parents: [father("first"), father("second"), mother()],
-    siblings: [
-      sibling("of the outer two", "first", "mother"),
-      sibling("of the inner two", "second", "mother"),
-    ],
-  }),
-  "five parents, each with four": plant(
-    {
-      parents: times(5, (index) => father(`parent ${index}`)),
-      siblings: [
-        sibling("of all", ...times(5, (index) => `parent ${index}`)),
-        sibling("of the last", "parent 4"),
-        sibling("of the first", "parent 0"),
-      ],
-    },
-    Object.fromEntries(
-      times(5, (index) => [
-        `parent ${index}`,
-        times(4, (place) => father(`${index} ${place}`)),
-      ])
-    )
-  ),
-  "half-siblings of either parent": plant({
-    parents: [father(), mother()],
-    siblings: [
-      sibling("of the mother", "mother"),
-      sibling("of both", "father", "mother"),
-      sibling("of the father", "father"),
-    ],
-  }),
-  "six partners, children with all and with nobody": plant(
-    {
-      partners: times(6, (index) => partner(`partner ${index}`)),
-      children: [
-        child("alone"),
-        ...times(18, (index) => child(`child ${index}`)),
-      ],
-    },
-    {
-      alone: [father("anchor")],
-      ...Object.fromEntries(
-        times(18, (index) => [
-          `child ${index}`,
-          [father("anchor"), partner(`partner ${index % 6}`)],
-        ])
-      ),
-    }
-  ),
-  "ten children, three with nobody": plant(
-    {
-      partners: [partner("wife")],
-      children: times(10, (index) => child(`child ${index}`)),
-    },
-    Object.fromEntries(
-      times(10, (index) => [
-        `child ${index}`,
-        index < 3 ? [father("anchor")] : [father("anchor"), mother("wife")],
-      ])
-    )
-  ),
-}
 
 describe("the layout of the tree", () => {
   it("stands as the design has drawn it", () => {

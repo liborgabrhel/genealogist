@@ -6,7 +6,7 @@
 /** An ancestor or a child of the anchor, a parent nobody has written down, and everybody else. */
 export type LineKind = "direct" | "missing" | "plain"
 
-type Point = [left: number, top: number]
+export type Point = [left: number, top: number]
 
 export type TreeLine = { kind: LineKind; points: Point[] }
 
@@ -19,6 +19,10 @@ export type Bundle = {
   stem: number
   ends: number[]
 }
+
+/** A line as the `d` of an SVG path. */
+export const toPath = (points: Point[]) =>
+  `M${points.map(([left, top]) => `${left} ${top}`).join("L")}`
 
 /** Two horizontal lines nearer than this would look like one. */
 const CLEARANCE = 8

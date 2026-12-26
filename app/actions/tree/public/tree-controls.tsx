@@ -26,6 +26,14 @@ const STILL = 500
 
 const CENTRED = "Vycentrováno"
 
+/** The attribute of a node with the place each key leads to. */
+const ARROWS: Record<string, string> = {
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+}
+
 /* As high as `CONTROLS_HEIGHT` beside the panel. Its state is on it for the canvas that follows it. */
 const rowStyle = css({
   position: "sticky",
@@ -107,7 +115,8 @@ export const TreeControls = clientEntry(
     // So the page opens, wherever the edges of the tree let it.
     let isCentred = true
     let isHeld = false
-    let isGoingHome = false
+    /** The focus is going to a node that the tree will glide to. */
+    let isLeading = false
     let announcement = ""
     let stillTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -165,14 +174,28 @@ export const TreeControls = clientEntry(
       announce(CENTRED)
     }
 
-    /** The tree glides to the person, so it is not scrolled to them before that. */
+    /** Gives the focus to a node without a scroll, because the tree glides to it. */
+    function leadTo(node: HTMLElement) {
+      isLeading = true
+      node.focus({ preventScroll: true })
+      isLeading = false
+    }
+
+    /** At the edge and where no line leads it does nothing, and the page does not scroll either. */
+    function walk(node: HTMLElement, key: string, canvas: HTMLElement) {
+      const next = canvas.querySelector<HTMLElement>(
+        `[data-place="${node.dataset[ARROWS[key]!]}"]`
+      )
+      if (next === null || mover === undefined) return
+      leadTo(next)
+      revealNode(next, canvas, mover, "--motion-short")
+    }
+
     function goHome(canvas: HTMLElement) {
       const anchor = canvas.querySelector<HTMLElement>("[data-is-anchor]")
       if (anchor === null || mover === undefined) return
       const treeMover = mover
-      isGoingHome = true
-      anchor.focus({ preventScroll: true })
-      isGoingHome = false
+      leadTo(anchor)
       centre(() => revealNode(anchor, canvas, treeMover))
     }
 
@@ -184,10 +207,17 @@ export const TreeControls = clientEntry(
         goHome(canvas)
         return
       }
+      const node =
+        target instanceof Element
+          ? target.closest<HTMLElement>("[data-place]")
+          : null
+      if (key in ARROWS && node !== null) {
+        event.preventDefault()
+        walk(node, key, canvas)
+        return
+      }
       if (key !== "+" && key !== "-") return
       event.preventDefault()
-      const node =
-        target instanceof Element ? target.closest("[data-shape]") : null
       step(
         key === "+" ? "larger" : "smaller",
         node === null ? undefined : mover?.measureNode(node).middle
@@ -227,7 +257,7 @@ export const TreeControls = clientEntry(
       canvas.addEventListener(
         "focusin",
         ({ target }) => {
-          if (isGoingHome) return
+          if (isLeading) return
           // A press does not move what is under the pointer.
           if (target instanceof Element && target.matches(":focus-visible")) {
             revealNode(target, canvas, treeMover)

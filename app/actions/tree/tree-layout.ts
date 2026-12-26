@@ -38,11 +38,16 @@ import {
   STEP,
 } from "./tree-measures.ts"
 
-export type PersonPlace = {
+export type PersonPlace<Person extends Relative = Relative> = {
   kind: "person"
-  person: Relative
+  person: Person
   left: number
   top: number
+}
+
+type ChildPlace = PersonPlace & {
+  /** Their other parent, when they hang from the line between the two. */
+  partnerId: string | undefined
 }
 
 /** A parent the archive does not have. */
@@ -64,16 +69,33 @@ export type TreeLayout = {
   middle: TreeRow & {
     anchor: { left: number; top: number }
     /** The oldest is first, on the left. */
-    siblings: PersonPlace[]
+    siblings: PersonPlace<Sibling>[]
     others: { left: number; siblings: Sibling[]; top: number } | null
     partners: PersonPlace[]
   }
-  children: (TreeRow & { places: PersonPlace[] }) | null
+  children: (TreeRow & { places: ChildPlace[] }) | null
   /** Nobody is in the tree with the anchor. */
   isAlone: boolean
   lines: TreeLine[]
   crossings: Crossing[]
 }
+
+export const isPerson = (
+  place: MissingPlace | PersonPlace
+): place is PersonPlace => place.kind === "person"
+
+/** What a place is known by in the page, where the same person may have several. */
+export const placeKey = ({ left, top }: { left: number; top: number }) =>
+  `${left} ${top}`
+
+/** The parents a sibling hangs from (11h). */
+export const findSharedParents = (
+  { person }: PersonPlace<Sibling>,
+  parents: PersonPlace[]
+) =>
+  parents.filter(({ person: parent }) =>
+    person.sharedParentIds.includes(parent.id)
+  )
 
 /**
  * Says where everybody in the tree stands and which lines join them (11e, 11h, 11i, 11j). It knows nothing
@@ -97,7 +119,9 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
     middle: STEP + index * (NODE_WIDTH + BLOCK_GAP),
   }))
   const groups = placeChildren(children, partnerSpots, parentsOf)
-  const childSpots = groups.flatMap(({ spots }) => spots)
+  const childSpots = groups.flatMap(({ partnerId, spots }) =>
+    spots.map((spot) => ({ ...spot, partnerId }))
+  )
   const others = siblings.slice(SHOWN_SIBLINGS)
 
   const lines = [
@@ -143,13 +167,13 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
   })
   const toPersonPlace =
     (rowTop: number) =>
-    ({
+    <Person extends Relative>({
       person,
       middle,
     }: {
-      person: Relative
+      person: Person
       middle: number
-    }): PersonPlace => ({
+    }): PersonPlace<Person> => ({
       kind: "person",
       person,
       ...toPlace(rowTop, middle),
@@ -201,7 +225,10 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
         ? {
             top: CHILDREN_TOP - above,
             height: ROW_HEIGHT,
-            places: childSpots.map(toPersonPlace(CHILDREN_TOP)),
+            places: childSpots.map(({ partnerId, ...spot }) => ({
+              ...toPersonPlace(CHILDREN_TOP)(spot),
+              partnerId,
+            })),
           }
         : null,
     isAlone,

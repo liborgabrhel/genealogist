@@ -31,8 +31,8 @@ paths:
 - **Laying out**: `layOutTree()` in `tree-layout.ts` knows no database and no HTML. It gives every node,
   line and crossing its coordinates. The sizes are in `tree-measures.ts`, who stands where in
   `place-people.ts`, what is joined in `join-nodes.ts`. A new shape of a family gets a sample in `TREES` in
-  `tree-layout.test.ts`, which checks that no two nodes meet and that no line runs through a node or into
-  the line of somebody else.
+  `tree-samples.ts`: the tests check on each that no two nodes meet, that no line runs through a node or into
+  the line of somebody else, and that the way to the anchor runs from node to node.
 - **A line claims only what is written down.** A sibling hangs from the parents they share with the anchor,
   and one who shares none has no line. A child hangs from the anchor and the partner who is their other
   parent, or from the anchor alone. The thick lines join the anchor's grandparents, parents and children.
@@ -61,6 +61,14 @@ paths:
   fingers in `pinch-tree.ts`, a node that gets the focus in `reveal-node.ts`. All of them move it through
   `tree-mover.ts`, whose sums are in `tree-position.ts`. It counts from the sizes the server knows and from the
   scroll of the canvas, because browsers measure an element under `zoom` each in its own way.
+- **The arrow keys go by kinship, not by what is nearest** (11t): up and down only where a line leads, to the
+  sides along the row, over an empty place. `find-neighbors.ts` says where, and the server writes it on each
+  node as the keys of places (`placeKey()`), so another generation or a new kind of node is added there and
+  the island stays as it is.
+- **The way to the anchor** (11u) is seen 300 ms after the pointer or the focus of the keyboard comes to a
+  node. `find-ways.ts` says through whom it goes and reads it from the lines that are drawn, so a new kind of
+  line needs only to end at the node or on the line it belongs to. `NodeWay` stands right behind the node and
+  CSS alone shows it. The order over the canvas is lines, way, nodes, frames of the way, title of a row.
 - **The state of the island is on its row**, as `data-can-move` and others, and the styles of the canvas read
   it from there. The canvas is the server's, and a navigation writes its attributes anew.
 - **Without a script** the row is hidden and the tree scrolls sideways.
