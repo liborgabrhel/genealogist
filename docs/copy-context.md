@@ -93,11 +93,21 @@ ale všude najednou.
     dítětem té nad ní.` Slovo _kruh_ ani _linie_ správce nikde nečte.
   - Na stránce osoby má každý příbuzný jen jméno a pod ním slovo `otec`, `dcera` nebo `bývalá manželka`,
     bez `osoby …`: čí je, říká stránka sama. Skupiny jsou `Rodiče`, `Partneři`, `Děti`, `Sourozenci`,
-    `Nevlastní rodiče` a `Nevlastní děti`. Odvození sourozenci jsou jen počtem.
+    `Nevlastní rodiče`, `Nevlastní děti` a `Nevlastní sourozenci`. Odvození sourozenci jsou jen počtem,
+    `Podle rodičů: 5 sourozenců a 2 polorodí`.
+  - **polorodý sourozenec**: má s osobou v archivu právě jednoho společného rodiče a každý z nich má
+    zapsaného ještě jiného. `polorodý bratr`, `polorodá sestra`. Když jednomu další rodič chybí, je to
+    `bratr` nebo `sestra`, protože archiv nehádá.
+  - **nevlastní sourozenec**: v archivu nemají společného rodiče a rodič jedné osoby je nevlastním rodičem
+    druhé. `nevlastní bratr`, `nevlastní sestra`. V běžné řeči to slovo znamená i polorodého sourozence, tady
+    nikdy. Ani jeden se nevybírá ve formuláři, archiv je pozná podle rodičů. Bez zapsaných rodičů je nepozná.
   - **přehled vztahů**: stránka jedné osoby s nadpisem `Vztahy`, kam se chodí vztah opravit. U každého
     zapsaného je celá poznámka a `Upravit` a `Smazat`. Odvození sourozenci jsou tam jménem v části `Podle
-    rodičů` a u každého stojí společní rodiče, upravit ani smazat je nejde. Kdo je mezi sourozenci zapsaný,
-    a přitom mají společného rodiče, má štítek `také podle rodičů`. Úprava mění, kým ti dva pro sebe jsou,
+    rodičů` a u každého stojí společní rodiče, upravit ani smazat je nejde. U nevlastních sourozenců stojí,
+    přes koho jimi jsou: `Josefa Malá, matka osoby Libuše Malá a nevlastní matka osoby Zdeněk Hájek`. Kdo je
+    mezi sourozenci zapsaný, a přitom mají společného rodiče, má štítek `také podle rodičů`. Kdo je zapsaný
+    a podle rodičů je nevlastní, má štítek `podle rodičů nevlastní`: archiv netvrdí, co platí, a nabídne obě
+    cesty. Úprava mění, kým ti dva pro sebe jsou,
     a poznámku, druhou osobu vyměnit nejde. Otázka před smazáním vypíše pod `Co se ještě změní`, co zmizí
     s ním.
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
