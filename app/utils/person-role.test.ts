@@ -1,9 +1,16 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { type Relative, type Relatives } from "../data/relationships.server.ts"
+import {
+  type Relative,
+  type Relatives,
+  type Sibling,
+} from "../data/relationships.server.ts"
 import { writePersonRole } from "./person-role.ts"
-import { type RelationshipType } from "./public/relationship-types.ts"
+import {
+  type RelationshipType,
+  type SiblingKind,
+} from "./public/relationship-types.ts"
 
 const NOBODY: Relatives = {
   parents: [],
@@ -12,6 +19,7 @@ const NOBODY: Relatives = {
   siblings: [],
   stepParents: [],
   stepChildren: [],
+  stepSiblings: [],
 }
 
 /** Somebody as `Alois Malý`, or `Malý` when the first name is not known. */
@@ -29,8 +37,10 @@ function relative(name: string, type: RelationshipType): Relative {
   }
 }
 
-const sibling = (name: string) => ({
+const sibling = (name: string, type: SiblingKind = "sibling"): Sibling => ({
   ...relative(name, "sibling"),
+  type,
+  joiningParentIds: [],
   sharedParentIds: [],
 })
 
@@ -79,6 +89,22 @@ describe("the role of a person without a first name", () => {
       "sourozenec osoby Eva Malá",
     ])
     assert.deepEqual(
+      write({ siblings: [sibling("Eva Malá", "half-sibling")] }),
+      [
+        "polorodý bratr osoby Eva Malá",
+        "polorodá sestra osoby Eva Malá",
+        "polorodý sourozenec osoby Eva Malá",
+      ]
+    )
+    assert.deepEqual(
+      write({ stepSiblings: [sibling("Eva Malá", "step-sibling")] }),
+      [
+        "nevlastní bratr osoby Eva Malá",
+        "nevlastní sestra osoby Eva Malá",
+        "nevlastní sourozenec osoby Eva Malá",
+      ]
+    )
+    assert.deepEqual(
       write({ stepChildren: [relative("Eva Malá", "step-child")] }),
       [
         "nevlastní otec osoby Eva Malá",
@@ -107,9 +133,11 @@ describe("the role of a person without a first name", () => {
         relative("Hana Malá", "ex-spouse"),
       ],
       parents: [relative("Josef Malý", "parent")],
-      siblings: [sibling("Jan Malý")],
+      // The half-sibling was born first.
+      siblings: [sibling("Ivan Malý", "half-sibling"), sibling("Jan Malý")],
       stepChildren: [relative("Petr Horák", "step-child")],
       stepParents: [relative("Karel Horák", "step-parent")],
+      stepSiblings: [sibling("Otto Horák", "step-sibling")],
     }
     const roles: (string | null)[] = []
     for (const group of [
@@ -119,6 +147,7 @@ describe("the role of a person without a first name", () => {
       "siblings",
       "stepChildren",
       "stepParents",
+      "stepSiblings",
     ] as const) {
       roles.push(writePersonRole("male", relatives))
       relatives[group] = []
@@ -131,6 +160,7 @@ describe("the role of a person without a first name", () => {
       "bratr osoby Jan Malý",
       "nevlastní otec osoby Petr Horák",
       "nevlastní syn osoby Karel Horák",
+      "nevlastní bratr osoby Otto Horák",
     ])
     assert.equal(writePersonRole("male", relatives), null)
   })

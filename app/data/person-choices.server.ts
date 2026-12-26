@@ -3,10 +3,10 @@ import { type Database } from "remix/data-table"
 import { writeLifeYears } from "../utils/public/life-years.ts"
 import { compareDateSpans } from "../utils/partial-date.ts"
 import { type PersonChoice } from "../utils/public/person-choice.ts"
+import { listParentLinks } from "./parent-links.server.ts"
 import { findLives } from "./person-lives.server.ts"
 import { birthOf, compareNames } from "./person-order.ts"
 import { findPersonRoles } from "./person-roles.server.ts"
-import { listParentLinks } from "./relationships.server.ts"
 import { persons } from "./tables.ts"
 
 /** Everybody a form can offer, in the order of the list of persons. */

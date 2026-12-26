@@ -1,16 +1,19 @@
 import { type Database } from "remix/data-table"
 
-import { type RelationshipType } from "../utils/public/relationship-types.ts"
+import {
+  type Kinship,
+  type RelationshipType,
+} from "../utils/public/relationship-types.ts"
+import { listParentLinks } from "./parent-links.server.ts"
 import {
   findRelatives,
-  listParentLinks,
   type NewRelationship,
   type Relative,
   type StoredRelationship,
 } from "./relationships.server.ts"
 
 /** Two persons are one of these to each other, and a former partner is a change of it, not another. */
-export const PARTNER_TYPES: RelationshipType[] = [
+export const PARTNER_TYPES: Kinship[] = [
   "spouse",
   "ex-spouse",
   "partner",
@@ -26,7 +29,9 @@ export type Refusal =
    * The archive has it already, a partner of any kind too. `isDerived` is a sibling nobody wrote down,
    * who has a parent in common.
    */
-  | { reason: "duplicate"; type: RelationshipType; isDerived: boolean }
+  | { reason: "duplicate"; type: Kinship; isDerived: boolean }
+  /** They would be written down as a sibling, and the parents say they are only a stepsibling (14s). */
+  | { reason: "step-sibling" }
 
 /** What the archive knows of the family of one person, enough to refuse anybody anything. */
 export type Kin = {
@@ -102,14 +107,21 @@ export function refuse(
 
   const same = known
     .get(relativeId)
-    ?.find(
-      (relative) =>
-        relative.type === type ||
-        (PARTNER_TYPES.includes(relative.type) && PARTNER_TYPES.includes(type))
-    )
+    ?.find((relative) => isSame(relative.type, type))
   if (same === undefined) return undefined
+  if (same.type === "step-sibling") return { reason: "step-sibling" }
   const isDerived = same.relationshipId === null
   return { reason: "duplicate", type: same.type, isDerived }
+}
+
+/** Whether what somebody is already leaves no room for the other: a sibling is of one kind only. */
+function isSame(known: Kinship, type: RelationshipType): boolean {
+  return (
+    known === type ||
+    (PARTNER_TYPES.includes(known) && PARTNER_TYPES.includes(type)) ||
+    (type === "sibling" &&
+      (known === "half-sibling" || known === "step-sibling"))
+  )
 }
 
 /** The same for one relationship that somebody is about to save. */
