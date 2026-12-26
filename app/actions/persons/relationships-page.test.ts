@@ -36,7 +36,7 @@ describe("the overview of a person's relationships", () => {
     const page = await readPage(testContext, "anna-novakova")
     const text = readText(page)
     assert.match(text, /\|Vztahy\|osoby\|Anna Nováková\|· ?\|1934–2019\|/)
-    assert.match(text, /\|5 zapsaných vztahů · 8 sourozenců podle rodičů\|/)
+    assert.match(text, /\|5 zapsaných vztahů · Podle rodičů: 8 sourozenců\|/)
 
     const groups = ["Rodiče", "Partneři", "Děti", "Sourozenci"]
     const places = groups.map((title) => text.indexOf(`|${title}|`))
@@ -48,7 +48,7 @@ describe("the overview of a person's relationships", () => {
     assert.ok(!text.includes("|Nevlastní rodiče|"))
 
     const siblings = text.slice(places.at(-1))
-    assert.match(siblings, /^\|Sourozenci\|Podle rodičů\|Archiv pozná/)
+    assert.match(siblings, /^\|Sourozenci\|Podle rodičů\|Tihle sourozenci/)
     assert.match(siblings, /\|Vojtěch Novotný\|bratr ·.*?\|oba rodiče společní/)
     assert.ok(!siblings.includes("|Upravit|"))
   })
@@ -87,13 +87,71 @@ describe("the overview of a person's relationships", () => {
     const text = readText(await readPage(testContext, "alois-maly"))
     assert.match(
       text,
-      /\|František Malý\|také podle rodičů\|bratr ·.*?\|společný rodič: Anna Malá\|/
+      /\|František Malý\|také podle rodičů\|bratr ·.*?\|společný rodič: Anna Malá, další rodič neuveden\|/
     )
     assert.match(text, /Když vztah smažeš, smaže se i jeho poznámka\./)
 
     const other = readText(await readPage(testContext, "novotny"))
     assert.match(other, /\|Antonín Novotný\|bratr ·/)
     assert.ok(!other.includes("také podle rodičů"))
+  })
+
+  it("tells the kinds of siblings apart, and by whom somebody is one", async (testContext) => {
+    const page = await readPage(testContext, "zdenek-hajek")
+    const text = readText(page)
+    assert.match(
+      text,
+      /\|6 zapsaných vztahů · Podle rodičů: 1 sourozenec, 1 polorodý a 2 nevlastní\|/
+    )
+    const siblings = text.indexOf("|Sourozenci|")
+    const stepParents = text.indexOf("|Nevlastní rodiče|")
+    const stepSiblings = text.indexOf("|Nevlastní sourozenci|")
+    assert.ok(siblings < stepParents && stepParents < stepSiblings)
+
+    const shared = text.slice(siblings, stepParents)
+    assert.match(
+      shared,
+      /\|Oldřich Kučera\|polorodý bratr ·.*?\|společný rodič: Vilém Kučera, další rodiče se liší\|/
+    )
+    assert.match(
+      shared,
+      /\|Jarmila Kučerová\|sestra ·.*?\|společní rodiče: Vilém Kučera, Růžena Hájková\|/
+    )
+    assert.ok(!shared.includes("Libuše"))
+
+    const joined = text.slice(stepSiblings)
+    assert.match(
+      joined,
+      /\|Bohumil Malý\|nevlastní bratr ·.*?\|Josefa Malá, matka osoby Bohumil Malý a nevlastní matka osoby Zdeněk Hájek\|/
+    )
+    assert.ok(!joined.includes("|Upravit|"))
+    // Where their relationship can be corrected.
+    assert.equal(
+      findLink(page, "Upravit vztahy osoby Josefa Malá"),
+      "/persons/relationships/josefa-mala"
+    )
+  })
+
+  it("asks to settle a written sibling who is a stepsibling by the parents", async (testContext) => {
+    for (const [id, other] of [
+      ["frantisek-novotny-ml", "Pavel Malý"],
+      ["pavel-maly", "František Novotný"],
+    ] as const) {
+      const page = await readPage(testContext, id)
+      const text = readText(page)
+      assert.match(
+        text,
+        new RegExp(`\\|${other}\\|podle rodičů nevlastní\\|bratr ·`)
+      )
+      assert.match(text, /Zkontroluj, co platí\./)
+      assert.match(
+        text,
+        /smaž zapsaný vztah „Sourozenec“\. Smaže se i jeho poznámka\./
+      )
+      assert.ok(findLink(page, `Smazat vztah: ${other}, bratr`))
+      // They are here once, as what is written down.
+      assert.ok(!text.includes("|Nevlastní sourozenci|"))
+    }
   })
 
   it("asks for the parents as soon as anybody is known", async (testContext) => {

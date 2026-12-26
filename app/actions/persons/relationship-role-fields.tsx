@@ -1,4 +1,4 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { FieldGroupLabel } from "../../ui/field-group-label/component.tsx"
 import { FieldTile } from "../../ui/field-tile/component.tsx"
@@ -24,6 +24,8 @@ type Props = {
   question: string
   /** What cannot be chosen, which the `hint` gives the reason for. */
   refusedRoles?: RelationshipRole[]
+  /** A `StepSiblingAdvice`, in sight only while a sibling is chosen. */
+  siblingAdvice: RemixNode
   values: Pick<RelationshipValues, "partnership" | "role">
 }
 
@@ -31,7 +33,7 @@ const ROLE_DETAILS: Record<RelationshipRole, string> = {
   parent: "otec nebo matka",
   child: "syn nebo dcera",
   partner: "i bývalý partner",
-  sibling: "bez zapsaného společného rodiče",
+  sibling: "společný rodič v archivu chybí",
   "step-parent": "partner rodiče",
   "step-child": "dítě partnera",
 }
@@ -53,17 +55,20 @@ const fieldsStyle = css({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   gap: "var(--space-4)",
-  // The role alone decides whether its kind is asked for, so it does without a script too.
+  // The role alone decides what comes with it, so it does without a script too.
   '&:not(:has([name="role"][value="partner"]:checked)) > [data-when-partner]': {
+    display: "none",
+  },
+  '&:not(:has([name="role"][value="sibling"]:checked)) > [data-when-sibling]': {
     display: "none",
   },
 })
 
-/** What the other person is, and of a partner which kind (14a, 14f). */
+/** What the other person is, of a partner which kind (14a, 14f) and of a sibling what they may be. */
 export function RelationshipRoleFields(handle: Handle<Props>) {
   return () => {
     const { errors, focusedRole, hint, isRequired, question } = handle.props
-    const { refusedRoles = [], values } = handle.props
+    const { refusedRoles = [], siblingAdvice, values } = handle.props
     return (
       <div mix={fieldsStyle}>
         <Field errors={errors["role"]} hint={hint} isRequired={isRequired}>
@@ -87,6 +92,7 @@ export function RelationshipRoleFields(handle: Handle<Props>) {
             })}
           </FieldTiles>
         </Field>
+        <div data-when-sibling="">{siblingAdvice}</div>
         <div data-when-partner="">
           {/* Not `isRequired`: hidden at another role, it would stop the form without a word. */}
           <Field errors={errors["partnership"]} hint="Povinné.">

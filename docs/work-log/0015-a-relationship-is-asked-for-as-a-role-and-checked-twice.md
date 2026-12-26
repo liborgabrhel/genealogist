@@ -1,7 +1,7 @@
 # 0015. A relationship is asked for as a role, and whether it fits is checked twice
 
 - Date: 2026-12-25
-- Later: 0016, 0017, 0018, 0019
+- Later: 0016, 0017, 0018, 0019, 0020
 - Issues: #30
 
 ## Context

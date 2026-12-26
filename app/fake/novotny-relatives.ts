@@ -1,5 +1,6 @@
 import { type FakeArchive } from "./fake-archive.ts"
 import { birth, death } from "./fake-life.ts"
+import { NOVOTNY_SIBLINGS } from "./novotny-siblings.ts"
 
 /**
  * The relatives around the Novotný family show what the list says of parents (12o) and of people
@@ -14,6 +15,7 @@ export const NOVOTNY_RELATIVES: Pick<
   "events" | "persons" | "relationships"
 > = {
   persons: [
+    ...NOVOTNY_SIBLINGS.persons,
     { key: "dvorak", lastName: "Dvořák", isAlive: false, parents: [] },
     {
       key: "antonin-hajek",
@@ -109,6 +111,7 @@ export const NOVOTNY_RELATIVES: Pick<
     },
   ],
   relationships: [
+    ...NOVOTNY_SIBLINGS.relationships,
     ["antonin-hajek", "ex-spouse", "ruzena-hajkova"],
     ["vilem-kucera", "spouse", "ruzena-hajkova"],
     ["vilem-kucera", "step-parent", "zdenek-hajek"],
@@ -125,6 +128,7 @@ export const NOVOTNY_RELATIVES: Pick<
     ["horak", "ex-partner", "eva-novakova"],
   ],
   events: [
+    ...NOVOTNY_SIBLINGS.events,
     birth("antonin-hajek", "1890", "Sedlec"),
     death("antonin-hajek", "1945", "Kolín"),
     birth("vilem-kucera", "24. 6. 1888", "Kolín"),

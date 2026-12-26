@@ -2,11 +2,12 @@ import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { type Relative } from "../../data/relationships.server.ts"
+import { type SiblingKind } from "../../utils/public/relationship-types.ts"
 import {
   writeDeletedRelationship,
   writeKeptRelationships,
-  writeLostSiblings,
   writeRelationshipRestoration,
+  writeSiblingChanges,
 } from "./relationship-deletion-sentences.ts"
 
 const toPlain = (text: string) => text.replaceAll("\u00A0", " ")
@@ -53,42 +54,56 @@ const restore = (restoration: Partial<Restoration>) =>
 const readText = (restoration: Partial<Restoration>) =>
   toPlain(restore(restoration).text)
 
+const listSiblings = (count: number, type: SiblingKind = "step-sibling") =>
+  Array.from({ length: count }, (_, index) => ({
+    ...toName(`Jan${index}`, "Kučera"),
+    gender: "male",
+    type,
+  })) as Relative[]
+
+const EVA = {
+  ...toName("Eva", "Kučerová"),
+  gender: "female",
+  type: "half-sibling",
+} as Relative
+
+const tellChanges = (lost: Relative[], changed: Relative[] = []) =>
+  writeSiblingChanges({ changed, lost }).map(({ change, names }) =>
+    toPlain(`${change}: ${names}`)
+  )
+
 describe("the question before a relationship is deleted", () => {
   it("names those who stop being siblings, three of them at most", () => {
-    const write = (count: number) =>
-      toPlain(
-        writeLostSiblings(
-          {
-            childId: "zdenek",
-            siblings: Array.from({ length: count }, (_, index) =>
-              toName(`Jan${index}`, "Kučera")
-            ),
-          } as Parameters<typeof writeLostSiblings>[0],
-          "Zdeněk Hájek"
-        )
-      )
-    const start = "V přehledu vztahů osoby Zdeněk Hájek už mezi sourozenci"
-    assert.equal(
-      write(1),
-      `${start} nebude 1 osoba: Jan0 Kučera. Tahle osoba v archivu zůstane.`
-    )
-    assert.equal(
-      write(2),
-      `${start} nebudou 2 osoby: Jan0 Kučera, Jan1 Kučera. Tyto osoby v archivu zůstanou.`
-    )
+    const write = (count: number) => tellChanges(listSiblings(count))
+    const start = "mezi sourozenci už"
+    assert.deepEqual(write(1), [`${start} nebude 1 osoba: Jan0 Kučera`])
+    assert.deepEqual(write(2), [
+      `${start} nebudou 2 osoby: Jan0 Kučera, Jan1 Kučera`,
+    ])
     const names = "Jan0 Kučera, Jan1 Kučera, Jan2 Kučera"
-    assert.equal(
-      write(4),
-      `${start} nebudou 4 osoby: ${names} a 1 další. Tyto osoby v archivu zůstanou.`
+    assert.deepEqual(write(4), [`${start} nebudou 4 osoby: ${names} a 1 další`])
+    assert.deepEqual(write(8), [`${start} nebude 8 osob: ${names} a 5 dalších`])
+  })
+
+  it("tells who becomes a sibling of another kind, a line for each", () => {
+    const start = "označení se změní na"
+    assert.deepEqual(
+      tellChanges([], [...listSiblings(1, "sibling"), EVA, ...listSiblings(2)]),
+      [
+        `${start} „bratr“: Jan0 Kučera`,
+        `${start} „polorodá sestra“: Eva Kučerová`,
+        `${start} „nevlastní sourozenci“: Jan0 Kučera, Jan1 Kučera`,
+      ]
     )
-    assert.equal(
-      write(8),
-      `${start} nebude 8 osob: ${names} a 5 dalších. Tyto osoby v archivu zůstanou.`
-    )
+    assert.deepEqual(tellChanges(listSiblings(1), [EVA]), [
+      "mezi sourozenci už nebude 1 osoba: Jan0 Kučera",
+      `${start} „polorodá sestra“: Eva Kučerová`,
+    ])
   })
 
   it("tells the other relationships of the two", () => {
-    const others = (["step-parent", "sibling"] as const).map((type) => ({
+    // Whatever the parents make of a sibling, that is what is written down.
+    const others = (["step-parent", "half-sibling"] as const).map((type) => ({
       ...JOSEF,
       type,
     })) as Relative[]

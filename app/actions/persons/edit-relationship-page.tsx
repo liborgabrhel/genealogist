@@ -38,6 +38,7 @@ import { RelationshipRoleFields } from "./relationship-role-fields.tsx"
 import { writeRoleRefusal } from "./relationship-sentences.ts"
 import { RelationshipWarnings } from "./relationship-warnings.tsx"
 import { RelationshipsPage } from "./relationships-page.tsx"
+import { StepSiblingAdvice } from "./step-sibling-advice.tsx"
 import { selectRole } from "./warned-answers.ts"
 
 /** What the form of a relationship in the archive asks. Who the other person is stays. */
@@ -144,6 +145,18 @@ export function EditRelationshipPage(handle: Handle<Props>) {
                       hint={writeHint(handle.props, refusedRoles)}
                       question={`Kým je ${nameOf(relative)} pro osobu ${name}?`}
                       refusedRoles={refusedRoles}
+                      siblingAdvice={
+                        <StepSiblingAdvice
+                          personName={name}
+                          relative={{
+                            name: nameOf(relative),
+                            written:
+                              relationship.type === "sibling"
+                                ? { hasNote: relationship.note !== null }
+                                : undefined,
+                          }}
+                        />
+                      }
                       values={values}
                     />
                   </div>

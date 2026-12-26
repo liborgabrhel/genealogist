@@ -145,6 +145,7 @@ describe("the relatives of a person", () => {
       siblings: [],
       stepParents: [],
       stepChildren: [],
+      stepSiblings: [],
     })
     assert.equal((await findRelatives(connection.database, [])).size, 0)
   })
@@ -232,6 +233,78 @@ describe("the relatives of a person", () => {
         ["Hana", true, []],
       ]
     )
+  })
+
+  /** Jan has both parents, and a step-mother with a daughter of her own. */
+  const writeStepFamily = async () => {
+    await write("Otec", "Matka", "Macecha", "Jan", "Eva 1920", "Petr 1930")
+    await relate(
+      ["Otec", "parent", "Jan"],
+      ["Matka", "parent", "Jan"],
+      ["Macecha", "step-parent", "Jan"],
+      ["Macecha", "parent", "Eva"],
+      ["Otec", "parent", "Petr"],
+      ["Macecha", "parent", "Petr"]
+    )
+  }
+
+  const tell = (siblings: Relatives["siblings"]) =>
+    siblings.map(({ id, type, sharedParentIds, joiningParentIds }) => [
+      id,
+      type,
+      sharedParentIds,
+      joiningParentIds,
+    ])
+
+  it("tell a half-sibling and a stepsibling from a sibling, from both sides", async () => {
+    await writeStepFamily()
+
+    const ofJan = await find("Jan")
+    assert.deepEqual(tell(ofJan.siblings), [
+      ["Petr", "half-sibling", ["Otec"], []],
+    ])
+    assert.deepEqual(tell(ofJan.stepSiblings), [
+      ["Eva", "step-sibling", [], ["Macecha"]],
+    ])
+    assert.equal(ofJan.stepSiblings[0]?.relationshipId, null)
+
+    const ofEva = await find("Eva")
+    assert.deepEqual(tell(ofEva.stepSiblings), [
+      ["Jan", "step-sibling", [], ["Macecha"]],
+    ])
+    // Nobody wrote down who Eva's father is, and he may be Petr's.
+    assert.deepEqual(tell(ofEva.siblings), [
+      ["Petr", "sibling", ["Macecha"], []],
+    ])
+  })
+
+  it("take whoever wrote down a sibling at their word, only once", async () => {
+    await writeStepFamily()
+    await relate(["Eva", "sibling", "Jan"], ["Petr", "sibling", "Jan"])
+
+    const { siblings, stepSiblings } = await find("Jan")
+    assert.deepEqual(tell(siblings), [
+      ["Eva", "sibling", [], ["Macecha"]],
+      ["Petr", "half-sibling", ["Otec"], []],
+    ])
+    assert.deepEqual(stepSiblings, [])
+  })
+
+  it("are read as if one relationship were not there", async () => {
+    await writeStepFamily()
+    const [stepMother] = (await find("Jan")).stepParents
+    const { database } = connection
+    const relationship = await findRelationship(
+      database,
+      stepMother!.relationshipId!
+    )
+
+    const without = (await findRelatives(database, ["Jan"], relationship!)).get(
+      "Jan"
+    )!
+    assert.deepEqual(without.stepParents, [])
+    assert.deepEqual(without.stepSiblings, [])
+    assert.deepEqual(idsOf(without.siblings), ["Petr"])
   })
 
   it("are written all or none", async () => {

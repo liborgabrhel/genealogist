@@ -4,19 +4,22 @@ import { type PersonListView } from "../../data/person-list.server.ts"
 import {
   type Relative,
   type Relatives,
+  type Sibling,
 } from "../../data/relationships.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
 import { PersonAvatar } from "../../ui/public/person-avatar/component.tsx"
 import { RecordCard } from "../../ui/record-card/component.tsx"
-import { writeCount } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { nameRelationship } from "../../utils/public/relationship-words.ts"
 import { MissingParents } from "./missing-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
 import { hrefToPerson, hrefToRelationships } from "./persons-view.ts"
 import { RelationshipsLink } from "./relationships-link.tsx"
-import { SIBLINGS_FRAGMENT } from "./relationships-page.tsx"
+import { FRAGMENTS } from "./relationships-page.tsx"
+import { countSiblings } from "./sibling-counts.ts"
+import { WrittenSiblingTag } from "./written-sibling-tag.tsx"
+import { judgeWrittenSibling } from "./written-sibling.ts"
 
 type Props = {
   /** The form of a new relationship to the person. */
@@ -90,6 +93,13 @@ const relativeStyle = css({
   },
   "& > :first-child": { marginTop: "7px" },
   "& > div": { minWidth: 0, overflowWrap: "anywhere" },
+  "& > div > div": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    gap: "0 var(--space-2)",
+    "& > a": { minWidth: 0 },
+  },
   "& a": {
     color: "var(--text-primary)",
     font: "var(--type-name)",
@@ -102,14 +112,14 @@ const relativeStyle = css({
 })
 
 /**
- * The relatives of a person (13f). The siblings who share a parent are a number, which leads to their
+ * The relatives of a person (13f). The siblings who come from the parents are numbers, which lead to their
  * names. Here it is only read: the relationships are corrected in the overview.
  */
 export function PersonRelationships(handle: Handle<Props>) {
   return () => {
     const { formHref, personId, personName, relatives, view } = handle.props
     const { children, parents, partners, siblings } = relatives
-    const { stepChildren, stepParents } = relatives
+    const { stepChildren, stepParents, stepSiblings } = relatives
     const everybody: Relative[] = Object.values(relatives).flat()
     const isEmpty = everybody.length === 0
     const hasWritten = everybody.some(
@@ -136,6 +146,23 @@ export function PersonRelationships(handle: Handle<Props>) {
           {addition && <p>{addition}</p>}
         </section>
       )
+
+    /** The number of siblings, which leads to their names and to why they are siblings. */
+    const renderCount = (
+      group: keyof typeof FRAGMENTS,
+      people: Sibling[],
+      reason: string
+    ) => (
+      <a
+        href={`${hrefToRelationships(personId, view)}#${FRAGMENTS[group]}`}
+        mix={countStyle}
+      >
+        {countSiblings(people)}
+        <span mix={hiddenTextStyle}>
+          , {people.length === 1 ? "jméno" : "jména"} a {reason}
+        </span>
+      </a>
+    )
 
     return (
       <RecordCard
@@ -175,25 +202,28 @@ export function PersonRelationships(handle: Handle<Props>) {
               derived.length > 0 && (
                 <>
                   Podle rodičů:{" "}
-                  <a
-                    href={`${hrefToRelationships(personId, view)}#${SIBLINGS_FRAGMENT}`}
-                    mix={countStyle}
-                  >
-                    {writeCount(derived.length, [
-                      "sourozenec",
-                      "sourozenci",
-                      "sourozenců",
-                    ])}
-                    <span mix={hiddenTextStyle}>
-                      , {derived.length === 1 ? "jméno" : "jména"} a společní
-                      rodiče
-                    </span>
-                  </a>
+                  {renderCount(
+                    "siblings",
+                    derived,
+                    derived.length === 1 && derived[0]!.type === "half-sibling"
+                      ? "společný rodič"
+                      : "společní rodiče"
+                  )}
                 </>
               )
             )}
             {renderGroup("Nevlastní rodiče", stepParents)}
             {renderGroup("Nevlastní děti", stepChildren)}
+            {renderGroup(
+              "Nevlastní sourozenci",
+              [],
+              stepSiblings.length > 0 &&
+                renderCount(
+                  "stepSiblings",
+                  stepSiblings,
+                  "kdo je komu nevlastním rodičem"
+                )
+            )}
           </div>
         )}
       </RecordCard>
@@ -203,6 +233,7 @@ export function PersonRelationships(handle: Handle<Props>) {
 
 function renderRelative(relative: Relative, view: PersonListView) {
   const { first_name, gender, id, last_name, life, type } = relative
+  const verdict = judgeWrittenSibling(relative)
   return (
     <li data-pressable="" data-rmx-key={id} key={id} mix={relativeStyle}>
       <PersonAvatar
@@ -213,9 +244,12 @@ function renderRelative(relative: Relative, view: PersonListView) {
         lastName={last_name}
       />
       <div>
-        <a href={hrefToPerson(id, view)}>
-          {writePersonName(first_name, last_name)}
-        </a>
+        <div>
+          <a href={hrefToPerson(id, view)}>
+            {writePersonName(first_name, last_name)}
+          </a>
+          {verdict !== undefined && <WrittenSiblingTag verdict={verdict} />}
+        </div>
         <p>
           {nameRelationship(type, gender)} · <PersonYears life={life} />
         </p>

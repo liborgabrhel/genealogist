@@ -322,7 +322,12 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           >,
           <a
             href="${routes.persons.relationships.href({ personId: "zdenek-hajek" })}"
-            >with somebody in two of them and a long note</a
+            >with somebody in two of them, a long note and every kind of a
+            sibling</a
+          >,
+          <a
+            href="${routes.persons.relationships.href({ personId: "frantisek-novotny-ml" })}"
+            >with a sibling who may be only a stepsibling</a
           >,
           <a
             href="${routes.persons.relationships.href({ personId: "josef-novotny" })}"

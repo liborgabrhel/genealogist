@@ -1,11 +1,20 @@
-import { and, type Database, eq, inList } from "remix/data-table"
+import { type Database, inList } from "remix/data-table"
 
 import { compareDateSpans } from "../utils/partial-date.ts"
 import {
   INVERSE_TYPES,
+  type Kinship,
   type RelationshipType,
+  type SiblingKind,
 } from "../utils/public/relationship-types.ts"
+import {
+  type DerivedSibling,
+  findSiblings,
+  type ParentLink,
+  readFamily,
+} from "../utils/sibling-kinds.ts"
 import { newRow } from "./new-row.ts"
+import { findParentLinksAround } from "./parent-links.server.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
 import { birthOf, compareFirstNames } from "./person-order.ts"
 import {
@@ -33,7 +42,7 @@ export type Relative = Pick<
   "id" | "first_name" | "last_name" | "gender"
 > & {
   /** What they are to the person. */
-  type: RelationshipType
+  type: Kinship
   life: PersonLife
   /** The row that says so, or `null` when nobody wrote it down, as a sibling with a shared parent. */
   relationshipId: string | null
@@ -41,8 +50,14 @@ export type Relative = Pick<
 }
 
 export type Sibling = Relative & {
+  type: SiblingKind
   /** The parents both have. Whoever has one needs not be written down as a sibling (14b). */
   sharedParentIds: string[]
+  /**
+   * Whoever is a parent of the one and a step-parent of the other, where no parent is shared. Somebody
+   * written down as a sibling who has such a one may be only a stepsibling.
+   */
+  joiningParentIds: string[]
 }
 
 /** A relationship by the id of one of its rows, from the side of the person that row points at. */
@@ -61,9 +76,12 @@ export type Relatives = {
   /** The current ones first, then the former. */
   partners: Relative[]
   children: Relative[]
+  /** Who shares a parent and who is written down, each with the kind the parents tell. */
   siblings: Sibling[]
   stepParents: Relative[]
   stepChildren: Relative[]
+  /** Nobody writes them down. Whoever is among the siblings is not here. */
+  stepSiblings: Sibling[]
 }
 
 /** Writes each relationship from both sides. One that is there already is refused by the database. */
@@ -176,13 +194,17 @@ function toRows(
 /**
  * Reads the relatives of each person, by the person's id. The siblings are those who share a parent
  * and those written down as siblings, each once. In every group who was born first is first.
+ *
+ * @param without A relationship to go on without, as if it had been deleted.
  */
 export async function findRelatives(
   database: Database,
-  personIds: string[]
+  personIds: string[],
+  without?: Pick<StoredRelationship, "id" | "inverseId">
 ): Promise<Map<string, Relatives>> {
   if (personIds.length === 0) return new Map()
-  const links = await database
+  const ignoredRowIds = without ? [without.id, without.inverseId] : []
+  const rows = await database
     .query(relationships)
     .where(inList("target_person_id", personIds))
     .select({
@@ -193,13 +215,18 @@ export async function findRelatives(
       note: relationships.note,
     })
     .all()
-  const childrenOfParents = await findChildren(
-    database,
-    links.filter(({ type }) => type === "parent").map((link) => link.relativeId)
+  const links = rows.filter(
+    ({ relationshipId }) => !ignoredRowIds.includes(relationshipId)
+  )
+  const family = readFamily(
+    await findParentLinksAround(database, toParentLinks(links), ignoredRowIds)
+  )
+  const siblingsOf = new Map(
+    personIds.map((id) => [id, findSiblings(id, family)])
   )
   const people = await findPeople(database, [
     ...links.map(({ relativeId }) => relativeId),
-    ...[...childrenOfParents.values()].flat(),
+    ...[...siblingsOf.values()].flatMap((siblings) => [...siblings.keys()]),
   ])
 
   const linksOfPersons = Map.groupBy(links, ({ personId }) => personId)
@@ -220,29 +247,27 @@ export async function findRelatives(
         (first, second) => rankGender(first) - rankGender(second)
       )
 
+      const derived = siblingsOf.get(personId)!
       const written = new Map(
         pick("sibling").map((sibling) => [sibling.id, sibling])
       )
-      const sharedParents = new Map<string, string[]>(
-        [...written.keys()].map((id) => [id, []])
-      )
-      for (const { id: parentId } of parents) {
-        for (const childId of childrenOfParents.get(parentId) ?? []) {
-          if (childId === personId) continue
-          sharedParents.set(childId, [
-            ...(sharedParents.get(childId) ?? []),
-            parentId,
-          ])
-        }
-      }
-      const siblings = [...sharedParents].map(([id, sharedParentIds]) => ({
-        ...people.get(id)!,
-        type: "sibling" as const,
-        relationshipId: null,
-        note: null,
-        ...written.get(id),
-        sharedParentIds,
-      }))
+      const siblings = [...new Set([...written.keys(), ...derived.keys()])]
+        .map((id): Sibling => {
+          const { joiningParentIds, kind, sharedParentIds } =
+            derived.get(id) ?? NOT_DERIVED
+          // Of a stepsibling somebody's word stands: a parent they share may only be missing.
+          const isTakenAtWord = written.has(id) && kind === "step-sibling"
+          return {
+            ...people.get(id)!,
+            relationshipId: null,
+            note: null,
+            ...written.get(id),
+            type: isTakenAtWord ? "sibling" : kind,
+            joiningParentIds,
+            sharedParentIds,
+          }
+        })
+        .toSorted(compareRelatives)
 
       return [
         personId,
@@ -253,50 +278,34 @@ export async function findRelatives(
             ...pick("ex-spouse", "ex-partner"),
           ],
           children: pick("child"),
-          siblings: siblings.toSorted(compareRelatives),
+          siblings: siblings.filter(({ type }) => type !== "step-sibling"),
           stepParents: pick("step-parent"),
           stepChildren: pick("step-child"),
+          stepSiblings: siblings.filter(({ type }) => type === "step-sibling"),
         },
       ]
     })
   )
 }
 
-/** Every parent with every child, for a question about the whole archive. */
-export async function listParentLinks(
-  database: Database
-): Promise<{ childId: string; parentId: string }[]> {
-  return database
-    .query(relationships)
-    .where({ type: "parent" })
-    .select({
-      childId: relationships.target_person_id,
-      parentId: relationships.source_person_id,
-    })
-    .all()
+/** Somebody who is a sibling only because they are written down as one. */
+const NOT_DERIVED: DerivedSibling = {
+  kind: "sibling",
+  joiningParentIds: [],
+  sharedParentIds: [],
 }
 
-/** The ids of the children by the id of the parent. */
-async function findChildren(
-  database: Database,
-  parentIds: string[]
-): Promise<Map<string, string[]>> {
-  if (parentIds.length === 0) return new Map()
-  const rows = await database
-    .query(relationships)
-    .where(
-      and(
-        inList("source_person_id", [...new Set(parentIds)]),
-        eq("type", "parent")
-      )
-    )
-    .select("source_person_id", "target_person_id")
-    .all()
-  const children = new Map<string, string[]>()
-  for (const { source_person_id: parentId, target_person_id: id } of rows) {
-    children.set(parentId, [...(children.get(parentId) ?? []), id])
-  }
-  return children
+/** Whom the persons have for a parent or a step-parent, among everybody they are linked to. */
+function toParentLinks(
+  links: { personId: string; relativeId: string; type: RelationshipType }[]
+): ParentLink[] {
+  return links
+    .filter(({ type }) => type === "parent" || type === "step-parent")
+    .map(({ personId, relativeId, type }) => ({
+      childId: personId,
+      isStep: type === "step-parent",
+      parentId: relativeId,
+    }))
 }
 
 async function findPeople(

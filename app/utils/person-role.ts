@@ -1,7 +1,7 @@
 import { type Gender } from "../data/genders.ts"
-import { type Relatives } from "../data/relationships.server.ts"
+import { type Relatives, type Sibling } from "../data/relationships.server.ts"
 import { writePersonName } from "./public/person-name.ts"
-import { INVERSE_TYPES } from "./public/relationship-types.ts"
+import { invertKinship } from "./public/relationship-types.ts"
 import { writeRelationship } from "./public/relationship-words.ts"
 
 /**
@@ -17,16 +17,21 @@ export function writePersonRole(
     ...relatives.children,
     ...relatives.partners,
     ...relatives.parents,
-    ...relatives.siblings,
+    ...relatives.siblings.toSorted(
+      (first, second) => Number(isHalf(first)) - Number(isHalf(second))
+    ),
     ...relatives.stepChildren,
     ...relatives.stepParents,
+    ...relatives.stepSiblings,
   ]
   const relative =
     inOrder.find(({ first_name }) => first_name !== null) ?? inOrder[0]
   if (relative === undefined) return null
   return writeRelationship(
-    INVERSE_TYPES[relative.type],
+    invertKinship(relative.type),
     gender,
     writePersonName(relative.first_name, relative.last_name)
   )
 }
+
+const isHalf = ({ type }: Sibling) => type === "half-sibling"

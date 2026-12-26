@@ -99,9 +99,10 @@ export async function judgeRelationship(
   if (!isConfirmed) return { kind: "unconfirmed", warnings }
 
   const { notes } = checks
-  const siblingIds = notes.flatMap((note) =>
-    note.kind === "new-siblings" ? note.siblingIds : []
-  )
+  const siblingIds = notes.flatMap((note) => {
+    if (note.kind === "new-siblings") return Object.values(note.siblings).flat()
+    return note.kind === "doubtful-siblings" ? note.siblingIds : []
+  })
   const siblings = await transaction
     .query(persons)
     .where(inList(persons.id, siblingIds))

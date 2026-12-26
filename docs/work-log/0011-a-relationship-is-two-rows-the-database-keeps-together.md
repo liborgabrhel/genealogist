@@ -1,6 +1,7 @@
 # 0011. A relationship is two rows the database keeps together, and its type is a column
 
 - Date: 2026-12-25
+- Later: 0020
 - Issues: #28
 
 ## Context

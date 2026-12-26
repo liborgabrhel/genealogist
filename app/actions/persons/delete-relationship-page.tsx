@@ -1,9 +1,9 @@
 import { css, type Handle } from "remix/component"
 
-import { type LostSiblings } from "../../data/lost-siblings.server.ts"
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { type Relative } from "../../data/relationships.server.ts"
+import { type SiblingChanges } from "../../data/sibling-changes.server.ts"
 import { routes } from "../../routes.ts"
 import { FormFailure } from "../../ui/form-failure/component.tsx"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
@@ -12,7 +12,10 @@ import { QuestionDialogTitle } from "../../ui/question-dialog-title/component.ts
 import { QuestionDialog } from "../../ui/question-dialog/component.tsx"
 import { writeLifeYears } from "../../utils/public/life-years.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
-import { INVERSE_TYPES } from "../../utils/public/relationship-types.ts"
+import {
+  INVERSE_TYPES,
+  toWrittenType,
+} from "../../utils/public/relationship-types.ts"
 import { hrefToRelationships, toSearchParams } from "./persons-view.ts"
 import {
   RelationshipSide,
@@ -21,7 +24,7 @@ import {
 } from "./public/relationship-side.tsx"
 import {
   writeKeptRelationships,
-  writeLostSiblings,
+  writeSiblingChanges,
 } from "./relationship-deletion-sentences.ts"
 import {
   findNextElementId,
@@ -29,17 +32,18 @@ import {
   groupRelationships,
 } from "./relationship-groups.ts"
 import { RelationshipsPage } from "./relationships-page.tsx"
+import { judgeWrittenSibling } from "./written-sibling.ts"
 
 type Props = {
   /** When the relationship was last changed, which tells it from what it may become meanwhile. */
   askedVersion: string
-  /** Who is a sibling only through the relationship. */
-  lostSiblings: LostSiblings | null
   /** Whose overview lies under the question. */
   profile: PersonProfile
   /** Why the database did not delete the relationship. */
   refusal?: string
   relationshipId: string
+  /** What happens to those who are siblings through the relationship. */
+  siblingChanges: SiblingChanges | null
   /** The list on the way to which the overview is. */
   view: PersonListView
 }
@@ -57,14 +61,19 @@ const changesStyle = css({
     color: "var(--text-muted)",
     font: "var(--type-label)",
   },
-  "& > p": {
+  "& ul": {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "2px",
     margin: 0,
-    color: "var(--text-secondary)",
-    overflowWrap: "anywhere",
+    padding: 0,
+    listStyle: "none",
   },
-  "& > p + p": { marginTop: "var(--space-2)" },
+  "& ul ul": { marginTop: "2px", paddingLeft: "var(--space-3)" },
+  "& li": { color: "var(--text-secondary)", overflowWrap: "anywhere" },
+  "& strong": { color: "var(--text-primary)", fontWeight: 600 },
   // The whole note stands on the page under the question.
-  "& > [data-is-note]": {
+  "& [data-is-note]": {
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 3,
@@ -82,13 +91,15 @@ const noteStyle = css({
 /** The overview of relationships with the question whether to delete one of them over it (14x). */
 export function DeleteRelationshipPage(handle: Handle<Props>) {
   return () => {
-    const { askedVersion, lostSiblings, profile, refusal } = handle.props
-    const { relationshipId, view } = handle.props
+    const { askedVersion, profile, refusal } = handle.props
+    const { relationshipId, siblingChanges, view } = handle.props
     const { life, person, relatives } = profile
     const relative = Object.values(relatives)
       .flat()
       .find((each) => each.relationshipId === relationshipId)!
-    const { note, type } = relative
+    const { note } = relative
+    // The question is about what is written down, whatever kind of a sibling the parents make of it.
+    const type = toWrittenType(relative.type)
     const others = findOtherRelationships(
       groupRelationships(relatives),
       relative
@@ -142,27 +153,43 @@ export function DeleteRelationshipPage(handle: Handle<Props>) {
             <p mix={sentenceStyle}>
               {[
                 "Obě osoby v archivu zůstanou.",
-                isRedundant(relative) &&
-                  "Archiv je dál ukáže jako sourozence, protože mají společného rodiče.",
+                writeAfterlife(relative),
                 others.length > 0 && writeKeptRelationships(others, name),
               ]
                 .filter(Boolean)
                 .join(" ")}
             </p>
-            {(note !== null || lostSiblings !== null) && (
+            {(note !== null || siblingChanges !== null) && (
               <section mix={changesStyle}>
                 <h3>Co se ještě změní</h3>
-                {note !== null && (
-                  <p data-is-note="">Smaže se i poznámka: {note}</p>
-                )}
-                {lostSiblings !== null && (
-                  <p>
-                    {writeLostSiblings(
-                      lostSiblings,
-                      lostSiblings.childId === person.id ? name : relativeName
-                    )}
-                  </p>
-                )}
+                <ul role="list">
+                  {note !== null && (
+                    <li data-is-note="">
+                      <strong>Smaže se i poznámka:</strong> {note}
+                    </li>
+                  )}
+                  {siblingChanges !== null && (
+                    <>
+                      <li>
+                        V přehledu vztahů osoby{" "}
+                        {siblingChanges.childId === person.id
+                          ? name
+                          : relativeName}
+                        :
+                        <ul role="list">
+                          {writeSiblingChanges(siblingChanges).map(
+                            ({ change, names }) => (
+                              <li key={change}>
+                                <strong>{change}:</strong> {names}
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      </li>
+                      <li>Nikdo z archivu nezmizí.</li>
+                    </>
+                  )}
+                </ul>
               </section>
             )}
             <p mix={noteStyle}>
@@ -183,10 +210,19 @@ export function DeleteRelationshipPage(handle: Handle<Props>) {
   }
 }
 
-/** A sibling who shares a parent stays one without anybody writing it down. */
-const isRedundant = (relative: Relative) =>
-  "sharedParentIds" in relative &&
-  (relative.sharedParentIds as string[]).length > 0
+/** What the parents make of two siblings once nobody has them written down, if anything. */
+function writeAfterlife(relative: Relative): string | undefined {
+  switch (judgeWrittenSibling(relative)) {
+    case "redundant":
+      return relative.type === "half-sibling"
+        ? "Podle rodičů je archiv dál ukáže jako polorodé sourozence."
+        : "Archiv je dál ukáže jako sourozence, protože mají společného rodiče."
+    case "doubtful":
+      return "Archiv je pak ukáže jako nevlastní sourozence."
+    case undefined:
+      return undefined
+  }
+}
 
 const toSide = (
   {

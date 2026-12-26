@@ -2,7 +2,11 @@ import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
-import { type Relative, type Sibling } from "../../data/relationships.server.ts"
+import {
+  type Relative,
+  type Relatives,
+  type Sibling,
+} from "../../data/relationships.server.ts"
 import { routes } from "../../routes.ts"
 import { Breadcrumbs } from "../../ui/breadcrumbs/component.tsx"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
@@ -18,16 +22,26 @@ import { writeCount } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { Document } from "../document.tsx"
 import { toOriginParams } from "./dialog-origin.ts"
+import { LinkRow } from "./link-row.tsx"
 import { MissingParents } from "./missing-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
-import { hrefToList, hrefToPerson, toSearchParams } from "./persons-view.ts"
+import {
+  hrefToList,
+  hrefToPerson,
+  hrefToRelationships,
+  toSearchParams,
+} from "./persons-view.ts"
 import {
   findOtherRelationships,
+  findSiblingParents,
   groupRelationships,
   type RelationshipGroup,
-  writeSharedParents,
+  writeSiblingReasons,
 } from "./relationship-groups.ts"
 import { RelationshipRow } from "./relationship-row.tsx"
+import { countSiblings } from "./sibling-counts.ts"
+import { SiblingDoubt } from "./sibling-doubt.tsx"
+import { judgeWrittenSibling } from "./written-sibling.ts"
 
 type Props = {
   /** A `Dialog` over the page. */
@@ -40,8 +54,11 @@ type Props = {
   view: PersonListView
 }
 
-/** Where the link of the number of siblings on the page of the person leads to (13f). */
-export const SIBLINGS_FRAGMENT = "siblings"
+/** Where the links of the numbers of siblings on the page of the person lead to (13f). */
+export const FRAGMENTS = {
+  siblings: "siblings",
+  stepSiblings: "step-siblings",
+}
 
 const headStyle = css({
   display: "grid",
@@ -83,10 +100,12 @@ const derivedStyle = css({
   },
   "& > h3": { font: "var(--type-button)" },
   "& > p": {
-    margin: "2px 0 0",
+    maxWidth: "68ch",
+    margin: 0,
     color: "var(--text-muted)",
     font: "var(--type-hint)",
   },
+  "& > h3 + p": { marginTop: "2px" },
   "& > ul": { marginTop: "14px" },
 })
 
@@ -168,7 +187,13 @@ export function RelationshipsPage(handle: Handle<Props>) {
             ) : (
               <div mix={groupsStyle}>
                 {groups.map((group) =>
-                  renderGroup(group, groups, formHref, view)
+                  renderGroup(group, {
+                    formHref,
+                    groups,
+                    personName: name,
+                    relatives,
+                    view,
+                  })
                 )}
               </div>
             )}
@@ -179,42 +204,70 @@ export function RelationshipsPage(handle: Handle<Props>) {
   }
 }
 
+type Overview = {
+  /** The form of a new relationship to the person. */
+  formHref: string
+  groups: RelationshipGroup[]
+  personName: string
+  relatives: Relatives
+  view: PersonListView
+}
+
 function renderGroup(
   { derived, key, title, written }: RelationshipGroup,
-  groups: RelationshipGroup[],
-  formHref: string,
-  view: PersonListView
+  { formHref, groups, personName, relatives, view }: Overview
 ) {
-  const parents = groups.find((group) => group.key === "parents")!.written
   // The parents are asked for as soon as anything about the family is known.
   const isGap = key === "parents" && written.length < 2
   if (written.length + derived.length === 0 && !isGap) return null
 
-  const renderRow = (relative: Relative | Sibling) => {
-    const isSharing =
-      "sharedParentIds" in relative && relative.sharedParentIds.length > 0
-    return (
-      <RelationshipRow
-        key={relative.relationshipId ?? relative.id}
-        others={
-          relative.relationshipId === null
-            ? []
-            : findOtherRelationships(groups, relative)
-        }
-        relative={relative}
-        sharedParents={
-          isSharing
-            ? writeSharedParents(relative.sharedParentIds, parents)
-            : undefined
-        }
-        view={view}
-      />
-    )
-  }
+  const renderRow = (relative: Relative | Sibling) => (
+    <RelationshipRow
+      key={relative.relationshipId ?? relative.id}
+      others={
+        relative.relationshipId === null
+          ? []
+          : findOtherRelationships(groups, relative)
+      }
+      reasons={
+        "sharedParentIds" in relative
+          ? writeSiblingReasons(relative, relatives, personName)
+          : []
+      }
+      relative={relative}
+      view={view}
+    >
+      {judgeWrittenSibling(relative) === "doubtful" && (
+        <SiblingDoubt
+          formHref={formHref}
+          personName={personName}
+          relative={relative}
+          view={view}
+        />
+      )}
+    </RelationshipRow>
+  )
   return (
     <RecordCard
       key={key}
-      fragment={key === "siblings" ? SIBLINGS_FRAGMENT : undefined}
+      foot={
+        derived.length > 0 && (
+          <LinkRow>
+            {findSiblingParents(derived, relatives).map(
+              ({ first_name, id, last_name }) => (
+                <a key={id} href={hrefToRelationships(id, view)}>
+                  Upravit vztahy osoby {writePersonName(first_name, last_name)}
+                </a>
+              )
+            )}
+          </LinkRow>
+        )
+      }
+      fragment={
+        key === "siblings" || key === "stepSiblings"
+          ? FRAGMENTS[key]
+          : undefined
+      }
       title={title}
     >
       {written.length > 0 && (
@@ -229,11 +282,24 @@ function renderGroup(
       )}
       {derived.length > 0 && (
         <div mix={derivedStyle}>
-          <h3>Podle rodičů</h3>
-          <p>
-            Archiv pozná sourozence podle toho, že mají aspoň jednoho společného
-            rodiče. Jejich vztah tu proto nejde upravit ani smazat.
-          </p>
+          {key === "stepSiblings" ? (
+            <p>
+              V archivu nemají společného rodiče. Rodič jedné osoby je
+              nevlastním rodičem druhé. Jejich sourozenecký vztah tu nejde
+              upravit ani smazat. Vztahy rodičů můžeš opravit přes odkazy pod
+              seznamem.
+            </p>
+          ) : (
+            <>
+              <h3>Podle rodičů</h3>
+              <p>
+                Tihle sourozenci mají v archivu aspoň jednoho společného rodiče.
+                Jejich vztah tu nejde upravit ani smazat. Pokud sem někdo
+                nepatří, otevři odkaz pod seznamem a oprav vztah u společného
+                rodiče.
+              </p>
+            </>
+          )}
           <ul mix={listStyle} role="list">
             {derived.map(renderRow)}
           </ul>
@@ -243,19 +309,18 @@ function renderGroup(
   )
 }
 
-/** _5 zapsaných vztahů · 7 sourozenců podle rodičů_, without what there is none of. */
+/** _5 zapsaných vztahů · Podle rodičů: 7 sourozenců_, without what there is none of. */
 function countRelationships(groups: RelationshipGroup[]): string {
-  const count = (key: "derived" | "written") =>
-    groups.reduce((sum, group) => sum + group[key].length, 0)
+  const written = groups.flatMap((group) => group.written).length
+  const derived = groups.flatMap((group) => group.derived)
   return [
-    count("written") > 0 &&
-      writeCount(count("written"), [
+    written > 0 &&
+      writeCount(written, [
         "zapsaný vztah",
         "zapsané vztahy",
         "zapsaných vztahů",
       ]),
-    count("derived") > 0 &&
-      `${writeCount(count("derived"), ["sourozenec", "sourozenci", "sourozenců"])} podle rodičů`,
+    derived.length > 0 && `Podle rodičů: ${countSiblings(derived)}`,
   ]
     .filter(Boolean)
     .join(" · ")

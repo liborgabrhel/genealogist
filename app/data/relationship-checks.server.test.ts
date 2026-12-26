@@ -9,15 +9,28 @@ import {
 import { birth } from "../fake/fake-life.ts"
 import { writeArchive } from "../fake/write-archive.server.ts"
 import { type RelationshipType } from "../utils/public/relationship-types.ts"
+import { type SiblingsByKind } from "../utils/relationship-notes.ts"
 import {
   migrateDatabase,
   openDatabase,
   type OpenDatabase,
 } from "./database.server.ts"
 import { checkRelationship } from "./relationship-checks.server.ts"
+import { createRelationships } from "./relationships.server.ts"
 import { persons } from "./tables.ts"
 
 const TODAY = Temporal.PlainDate.from("2026-12-25")
+
+const tellNew = (childId: string, siblings: Partial<SiblingsByKind>) => ({
+  kind: "new-siblings",
+  childId,
+  siblings: {
+    sibling: [],
+    "half-sibling": [],
+    "step-sibling": [],
+    ...siblings,
+  },
+})
 
 describe("the checks of a relationship", () => {
   let connection: OpenDatabase
@@ -96,11 +109,74 @@ describe("the checks of a relationship", () => {
       { relationships: [["dcera", "sibling", "anna"]] }
     )
 
-    const notes = [
-      { kind: "new-siblings", childId: "anna", siblingIds: ["sestra"] },
-    ]
+    const notes = [tellNew("anna", { sibling: ["sestra"] })]
     assert.deepEqual((await check("anna", "otec", "parent")).notes, notes)
     assert.deepEqual((await check("otec", "anna", "child")).notes, notes)
+  })
+
+  it("tell a half-sibling whom the second parent brings", async () => {
+    await write({
+      otec: [],
+      matka: [],
+      jina: [],
+      anna: ["matka"],
+      jan: ["otec", "jina"],
+    })
+
+    assert.deepEqual((await check("anna", "otec", "parent")).notes, [
+      tellNew("anna", { "half-sibling": ["jan"] }),
+    ])
+  })
+
+  it("count the stepsiblings a parent and a step-parent bring", async () => {
+    await write(
+      { otec: [], macecha: [], anna: ["otec"], jan: ["macecha"], eva: [] },
+      { relationships: [["otec", "step-parent", "eva"]] }
+    )
+    const listNew = async (...pair: Parameters<typeof check>) =>
+      (await check(...pair)).notes
+
+    const notes = [tellNew("anna", { "step-sibling": ["jan"] })]
+    assert.deepEqual(await listNew("anna", "macecha", "step-parent"), notes)
+    assert.deepEqual(await listNew("macecha", "anna", "step-child"), notes)
+    // Whoever has the father for a step-father, too.
+    assert.deepEqual(await listNew("jan", "otec", "parent"), [
+      tellNew("jan", { sibling: ["anna"], "step-sibling": ["eva"] }),
+    ])
+  })
+
+  it("doubt a sibling who becomes only a stepsibling, and only once", async () => {
+    await write(
+      {
+        otec: [],
+        macecha: [],
+        jina: [],
+        anna: ["otec"],
+        jan: ["macecha", "jina"],
+      },
+      {
+        relationships: [
+          ["jan", "sibling", "anna"],
+          ["otec", "ex-spouse", "macecha"],
+        ],
+      }
+    )
+
+    const doubt = [
+      { kind: "doubtful-siblings", childId: "anna", siblingIds: ["jan"] },
+    ]
+    const { notes } = await check("anna", "macecha", "step-parent")
+    assert.deepEqual(notes, doubt)
+
+    await createRelationships(connection.database, [
+      {
+        personId: "anna",
+        relativeId: "macecha",
+        type: "step-parent",
+        note: null,
+      },
+    ])
+    assert.deepEqual((await check("anna", "jina", "step-parent")).notes, [])
   })
 
   it("know a wedding only when both are at the same one", async () => {

@@ -2,13 +2,13 @@ import { inList } from "remix/data-table"
 import { createAction } from "remix/router"
 
 import { runTransaction } from "../../data/database.server.ts"
-import { findLostSiblings } from "../../data/lost-siblings.server.ts"
 import { findPersonProfile } from "../../data/person-profile.server.ts"
 import {
   deleteRelationship,
   type RelationshipDeletion,
 } from "../../data/relationship-deletion.server.ts"
 import { findRelationship } from "../../data/relationships.server.ts"
+import { findSiblingChanges } from "../../data/sibling-changes.server.ts"
 import { persons } from "../../data/tables.ts"
 import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
@@ -99,10 +99,10 @@ async function renderQuestion(
   return render(
     <DeleteRelationshipPage
       askedVersion={relationship.updatedAt}
-      lostSiblings={await findLostSiblings(database, relationship)}
       profile={profile}
       refusal={refusal}
       relationshipId={id}
+      siblingChanges={await findSiblingChanges(database, relationship)}
       view={readPersonsView(url)}
     />,
     { status }

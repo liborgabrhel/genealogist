@@ -111,6 +111,19 @@ describe("what a relationship cannot be changed to", () => {
     })
   })
 
+  it("refuses a sibling to those whom their parents make stepsiblings", async () => {
+    // A child is never a stepsibling, so it shows only without the relationship that is to change.
+    for (const type of ["child", "spouse"] as const) {
+      const refusals = await findRefusals(
+        ["jan", type, "anna"],
+        ["petr", "step-parent", "anna"],
+        ["petr", "parent", "jan"]
+      )
+      assert.deepEqual(refusals["sibling"], { reason: "step-sibling" }, type)
+      await connection.database.query(relationships).delete()
+    }
+  })
+
   it("refuses a circle that goes through somebody else", async () => {
     const refusals = await findRefusals(
       ["jan", "child", "anna"],

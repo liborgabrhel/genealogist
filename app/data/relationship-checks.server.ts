@@ -11,6 +11,7 @@ import {
 } from "../utils/relationship-warnings.ts"
 import { findLives } from "./person-lives.server.ts"
 import { findRelatives, type NewRelationship } from "./relationships.server.ts"
+import { findNewSiblings } from "./sibling-changes.server.ts"
 import { events, eventTypes, personEvents, type PersonRow } from "./tables.ts"
 
 type Checks = {
@@ -36,7 +37,8 @@ export async function checkRelationship(
   const toPerson = ({ id }: PersonRow) => ({ id, life: lives.get(id)! })
   const people = [toPerson(person), toPerson(relative)]
 
-  if (type !== "parent" && type !== "child") {
+  const isParent = type === "parent" || type === "step-parent"
+  if (!isParent && type !== "child" && type !== "step-child") {
     const hasWedding = await isWeddingRecorded(database, ids)
     return {
       warnings: [],
@@ -44,10 +46,25 @@ export async function checkRelationship(
     }
   }
 
-  const [parent, child] =
-    type === "parent" ? [relative, person] : [person, relative]
-  const relatives = await findRelatives(database, ids)
-  const ofChild = relatives.get(child.id)!
+  const [parent, child] = isParent ? [relative, person] : [person, relative]
+  const isStep = type === "step-parent" || type === "step-child"
+  const ofChild = (await findRelatives(database, [child.id])).get(child.id)!
+  const newSiblings = await findNewSiblings(
+    database,
+    { childId: child.id, isStep, parentId: parent.id },
+    ofChild
+  )
+  const notes = findNotes(
+    {
+      child: { id: child.id, ...newSiblings },
+      hasWedding: false,
+      people,
+      type,
+    },
+    today
+  )
+  if (isStep) return { warnings: [], notes }
+
   const birthOf = ({ id }: PersonRow) => lives.get(id)!.birth?.date ?? null
   const pair: ParentAndChild = {
     parent: { id: parent.id, gender: parent.gender, birth: birthOf(parent) },
@@ -62,23 +79,7 @@ export async function checkRelationship(
       stepParentIds: ofChild.stepParents.map(({ id }) => id),
     },
   }
-  const siblingIds = new Set(ofChild.siblings.map(({ id }) => id))
-  const newSiblingIds = relatives
-    .get(parent.id)!
-    .children.map(({ id }) => id)
-    .filter((id) => id !== child.id && !siblingIds.has(id))
-  return {
-    warnings: findWarnings(pair),
-    notes: findNotes(
-      {
-        child: { id: child.id, newSiblingIds },
-        hasWedding: false,
-        people,
-        type,
-      },
-      today
-    ),
-  }
+  return { warnings: findWarnings(pair), notes }
 }
 
 /** Whether both have one wedding, whatever is said of whose it is. */

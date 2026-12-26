@@ -1,6 +1,7 @@
 # 0019. A relationship is corrected in an overview of its own, and comes back only where it still fits
 
 - Date: 2026-12-26
+- Later: 0020
 - Issues: #37
 
 ## Context

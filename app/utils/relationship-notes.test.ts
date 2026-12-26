@@ -33,11 +33,26 @@ describe("the notes about a saved relationship", () => {
   })
 
   it("tell whom the child has got as a sibling", () => {
-    const child = { id: "anna", newSiblingIds: ["jan", "marie"] }
-    assert.deepEqual(note({ child, type: "parent" }), [
-      { kind: "new-siblings", childId: "anna", siblingIds: ["jan", "marie"] },
+    const none = { sibling: [], "half-sibling": [], "step-sibling": [] }
+    const siblings = { ...none, "half-sibling": ["jan"], sibling: ["petr"] }
+    const tell = (child: Omit<SavedRelationship["child"] & {}, "id">) =>
+      note({ child: { id: "anna", ...child }, type: "parent" })
+
+    const isNew = { kind: "new-siblings", childId: "anna", siblings }
+    const isDoubtful = {
+      kind: "doubtful-siblings",
+      childId: "anna",
+      siblingIds: ["eva"],
+    }
+    assert.deepEqual(tell({ doubtfulIds: [], siblings: none }), [])
+    assert.deepEqual(tell({ doubtfulIds: [], siblings }), [isNew])
+    assert.deepEqual(tell({ doubtfulIds: ["eva"], siblings: none }), [
+      isDoubtful,
     ])
-    assert.deepEqual(note({ child: { ...child, newSiblingIds: [] } }), [])
+    assert.deepEqual(tell({ doubtfulIds: ["eva"], siblings }), [
+      isNew,
+      isDoubtful,
+    ])
   })
 
   it("name the living who were certainly born 105 years ago or more", () => {

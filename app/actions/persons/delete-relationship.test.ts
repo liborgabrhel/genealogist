@@ -75,7 +75,7 @@ describe("deleting a relationship", () => {
   it("says what changes with it", async () => {
     assert.match(
       await ask("alois-maly", "František Malý, bratr"),
-      /zůstanou\. Archiv je dál ukáže jako sourozence, protože mají společného rodiče\.\|Co se ještě změní\|Smaže se i poznámka: Zapsáno dřív, než se našla matrika s matkou\.\|/
+      /zůstanou\. Archiv je dál ukáže jako sourozence, protože mají společného rodiče\.\|Co se ještě změní\|Smaže se i poznámka:\|Zapsáno dřív, než se našla matrika s matkou\.\|/
     )
     assert.match(
       await ask("zdenek-hajek", "Vilém Kučera, otec"),
@@ -84,7 +84,7 @@ describe("deleting a relationship", () => {
     // František has the mother alone, so without her he has no siblings from the parents.
     assert.match(
       await ask("anna-mala", "František Malý, syn"),
-      /V přehledu vztahů osoby František Malý už mezi sourozenci nebude 1 osoba: Rozálie Malá\. Tahle osoba v archivu zůstane\./
+      /\|V přehledu vztahů osoby František Malý:\|mezi sourozenci už nebude 1 osoba:\|Rozálie Malá\|Nikdo z archivu nezmizí\.\|/
     )
   })
 
@@ -136,7 +136,7 @@ describe("deleting a relationship", () => {
     for (const [fields, expected] of [
       [change, /\|bývalý manžel osoby Anna Nováková\|/],
       // A note written meanwhile would go unseen.
-      [{ ...change, note: "Podle matriky." }, /Smaže se i poznámka: Podle/],
+      [{ ...change, note: "Podle matriky." }, /Smaže se i poznámka:\|Podle/],
     ] as const) {
       await pages.post(path.replace("delete-", "edit-"), fields)
       const { page, response } = await pages.post(path, question)

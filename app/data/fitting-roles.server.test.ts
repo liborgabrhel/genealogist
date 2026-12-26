@@ -87,6 +87,14 @@ describe("the roles that fit", () => {
     ])
   })
 
+  it("offers no stepsibling for a sibling", async () => {
+    await write({ macecha: [], anna: [], jan: ["macecha"] }, [
+      ["macecha", "step-parent", "anna"],
+    ])
+
+    assert.deepEqual((await findRefused("anna"))["jan"], ["sibling"])
+  })
+
   it("comes to an end in an archive that holds a cycle", async () => {
     await write({ anna: ["bedrich"], bedrich: ["cyril"], cyril: [] })
     await connection.database.transaction((transaction) =>

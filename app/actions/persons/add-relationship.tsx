@@ -126,8 +126,10 @@ export const submitRelationshipForm = createAction(
         circle={findCircle(outcome, relationship)}
         confirmedWarnings={isRefused ? confirmedWarnings : []}
         errors={{ ...errors, ...describeRefusal(outcome, relationship) }}
-        isDuplicate={
-          outcome?.kind === "unfit" && outcome.refusal.reason === "duplicate"
+        isKnown={
+          outcome?.kind === "unfit" &&
+          (outcome.refusal.reason === "duplicate" ||
+            outcome.refusal.reason === "step-sibling")
         }
         newRelative={
           relationship && "newRelative" in relationship

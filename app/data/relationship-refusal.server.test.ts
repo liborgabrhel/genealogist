@@ -135,4 +135,32 @@ describe("the reason a relationship is refused", () => {
       duplicate("sibling", true)
     )
   })
+
+  it("is the kind of a sibling the parents tell already", async () => {
+    await write(
+      {
+        otec: [],
+        matka: [],
+        macecha: [],
+        anna: ["otec", "matka"],
+        bratr: ["otec", "macecha"],
+        jan: ["macecha"],
+      },
+      [["macecha", "step-parent", "anna"]]
+    )
+
+    assert.deepEqual(await refuse("anna", "bratr", "sibling"), {
+      reason: "duplicate",
+      type: "half-sibling",
+      isDerived: true,
+    })
+    assert.deepEqual(await refuse("anna", "jan", "sibling"), {
+      reason: "step-sibling",
+    })
+    assert.deepEqual(await refuse("jan", "anna", "sibling"), {
+      reason: "step-sibling",
+    })
+    // Stepsiblings can marry.
+    assert.equal(await refuse("anna", "jan", "spouse"), undefined)
+  })
 })

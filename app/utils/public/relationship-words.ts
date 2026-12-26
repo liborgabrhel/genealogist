@@ -1,11 +1,8 @@
 import { type PersonChoice } from "./person-choice.ts"
-import { type RelationshipType } from "./relationship-types.ts"
+import { type Kinship } from "./relationship-types.ts"
 
 /** What a person is to another, by their sex. */
-const WORDS: Record<
-  RelationshipType,
-  Record<"male" | "female" | "unstated", string>
-> = {
+const WORDS: Record<Kinship, Record<"male" | "female" | "unstated", string>> = {
   parent: { male: "otec", female: "matka", unstated: "rodič" },
   child: { male: "syn", female: "dcera", unstated: "dítě" },
   spouse: { male: "manžel", female: "manželka", unstated: "v manželství" },
@@ -35,9 +32,19 @@ const WORDS: Record<
     unstated: "nevlastní dítě",
   },
   sibling: { male: "bratr", female: "sestra", unstated: "sourozenec" },
+  "half-sibling": {
+    male: "polorodý bratr",
+    female: "polorodá sestra",
+    unstated: "polorodý sourozenec",
+  },
+  "step-sibling": {
+    male: "nevlastní bratr",
+    female: "nevlastní sestra",
+    unstated: "nevlastní sourozenec",
+  },
 }
 
-const PARTNERS = new Set<RelationshipType>([
+const PARTNERS = new Set<Kinship>([
   "spouse",
   "ex-spouse",
   "partner",
@@ -46,7 +53,7 @@ const PARTNERS = new Set<RelationshipType>([
 
 /** The word alone, _otec_, where it is plain whom they are it to (13f). */
 export function nameRelationship(
-  type: RelationshipType,
+  type: Kinship,
   gender: PersonChoice["gender"]
 ): string {
   return WORDS[type][gender ?? "unstated"]
@@ -54,7 +61,7 @@ export function nameRelationship(
 
 /** Says what somebody is to another person, whose name stays undeclined, _otec osoby Alois Malý_ (12p). */
 export function writeRelationship(
-  type: RelationshipType,
+  type: Kinship,
   gender: PersonChoice["gender"],
   relativeName: string
 ): string {
