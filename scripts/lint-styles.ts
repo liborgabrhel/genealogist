@@ -18,12 +18,12 @@ type Property = Extract<ObjectNode["properties"][number], { type: "Property" }>
 
 /** The shorthands a style of the app is likely to use, with the parts that empty them. */
 const PARTS = new Map([
-  ["animation", /^animation[A-Z]/],
+  ["animation", /^animation(?!Composition|Trigger)[A-Z]/],
   ["background", /^background(?!BlendMode)[A-Z]/],
   ["border", /^border((Top|Right|Bottom|Left)?(Color|Style|Width)?|Image\w*)$/],
-  ["borderColor", /^border(Top|Right|Bottom|Left)Color$/],
+  ["borderColor", /^border(Top|Right|Bottom|Left)(Color)?$/],
   ["borderRadius", /^border(Top|Bottom)(Left|Right)Radius$/],
-  ["borderWidth", /^border(Top|Right|Bottom|Left)Width$/],
+  ["borderWidth", /^border(Top|Right|Bottom|Left)(Width)?$/],
   ["font", /^(font(?!Palette|Synthesis)[A-Z]|lineHeight$)/],
   ["gap", /^(column|row)Gap$/],
   ["inset", /^(top|right|bottom|left)$/],
