@@ -11,9 +11,14 @@ export function selectAnswers({
   relativeSource,
   role,
 }: Pick<RelationshipValues, "relative" | "relativeSource" | "role">): string {
-  const isRole = `:has([name="role"][value="${role}"]:checked)`
+  const isRole = selectRole(role)
   const isNew = `:has(${NEW_SOURCE_SELECTOR})`
   if (relativeSource === "new") return isRole + isNew
   const option = `option[value=${JSON.stringify(relative)}]`
   return `${isRole}:not(${isNew}):has([name="relative"] > ${option}:checked)`
+}
+
+/** The same for a form that does not ask who the other person is. */
+export function selectRole(role: string): string {
+  return `:has([name="role"][value="${role}"]:checked)`
 }

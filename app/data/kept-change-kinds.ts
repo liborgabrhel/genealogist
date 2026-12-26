@@ -1,4 +1,7 @@
 /** What a change that can be taken back was, which says how it is called and taken back. */
-export const KEPT_CHANGE_KINDS = ["person-deletion"] as const
+export const KEPT_CHANGE_KINDS = [
+  "person-deletion",
+  "relationship-deletion",
+] as const
 
 export type KeptChangeKind = (typeof KEPT_CHANGE_KINDS)[number]

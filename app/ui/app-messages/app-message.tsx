@@ -38,6 +38,9 @@ const messageStyle = css({
     "--message-line": "var(--danger-text)",
   },
 
+  // The mark and the way out belong to the first sentence.
+  "&[data-notes]": { alignItems: "flex-start" },
+
   '&[data-stay="short"]': {
     animation: "message-leave var(--motion-long) var(--ease-leave) 4s both",
   },
@@ -46,7 +49,6 @@ const messageStyle = css({
   },
   // As long as an action for each note, because each takes a decision (14m).
   '&[data-stay="notes"]': {
-    alignItems: "flex-start",
     animation:
       "message-leave var(--motion-long) var(--ease-leave) var(--message-stay) both",
   },
@@ -103,6 +105,14 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
       if (action !== undefined) stay = "long"
       else stay = notes === undefined ? "short" : "notes"
     }
+    const actionButton = action !== undefined && (
+      <MessageAction
+        focusId={PAGE_TITLE_ID}
+        label={action.label}
+        path={action.path}
+        returnedId={action.focusId}
+      />
+    )
 
     return (
       <div
@@ -117,15 +127,11 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
         {notes === undefined ? (
           <span mix={textStyle}>{text}</span>
         ) : (
-          <MessageNotes notes={notes} text={text} />
+          <MessageNotes notes={notes} text={text}>
+            {actionButton}
+          </MessageNotes>
         )}
-        {action !== undefined && (
-          <MessageAction
-            focusId={PAGE_TITLE_ID}
-            label={action.label}
-            path={action.path}
-          />
-        )}
+        {notes === undefined && actionButton}
         {stay === "long" ? (
           <span aria-hidden="true" mix={secondsStyle} />
         ) : (

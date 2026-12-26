@@ -34,6 +34,8 @@ export type FakePerson = {
   lastName: string
   nationality?: string
   note?: string
+  /** What is noted about the relationship to a parent, by the key of the parent. */
+  parentNotes?: Record<string, string>
   /** The keys of the known parents. */
   parents: string[]
   professions?: string[]
@@ -75,7 +77,12 @@ export type FakeArchive = {
   persons: FakePerson[]
   photos: FakePhoto[]
   /** All but the parents, once each: the first key is the `type` of the last. */
-  relationships: [person: string, type: RelationshipType, relative: string][]
+  relationships: [
+    person: string,
+    type: RelationshipType,
+    relative: string,
+    note?: string,
+  ][]
   residences: FakeResidence[]
 }
 

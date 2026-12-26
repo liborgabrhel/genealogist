@@ -18,6 +18,17 @@ export type PreviewedPerson = Pick<
   "firstName" | "gender" | "lastName" | "years"
 >
 
+/** Of somebody in the archive no more than that, because an island carries all it is given to the browser. */
+export const toPreviewed = (
+  choice: PersonChoice
+): PreviewedPerson & { id: string } => ({
+  id: choice.id,
+  firstName: choice.firstName,
+  gender: choice.gender,
+  lastName: choice.lastName,
+  years: choice.years,
+})
+
 export function readTypedPerson(formData: FormData): TypedPerson {
   const read = (name: string) => String(formData.get(name) ?? "")
   return {

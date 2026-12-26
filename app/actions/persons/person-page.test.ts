@@ -130,7 +130,7 @@ describe("the page of a person", () => {
       text,
       /\|Rodiče\|JN\|Josef Novotný\|otec · \|1902–1978\|.*\|Partneři\|JN\|Jiří Novák\|manžel · .*\|Děti\|/
     )
-    assert.match(text, /\|Sourozenci\|Podle rodičů: 8 sourozenců\. Jména/)
+    assert.match(text, /\|Sourozenci\|Podle rodičů: \|8 sourozenců\|, jména/)
     assert.ok(!text.includes("další rodič neuveden"))
 
     const sibling = readText(await readPage("novotny"))
@@ -150,14 +150,26 @@ describe("the page of a person", () => {
         })),
       ],
     })
-    for (const [count, sentence] of [
-      [1, "1 sourozenec. Jméno najdeš"],
-      [2, "2 sourozenci. Jména najdeš"],
-      [5, "5 sourozenců. Jména najdeš"],
+    for (const [count, link] of [
+      [1, "1 sourozenec, jméno a společní rodiče"],
+      [2, "2 sourozenci, jména a společní rodiče"],
+      [5, "5 sourozenců, jména a společní rodiče"],
     ] as const) {
-      const text = readText(await readPage("jana", siblings(count)))
-      assert.ok(text.includes(`Podle rodičů: ${sentence}`), sentence)
+      const page = await readPage("jana", siblings(count))
+      const names = "/persons/relationships/jana#siblings"
+      assert.deepEqual(readLinks(page, names), [link])
     }
+  })
+
+  it("leads to the overview only when a relationship is written down", async () => {
+    const overview = "/persons/relationships/anna-novakova"
+    assert.deepEqual(readLinks(await readPage("anna-novakova"), overview), [
+      "Upravit vztahy osoby Anna Nováková",
+    ])
+    assert.deepEqual(
+      readLinks(await readPage("b-dvorak"), "/persons/relationships/b-dvorak"),
+      []
+    )
   })
 
   it("leads from what is missing to where it is filled in", async () => {

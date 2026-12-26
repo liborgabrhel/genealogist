@@ -6,7 +6,11 @@ import { type RelationshipType } from "../../utils/public/relationship-types.ts"
 import { writeRelationship } from "../../utils/public/relationship-words.ts"
 import { type RelationshipNote } from "../../utils/relationship-notes.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
-import { ROLE_LABELS, toFormRole } from "./public/relationship-role.ts"
+import {
+  type RelationshipRole,
+  ROLE_LABELS,
+  toFormRole,
+} from "./public/relationship-role.ts"
 
 /*
  * What the checks of a relationship say (14c): why it is refused, what is unlikely about it and what
@@ -36,6 +40,40 @@ export function writeRefusal(
   return refusal.type === type
     ? `Vztah se neuložil, v archivu už je: ${known}. ${advice}`
     : `Vztah se neuložil. V archivu už je jiný vztah partnerů: ${known}. Mezi stejnými osobami jde zapsat jen jeden. ${advice}`
+}
+
+/** The same when the relationship was to become that, and stays what it was (14w). */
+export function writeChangeRefusal(
+  refusal: Exclude<Refusal, { reason: "cycle" | "self" }>,
+  { personName, relative, type }: Pair
+): string {
+  const start = "Změna se neuložila. Platí původní volba."
+  if (refusal.isDerived) {
+    return `${start} ${relative.name} a ${personName} už mají v archivu společného rodiče. Archiv je proto jako sourozence odvodí sám.`
+  }
+  const known = `${relative.name}, ${writeRelationship(refusal.type, relative.gender, personName)}`
+  return refusal.type === type
+    ? `${start} Tenhle vztah už v archivu je: ${known}.`
+    : `${start} Mezi těmito osobami může být jen jeden vztah partnerů. V archivu už je: ${known}.`
+}
+
+/** Why a role cannot be chosen, under the options where it is one (14w). */
+export function writeRoleRefusal(
+  role: RelationshipRole,
+  refusal: Exclude<Refusal, { reason: "self" }>,
+  { personName, relative }: Pick<Pair, "personName" | "relative">
+): string {
+  const label = `„${ROLE_LABELS[role]}“:`
+  if (refusal.reason === "cycle") {
+    const known = role === "parent" ? "potomkem" : "předkem"
+    return `${label} ${relative.name} je v archivu ${known} osoby ${personName}.`
+  }
+  if (refusal.isDerived) {
+    return `${label} Obě osoby už mají v archivu společného rodiče.`
+  }
+  return role === "partner"
+    ? `${label} Tyhle dvě osoby už mají v archivu jiný vztah partnerů.`
+    : `${label} Tenhle vztah už v archivu je.`
 }
 
 /** Why a parent or a child would close a circle, over the line that shows it (14d). */

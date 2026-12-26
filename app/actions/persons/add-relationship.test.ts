@@ -54,6 +54,12 @@ describe("adding a relationship", () => {
   const readWayOut = (page: string) =>
     /data-dialog-close[^>]*href="([^"]+)"/.exec(page)?.[1]
 
+  /** What the form says about its refusal, above the first question. */
+  const readNotice = (page: string) => {
+    const form = page.slice(page.indexOf("<dialog"))
+    return form.slice(form.indexOf("<form"), form.indexOf('name="role"'))
+  }
+
   const readConfirmations = (page: string) =>
     [...page.matchAll(/<input[^>]* name="confirmedWarning"[^>]*>/g)].map(
       ([tag]) => / value="([^"]*)"/.exec(tag)![1]!.replaceAll("&quot;", '"')
@@ -95,6 +101,32 @@ describe("adding a relationship", () => {
       relative: "vaclav-dvorak",
     })
     assert.equal(response.status, 303)
+    assert.equal(response.headers.get("Location"), back)
+  })
+
+  it("leads back to the overview of the relationships when it came from there", async () => {
+    const view = "?search=novak&from=relationships"
+    const back = "/persons/relationships/anna-novakova?search=novak"
+    const { page } = await request(PATH + view)
+    assert.match(page, /<h1[^>]*>Vztahy<\/h1>/)
+    assert.equal(readWayOut(page), back)
+
+    // What the archive has already is corrected there, whichever way the form was reached.
+    for (const path of [PATH + view, `${PATH}?search=novak`]) {
+      for (const [role, relative] of [
+        ["parent", "josef-novotny"],
+        ["child", "josef-novotny"],
+      ] as const) {
+        const refused = await request(path, { role, relative })
+        assert.equal(refused.response.status, 400)
+        assert.ok(readNotice(refused.page).includes(`href="${back}"`), role)
+      }
+    }
+
+    const { response } = await request(PATH + view, {
+      role: "sibling",
+      relative: "vaclav-dvorak",
+    })
     assert.equal(response.headers.get("Location"), back)
   })
 

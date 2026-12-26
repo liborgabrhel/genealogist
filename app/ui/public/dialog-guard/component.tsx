@@ -15,6 +15,8 @@ type Props = {
   isUnsaved: boolean
   /** What would not be saved, a whole sentence. Without it there is nothing to lose, and no question. */
   lossNotice?: string
+  /** What gets the focus when the link the dialog was opened by is gone, before the title of the page. */
+  nextFocusId?: string
 }
 
 const questionStyle = css({
@@ -269,8 +271,9 @@ export const DialogGuard = clientEntry(
           ]
           const opener =
             links.find((link) => readOpenerName(link) === openerName) ??
-            links[0]
-          if (opener === undefined) {
+            links[0] ??
+            findNextFocus(handle.props.nextFocusId)
+          if (opener === null) {
             // Under another dialog the page is the same one, and has to stay where it was.
             const title =
               document.querySelector<HTMLElement>("h1:not([inert] *)")
@@ -331,6 +334,11 @@ export const DialogGuard = clientEntry(
     }
   }
 )
+
+function findNextFocus(id: string | undefined): HTMLElement | null {
+  const next = id === undefined ? null : document.getElementById(id)
+  return next?.closest("[inert]") ? null : next
+}
 
 function isInWindow(element: Element): boolean {
   const { bottom, top } = element.getBoundingClientRect()

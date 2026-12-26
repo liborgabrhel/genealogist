@@ -5,6 +5,8 @@ import { FieldTiles } from "../field-tiles/component.tsx"
 type Props = {
   /** The name in a `<strong>`, then what explains it in a `<small>`. */
   children: RemixNode
+  /** It cannot be chosen, which its `<small>` says. Why, says the hint of the `Field`. */
+  isDisabled?: boolean
   /** Takes the focus when the form opens, without being chosen. */
   isFocused?: boolean
   value: string
@@ -51,12 +53,18 @@ const tileStyle = css({
   "& strong": { color: "var(--text-primary)", font: "var(--type-button)" },
   "& small": { color: "var(--text-muted)", font: "var(--type-detail)" },
   "&:has(:checked) :is(strong, small)": { color: "var(--accent-text)" },
+  "&:has(:disabled)": {
+    borderStyle: "dashed",
+    backgroundColor: "var(--bg-inset)",
+    cursor: "default",
+    "& strong": { color: "var(--text-muted)" },
+  },
 })
 
 /** One of the options of `FieldTiles`. */
 export function FieldTile(handle: Handle<Props>) {
   return () => {
-    const { children, isFocused, value } = handle.props
+    const { children, isDisabled, isFocused, value } = handle.props
     const { defaultValue, isRequired, name } = handle.context.get(FieldTiles)
     return (
       <label mix={tileStyle}>
@@ -66,6 +74,7 @@ export function FieldTile(handle: Handle<Props>) {
           value={value}
           autofocus={isFocused}
           defaultChecked={value === defaultValue}
+          disabled={isDisabled}
           required={isRequired}
         />
         <span>{children}</span>

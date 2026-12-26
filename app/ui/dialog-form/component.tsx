@@ -12,6 +12,8 @@ type Props = {
   children: RemixNode
   /** What is wrong with the form as a whole rather than with one field. */
   errors?: string[]
+  /** An `<a>` beside the errors, to where they can be put right when it is not in the form. */
+  errorsLink?: RemixNode
   /** A `FormNotice`, when it takes more than a sentence to say what is wrong. */
   notice?: RemixNode
 }
@@ -33,7 +35,7 @@ const topStyle = css({
 export function DialogForm(handle: Handle<Props>) {
   return () => {
     const { action, canRetry = false, children } = handle.props
-    const { errors = [], notice } = handle.props
+    const { errors = [], errorsLink, notice } = handle.props
     return (
       <form
         action={action}
@@ -47,7 +49,9 @@ export function DialogForm(handle: Handle<Props>) {
           {/* Always here: a screen reader reads only what comes into a region it already knows. */}
           <div role="alert">
             {errors.length > 0 && (
-              <FormFailure canRetry={canRetry} errors={errors} />
+              <FormFailure canRetry={canRetry} errors={errors}>
+                {errorsLink}
+              </FormFailure>
             )}
           </div>
           {/* Enter presses the first button of a form, which may be another one in the notice. Safari

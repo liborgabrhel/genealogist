@@ -3,8 +3,11 @@ import { redirect } from "remix/response/redirect"
 
 /** What the app says after an action, on the page the action leads to (10c). */
 export type Message = {
-  /** What the message offers, _Vrátit_ after a removal: a form that posts to `path`. */
-  action?: { label: string; path: string }
+  /**
+   * What the message offers, _Vrátit_ after a removal: a form that posts to `path`. `focusId` is what
+   * it brings back to the page, which gets the focus then.
+   */
+  action?: { focusId?: string; label: string; path: string }
   /** What follows from it, each on a line of its own (14m). */
   notes?: MessageNote[]
   /** The path it was left for. Another page can be drawn before that one and take it. */
@@ -16,8 +19,11 @@ export type Message = {
 
 export type MessageNote = {
   text: string
-  /** A link after the text. `subject` is for a screen reader, which can read a link without the text. */
-  link?: { label: string; path: string; subject: string }
+  /**
+   * A link after the text. A screen reader can read it without the text, so its `spokenLabel` says
+   * whose it is too.
+   */
+  link?: { label: string; path: string; spokenLabel: string }
 }
 
 const COOKIE_NAME = "genealogist-message"
@@ -92,6 +98,14 @@ function encodeMessage({ notes = [], text, ...message }: Message): string {
   }
 }
 
+/** The first of the wordings that a message holds whole, or the last one. The names give way in it. */
+export function chooseWording(wordings: string[]): string {
+  return (
+    wordings.find((wording) => [...wording].length <= MAX_TEXT_LENGTH) ??
+    wordings.at(-1)!
+  )
+}
+
 function shorten(text: string): string {
   const letters = [...text]
   return letters.length > MAX_TEXT_LENGTH
@@ -125,15 +139,15 @@ function toNote(value: unknown): MessageNote | undefined {
   if (typeof text !== "string" || text === "") return undefined
   const target = toAction(link)
   if (target === undefined) return { text }
-  const { subject } = link as Record<string, unknown>
-  return typeof subject === "string"
-    ? { text, link: { ...target, subject } }
+  const { spokenLabel } = link as Record<string, unknown>
+  return typeof spokenLabel === "string"
+    ? { text, link: { ...target, spokenLabel } }
     : { text }
 }
 
 function toAction(value: unknown): Message["action"] {
   if (typeof value !== "object" || value === null) return undefined
-  const { label, path } = value as Record<string, unknown>
+  const { focusId, label, path } = value as Record<string, unknown>
   if (typeof label !== "string" || label === "") return undefined
   if (typeof path !== "string" || !path.startsWith("/")) return undefined
   // Read as the browser reads it, which drops a tab and takes a backslash for a slash: `/\t/a.test`
@@ -142,5 +156,9 @@ function toAction(value: unknown): Message["action"] {
   if (url?.origin !== ANY_ORIGIN || url.pathname.startsWith("//")) {
     return undefined
   }
-  return { label, path: url.pathname + url.search }
+  return {
+    ...(typeof focusId === "string" && { focusId }),
+    label,
+    path: url.pathname + url.search,
+  }
 }

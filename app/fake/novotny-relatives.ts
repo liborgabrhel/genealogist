@@ -5,7 +5,8 @@ import { birth, death } from "./fake-life.ts"
  * The relatives around the Novotný family show what the list says of parents (12o) and of people
  * without a first name (12p): three parents, one whose sex is not stated, and somebody told by a
  * child, a spouse, a parent, a sibling, a former partner, or by nobody. With them the archive has
- * every type of relationship. The second Josef Novotný is no relative, only a namesake (12c), and Karel
+ * every type of relationship, and one man who is both a father and a stepfather of the same son, which
+ * the overview of relationships says at both (14t). The second Josef Novotný is no relative, only a namesake (12c), and Karel
  * Hájek is there to be told that he can hardly be living.
  */
 export const NOVOTNY_RELATIVES: Pick<
@@ -45,6 +46,10 @@ export const NOVOTNY_RELATIVES: Pick<
       gender: "male",
       isAlive: false,
       note: "Vilém Kučera ho po svatbě s Růženou adoptoval, příjmení si nechal.",
+      parentNotes: {
+        "vilem-kucera":
+          "Adopce podle soudního spisu z roku 1931, který je opsaný v rodinné kronice. V matrice narozených zůstal jako otec Antonín Hájek a na okraj nikdo nic nepřipsal.\n\nZdeněk o adopci podle Heleny věděl odmala a Vilémovi říkal tatínku. Příjmení si nechal, protože pod ním už chodil do školy.",
+      },
       parents: ["antonin-hajek", "vilem-kucera", "ruzena-hajkova"],
     },
     {
@@ -106,7 +111,13 @@ export const NOVOTNY_RELATIVES: Pick<
   relationships: [
     ["antonin-hajek", "ex-spouse", "ruzena-hajkova"],
     ["vilem-kucera", "spouse", "ruzena-hajkova"],
-    ["zdenek-hajek", "partner", "helena-novotna"],
+    ["vilem-kucera", "step-parent", "zdenek-hajek"],
+    [
+      "zdenek-hajek",
+      "partner",
+      "helena-novotna",
+      "Žili spolu v Sedleci, svatbu neměli.",
+    ],
     ["jana-novotna", "spouse", "frantisek-novotny"],
     ["jana-novotna", "step-parent", "frantisek-novotny-ml"],
     ["mala", "spouse", "antonin-novotny"],

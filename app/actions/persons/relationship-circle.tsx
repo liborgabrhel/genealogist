@@ -1,4 +1,4 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { FormNoticeTitle } from "../../ui/form-notice-title/component.tsx"
 import { FormNotice } from "../../ui/form-notice/component.tsx"
@@ -10,11 +10,15 @@ import { NAMESAKE_OF } from "./relationship-form.ts"
 import { writeCircle } from "./relationship-sentences.ts"
 
 type Props = {
+  /** An `<a>` to where the relationships of the line can be corrected. */
+  children?: RemixNode
+  /** The relationship is in the archive as something else, and who the other person is stays. */
+  isChange?: boolean
   /** Everybody on the line from the ancestor down, each a child of the one before. */
   line: PersonChoice[]
-  /** Whom the relationship is added to. */
+  /** Whose relationship it is. */
   person: PersonChoice
-  /** Who was chosen. */
+  /** The other person. */
   relativeId: string
   /** What the relative was to become. */
   type: "parent" | "child"
@@ -70,12 +74,14 @@ const lineStyle = css({
 /** Why nobody can become a parent of their own ancestor, with the line that says so (14d). */
 export function RelationshipCircle(handle: Handle<Props>) {
   return () => {
-    const { line, person, relativeId, type } = handle.props
+    const { children, isChange = false, line, person } = handle.props
+    const { relativeId, type } = handle.props
     const relative = line.find(({ id }) => id === relativeId)
     return (
       <FormNotice tone="danger">
         <FormNoticeTitle>
-          Vztah se neuložil. Někdo by byl sám sobě předkem.
+          {isChange ? "Změna se neuložila." : "Vztah se neuložil."} Někdo by byl
+          sám sobě předkem.
         </FormNoticeTitle>
         {relative !== undefined && (
           <p>
@@ -99,17 +105,18 @@ export function RelationshipCircle(handle: Handle<Props>) {
                 <span mix={hiddenTextStyle}>{years.spoken}</span>
               </span>
               {index > 0 && <span>{WORDS[gender ?? "unstated"]}</span>}
-              {id === relativeId && (
+              {id === relativeId && !isChange && (
                 <span data-is-chosen="">vybraná osoba</span>
               )}
             </li>
           ))}
         </ol>
         <p>
-          Zkontroluj, jestli nejde o jmenovce a jestli tyhle vztahy sedí. Vyber
-          jinou osobu, nebo přidej novou.
+          {isChange
+            ? "Zkontroluj, jestli tyhle vztahy sedí. Pokud najdeš chybu v zapsaném vztahu, nejdřív ho oprav v přehledu vztahů."
+            : "Zkontroluj, jestli nejde o jmenovce a jestli tyhle vztahy sedí. Vyber jinou osobu, nebo přidej novou."}
         </p>
-        {relative !== undefined && (
+        {relative !== undefined && !isChange && (
           <div>
             {/* Nobody is chosen now, which must not stop the form on the way to somebody new. */}
             <Button
@@ -124,6 +131,7 @@ export function RelationshipCircle(handle: Handle<Props>) {
             </Button>
           </div>
         )}
+        {children && <div>{children}</div>}
       </FormNotice>
     )
   }

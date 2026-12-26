@@ -1,8 +1,8 @@
 /**
  * What a dialog about a person was opened from, when it was not from their page: the list of persons,
- * or the form of the person.
+ * the form of the person, or the overview of their relationships.
  */
-type DialogOrigin = "list" | "form"
+type DialogOrigin = "list" | "form" | "relationships"
 
 const PARAMETER = "from"
 

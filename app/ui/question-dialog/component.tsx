@@ -10,6 +10,11 @@ type Props = {
   children: RemixNode
   /** Where every way out leads, to the page the question was asked from. */
   closeHref: string
+  /**
+   * The id of what gets the focus on the page after the answer, when the link that opened the question
+   * is gone from it. Without it that is the title of the page.
+   */
+  nextFocusId?: string
   /** The record it asks about. */
   recordId: string
 }
@@ -63,7 +68,7 @@ export function QuestionDialog(handle: Handle<Props, QuestionDialogContext>) {
   const titleId = `question-title-${handle.id}`
 
   return () => {
-    const { action, children, closeHref, recordId } = handle.props
+    const { action, children, closeHref, nextFocusId, recordId } = handle.props
     handle.context.set({ closeHref, titleId })
     return (
       <dialog
@@ -83,7 +88,7 @@ export function QuestionDialog(handle: Handle<Props, QuestionDialogContext>) {
         >
           {children}
         </form>
-        <DialogGuard isUnsaved={false} />
+        <DialogGuard isUnsaved={false} nextFocusId={nextFocusId} />
       </dialog>
     )
   }

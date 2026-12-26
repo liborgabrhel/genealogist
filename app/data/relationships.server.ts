@@ -8,7 +8,12 @@ import {
 import { newRow } from "./new-row.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
 import { birthOf, compareFirstNames } from "./person-order.ts"
-import { persons, type PersonRow, relationships } from "./tables.ts"
+import {
+  persons,
+  type PersonRow,
+  type RelationshipRow,
+  relationships,
+} from "./tables.ts"
 
 /*
  * Who is what to whom. Each relationship is two rows, one from each side, and the database keeps
@@ -30,13 +35,24 @@ export type Relative = Pick<
   /** What they are to the person. */
   type: RelationshipType
   life: PersonLife
+  /** The row that says so, or `null` when nobody wrote it down, as a sibling with a shared parent. */
+  relationshipId: string | null
+  note: string | null
 }
 
 export type Sibling = Relative & {
-  /** The parents both have. */
+  /** The parents both have. Whoever has one needs not be written down as a sibling (14b). */
   sharedParentIds: string[]
-  /** Whether somebody wrote them down as siblings, which is needed only without a shared parent (14b). */
-  isWritten: boolean
+}
+
+/** A relationship by the id of one of its rows, from the side of the person that row points at. */
+export type StoredRelationship = NewRelationship & {
+  id: string
+  /** The row of the other side. */
+  inverseId: string
+  createdAt: string
+  /** Another one after every edit. */
+  updatedAt: string
 }
 
 export type Relatives = {
@@ -58,23 +74,103 @@ export async function createRelationships(
   // In one statement, because outside a transaction the database would refuse the first row alone.
   await transaction.createMany(
     relationships,
-    created.flatMap(({ note, personId, relativeId, type }) => [
-      {
-        ...newRow(),
-        source_person_id: relativeId,
-        target_person_id: personId,
-        type,
-        note,
-      },
-      {
-        ...newRow(),
-        source_person_id: personId,
-        target_person_id: relativeId,
-        type: INVERSE_TYPES[type],
-        note,
-      },
-    ])
+    created.flatMap((relationship) => toRows(relationship, newRow(), newRow()))
   )
+}
+
+/** Reads a relationship from the side of the person its row points at. */
+export async function findRelationship(
+  database: Database,
+  id: string
+): Promise<StoredRelationship | null> {
+  const row = await database.find(relationships, id)
+  if (row === null) return null
+  const inverse = await database.findOne(relationships, {
+    where: {
+      source_person_id: row.target_person_id,
+      target_person_id: row.source_person_id,
+      type: INVERSE_TYPES[row.type],
+    },
+  })
+  return {
+    id,
+    // The database keeps neither row without the other.
+    inverseId: inverse!.id,
+    personId: row.target_person_id,
+    relativeId: row.source_person_id,
+    type: row.type,
+    note: row.note,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+/** Both rows of the relationship, the one it was read by first. */
+export async function findRelationshipRows(
+  database: Database,
+  { id, inverseId }: Pick<StoredRelationship, "id" | "inverseId">
+): Promise<RelationshipRow[]> {
+  const rows = await database
+    .query(relationships)
+    .where(inList("id", [id, inverseId]))
+    .all()
+  return rows.toSorted((first) => (first.id === id ? -1 : 1))
+}
+
+/**
+ * Takes the relationship away from both sides, only to write it another way in the same transaction. One
+ * that is deleted goes through `deleteRelationship()`, which can bring it back.
+ */
+export async function removeRelationshipRows(
+  transaction: Database,
+  { id }: Pick<StoredRelationship, "id">
+): Promise<void> {
+  await transaction.delete(relationships, id)
+}
+
+/**
+ * Writes a relationship that `removeRelationshipRows()` took away. Each row keeps its id, so an address
+ * leads to the same person even when a parent has become a child.
+ */
+export async function rewriteRelationship(
+  transaction: Database,
+  relationship: StoredRelationship
+): Promise<void> {
+  const { createdAt, id, inverseId } = relationship
+  const times = {
+    created_at: createdAt,
+    updated_at: new Date().toISOString(),
+  }
+  await transaction.createMany(
+    relationships,
+    toRows(relationship, { ...times, id }, { ...times, id: inverseId })
+  )
+}
+
+type RowStart = ReturnType<typeof newRow>
+
+/** The row from the side of the relative, and the one from the side of the person. */
+function toRows(
+  { note, personId, relativeId, type }: NewRelationship,
+  first: RowStart,
+  second: RowStart
+): RelationshipRow[] {
+  return [
+    {
+      ...first,
+      source_person_id: relativeId,
+      target_person_id: personId,
+      type,
+      note,
+    },
+    {
+      ...second,
+      source_person_id: personId,
+      target_person_id: relativeId,
+      type: INVERSE_TYPES[type],
+      note,
+    },
+  ]
 }
 
 /**
@@ -93,6 +189,8 @@ export async function findRelatives(
       personId: relationships.target_person_id,
       relativeId: relationships.source_person_id,
       type: relationships.type,
+      relationshipId: relationships.id,
+      note: relationships.note,
     })
     .all()
   const childrenOfParents = await findChildren(
@@ -111,15 +209,22 @@ export async function findRelatives(
       const pick = (...types: RelationshipType[]) =>
         links
           .filter(({ type }) => types.includes(type))
-          .map(({ relativeId, type }) => ({ ...people.get(relativeId)!, type }))
+          .map(({ note, relationshipId, relativeId, type }) => ({
+            ...people.get(relativeId)!,
+            type,
+            relationshipId,
+            note,
+          }))
           .toSorted(compareRelatives)
       const parents = pick("parent").toSorted(
         (first, second) => rankGender(first) - rankGender(second)
       )
 
-      const writtenIds = new Set(pick("sibling").map(({ id }) => id))
+      const written = new Map(
+        pick("sibling").map((sibling) => [sibling.id, sibling])
+      )
       const sharedParents = new Map<string, string[]>(
-        [...writtenIds].map((id) => [id, []])
+        [...written.keys()].map((id) => [id, []])
       )
       for (const { id: parentId } of parents) {
         for (const childId of childrenOfParents.get(parentId) ?? []) {
@@ -133,8 +238,10 @@ export async function findRelatives(
       const siblings = [...sharedParents].map(([id, sharedParentIds]) => ({
         ...people.get(id)!,
         type: "sibling" as const,
+        relationshipId: null,
+        note: null,
+        ...written.get(id),
         sharedParentIds,
-        isWritten: writtenIds.has(id),
       }))
 
       return [
@@ -195,7 +302,7 @@ async function findChildren(
 async function findPeople(
   database: Database,
   ids: string[]
-): Promise<Map<string, Omit<Relative, "type">>> {
+): Promise<Map<string, Omit<Relative, "note" | "relationshipId" | "type">>> {
   const uniqueIds = [...new Set(ids)]
   if (uniqueIds.length === 0) return new Map()
   const people = await database

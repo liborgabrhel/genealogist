@@ -4,7 +4,8 @@ import { birth, death } from "./fake-life.ts"
 /**
  * The Malý family has what the form of a person treats apart (12g): a birth of twins, a death that
  * takes a name, a note and somebody else with it, one that may be another person's too, a birth that
- * is a span, and a man known by his last name alone. In the list it has a mother alone (12o).
+ * is a span, and a man known by his last name alone. In the list it has a mother alone (12o). Two of the
+ * children are written down as siblings although they share her (14s).
  */
 export const MALY_FAMILY: Pick<
   FakeArchive,
@@ -52,7 +53,15 @@ export const MALY_FAMILY: Pick<
       parents: ["maly", "anna-mala"],
     },
   ],
-  relationships: [["maly", "spouse", "anna-mala"]],
+  relationships: [
+    ["maly", "spouse", "anna-mala"],
+    [
+      "frantisek-maly",
+      "sibling",
+      "alois-maly",
+      "Zapsáno dřív, než se našla matrika s matkou.",
+    ],
+  ],
   events: [
     birth("maly", "1838–1842", "Křesetice"),
     death("maly", "1901", "Křesetice"),

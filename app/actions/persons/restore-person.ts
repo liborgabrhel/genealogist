@@ -16,7 +16,8 @@ export const submitRestoration = createAction(
   routes.persons.restore,
   async ({ database, params, url }) => {
     const { changeId } = params
-    const list = hrefToList(readPersonsView(url))
+    const view = readPersonsView(url)
+    const list = hrefToList(view)
     let restoration: Restoration | null = null
     const refusal = await refuseSave(async () => {
       restoration = await runTransaction(database, (transaction) =>
@@ -31,6 +32,6 @@ export const submitRestoration = createAction(
         tone: "danger",
       })
     }
-    return redirectWithMessage(list, writeRestoration(restoration))
+    return redirectWithMessage(list, writeRestoration(restoration, view))
   }
 )

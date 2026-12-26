@@ -6,11 +6,11 @@ import {
   listParentLinks,
   type NewRelationship,
   type Relative,
-  type Sibling,
+  type StoredRelationship,
 } from "./relationships.server.ts"
 
 /** Two persons are one of these to each other, and a former partner is a change of it, not another. */
-const PARTNER_TYPES: RelationshipType[] = [
+export const PARTNER_TYPES: RelationshipType[] = [
   "spouse",
   "ex-spouse",
   "partner",
@@ -35,14 +35,21 @@ export type Kin = {
   ancestors: Map<string, string>
   descendants: Map<string, string>
   /** What each relative is to the person already, by their id. */
-  known: Map<string, (Relative | Sibling)[]>
+  known: Map<string, Relative[]>
 }
 
+/**
+ * @param changed A relationship of the person that is to be something else, so it stands in the way of
+ *   nothing.
+ */
 export async function readKin(
   database: Database,
-  personId: string
+  personId: string,
+  changed?: StoredRelationship
 ): Promise<Kin> {
-  const links = await listParentLinks(database)
+  const links = (await listParentLinks(database)).filter(
+    (link) => changed === undefined || !isLinkOf(link, changed)
+  )
   const relatives = (await findRelatives(database, [personId])).get(personId)!
   return {
     personId,
@@ -54,8 +61,26 @@ export async function readKin(
       personId,
       links.map(({ childId, parentId }) => [parentId, childId])
     ),
-    known: Map.groupBy(Object.values(relatives).flat(), ({ id }) => id),
+    known: Map.groupBy(
+      Object.values(relatives)
+        .flat()
+        .filter(
+          ({ relationshipId }) =>
+            changed === undefined || relationshipId !== changed.id
+        ),
+      ({ id }) => id
+    ),
   }
+}
+
+/** Whether the relationship is what makes the one a parent of the other. */
+function isLinkOf(
+  { childId, parentId }: { childId: string; parentId: string },
+  { personId, relativeId, type }: StoredRelationship
+): boolean {
+  return type === "parent"
+    ? childId === personId && parentId === relativeId
+    : type === "child" && childId === relativeId && parentId === personId
 }
 
 /** Says why somebody cannot become this to the person, or `undefined` when they can. */
@@ -83,7 +108,7 @@ export function refuse(
         (PARTNER_TYPES.includes(relative.type) && PARTNER_TYPES.includes(type))
     )
   if (same === undefined) return undefined
-  const isDerived = "isWritten" in same && !same.isWritten
+  const isDerived = same.relationshipId === null
   return { reason: "duplicate", type: same.type, isDerived }
 }
 
@@ -99,7 +124,7 @@ export async function findRefusal(
  * Everybody a line leads to from the person, with who comes before them on the shortest one. The
  * archive may hold a cycle, so each is passed once.
  */
-function findLine(
+export function findLine(
   personId: string,
   steps: [from: string, to: string][]
 ): Map<string, string> {

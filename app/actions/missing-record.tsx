@@ -20,6 +20,12 @@ const RECORDS = {
     href: routes.photos.index.href(),
     title: "Fotka neexistuje",
   },
+  // Nothing says whose it was, so the way back is to everybody.
+  relationship: {
+    back: "Zpět na seznam osob",
+    href: routes.persons.index.href(),
+    title: "Vztah neexistuje",
+  },
 }
 
 const cardStyle = css({

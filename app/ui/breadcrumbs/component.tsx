@@ -3,8 +3,8 @@ import { css, type Handle, type RemixNode } from "remix/component"
 type Props = {
   /** What the page is of, the last part of the way. */
   children: RemixNode
-  parentHref: string
-  parentLabel: string
+  /** The pages over this one, from the list down. */
+  parents: { href: string; label: string }[]
 }
 
 const wayStyle = css({
@@ -33,10 +33,14 @@ const wayStyle = css({
  */
 export function Breadcrumbs(handle: Handle<Props>) {
   return () => {
-    const { children, parentHref, parentLabel } = handle.props
+    const { children, parents } = handle.props
     return (
       <nav aria-label="Drobečková" mix={wayStyle}>
-        <a href={parentHref}>{parentLabel}</a> <span aria-hidden="true">/</span>{" "}
+        {parents.map(({ href, label }) => (
+          <>
+            <a href={href}>{label}</a> <span aria-hidden="true">/</span>{" "}
+          </>
+        ))}
         <b aria-current="page">{children}</b>
       </nav>
     )

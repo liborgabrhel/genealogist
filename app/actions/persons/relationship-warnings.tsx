@@ -18,6 +18,8 @@ import { writeWarning } from "./relationship-sentences.ts"
 import { toNewPersonId } from "./save-relationship.ts"
 
 type Props = {
+  /** The relationship is in the archive as something else, and who the other person is stays. */
+  isChange?: boolean
   /** Who is written down with the relationship, when the other person is new. */
   newRelative?: NewPerson
   /** Everybody else the warnings can name, by their id. */
@@ -50,12 +52,16 @@ const listStyle = css({
 /** What is unlikely about the relationship that is not saved yet, to be confirmed or corrected (14k). */
 export function RelationshipWarnings(handle: Handle<Props>) {
   return () => {
-    const { validFor, warnings } = handle.props
+    const { isChange = false, validFor, warnings } = handle.props
     return (
       <FormNotice tone="warning" validFor={validFor}>
         <FormNoticeTitle>
           <AnswerWording validFor={validFor}>
-            <span>Vztah ještě není uložený. Zkontroluj ho.</span>
+            <span>
+              {isChange
+                ? "Změna ještě není uložená. Zkontroluj ji."
+                : "Vztah ještě není uložený. Zkontroluj ho."}
+            </span>
             <span>
               Varování platí pro předchozí výběr. Nový se zkontroluje při
               uložení.
@@ -99,7 +105,9 @@ function renderBirths(
         Dítě: {nameOf(props, childId)}, narození {writeDateSpan(childBirth)}
       </p>
       <p data-is-advice="">
-        Zkontroluj, kdo je čí rodič, jestli nejde o jmenovce a jestli data sedí.
+        {props.isChange
+          ? "Zkontroluj, kdo je čí rodič a jestli data sedí."
+          : "Zkontroluj, kdo je čí rodič, jestli nejde o jmenovce a jestli data sedí."}
       </p>
     </>
   )
@@ -127,7 +135,9 @@ function renderParents(
         ))}
       </p>
       <p data-is-advice="">
-        Dalšího rodiče můžeš přidat, třeba po adopci.
+        {props.isChange
+          ? "Další rodič být může, třeba po adopci."
+          : "Dalšího rodiče můžeš přidat, třeba po adopci."}
         {canBeStep &&
           " Pokud jde o partnera rodiče, můžeš vztah uložit jako nevlastní."}
       </p>
