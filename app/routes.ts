@@ -22,6 +22,17 @@ export const routes = route({
     restore: post("/persons/restore-person/:changeId"),
     addRelationship: get("/persons/add-relationship/:personId"),
     createRelationship: post("/persons/add-relationship/:personId"),
+    relationships: get("/persons/relationships/:personId"),
+    // The id of the row that points at the person whose overview lies under the dialog.
+    editRelationship: get("/persons/edit-relationship/:relationshipId"),
+    updateRelationship: post("/persons/edit-relationship/:relationshipId"),
+    askToDeleteRelationship: get(
+      "/persons/delete-relationship/:relationshipId"
+    ),
+    deleteRelationship: post("/persons/delete-relationship/:relationshipId"),
+    restoreRelationship: post(
+      "/persons/restore-relationship/:personId/:changeId"
+    ),
   },
 
   photos: {

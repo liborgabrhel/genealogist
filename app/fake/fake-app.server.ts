@@ -2,7 +2,13 @@ import { setTimeout as wait } from "node:timers/promises"
 
 import { html } from "remix/html-template"
 
+import {
+  DEFAULT_VIEW,
+  hrefToRestoration,
+} from "../actions/persons/persons-view.ts"
+import { writeRelationshipRestoration } from "../actions/persons/relationship-deletion-sentences.ts"
 import { writeRestoration } from "../actions/persons/restoration-sentences.ts"
+import { type Restoration } from "../data/person-deletion.server.ts"
 import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
 import { type Message, redirectWithMessage } from "../utils/message.ts"
@@ -28,6 +34,15 @@ const DEFAULT_SLOW_ANSWER = 3000
 
 /** Shaped as an id of the app, and nobody's. */
 const MISSING_ID = "cm5xq2v8k0000356oh1zt904"
+
+const WHOLE_JOSEF: Restoration = {
+  person: { id: "josef-novotny", first_name: "Josef", last_name: "Novotný" },
+  missingRelationships: 0,
+  missingRelatives: [],
+  unnamedRelatives: 0,
+  clashingRelatives: [],
+  missingLinks: 0,
+}
 
 const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
@@ -72,17 +87,62 @@ const MESSAGES = [
   {
     key: "restored",
     label: "Brought back, but not whole",
-    message: writeRestoration({
-      person: { first_name: "Josef", last_name: "Novotný" },
-      missingRelationships: 2,
-      unnamedRelatives: 0,
-      missingRelatives: [
-        { first_name: "Marie", last_name: "Novotná" },
-        { first_name: "Karel", last_name: "Novotný" },
-      ],
-      clashingRelatives: [],
-      missingLinks: 1,
-    }),
+    message: writeRestoration(
+      {
+        ...WHOLE_JOSEF,
+        missingRelationships: 2,
+        missingRelatives: [
+          { first_name: "Marie", last_name: "Novotná" },
+          { first_name: "Karel", last_name: "Novotný" },
+        ],
+        missingLinks: 1,
+      },
+      DEFAULT_VIEW
+    ),
+  },
+  {
+    key: "clashed",
+    label: "Brought back, without a relationship that would close a circle",
+    message: writeRestoration(
+      {
+        ...WHOLE_JOSEF,
+        clashingRelatives: [
+          {
+            id: "petr-novak",
+            first_name: "Petr",
+            last_name: "Novák",
+            type: "child",
+          },
+        ],
+      },
+      DEFAULT_VIEW
+    ),
+  },
+  {
+    key: "refused",
+    label: "A relationship that does not come back",
+    message: writeRelationshipRestoration(
+      {
+        id: MISSING_ID,
+        missingIds: [],
+        note: null,
+        outcome: "circle",
+        people: new Map([
+          [
+            "josef-novotny",
+            { first_name: "Josef", gender: "male", last_name: "Novotný" },
+          ],
+          [
+            "anna-novakova",
+            { first_name: "Anna", gender: "female", last_name: "Nováková" },
+          ],
+        ]),
+        personId: "anna-novakova",
+        relativeId: "josef-novotny",
+        type: "parent",
+      },
+      hrefToRestoration(MISSING_ID, "anna-novakova", DEFAULT_VIEW)
+    ),
   },
   {
     key: "failed",
@@ -252,6 +312,27 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >with nothing</a
           >
           ·
+          <a
+            href="${routes.persons.relationships.href({ personId: "anna-novakova" })}"
+            >Relationships with siblings from the parents</a
+          >,
+          <a
+            href="${routes.persons.relationships.href({ personId: "alois-maly" })}"
+            >with a sibling who need not be written down</a
+          >,
+          <a
+            href="${routes.persons.relationships.href({ personId: "zdenek-hajek" })}"
+            >with somebody in two of them and a long note</a
+          >,
+          <a
+            href="${routes.persons.relationships.href({ personId: "josef-novotny" })}"
+            >with nine children</a
+          >,
+          <a
+            href="${routes.persons.relationships.href({ personId: "b-dvorak" })}"
+            >without any</a
+          >
+          ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>
@@ -270,6 +351,10 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           Records that do not exist:
           <a href="${routes.persons.show.href({ personId: MISSING_ID })}"
             >a person</a
+          >,
+          <a
+            href="${routes.persons.editRelationship.href({ relationshipId: MISSING_ID })}"
+            >a relationship</a
           >,
           <a href="${routes.photos.edit.href({ photoId: MISSING_ID })}"
             >a photo</a

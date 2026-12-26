@@ -91,19 +91,19 @@ export async function writeArchive(
       }))
     )
     await createRelationships(transaction, [
-      ...archive.persons.flatMap(({ key, parents }) =>
+      ...archive.persons.flatMap(({ key, parentNotes, parents }) =>
         parents.map((parent) => ({
           personId: key,
           relativeId: parent,
           type: "parent" as const,
-          note: null,
+          note: parentNotes?.[parent] ?? null,
         }))
       ),
-      ...archive.relationships.map(([relativeId, type, personId]) => ({
+      ...archive.relationships.map(([relativeId, type, personId, note]) => ({
         personId,
         relativeId,
         type,
-        note: null,
+        note: note ?? null,
       })),
     ])
     await transaction.createMany(

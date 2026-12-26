@@ -92,7 +92,7 @@ export function PersonPage(handle: Handle<Props>) {
       <Document dialog={dialog} title={handle.props.title ?? name}>
         <Page>
           <PageHeader>
-            <Breadcrumbs parentHref={hrefToList(view)} parentLabel="Osoby">
+            <Breadcrumbs parents={[{ href: hrefToList(view), label: "Osoby" }]}>
               {name}
             </Breadcrumbs>
             <PageActions>
@@ -119,6 +119,8 @@ export function PersonPage(handle: Handle<Props>) {
                 <div>
                   <PersonRelationships
                     formHref={routes.persons.addRelationship.href(...address)}
+                    personId={id}
+                    personName={name}
                     relatives={relatives}
                     view={view}
                   />

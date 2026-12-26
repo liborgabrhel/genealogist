@@ -64,8 +64,8 @@ describe("the form of a relationship", () => {
     assert.deepEqual(readErrors({ role: "uncle" }), ["role"])
     assert.deepEqual(readErrors({ role: "partner" }), ["partnership"])
     assert.deepEqual(readErrors({ role: "partner", relative: "" }), [
-      "relative",
       "partnership",
+      "relative",
     ])
   })
 

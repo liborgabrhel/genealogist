@@ -2,6 +2,7 @@ import * as schema from "remix/data-schema"
 import * as formSchema from "remix/data-schema/form-data"
 
 import { type NewPerson } from "../../data/persons.server.ts"
+import { type NewRelationship } from "../../data/relationships.server.ts"
 import {
   type FieldErrors,
   optionalText,
@@ -100,8 +101,23 @@ export function parseRelationshipForm(
   formData: FormData,
   personId: string
 ): { errors: FieldErrors; relationship?: AskedRelationship } {
-  const form = schema.parseSafe(relationshipForm, formData)
+  const { errors, relationship } = parseRelationshipAnswers(formData)
   const relative = parseRelative(formData)
+  return {
+    errors: { ...errors, ...relative.errors },
+    ...(relationship !== undefined &&
+      relative.answer !== undefined && {
+        relationship: { personId, ...relationship, ...relative.answer },
+      }),
+  }
+}
+
+/** Reads what the two are to each other and the note, all that a form without the other person asks. */
+export function parseRelationshipAnswers(formData: FormData): {
+  errors: FieldErrors
+  relationship?: Pick<NewRelationship, "note" | "type">
+} {
+  const form = schema.parseSafe(relationshipForm, formData)
   // Hidden at any other role, and without a script the browser sends it anyway.
   const partner =
     formData.get("role") === "partner"
@@ -109,23 +125,13 @@ export function parseRelationshipForm(
       : undefined
   const errors = {
     ...(!form.success && toFieldErrors(form.issues)),
-    ...relative.errors,
     ...(partner?.success === false && toFieldErrors(partner.issues)),
   }
-  if (
-    !form.success ||
-    relative.answer === undefined ||
-    partner?.success === false
-  ) {
-    return { errors }
-  }
+  if (!form.success || partner?.success === false) return { errors }
 
   const role = toRole(readRole(formData))!
   const type = role === "partner" ? partner!.value.partnership : role
-  return {
-    errors,
-    relationship: { personId, type, note: form.value.note, ...relative.answer },
-  }
+  return { errors, relationship: { type, note: form.value.note } }
 }
 
 /** The other person, chosen or new. The browser sends the fields of both, and only one is read. */

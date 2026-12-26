@@ -60,7 +60,7 @@ export type DeletionSummary = {
 export type Deletion = { changeId: string; person: PersonName }
 
 export type Restoration = {
-  person: PersonName
+  person: PersonName & { id: string }
   /** To those who were deleted since. */
   missingRelationships: number
   missingRelatives: PersonName[]

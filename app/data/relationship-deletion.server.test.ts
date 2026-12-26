@@ -123,6 +123,8 @@ describe("a deleted relationship", () => {
     const deletion = await removeById(id)
     assert.deepEqual(deletion, {
       changeId: deletion!.changeId,
+      id,
+      note: "Z dopisu.",
       personId: "Jan",
       relativeId: "Adam",
       type: "parent",
@@ -151,6 +153,8 @@ describe("a deleted relationship", () => {
     // From the other side it is told by the other person.
     assert.deepEqual(await removeById(otherId), {
       changeId: deletion!.changeId,
+      id: otherId,
+      note: null,
       personId: "Adam",
       relativeId: "Jan",
       type: "child",
@@ -228,7 +232,9 @@ describe("a deleted relationship", () => {
     const changeId = await remove("Adam", "spouse", "Eva")
     await relate(["Adam", "ex-spouse", "Eva"])
 
-    assert.equal((await restore(changeId))!.outcome, "other-partnership")
+    const refused = await restore(changeId)
+    assert.equal(refused!.outcome, "other-partnership")
+    assert.equal(refused!.otherType, "ex-spouse")
     assert.deepEqual(await list(), ["Adam ex-spouse Eva"])
   })
 

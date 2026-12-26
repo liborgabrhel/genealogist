@@ -49,3 +49,26 @@ export function hrefToPerson(personId: string, view: PersonListView): string {
     { searchParams: toSearchParams(view) }
   )
 }
+
+/** The address of the overview of a person's relationships, on the way to the same list. */
+export function hrefToRelationships(
+  personId: string,
+  view: PersonListView
+): string {
+  return routes.persons.relationships.href(
+    { personId },
+    { searchParams: toSearchParams(view) }
+  )
+}
+
+/** What brings a deleted relationship back, and then leads to that overview. */
+export function hrefToRestoration(
+  changeId: string,
+  personId: string,
+  view: PersonListView
+): string {
+  return routes.persons.restoreRelationship.href(
+    { changeId, personId },
+    { searchParams: toSearchParams(view) }
+  )
+}

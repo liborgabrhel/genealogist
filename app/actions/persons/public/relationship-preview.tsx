@@ -1,6 +1,5 @@
 import { clientEntry, css, type Handle, ref } from "remix/component"
 
-import { hiddenTextStyle } from "../../../ui/public/hidden-text-style.ts"
 import { writePersonName } from "../../../utils/public/person-name.ts"
 import {
   INVERSE_TYPES,
@@ -15,6 +14,11 @@ import {
   toRelationshipType,
   toRole,
 } from "./relationship-role.ts"
+import {
+  RelationshipSide,
+  SIDE_LIST,
+  sidesStyle,
+} from "./relationship-side.tsx"
 import {
   NEW_LAST_NAME_REQUIRED,
   PARTNERSHIP_REQUIRED,
@@ -42,15 +46,25 @@ type Answers = {
 }
 
 type Props = {
-  /** What the form came with. */
-  defaultAnswers: Answers
+  /** What the form came with, of the answers it has. */
+  defaultAnswers: Partial<Answers>
   /** What the button that saves is described by. */
   id: string
-  omittedIds: OmittedIds
-  /** Whom the relationship is added to. */
+  omittedIds?: OmittedIds
+  /** Whose relationship it is. */
   person: PreviewedPerson
-  /** Everybody else in the archive. */
-  persons: (PreviewedPerson & { id: string })[]
+  /** Everybody else in the archive, for a form that asks for one of them. */
+  persons?: (PreviewedPerson & { id: string })[]
+  /** The other person, for a form that does not ask who they are. */
+  relative?: PreviewedPerson
+}
+
+const NO_ANSWERS: Answers = {
+  isNew: false,
+  newRelative: readTypedPerson(new FormData()),
+  partnership: "",
+  relative: "",
+  role: "",
 }
 
 /** What will be saved as far as it is known, from the answers of the form. */
@@ -62,18 +76,6 @@ type Preview = {
   relative: PreviewedPerson | undefined
 }
 
-const previewStyle = css({
-  display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr)",
-  gap: "var(--space-1)",
-  padding: "10px 14px var(--space-3)",
-  border: "1px solid var(--border-default)",
-  borderRadius: "var(--radius-row)",
-  backgroundColor: "var(--bg-canvas)",
-  color: "var(--text-primary)",
-  "& > span": { color: "var(--text-secondary)", font: "var(--type-label)" },
-})
-
 /** What is chosen without a script. Only CSS knows of it then. */
 function whenChosen(type: RelationshipType): string {
   const isPartner = PARTNERSHIPS.some((partnership) => partnership === type)
@@ -83,38 +85,13 @@ function whenChosen(type: RelationshipType): string {
 }
 
 const listStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "var(--space-1)",
+  ...SIDE_LIST,
   // Room for both sides from the start, so that nothing under it moves.
   minHeight: "52px",
-  margin: 0,
-  padding: 0,
-  listStyle: "none",
-  "& > li": {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    gap: "0 var(--space-2)",
-  },
-  "& > li > *": { minWidth: 0, overflowWrap: "anywhere" },
-  "& > li > strong": { font: "var(--type-name)" },
-  "& [data-is-missing], & [data-is-years]": { color: "var(--text-muted)" },
-  "& [data-is-years]": {
-    font: "var(--type-detail)",
-    fontVariantNumeric: "tabular-nums",
-  },
-  "& [data-is-incomplete]": { color: "var(--warning-strong)" },
-  "& [data-is-new]": {
-    padding: "0 var(--space-2)",
-    border: "1px solid currentColor",
-    borderRadius: "var(--radius-round)",
-    color: "var(--accent-text)",
-    font: "var(--type-button-small)",
-  },
+  "& [data-is-missing]": { color: "var(--text-muted)" },
   "@media (width < 48rem)": {
+    ...SIDE_LIST["@media (width < 48rem)"],
     minHeight: "96px",
-    "& [data-is-relationship]": { flexBasis: "100%" },
   },
   "@media (scripting: none)": {
     "&:not([data-is-scriptless])": { display: "none" },
@@ -154,7 +131,7 @@ export const RelationshipPreview = clientEntry(
   function RelationshipPreview(handle: Handle<Props>) {
     const labelId = `relationship-preview-${handle.id}`
     let preview: HTMLElement
-    let answers = handle.props.defaultAnswers
+    let answers: Answers = { ...NO_ANSWERS, ...handle.props.defaultAnswers }
     /** Whether the answers are those of the page, so that somebody can be left out by them. */
     let isRead = false
 
@@ -177,7 +154,7 @@ export const RelationshipPreview = clientEntry(
     })
 
     return () => {
-      const { id, person } = handle.props
+      const { id, person, relative } = handle.props
       const personName = writePersonName(person.firstName, person.lastName)
       // The form may have come back from the server with other answers, and with nothing required.
       handle.queueTask((signal) => {
@@ -187,13 +164,13 @@ export const RelationshipPreview = clientEntry(
         <div
           id={id}
           aria-labelledby={labelId}
-          mix={[previewStyle, ref((node) => (preview = node as HTMLElement))]}
+          mix={[sidesStyle, ref((node) => (preview = node as HTMLElement))]}
           role="group"
         >
           <span id={labelId}>Co se uloží</span>
           {/* Safari takes a list without marks for no list. */}
           <ul mix={listStyle} role="list">
-            {renderSides(
+            {renderPreview(
               answers,
               findPreview(answers, handle.props, isRead),
               person,
@@ -207,17 +184,21 @@ export const RelationshipPreview = clientEntry(
             <li data-when="partner-only">
               <span data-is-missing="">{PARTNERSHIP_REQUIRED}</span>
             </li>
-            {RELATIONSHIP_TYPES.map((type) => (
-              <li key={type} data-when={type}>
-                <span data-is-missing="" data-when-archive="">
-                  {UNKNOWN_PERSON}
-                </span>
-                <span data-is-missing="" data-when-new="">
-                  {UNNAMED_PERSON}
-                </span>
-                {renderRelationship(type, null, personName)}
-              </li>
-            ))}
+            {RELATIONSHIP_TYPES.map((type) =>
+              relative === undefined ? (
+                <li key={type} data-when={type}>
+                  <span data-is-missing="" data-when-archive="">
+                    {UNKNOWN_PERSON}
+                  </span>
+                  <span data-is-missing="" data-when-new="">
+                    {UNNAMED_PERSON}
+                  </span>
+                  {renderRelationship(type, null, personName)}
+                </li>
+              ) : (
+                renderSides(type, person, relative)
+              )
+            )}
           </ul>
         </div>
       )
@@ -241,15 +222,21 @@ function readAnswers(formData: FormData): Answers {
 
 function findPreview(
   { isNew, newRelative, relative, role }: Answers,
-  { omittedIds, persons }: Props,
+  { omittedIds, persons = [], relative: givenRelative }: Props,
   isRead: boolean
 ): Preview {
+  if (givenRelative !== undefined) {
+    return { isNew: false, isNobodyLeft: false, relative: givenRelative }
+  }
   if (isNew) {
     const typed = describeTypedPerson(newRelative)
     return { isNew, isNobodyLeft: false, relative: typed }
   }
   const knownRole = toRole(role)
-  const omitted = isRead ? findOmitted(knownRole, omittedIds) : new Set()
+  const omitted =
+    isRead && omittedIds !== undefined
+      ? findOmitted(knownRole, omittedIds)
+      : new Set()
   const offered = persons.filter(({ id }) => !omitted.has(id))
   return {
     isNew,
@@ -258,7 +245,7 @@ function findPreview(
   }
 }
 
-function renderSides(
+function renderPreview(
   { partnership, role }: Answers,
   { isNew, isNobodyLeft, relative }: Preview,
   person: PreviewedPerson,
@@ -297,16 +284,7 @@ function renderSides(
       </>
     )
   }
-  return (
-    <>
-      {renderSide(relative, type, personName, isNew)}
-      {renderSide(
-        person,
-        INVERSE_TYPES[type],
-        writePersonName(relative.firstName, relative.lastName)
-      )}
-    </>
-  )
+  return renderSides(type, person, relative, isNew)
 }
 
 /** What somebody will be to the other one, also before it is known who. */
@@ -322,24 +300,30 @@ function renderRelationship(
   )
 }
 
-function renderSide(
-  { firstName, gender, lastName, years }: PreviewedPerson,
+/** Both sides, found by `type` where only CSS knows which one is chosen. */
+function renderSides(
   type: RelationshipType,
-  otherName: string,
+  person: PreviewedPerson,
+  relative: PreviewedPerson,
   isNew = false
 ) {
   return (
-    <li>
-      <strong>{writePersonName(firstName, lastName)}</strong>
-      <span
-        data-is-incomplete={years.isIncomplete ? "" : undefined}
-        data-is-years=""
-      >
-        <span aria-hidden="true">{years.text}</span>
-        <span mix={hiddenTextStyle}>{years.spoken}</span>
-      </span>
-      {isNew && <span data-is-new="">{UNNAMED_PERSON}</span>}
-      {renderRelationship(type, gender, otherName)}
-    </li>
+    <>
+      <li key={`${type}-relative`} data-when={type}>
+        <RelationshipSide
+          isNew={isNew}
+          otherName={writePersonName(person.firstName, person.lastName)}
+          person={relative}
+          type={type}
+        />
+      </li>
+      <li key={`${type}-person`} data-when={type}>
+        <RelationshipSide
+          otherName={writePersonName(relative.firstName, relative.lastName)}
+          person={person}
+          type={INVERSE_TYPES[type]}
+        />
+      </li>
+    </>
   )
 }

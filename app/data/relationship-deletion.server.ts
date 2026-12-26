@@ -40,6 +40,9 @@ import { undoChange } from "./undo-change.server.ts"
 
 /** A relationship as the side of the person had it. */
 export type DeletedRelationship = {
+  /** The id of the row that says so, which it has again once it is back. */
+  id: string
+  note: string | null
   personId: string
   relativeId: string
   /** What the relative was to the person. */
@@ -59,6 +62,8 @@ export type RelationshipRestoration = DeletedRelationship & {
     | "written-again"
     | "other-partnership"
     | "circle"
+  /** What the relative is to the person instead, which is in the way of `other-partnership`. */
+  otherType?: RelationshipType
   /** Those of the two whose names are still known, by their id. */
   people: Map<string, PersonRow>
   /** Who of the two is not in the archive. */
@@ -76,12 +81,12 @@ export async function deleteRelationship(
   const relationship = await findRelationship(transaction, relationshipId)
   if (relationship === null) return findDeletion(transaction, relationshipId)
 
-  const { personId, relativeId, type } = relationship
+  const { id, note, personId, relativeId, type } = relationship
   const change = await keepChange(transaction, "relationship-deletion")
   // The side of the person is first, and is the one the deletion is told by.
   const rows = await findRelationshipRows(transaction, relationship)
   await change.remove(relationships, rows)
-  return { changeId: change.id, personId, relativeId, type }
+  return { changeId: change.id, id, note, personId, relativeId, type }
 }
 
 /**
@@ -154,9 +159,18 @@ async function restore(
   })
   if (again !== null) return { ...answer, outcome: "written-again" }
   if (leftOut.length === 0) return null
+  if (!PARTNER_TYPES.includes(type)) {
+    throw new RestorationRefused({ ...answer, outcome: "circle" })
+  }
+  const other = await transaction
+    .query(relationships)
+    .where({ source_person_id: relativeId, target_person_id: personId })
+    .where(inList("type", PARTNER_TYPES))
+    .first()
   throw new RestorationRefused({
     ...answer,
-    outcome: PARTNER_TYPES.includes(type) ? "other-partnership" : "circle",
+    otherType: other?.type,
+    outcome: "other-partnership",
   })
 }
 
@@ -200,6 +214,8 @@ async function findDeletedRows(
 }
 
 const toDeleted = (row: RelationshipRow): DeletedRelationship => ({
+  id: row.id,
+  note: row.note,
   personId: row.target_person_id,
   relativeId: row.source_person_id,
   type: row.type,

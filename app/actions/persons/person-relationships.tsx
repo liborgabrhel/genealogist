@@ -5,19 +5,24 @@ import {
   type Relative,
   type Relatives,
 } from "../../data/relationships.server.ts"
+import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
 import { PersonAvatar } from "../../ui/public/person-avatar/component.tsx"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { writeCount } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { nameRelationship } from "../../utils/public/relationship-words.ts"
-import { MissingFact } from "./missing-fact.tsx"
+import { MissingParents } from "./missing-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
-import { hrefToPerson } from "./persons-view.ts"
+import { hrefToPerson, hrefToRelationships } from "./persons-view.ts"
+import { RelationshipsLink } from "./relationships-link.tsx"
+import { SIBLINGS_FRAGMENT } from "./relationships-page.tsx"
 
 type Props = {
   /** The form of a new relationship to the person. */
   formHref: string
+  personId: string
+  personName: string
   relatives: Relatives
   view: PersonListView
 }
@@ -60,6 +65,17 @@ const groupsStyle = css({
   },
 })
 
+const countStyle = css({
+  position: "relative",
+  textUnderlineOffset: "3px",
+  // As high as a finger needs.
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    inset: "-12px calc(-1 * var(--space-2))",
+  },
+})
+
 const relativeStyle = css({
   position: "relative",
   display: "flex",
@@ -86,15 +102,19 @@ const relativeStyle = css({
 })
 
 /**
- * The relatives of a person (13f). Whoever is written down has a row; the siblings who come only from
- * the parents are a number, because no relationship of theirs can be opened.
+ * The relatives of a person (13f). The siblings who share a parent are a number, which leads to their
+ * names. Here it is only read: the relationships are corrected in the overview.
  */
 export function PersonRelationships(handle: Handle<Props>) {
   return () => {
-    const { formHref, relatives, view } = handle.props
+    const { formHref, personId, personName, relatives, view } = handle.props
     const { children, parents, partners, siblings } = relatives
     const { stepChildren, stepParents } = relatives
-    const isEmpty = Object.values(relatives).every(({ length }) => length === 0)
+    const everybody: Relative[] = Object.values(relatives).flat()
+    const isEmpty = everybody.length === 0
+    const hasWritten = everybody.some(
+      ({ relationshipId }) => relationshipId !== null
+    )
     const derived = siblings.filter(
       ({ sharedParentIds }) => sharedParentIds.length > 0
     )
@@ -125,6 +145,15 @@ export function PersonRelationships(handle: Handle<Props>) {
             Přidat vztah
           </a>
         }
+        foot={
+          hasWritten && (
+            <RelationshipsLink
+              personId={personId}
+              personName={personName}
+              view={view}
+            />
+          )
+        }
         title="Vztahy"
       >
         {isEmpty ? (
@@ -135,11 +164,7 @@ export function PersonRelationships(handle: Handle<Props>) {
               "Rodiče",
               parents,
               parents.length < 2 && (
-                <MissingFact href={formHref} outcome="přidat rodiče">
-                  {parents.length === 0
-                    ? "rodiče neuvedeni"
-                    : "další rodič neuveden"}
-                </MissingFact>
+                <MissingParents count={parents.length} href={formHref} />
               )
             )}
             {renderGroup("Partneři", partners)}
@@ -147,7 +172,25 @@ export function PersonRelationships(handle: Handle<Props>) {
             {renderGroup(
               "Sourozenci",
               written,
-              derived.length > 0 && countSiblings(derived.length)
+              derived.length > 0 && (
+                <>
+                  Podle rodičů:{" "}
+                  <a
+                    href={`${hrefToRelationships(personId, view)}#${SIBLINGS_FRAGMENT}`}
+                    mix={countStyle}
+                  >
+                    {writeCount(derived.length, [
+                      "sourozenec",
+                      "sourozenci",
+                      "sourozenců",
+                    ])}
+                    <span mix={hiddenTextStyle}>
+                      , {derived.length === 1 ? "jméno" : "jména"} a společní
+                      rodiče
+                    </span>
+                  </a>
+                </>
+              )
             )}
             {renderGroup("Nevlastní rodiče", stepParents)}
             {renderGroup("Nevlastní děti", stepChildren)}
@@ -179,10 +222,4 @@ function renderRelative(relative: Relative, view: PersonListView) {
       </div>
     </li>
   )
-}
-
-function countSiblings(count: number): string {
-  const siblings = writeCount(count, ["sourozenec", "sourozenci", "sourozenců"])
-  const names = count === 1 ? "Jméno" : "Jména"
-  return `Podle rodičů: ${siblings}. ${names} najdeš na stránce společného rodiče v oddílu Děti.`
 }

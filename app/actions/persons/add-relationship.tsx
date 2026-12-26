@@ -12,23 +12,18 @@ import {
   readText,
   readTexts,
 } from "../../utils/form-values.ts"
-import { type Message, redirectWithMessage } from "../../utils/message.ts"
+import { redirectWithMessage } from "../../utils/message.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
-import { writeRelationship } from "../../utils/public/relationship-words.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import {
   AddRelationshipPage,
+  hrefToOrigin,
   type RelationshipOrigin,
 } from "./add-relationship-page.tsx"
 import { isOpenedFrom } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
-import {
-  hrefToList,
-  hrefToPerson,
-  readPersonsView,
-  toSearchParams,
-} from "./persons-view.ts"
+import { readPersonsView } from "./persons-view.ts"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
@@ -42,11 +37,12 @@ import {
   type RelationshipValues,
   readRelationshipValues,
 } from "./relationship-form.ts"
-import { writeNote, writeRefusal } from "./relationship-sentences.ts"
+import { writeRefusal } from "./relationship-sentences.ts"
 import {
   type AskedRelationship,
   saveRelationship,
 } from "./save-relationship.ts"
+import { describeSaved } from "./saved-relationship-message.ts"
 
 /** Shows the empty form of a relationship to the person. */
 export const openRelationshipForm = createAction(
@@ -95,13 +91,23 @@ export const submitRelationshipForm = createAction(
 
     if (outcome?.kind === "saved") {
       const view = readPersonsView(url)
-      const path = isOpenedFrom(url, "list")
-        ? hrefToList(view)
-        : hrefToPerson(id, view)
-      return redirectWithMessage(path, {
-        ...describeSaved(relationship!, outcome, toSearchParams(view)),
-        tone: "info",
-      })
+      const { notes, people, relativeId } = outcome
+      return redirectWithMessage(
+        hrefToOrigin(readOriginKind(url), id, view),
+        describeSaved(
+          {
+            isNewRelative: "newRelative" in relationship!,
+            notes,
+            people,
+            relationship: {
+              personId: id,
+              relativeId,
+              type: relationship!.type,
+            },
+          },
+          view
+        )
+      )
     }
 
     const choices = await readChoices(database, id)
@@ -120,6 +126,9 @@ export const submitRelationshipForm = createAction(
         circle={findCircle(outcome, relationship)}
         confirmedWarnings={isRefused ? confirmedWarnings : []}
         errors={{ ...errors, ...describeRefusal(outcome, relationship) }}
+        isDuplicate={
+          outcome?.kind === "unfit" && outcome.refusal.reason === "duplicate"
+        }
         newRelative={
           relationship && "newRelative" in relationship
             ? relationship.newRelative
@@ -183,45 +192,21 @@ async function readOrigin(
   url: URL
 ): Promise<RelationshipOrigin | undefined> {
   const view = readPersonsView(url)
-  if (isOpenedFrom(url, "list")) {
-    return { kind: "list", persons: await findPersonList(database, view) }
+  const kind = readOriginKind(url)
+  if (kind === "list") {
+    return { kind, persons: await findPersonList(database, view) }
   }
   const profile = await findPersonProfile(database, personId)
-  return profile === null ? undefined : { kind: "person", profile, view }
+  return profile === null ? undefined : { kind, profile, view }
+}
+
+function readOriginKind(url: URL): RelationshipOrigin["kind"] {
+  if (isOpenedFrom(url, "list")) return "list"
+  return isOpenedFrom(url, "relationships") ? "relationships" : "person"
 }
 
 const nameOf = ({ first_name, last_name }: PersonRow) =>
   writePersonName(first_name, last_name)
-
-function describeSaved(
-  relationship: AskedRelationship,
-  { notes, people, relativeId }: Extract<Outcome, { kind: "saved" }>,
-  searchParams: ReturnType<typeof toSearchParams>
-): Pick<Message, "notes" | "text"> {
-  const { personId, type } = relationship
-  const findName = (id: string) => nameOf(people.get(id)!)
-  const { gender } = people.get(relativeId)!
-  const start = "newRelative" in relationship ? "nová osoba " : ""
-  const text = `Uloženo — ${start}${findName(relativeId)}, ${writeRelationship(type, gender, findName(personId))}`
-  if (notes.length === 0) return { text }
-  return {
-    text,
-    notes: notes.map((note) => ({
-      text: writeNote(note, findName),
-      // The form where somebody is marked as living, and where their birth and death are.
-      ...(note.kind === "long-life" && {
-        link: {
-          label: "Upravit osobu",
-          path: routes.persons.edit.href(
-            { personId: note.personId },
-            { searchParams }
-          ),
-          subject: findName(note.personId),
-        },
-      }),
-    })),
-  }
-}
 
 /** The line that would lead back to its start, for the page to draw. */
 function findCircle(
