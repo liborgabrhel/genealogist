@@ -10,6 +10,7 @@ type Props = {
 /** Those later in the order lie over the ones before. */
 const ORDER: LineKind[] = ["plain", "missing", "direct"]
 
+/* In a smaller tree the lines stay as thick, because the thickness says something (11q). */
 const linesStyle = css({
   position: "absolute",
   top: 0,
@@ -18,11 +19,11 @@ const linesStyle = css({
   "& > path": {
     fill: "none",
     stroke: "var(--g-line)",
-    strokeWidth: "1.5px",
+    strokeWidth: "max(1.5px, 1.5px / var(--tree-scale))",
   },
   '& > path[data-kind="direct"]': {
     stroke: "var(--g-lineage)",
-    strokeWidth: "2.5px",
+    strokeWidth: "max(2.5px, 2.5px / var(--tree-scale))",
   },
   '& > path[data-kind="missing"]': { strokeDasharray: "5 4" },
   "& > path[data-is-gap]": { stroke: "var(--bg-canvas)", strokeWidth: "6px" },

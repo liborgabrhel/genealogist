@@ -23,6 +23,14 @@ const rowStyle = css({
     backgroundColor: "var(--g-band)",
     color: "var(--text-muted)",
     letterSpacing: "0.06em",
+    // It has its size in every scale (11q).
+    zoom: "calc(1 / var(--tree-scale))",
+  },
+  // In a smaller row it would lie over a node, so it is above the row.
+  "[data-is-small] + [data-tree] & > h2": {
+    paddingBlock: 0,
+    backgroundColor: "var(--bg-canvas)",
+    translate: "0 -100%",
   },
 })
 

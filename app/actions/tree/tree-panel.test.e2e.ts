@@ -121,7 +121,7 @@ describe("the panel beside a tree in a browser", () => {
     const page = await openTree(testContext, "anna-novakova")
     const measure = async () => ({
       panel: await readBox(page, "[data-side-panel]"),
-      tree: await readBox(page, "[data-tree]"),
+      tree: await readBox(page, "[data-tree-column]"),
     })
     const { panel, tree } = await measure()
     assert.equal(panel.width, 344)
@@ -136,17 +136,17 @@ describe("the panel beside a tree in a browser", () => {
     // Too low for the whole tree, so its end stands at the end of the window.
     await page.setViewportSize({ width: 1280, height: 600 })
     await page.evaluate(() => scrollTo(0, 1e5))
-    const legend = await readBox(page, "[data-tree] + ul")
-    assert.equal(legend.y + legend.height, 600)
+    const lower = await measure()
+    assert.equal(lower.tree.y + lower.tree.height, 600)
   })
 
   it("stands under the tree in a narrow window and fits it", async (testContext) => {
     const page = await openTree(testContext, "anna-novakova", { width: 390 })
     for (const width of [320, 390, 768, 1111]) {
       await page.setViewportSize({ width, height: 800 })
-      const legend = await readBox(page, "[data-tree] + ul")
+      const tree = await readBox(page, "[data-tree-column]")
       const panel = await readBox(page, "[data-side-panel]")
-      assert.equal(panel.y, legend.y + legend.height, `${width}`)
+      assert.equal(panel.y, tree.y + tree.height, `${width}`)
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
         width
