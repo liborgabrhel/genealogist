@@ -136,8 +136,37 @@ describe("the relationships of a person in a browser", () => {
     await waitForFocus(page, "Přidat vztah")
   })
 
+  it("lead from the count on the card to the stepsiblings", async (testContext) => {
+    const page = await openApp(testContext, "/persons/zdenek-hajek")
+    await page.getByRole("link", { name: /^2 nevlastní sourozenci/ }).click()
+    await waitForAddress(page, "/persons/relationships/zdenek-hajek")
+    await getLink(page, "Libuše Malá").waitFor()
+    assert.equal(new URL(page.url()).hash, "#step-siblings")
+  })
+
+  it("tell what to write for a stepsibling once a sibling is chosen", async (testContext) => {
+    for (const hasScript of [true, false]) {
+      const page = await openApp(
+        testContext,
+        "/persons/add-relationship/zdenek-hajek",
+        { hasScript }
+      )
+      const advice = page.getByText("Je to nevlastní sourozenec?")
+      const content = page.getByText(/nepoužívej volbu „Sourozenec“/)
+      assert.equal(await advice.isVisible(), false)
+      await page.getByRole("radio", { name: "Sourozenec" }).check()
+      await advice.click()
+      await content.waitFor()
+      await page.getByRole("radio", { name: /^Dítě/ }).check()
+      assert.equal(await content.isVisible(), false)
+    }
+  })
+
   it("fit a narrow phone, with the dialogs over them", async (testContext) => {
-    const page = await openApp(testContext, "/persons/relationships/alois-maly")
+    const page = await openApp(
+      testContext,
+      "/persons/relationships/zdenek-hajek"
+    )
     await page.setViewportSize({ width: 320, height: 600 })
     const readWidth = () =>
       page.evaluate(() =>
@@ -147,12 +176,18 @@ describe("the relationships of a person in a browser", () => {
         )
       )
     assert.equal(await readWidth(), 320)
+    await page.goto("/persons/relationships/pavel-maly", {
+      waitUntil: "networkidle",
+    })
+    assert.equal(await readWidth(), 320)
     for (const [name, title] of [
-      ["Upravit vztah: František Malý, bratr", "Upravit vztah"],
-      ["Smazat vztah: František Malý, bratr", "Smazat vztah?"],
+      ["Upravit vztah: František Novotný, bratr", "Upravit vztah"],
+      ["Smazat vztah: František Novotný, bratr", "Smazat vztah?"],
     ] as const) {
       await getLink(page, name).click()
       await waitForDialog(page, title)
+      const advice = page.getByText("Je to nevlastní sourozenec?")
+      if (await advice.isVisible()) await advice.click()
       assert.equal(await readWidth(), 320, title)
       await page.keyboard.press("Escape")
       await waitForFocus(page, name)

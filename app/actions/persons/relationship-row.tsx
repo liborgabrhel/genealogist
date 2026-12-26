@@ -1,4 +1,4 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type Relative } from "../../data/relationships.server.ts"
@@ -13,13 +13,17 @@ import {
   toRelationshipElementId,
   toSiblingElementId,
 } from "./relationship-groups.ts"
+import { WrittenSiblingTag } from "./written-sibling-tag.tsx"
+import { judgeWrittenSibling } from "./written-sibling.ts"
 
 type Props = {
+  /** What has to be settled about the relationship, under its note. */
+  children?: RemixNode
   /** What else the relative is written down as. */
   others: Relative[]
+  /** By which parents somebody is a sibling, a line for each. */
+  reasons: string[]
   relative: Relative
-  /** The parents a sibling shares with the person. Whoever is written down as well need not be. */
-  sharedParents?: string
   view: PersonListView
 }
 
@@ -51,6 +55,7 @@ const textStyle = css({
     whiteSpace: "pre-line",
     "& > span": { color: "var(--text-muted)" },
   },
+  "& > [data-is-doubt]": { marginLeft: "40px" },
   "& > [data-is-advice]": {
     paddingLeft: "10px",
     borderLeft: "2px solid var(--border-strong)",
@@ -92,14 +97,6 @@ const nameStyle = css({
     // As high as a finger needs.
     "&::before": { content: '""', position: "absolute", inset: "-10px 0" },
   },
-  "& > span": {
-    flex: "none",
-    padding: "0 var(--space-2)",
-    border: "1px solid var(--border-strong)",
-    borderRadius: "var(--radius-round)",
-    color: "var(--text-secondary)",
-    font: "var(--type-button-small)",
-  },
 })
 
 const actionsStyle = css({
@@ -128,9 +125,10 @@ const actionsStyle = css({
  */
 export function RelationshipRow(handle: Handle<Props>) {
   return () => {
-    const { others, relative, sharedParents, view } = handle.props
+    const { children, others, reasons, relative, view } = handle.props
     const { first_name, gender, id, last_name, life, note } = relative
     const { relationshipId, type } = relative
+    const verdict = judgeWrittenSibling(relative)
     const name = writePersonName(first_name, last_name)
     const word = nameRelationship(type, gender)
     const searchParams = toSearchParams(view)
@@ -157,14 +155,16 @@ export function RelationshipRow(handle: Handle<Props>) {
                 >
                   {name}
                 </a>
-                {relationshipId !== null && sharedParents !== undefined && (
-                  <span>také podle rodičů</span>
+                {verdict !== undefined && (
+                  <WrittenSiblingTag verdict={verdict} />
                 )}
               </div>
               <p>
                 {word} · <PersonYears life={life} />
               </p>
-              {sharedParents !== undefined && <p>{sharedParents}</p>}
+              {reasons.map((reason) => (
+                <p key={reason}>{reason}</p>
+              ))}
               {others.map((other) => (
                 <p key={other.type}>
                   také {nameRelationship(other.type, gender)}
@@ -177,7 +177,8 @@ export function RelationshipRow(handle: Handle<Props>) {
               <span>Poznámka:</span> {note}
             </p>
           )}
-          {relationshipId !== null && sharedParents !== undefined && (
+          {children && <div data-is-doubt="">{children}</div>}
+          {verdict === "redundant" && (
             <p data-is-advice="">
               Obě osoby mají v archivu společného rodiče.{" "}
               {note === null

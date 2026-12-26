@@ -1,15 +1,22 @@
-import { type LostSiblings } from "../../data/lost-siblings.server.ts"
 import {
   type DeletedRelationship,
   type RelationshipRestoration,
 } from "../../data/relationship-deletion.server.ts"
 import { type Relative } from "../../data/relationships.server.ts"
+import { type SiblingChanges } from "../../data/sibling-changes.server.ts"
 import { type PersonRow } from "../../data/tables.ts"
 import { chooseWording, type Message } from "../../utils/message.ts"
 import { writeBoundCount } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
-import { type RelationshipType } from "../../utils/public/relationship-types.ts"
-import { writeRelationship } from "../../utils/public/relationship-words.ts"
+import {
+  type RelationshipType,
+  SIBLING_KINDS,
+  type SiblingKind,
+} from "../../utils/public/relationship-types.ts"
+import {
+  nameRelationship,
+  writeRelationship,
+} from "../../utils/public/relationship-words.ts"
 import { toRelationshipElementId } from "./relationship-groups.ts"
 
 /*
@@ -44,27 +51,56 @@ export function writeKeptRelationships(
     : `Zapsané zůstanou i tyto vztahy: ${relationships.join("; ")}.`
 }
 
-/** Who stops being a sibling of the child, because only the deleted parent made them one. */
-export function writeLostSiblings(
-  { siblings }: LostSiblings,
-  childName: string
-): string {
-  const { length } = siblings
-  const names = siblings
-    .slice(0, MAX_NAMES)
-    .map(({ first_name, last_name }) => writePersonName(first_name, last_name))
-    .join(", ")
-  const others =
-    length > MAX_NAMES
-      ? ` a ${writeBoundCount(length - MAX_NAMES, ["další", "další", "dalších"])}`
-      : ""
+const SIBLINGS: Record<SiblingKind, string> = {
+  sibling: "sourozenci",
+  "half-sibling": "polorodí sourozenci",
+  "step-sibling": "nevlastní sourozenci",
+}
+
+/** What happens to the siblings of the child, a line for each change with whom it is about. */
+export function writeSiblingChanges({
+  changed,
+  lost,
+}: Pick<SiblingChanges, "changed" | "lost">): {
+  change: string
+  names: string
+}[] {
+  const { length } = lost
   const verb = length >= 2 && length <= 4 ? "nebudou" : "nebude"
   const count = writeBoundCount(length, ["osoba", "osoby", "osob"])
-  const kept =
-    length === 1
-      ? "Tahle osoba v archivu zůstane."
-      : "Tyto osoby v archivu zůstanou."
-  return `V přehledu vztahů osoby ${childName} už mezi sourozenci ${verb} ${count}: ${names}${others}. ${kept}`
+  const byKind = Map.groupBy(changed, ({ type }) => type)
+  return [
+    ...(length > 0
+      ? [
+          {
+            change: `mezi sourozenci už ${verb} ${count}`,
+            names: listNames(lost),
+          },
+        ]
+      : []),
+    ...SIBLING_KINDS.flatMap((kind) => {
+      const siblings = byKind.get(kind)
+      if (siblings === undefined) return []
+      const word =
+        siblings.length === 1
+          ? nameRelationship(kind, siblings[0]!.gender)
+          : SIBLINGS[kind]
+      return [
+        {
+          change: `označení se změní na „${word}“`,
+          names: listNames(siblings),
+        },
+      ]
+    }),
+  ]
+}
+
+function listNames(people: Relative[]): string {
+  const names = people.slice(0, MAX_NAMES).map(nameOf).join(", ")
+  const others = people.length - MAX_NAMES
+  return others > 0
+    ? `${names} a ${writeBoundCount(others, ["další", "další", "dalších"])}`
+    : names
 }
 
 export function writeDeletedRelationship(

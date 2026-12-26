@@ -25,7 +25,7 @@ export const OMISSIONS: Record<RelationshipRole, string> = {
   child: "Nabídka vynechává už zapsané děti a všechny předky.",
   partner: "Nabídka vynechává všechny už zapsané partnery včetně bývalých.",
   sibling:
-    "Nabídka vynechává zapsané sourozence i osoby se společným rodičem v archivu.",
+    "Nabídka vynechává zapsané sourozence, osoby se společným rodičem v archivu i ty, které archiv ukazuje jako nevlastní sourozence. Pokud mají obě osoby společného rodiče, doplň chybějící vztah k němu.",
   "step-parent": "Nabídka vynechává už zapsané nevlastní rodiče.",
   "step-child": "Nabídka vynechává už zapsané nevlastní děti.",
 }

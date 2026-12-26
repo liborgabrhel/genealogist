@@ -1,11 +1,16 @@
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type NewRelationship } from "../../data/relationships.server.ts"
 import { routes } from "../../routes.ts"
-import { chooseWording, type Message } from "../../utils/message.ts"
+import {
+  chooseWording,
+  type Message,
+  type MessageNote,
+} from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeRelationship } from "../../utils/public/relationship-words.ts"
+import { type RelationshipNote } from "../../utils/relationship-notes.ts"
 import { type SavedRelationship } from "./judge-relationship.ts"
-import { toSearchParams } from "./persons-view.ts"
+import { hrefToRelationships, toSearchParams } from "./persons-view.ts"
 import { writeNote } from "./relationship-sentences.ts"
 
 type Saved = Pick<SavedRelationship, "notes" | "people"> & {
@@ -35,18 +40,35 @@ export function describeSaved(
     text,
     notes: notes.map((note) => ({
       text: writeNote(note, nameOf),
-      // The form where somebody is marked as living, and where their birth and death are.
-      ...(note.kind === "long-life" && {
-        link: {
-          label: "Upravit osobu",
-          path: routes.persons.edit.href(
-            { personId: note.personId },
-            { searchParams: toSearchParams(view) }
-          ),
-          spokenLabel: `Upravit osobu: ${nameOf(note.personId)}`,
-        },
-      }),
+      link: toNoteLink(note, nameOf, view),
     })),
     tone: "info",
   }
+}
+
+/** Where what the note says can be corrected. */
+function toNoteLink(
+  note: RelationshipNote,
+  nameOf: (personId: string) => string,
+  view: PersonListView
+): MessageNote["link"] {
+  if (note.kind === "long-life") {
+    // The form has the birth and the death, and whether they are marked as living.
+    return {
+      label: "Upravit osobu",
+      path: routes.persons.edit.href(
+        { personId: note.personId },
+        { searchParams: toSearchParams(view) }
+      ),
+      spokenLabel: `Upravit osobu: ${nameOf(note.personId)}`,
+    }
+  }
+  if (note.kind === "doubtful-siblings") {
+    return {
+      label: "Upravit vztahy",
+      path: hrefToRelationships(note.childId, view),
+      spokenLabel: `Upravit vztahy osoby ${nameOf(note.childId)}`,
+    }
+  }
+  return undefined
 }

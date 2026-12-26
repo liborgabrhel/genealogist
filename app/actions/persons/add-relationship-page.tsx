@@ -46,6 +46,7 @@ import { RelationshipWarnings } from "./relationship-warnings.tsx"
 import { RelationshipsLink } from "./relationships-link.tsx"
 import { RelationshipsPage } from "./relationships-page.tsx"
 import { RelativeFields } from "./relative-fields.tsx"
+import { StepSiblingAdvice } from "./step-sibling-advice.tsx"
 import { selectAnswers } from "./warned-answers.ts"
 
 /**
@@ -68,8 +69,8 @@ type Props = {
   /** The keys the form was sent with, so that the same one can be sent again. */
   confirmedWarnings?: string[]
   errors?: FieldErrors
-  /** The archive has it already, which the overview of the relationships shows. */
-  isDuplicate?: boolean
+  /** The archive says already what the two are, and the overview of the relationships shows it. */
+  isKnown?: boolean
   /** The form has turned to a new person of the same name as somebody who cannot be chosen. */
   isNamesake?: boolean
   /** Who would be saved with the relationship, for the warnings to name. */
@@ -121,7 +122,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
         canRetry={canRetry}
         errors={errors[""]}
         errorsLink={
-          handle.props.isDuplicate && (
+          handle.props.isKnown && (
             <RelationshipsLink
               personId={person.id}
               personName={name}
@@ -146,6 +147,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
               focusedRole={isUnsaved ? undefined : RELATIONSHIP_ROLES[0]}
               isRequired
               question={`Kým je druhá osoba pro osobu ${name}?`}
+              siblingAdvice={<StepSiblingAdvice personName={name} />}
               values={values}
             />
           </div>
