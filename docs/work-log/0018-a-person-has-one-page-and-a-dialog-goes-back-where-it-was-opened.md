@@ -26,16 +26,20 @@ the dialog is sent to an address with it too, so a form that comes back refused 
 **After a deletion the app shows the list**, because the page is gone.
 
 **The focus goes back to the link that was pressed.** Several links of the page lead to one form: every
-missing fact and the button. The browser remembers the text of the last pressed link, for the page that
-comes after the dialog is a new one. When that link is gone, because the fact was filled in, the first
-link to the same address has the focus: the button that is always there.
+missing fact and the button. The browser remembers which one was last pressed for each address, for the
+page that comes after the dialog is a new one. `pressed-link.ts` knows a link by its text, or by
+`data-opener` where the text may change with what is filled in. When the link is gone, the first one to the
+same address has the focus: the button that is always there. With no link at all it is another page, which
+starts at its top.
 
 **An event nobody has said whose it is says so**, _zařazení neuvedeno_, and names the others linked to it.
 It does not say that nobody is known: another person may have it for their own. An event of somebody else
 is on the timeline as _související_, and says whose it is.
 
-**The age stops at the death.** An event after it, as a funeral, has none, and neither has one that may
-have come before the birth. A living person has no age at all, only the state.
+**The age at an event stops at the death.** An event certain to come after it, as a funeral, has none, and
+neither has one certain to come before the birth. When nobody knows the year of a death, only the person's
+own events have an age. How old a living person is today is said nowhere: _Žijící_ may be a mark nobody has
+taken off, and an age would make a fact of it (log 0008).
 
 **Siblings known only from the parents are a number.** No relationship of theirs is written down, so none
 could be opened or removed. A sibling written down has a row like everybody else.
@@ -52,7 +56,9 @@ write one yet.
 - The form of an event (#33) and the correction of one (#34) are opened from the timeline, which has no
   link of its own to them yet.
 - The rows of _Vztahy_ lead to the relative. Where a relationship is corrected or removed is for #37.
-- Links with the same text and the same address on one page cannot be told apart. None are there now.
+- A related event stays when the person whose it is is deleted, and then its row names nobody. Whose it is
+  can be written again with #34.
+- Links to the same address that also say the same cannot be told apart. No page has such ones now.
 
 ## Turned down
 

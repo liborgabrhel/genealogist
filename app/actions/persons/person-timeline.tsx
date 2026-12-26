@@ -12,6 +12,7 @@ import { RecordCard } from "../../ui/record-card/component.tsx"
 import { describeDate } from "../../utils/describe-date.ts"
 import { writeAgeInLife } from "../../utils/partial-date.ts"
 import { writeCount } from "../../utils/public/count-text.ts"
+import { type DateSpan } from "../../utils/public/date-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { hrefToPerson } from "./persons-view.ts"
 
@@ -167,16 +168,10 @@ function renderEvent(
   life: PersonLife,
   view: PersonListView
 ) {
-  const { date, description, id, note, role, type } = event
+  const { date, description, id, note, role } = event
   const { doubt, spoken, text } = describeDate(date)
-  const isUndated = (date.start.year ?? date.end?.year) === undefined
-  const isBirth = role === "own" && type.key === "birth"
-  const age = isBirth
-    ? undefined
-    : writeAgeInLife(
-        { birth: life.birth?.date ?? null, death: life.death?.date ?? null },
-        date
-      )
+  const isUndated = !hasYear(date)
+  const age = writeEventAge(event, life)
   return (
     <li
       data-is-doubtful={doubt !== undefined || isUndated ? "" : undefined}
@@ -219,6 +214,28 @@ function renderEvent(
         )}
       </div>
     </li>
+  )
+}
+
+const hasYear = ({ end, start }: DateSpan) =>
+  (start.year ?? end?.year) !== undefined
+
+/**
+ * How old the person was. When nobody knows the year of a death, only what is their own is certain to
+ * have come before it.
+ */
+function writeEventAge(
+  { date, role, type }: PersonEvent,
+  { birth, death, state }: PersonLife
+): string | undefined {
+  if (role === "own" && type.key === "birth") return undefined
+  const isDeathDated = death !== null && hasYear(death.date)
+  if (role !== "own" && state.kind !== "living" && !isDeathDated) {
+    return undefined
+  }
+  return writeAgeInLife(
+    { birth: birth?.date ?? null, death: death?.date ?? null },
+    date
   )
 }
 

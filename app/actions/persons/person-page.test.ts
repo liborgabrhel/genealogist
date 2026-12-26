@@ -79,6 +79,25 @@ describe("the page of a person", () => {
     }
   })
 
+  it("has an age of the living, and none where the person may have been dead", async () => {
+    const readAges = async (isAlive: boolean) => {
+      const text = readText(
+        await readPage("jana", {
+          ...EMPTY_ARCHIVE,
+          events: [
+            { date: "1868", persons: ["jana"], type: "birth" },
+            { date: "1890", persons: ["jana"], type: "Zaměstnání" },
+            { date: "1990", persons: [], related: ["jana"], type: "Sraz" },
+          ],
+          persons: [{ ...JANA, isAlive }],
+        })
+      )
+      return [...text.matchAll(/~?\d+ let/g)].map(([age]) => age)
+    }
+    assert.deepEqual(await readAges(true), ["22 let", "122 let"])
+    assert.deepEqual(await readAges(false), ["22 let"])
+  })
+
   it("says when nobody has said whose an event is, and who else is linked to it", async () => {
     const text = readText(await readPage("vojtech-novotny"))
     assert.ok(

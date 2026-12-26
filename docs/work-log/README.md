@@ -37,7 +37,7 @@ Code comments cite an entry by its number (`log 0001`).
 | [0007](0007-one-fade-for-pages-and-themes-started-in-two-ways.md) | One fade for pages and themes, started in two ways | 2026-12-24 | |
 | [0008](0008-a-birth-is-known-by-a-key-and-whose-it-is-by-a-role.md) | A birth is known by the key of its type, and whose it is by a role | 2026-12-25 | |
 | [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
-| [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | |
+| [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | |
 | [0012](0012-what-is-deleted-is-kept-for-an-hour.md) | What is deleted is gone at once and kept beside the archive for an hour | 2026-12-25 | |
 | [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) | A form carries a key, and a second one gets the first answer | 2026-12-25 | |

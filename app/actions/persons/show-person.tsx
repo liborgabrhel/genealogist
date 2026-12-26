@@ -6,7 +6,7 @@ import { renderMissingRecord } from "../missing-record.tsx"
 import { PersonPage } from "./person-page.tsx"
 import { readPersonsView } from "./persons-view.ts"
 
-/** Shows the page of a person (13a). */
+/** Shows the page of a person (13c). */
 export const showPerson = createAction(
   routes.persons.show,
   async ({ database, params, render, url }) => {

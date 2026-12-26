@@ -74,7 +74,6 @@ const footStyle = css({
   justifyContent: "space-between",
   gap: "var(--space-2) var(--space-4)",
   "& > code": { color: "var(--text-muted)", font: "var(--type-signature)" },
-  "@media (width < 48rem)": { "& > a": { minHeight: "44px" } },
 })
 
 /** Everything the archive says about a person (13c). */
@@ -131,7 +130,7 @@ export function PersonPage(handle: Handle<Props>) {
                   </RecordCard>
                 )}
               </div>
-              <div mix={footStyle}>
+              <div data-record-foot="" mix={footStyle}>
                 <code>{shortenId(id)}</code>
                 <ButtonLink
                   data-rmx-reset-scroll="manual"

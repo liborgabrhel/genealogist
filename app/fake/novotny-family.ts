@@ -208,7 +208,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     birth("anna-novakova", "14. 3. 1934"),
     {
       date: "9. 1940",
-      name: "Nástup do obecné školy: Anna Novotná",
+      name: "Nástup do obecné školy",
       note: "Obecná škola v Jiráskových sadech, dle školní matriky.",
       persons: ["anna-novakova"],
       place: "Kutná Hora",
@@ -216,7 +216,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     },
     {
       date: "1940–1948",
-      name: "Obecná a měšťanská škola: Anna Novotná",
+      name: "Obecná a měšťanská škola",
       note: "Školní vysvědčení dochována za roky 1942 a 1946.",
       persons: ["anna-novakova"],
       place: "Kutná Hora",
@@ -224,7 +224,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     },
     {
       date: "1953",
-      name: "Nástup do zaměstnání: Anna Novotná",
+      name: "Nástup do zaměstnání",
       note: "Učitelka 1. stupně, podle vzpomínek Evy.",
       persons: ["anna-novakova"],
       place: "Obecná škola, Kutná Hora",
@@ -269,6 +269,13 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     {
       ...birth("eva-novakova", "10. 9. 1962", "Praha"),
       related: ["jiri-novak", "anna-novakova"],
+    },
+    {
+      date: "1981",
+      name: "Nástup na vysokou školu",
+      persons: ["eva-novakova"],
+      place: "Praha",
+      type: "Vzdělání",
     },
     birth("frantisek-novotny-ml", "6. 11. 1955"),
   ],

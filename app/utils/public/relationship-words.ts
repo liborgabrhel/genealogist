@@ -44,7 +44,7 @@ const PARTNERS = new Set<RelationshipType>([
   "ex-partner",
 ])
 
-/** The word alone, _otec_, where it is plain whom they are it to (13a). */
+/** The word alone, _otec_, where it is plain whom they are it to (13f). */
 export function nameRelationship(
   type: RelationshipType,
   gender: PersonChoice["gender"]

@@ -47,7 +47,7 @@ const lifeStyle = css({
   "@media (width < 48rem)": {
     "& > dl": { flexDirection: "column", gap: "10px" },
     "& dt": { minWidth: "64px" },
-    "& dd > a": { paddingBlock: "5px" },
+    "& dd > a": { paddingBlock: "7px" },
   },
 })
 
