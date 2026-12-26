@@ -22,7 +22,9 @@ new RuleTester().run(
       // A rule of its own.
       'css({ font: "var(--type-hint)", "& > b": { fontWeight: 600 } })',
       'css({ border: "1px solid var(--line)", borderRadius: "4px" })',
-      'css({ margin: "var(--space-1)", marginalia: 1, padding: 0 })',
+      // Not a part of it, whatever its name says.
+      'css({ outline: "3px solid var(--focus-ring)", outlineOffset: "1px" })',
+      'css({ padding: "var(--space-1)", paddingInline: 0 })',
     ],
     invalid: [
       {
@@ -44,6 +46,10 @@ new RuleTester().run(
       {
         code: 'css({ border: "1px solid var(--line)", borderTopWidth: 0 })',
         errors: lost("border", "borderTopWidth"),
+      },
+      {
+        code: 'css({ borderRadius: "var(--radius-card)", borderTopLeftRadius: 0 })',
+        errors: lost("borderRadius", "borderTopLeftRadius"),
       },
     ],
   }
