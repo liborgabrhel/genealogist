@@ -8,8 +8,10 @@ const SLOW_ANSWER = 1500
 
 type Page = Awaited<ReturnType<TestContext["serve"]>>
 
-/** The fake app at a page, the list of persons unless told otherwise. */
-async function openApp(testContext: TestContext, path = "/persons") {
+const PERSON = "/persons/anna-novakova"
+
+/** The fake app at a page, the one of Anna Nováková unless told otherwise. */
+async function openApp(testContext: TestContext, path = PERSON) {
   const app = await createFakeApp({ nodeEnv: "test", slowAnswer: SLOW_ANSWER })
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
@@ -21,19 +23,19 @@ async function openApp(testContext: TestContext, path = "/persons") {
 const chooseTrouble = (page: Page, trouble: string) =>
   page.request.post(`${CONTROLS_PATH}/trouble`, { form: { trouble } })
 
-const getAnna = (page: Page) =>
-  page.getByRole("link", { name: "Anna Nováková", exact: true })
+const getEditLink = (page: Page) =>
+  page.getByRole("link", { name: "Upravit osobu" })
 
-/** Opens the form of Anna Nováková from the list and waits until it guards itself. */
+/** Opens the form of Anna Nováková from her page and waits until it guards itself. */
 async function openAnna(page: Page) {
-  await getAnna(page).click()
+  await getEditLink(page).click()
   await page.locator("#page-dialog:modal").waitFor()
 }
 
 const getQuestion = (page: Page) =>
   page.getByRole("dialog", { name: "Zavřít bez uložení?" })
 
-const waitForList = (page: Page) =>
+const waitForPage = (page: Page) =>
   page.locator("#page-dialog").waitFor({ state: "detached" })
 
 const readFocus = (page: Page) =>
@@ -57,11 +59,13 @@ describe("a dialog that is a page", () => {
       assert.equal(await readFocus(page), "Upravit osobu", `way ${index}`)
 
       await leave()
-      await waitForList(page)
+      await waitForPage(page)
       await page.waitForFunction(
-        () => document.activeElement?.textContent === "Anna Nováková"
+        () =>
+          document.activeElement?.matches("main a") &&
+          document.activeElement.textContent === "Upravit osobu"
       )
-      assert.equal(new URL(page.url()).pathname, "/persons")
+      assert.equal(new URL(page.url()).pathname, PERSON)
     }
   })
 
@@ -69,7 +73,7 @@ describe("a dialog that is a page", () => {
     const page = await openApp(testContext)
     const question = getQuestion(page)
     await openAnna(page)
-    const note = page.getByLabel("Poznámka")
+    const note = page.getByRole("textbox", { name: "Poznámka" })
     await note.fill("Zkouška")
 
     for (const leave of [
@@ -89,7 +93,7 @@ describe("a dialog that is a page", () => {
       await page.keyboard.press("Enter")
       await question.waitFor({ state: "hidden" })
       assert.equal(await note.inputValue(), "Zkouška")
-      assert.match(page.url(), /anna-novakova$/)
+      assert.match(page.url(), /edit-person\/anna-novakova$/)
       // The browser lets a page refuse only one Back for each thing the person does in it.
       await note.press("End")
     }
@@ -101,14 +105,14 @@ describe("a dialog that is a page", () => {
     await question.waitFor({ state: "hidden" })
     await note.fill(await note.evaluate((node) => node.textContent ?? ""))
     await page.keyboard.press("Escape")
-    await waitForList(page)
+    await waitForPage(page)
   })
 
   it("keeps the question on top however often Escape is pressed", async (testContext) => {
     const page = await openApp(testContext)
     const question = getQuestion(page)
     await openAnna(page)
-    const note = page.getByLabel("Poznámka")
+    const note = page.getByRole("textbox", { name: "Poznámka" })
     await note.fill("Zkouška")
 
     // The browser lets the page refuse only the first of them.
@@ -122,7 +126,7 @@ describe("a dialog that is a page", () => {
     assert.equal(await note.inputValue(), "Zkouška!")
     await page.getByRole("link", { name: "Zrušit" }).click()
     await page.getByRole("button", { name: "Zahodit změny" }).click()
-    await waitForList(page)
+    await waitForPage(page)
   })
 
   it("saves in a browser that announces one save as two navigations", async (testContext) => {
@@ -132,11 +136,11 @@ describe("a dialog that is a page", () => {
     })
     await page.reload({ waitUntil: "networkidle" })
     await openAnna(page)
-    await page.getByLabel("Poznámka").fill("Zkouška")
+    await page.getByRole("textbox", { name: "Poznámka" }).fill("Zkouška")
 
     await page.getByRole("button", { name: "Uložit" }).click()
     await page.getByText("Uloženo — osoba Anna Nováková").waitFor()
-    await waitForList(page)
+    await waitForPage(page)
   })
 
   it("leaves when the changes are given up", async (testContext) => {
@@ -150,15 +154,15 @@ describe("a dialog that is a page", () => {
       await page.getByRole("switch", { name: "Žijící" }).click()
       await leave()
       await page.getByRole("button", { name: "Zahodit změny" }).click()
-      await waitForList(page)
-      assert.equal(new URL(page.url()).pathname, "/persons")
+      await waitForPage(page)
+      assert.equal(new URL(page.url()).pathname, PERSON)
     }
   })
 
   it("cannot be left while it is being saved", async (testContext) => {
     const page = await openApp(testContext)
     await openAnna(page)
-    await page.getByLabel("Poznámka").fill("Zkouška")
+    await page.getByRole("textbox", { name: "Poznámka" }).fill("Zkouška")
     await chooseTrouble(page, "slow")
 
     await page.getByRole("button", { name: "Uložit" }).click()
@@ -172,7 +176,7 @@ describe("a dialog that is a page", () => {
     assert.equal(await getQuestion(page).count(), 0)
 
     await page.getByText("Uloženo — osoba Anna Nováková").waitFor()
-    await waitForList(page)
+    await waitForPage(page)
   })
 
   it("leads to the first field to correct, and asks from then on", async (testContext) => {
@@ -232,7 +236,7 @@ describe("a dialog that is a page", () => {
     await page.waitForLoadState("load")
     await page.goto("/persons", { waitUntil: "networkidle" })
     const readScroll = () => page.evaluate(() => scrollY)
-    const link = page.locator("tbody td:first-child a").nth(40)
+    const link = page.locator("tbody td:last-child a").nth(40)
     await link.scrollIntoViewIfNeeded()
     const scroll = await readScroll()
     assert.ok(scroll > 1000)
@@ -246,15 +250,40 @@ describe("a dialog that is a page", () => {
     await page.waitForTimeout(300)
     assert.equal(await readScroll(), scroll)
     await page.keyboard.press("Escape")
-    await waitForList(page)
+    await waitForPage(page)
     assert.equal(await readScroll(), scroll)
+  })
 
-    // A click of the test that meets the fade scrolls the link before it is tried again.
-    await link.press("Enter")
+  it("gives the focus back to the link that opened it, of several to one form", async (testContext) => {
+    const page = await openApp(testContext, "/persons/bozena-novotna")
+    await page.setViewportSize({ width: 390, height: 500 })
+    const readScroll = () => page.evaluate(() => scrollY)
+    const waitForFocus = (text: string) =>
+      page.waitForFunction(
+        (expected) => document.activeElement?.textContent === expected,
+        text
+      )
+    const place = page.getByRole("link", { name: "doplnit místo úmrtí" })
+    const facts = page.getByRole("link", { name: "doplnit údaje" })
+    for (const link of [place, facts]) {
+      const text = (await link.textContent())!
+      await link.scrollIntoViewIfNeeded()
+      const scroll = await readScroll()
+      await link.press("Enter")
+      await page.locator("#page-dialog:modal").waitFor()
+      await page.keyboard.press("Escape")
+      await waitForPage(page)
+      await waitForFocus(text)
+      assert.equal(await readScroll(), scroll)
+    }
+
+    // What was filled in is no gap any more, so the button to the same form has it.
+    await place.press("Enter")
     await page.locator("#page-dialog:modal").waitFor()
+    await page.getByLabel("Místo úmrtí").fill("Kolín")
     await page.getByRole("button", { name: "Uložit" }).click()
-    await page.getByText("Uloženo — osoba").waitFor()
-    assert.equal(await readScroll(), scroll)
+    await waitForPage(page)
+    await waitForFocus("Upravit osobu")
   })
 
   it("is a page of links and a form without a script", async (testContext) => {
@@ -266,7 +295,7 @@ describe("a dialog that is a page", () => {
     )
     await page.reload()
 
-    await getAnna(page).click()
+    await getEditLink(page).click()
     await page.getByLabel("Příjmení", { exact: true }).fill(" ")
     const deathDate = page.getByLabel("Datum úmrtí")
     assert.ok(await deathDate.isVisible())
@@ -280,6 +309,10 @@ describe("a dialog that is a page", () => {
     await page.getByRole("button", { name: "Uložit" }).click()
     await page.getByText("Uloženo — osoba Anna Nováková").waitFor()
 
+    await page
+      .getByRole("navigation", { name: "Drobečková" })
+      .getByRole("link")
+      .click()
     await page.getByRole("link", { name: "Přidat osobu" }).click()
     await page.getByRole("link", { name: "Zavřít formulář" }).click()
     await page.getByRole("heading", { level: 1, name: "Osoby" }).waitFor()
