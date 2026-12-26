@@ -40,6 +40,7 @@ export type AppContext = MiddlewareContext<
 >
 
 declare module "remix" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- a type cannot merge into the one of the library
   interface RouterTypes {
     context: AppContext
   }

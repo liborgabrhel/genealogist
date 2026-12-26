@@ -43,8 +43,9 @@ thing (add and edit, list and detail), the controller that feeds the page.
   `down.sql` undoes what `up.sql` does;
 - **nothing private is served** — a module under `app/**/public/` imports nothing it must not show,
   and no secret or query sits there;
-- **no applied migration edited** — a new migration is fine; a changed file under a migration that
-  is already on `dev` (`git log origin/dev -- <path>`) is `high`;
+- **no applied migration edited** — a new migration is fine; a changed `up.sql` that is already
+  on `dev` (`git log origin/dev -- <path>`) is `high`. A `down.sql` may change: the journal keeps no
+  checksum of it;
 - **no real data** in fixtures, tests and docs — people, dates, places and photographs are invented,
   and e-mail addresses end in `.test`: `high`, the repository is public;
 - the design notes, when given: the screen decides, not the issue's summary of it.

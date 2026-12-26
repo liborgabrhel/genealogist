@@ -45,6 +45,37 @@
         "exceptions": ["_", "T"]
       }
     ],
+    "id-denylist": [
+      "error",
+      "acc",
+      "arr",
+      "attrs",
+      "btn",
+      "cb",
+      "cfg",
+      "cnt",
+      "ctx",
+      "cur",
+      "curr",
+      "db",
+      "el",
+      "elem",
+      "err",
+      "evt",
+      "idx",
+      "msg",
+      "num",
+      "obj",
+      "opts",
+      "prev",
+      "req",
+      "res",
+      "str",
+      "tmp",
+      "tx",
+      "val"
+    ],
+    "@typescript-eslint/consistent-type-definitions": ["error", "type"],
     "max-lines": [
       "error",
       {
@@ -56,9 +87,54 @@
   },
   "overrides": [
     {
-      "files": ["app/**/public/**"],
-      "excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+      "files": ["app/**", "scripts/**", "server.ts", "hmr.ts"],
+      "excludeFiles": [
+        "app/fake/**",
+        "scripts/fake-app.ts",
+        "app/**/public/**",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.e2e.ts",
+        "**/*.test.e2e.tsx"
+      ],
       "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/fake/**"],
+                "message": "Only scripts/fake-app.ts and the tests start the fake app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["app/**/public/**"],
+      "excludeFiles": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.e2e.ts",
+        "**/*.test.e2e.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/fake/**"],
+                "message": "Only scripts/fake-app.ts and the tests start the fake app."
+              },
+              {
+                "group": ["**/*.server.ts", "**/*.server.tsx"],
+                "message": "The browser loads what is in public/, and the server refuses it a .server. file."
+              }
+            ]
+          }
+        ],
         "no-restricted-globals": [
           "error",
           {

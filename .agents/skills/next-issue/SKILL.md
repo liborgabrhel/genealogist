@@ -43,10 +43,8 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr view:*),
 
 ## Task
 
-**Session title.** In the Claude desktop app, once the merged issue's number is known, rename this
-session (`self`, `mcp__ccd_session_mgmt__set_session_title`) to
-`#<number> <the issue's title in a few words>`. The tool may be deferred: load it through
-ToolSearch. Where it does not exist (the CLI, a cloud session), skip this.
+**Session** (`AGENTS.md` § For the workflow skills): the title
+`#<number> <the issue's title in a few words>`, once the merged issue's number is known.
 
 You are the **turnover stage** of the issue pipeline: `/discover-idea` → `/review-idea` →
 `/plan-issue` → `/implement-issue` → `/ship-issue` → **`/next-issue`**.
@@ -111,22 +109,35 @@ Report what each step did or why it was a no-op.
 
 ### Phase 2 — Bank what outlives the issue
 
-Run the `remember:remember` skill. Not a summary of the work — git and the PR hold that — but:
+Not a summary of the work, which git and the PR hold. Each thing goes where the one who needs it will
+look:
 
-- **what the next change should know** — a design answer, a token, a convention settled mid-issue.
-  One that belongs in `docs/work-log/` and did not make it into the PR is offered as `/log-work`;
-  memory keeps only a pointer to the entry;
-- **anything still open** — a design question awaiting an answer (its agent never finished:
-  `/ask-design check <code>` spawns it again), a branch left unmerged on purpose;
-- **the leftovers** from 1.7 and the pairs from 1.8.
+- **What the next change should know** — a design answer, a token, a convention settled mid-issue —
+  belongs in the rule of its part (`app-*`) or in `docs/work-log/`. When it did not make it into the PR,
+  it is a follow-up for the gate below, or `/log-work`.
+- **What another open issue has to hold** is a comment on that issue.
+- **What only the user can do** — look in another browser, listen with a screen reader, copy the
+  database before a migration — goes into `.remember/by-hand.md` in the main checkout: one item each,
+  with the issue's number and what to look at. An item leaves the list when the user says it is done.
+- **What is still open** goes into the handoff: a design question awaiting an answer (its agent never
+  finished: `/ask-design check <code>` spawns it again), a branch left unmerged on purpose, the leftovers
+  from 1.7, that design pairs wait for `/ask-design tidy`.
 
-**In a git worktree** (`git rev-parse --git-dir` differs from `--git-common-dir`), the handoff
-written to the worktree's `.remember/` is lost when the worktree is removed. Merge it into the main
-checkout's `.remember/remember.md` (the directory above
-`git rev-parse --path-format=absolute --git-common-dir`): read that file, keep what still holds,
-fold in this session's note, write the result there, and delete the worktree copy. The Write tool
-refuses paths outside the worktree, so write it from the shell — `.remember/` is gitignored and
-never touches the main checkout's branch.
+**The handoff** is `.remember/remember.md` in the main checkout, from a worktree too (the directory above
+`git rev-parse --path-format=absolute --git-common-dir`). The `remember:remember` skill **replaces it
+whole**, and another session may have written there, so in this order:
+
+1. **Read the one that is there, all of it.** An item that belongs in a place above moves there now, and
+   one that still holds goes into the new note. Leave out what git already says, such as the issues that
+   have landed.
+2. **Write the new one with `remember:remember`**, within its limits: under 20 lines, the state first, then
+   at most three next steps. A new session is shown only its first 2 kB, so whatever stands lower is not
+   read. A fourth open item becomes a comment on its issue or goes through the gate below.
+3. **Check the path it prints.** One inside a worktree is lost with the worktree: merge that note into the
+   main checkout's file the same way and delete the copy.
+
+The Write tool refuses paths outside a worktree, so write `by-hand.md` from the shell there.
+`.remember/` is gitignored and never touches the main checkout's branch.
 
 ### Gate — Follow-ups are weighed, then filed or folded
 
@@ -170,6 +181,5 @@ step: `/clear` and its command (`/ask-design check <code>`, `/discover-idea <are
 `/plan-issue <n>`, …).
 
 The report: what landed (PR, issue, commit on `dev`), what Phase 1 cleaned up, what was banked, what
-the follow-up gate filed or folded, and **what is still open as a short numbered list, in the Phase
-3 order**. Keep it to a screen — its job is to make `/clear` safe to press. Three or four items is a
-list; ten is a backlog, and the backlog is `gh issue list`.
+the follow-up gate filed or folded, and **what is still open** (`AGENTS.md` § For the workflow skills),
+in the Phase 3 order. Keep it to a screen — its job is to make `/clear` safe to press.

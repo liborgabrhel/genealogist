@@ -33,18 +33,11 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh issue edit:
 
 !`gh issue view $ARGUMENTS --comments 2>/dev/null || true`
 
-## Open issues (fallback list)
-
-!`gh issue list --limit 20 --json number,title,labels --template '{{range .}}{{.number}}  [{{range .labels}}{{.name}} {{end}}]  {{.title}}{{"\n"}}{{end}}'`
-
 ## Task
 
-**Session view.** In the Claude desktop app, set this session's transcript view to `normal`
-(`mcp__ccd_view__set_transcript_view`): the work here is many tool calls, and the user reads the
-result. Once the issue number is known, rename the session (`self`,
-`mcp__ccd_session_mgmt__set_session_title`) to `#<number> <the issue's title in a few words>`. Both
-tools may be deferred: load them through ToolSearch. Where they do not exist (the CLI, a cloud
-session), skip this.
+**Session** (`AGENTS.md` § For the workflow skills): the view `normal`, since the work here is many tool
+calls and the user reads the result, and the title `#<number> <the issue's title in a few words>`, once
+the number is known.
 
 You are the **implementation stage** of the issue pipeline: `/discover-idea` → `/review-idea` →
 `/plan-issue` → **`/implement-issue`** → `/ship-issue` → `/next-issue`.
@@ -56,7 +49,7 @@ pushing and before the PR — that is `/ship-issue`.
 
 1. **Resolve the issue**: "Requested issue number" if non-empty; else the branch name (`feat/247-…`
    → `247`) and `gh issue view <number> --comments`; else `Closes #<n>` in `gh pr view --json body`;
-   else show the "Open issues" list and ask. Do not guess.
+   else show `gh issue list --limit 20` and ask. Do not guess.
 
 2. **Read `AGENTS.md`** § For the workflow skills. Every step below that depends on the app names
    the item it uses.
@@ -142,7 +135,7 @@ Commit locally in logical chunks. **Do not push and do not open a PR.**
 - **Conventional Commits**, one concise subject line, English, with the app's **Commit scopes**.
   Write the first subject as the line you would want in `git log` — a single-commit squash lands it
   on `dev` as it is, and `/ship-issue` starts the PR title from it.
-- No AI-attribution / `Co-Authored-By` lines. No references to gitignored notes.
+- No references to gitignored notes.
 - Append-only history — never force-push or reset already-pushed commits.
 
 ### Finish
@@ -151,9 +144,6 @@ Report: branch, what was implemented, the status of each gate, acceptance criter
 outstanding, the documents changed, every decision taken under decide-and-inform with what it turned
 down, and any deviation from the plan (and why). Name every check handed to the user.
 
-Then **close with what is open, in the order it should be done** — `/ship-issue <number>` is **one
-item on that list, not the list.** A criterion left unmet because it waits on the user (a fact only
-they have, an outward step), a follow-up the diff made obvious, a document or a design drawing the
-change left stale — a short numbered list, most important first, one or two lines each, and offer
-the top one as a question answerable in a word. Three or four items is a list; ten is a backlog, and
-the backlog is `gh issue list`.
+Then **close with what is open** (`AGENTS.md` § For the workflow skills): `/ship-issue <number>`, a
+criterion left unmet because it waits on the user (a fact only they have, an outward step), a follow-up
+the diff made obvious, a document or a design drawing the change left stale.

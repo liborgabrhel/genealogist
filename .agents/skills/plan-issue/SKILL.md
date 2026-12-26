@@ -17,24 +17,17 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh api repos/{
 
 !`gh issue view $ARGUMENTS --comments 2>/dev/null || true`
 
-## Open issues (fallback list)
-
-!`gh issue list --limit 20 --json number,title,labels --template '{{range .}}{{.number}}  [{{range .labels}}{{.name}} {{end}}]  {{.title}}{{"\n"}}{{end}}'`
-
 ## Task
 
-**Session view.** In the Claude desktop app, set this session's transcript view to `thinking`
-(`mcp__ccd_view__set_transcript_view`): the user weighs the reasoning here, not only the plan. Once
-the issue number is known, rename the session (`self`, `mcp__ccd_session_mgmt__set_session_title`)
-to `#<number> <the issue's title in a few words>`. Both tools may be deferred: load them through
-ToolSearch. Where they do not exist (the CLI, a cloud session), skip this.
+**Session** (`AGENTS.md` § For the workflow skills): the view `thinking`, since the user weighs the
+reasoning here, not only the plan, and the title `#<number> <the issue's title in a few words>`, once the
+number is known.
 
 You are the **planning stage** of the issue pipeline: `/discover-idea` → `/review-idea` →
 **`/plan-issue`** → `/implement-issue` → `/ship-issue` → `/next-issue`.
 
 1. **Handle a missing argument.** If "Requested issue number" is empty, the issue block has errored
-   — do not plan. Show the "Open issues" list and ask which one to plan (`/plan-issue <number>`).
-   Otherwise ignore the fallback list.
+   — do not plan. Show `gh issue list --limit 20` and ask which one to plan (`/plan-issue <number>`).
 
 2. **Check it was weighed before you plan how.** Not every issue came through `/review-idea`, and
    two questions are the ones a plan cannot recover from:
@@ -169,10 +162,7 @@ You are the **planning stage** of the issue pipeline: `/discover-idea` → `/rev
    The plan file and the sub-issues of an approved Split, with their line in the epic, are the only
    things this skill writes — no repo edits, nothing else on GitHub.
 
-10. **Close with what is open, in the order it should be done.** `/implement-issue <number>` (the
-    first sub-issue's number when the issue was split) is **one item on that list, not the list.**
-    Planning turns up things beside the plan — a false premise, a question routed to `/ask-design`,
-    an issue this one blocks. End with a short numbered list, most important first, one or two lines
-    each (what, what it waits on, the command that starts it). Say plainly when the honest first
-    item is not implementing. Offer the top one as a question answerable in a word. Three or four
-    items is a list; ten is a backlog, and the backlog is `gh issue list`.
+10. **Close with what is open** (`AGENTS.md` § For the workflow skills): `/implement-issue <number>`
+    (the first sub-issue's number when the issue was split), and what planning turned up beside the
+    plan — a false premise, a question routed to `/ask-design`, an issue this one blocks. Say plainly
+    when the honest first item is not implementing.

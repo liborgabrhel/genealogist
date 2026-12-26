@@ -37,18 +37,11 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(gh pr view:*),
 
 !`gh issue view $ARGUMENTS 2>/dev/null || echo "(no issue-number argument — derive it from the branch name above)"`
 
-## Open issues (fallback list)
-
-!`gh issue list --limit 20 --json number,title,labels --template '{{range .}}{{.number}}  [{{range .labels}}{{.name}} {{end}}]  {{.title}}{{"\n"}}{{end}}'`
-
 ## Task
 
-**Session view.** In the Claude desktop app, set this session's transcript view to `normal`
-(`mcp__ccd_view__set_transcript_view`): the work here is many tool calls, and the user reads the
-result. Once the issue number is known, rename the session (`self`,
-`mcp__ccd_session_mgmt__set_session_title`) to `#<number> <the issue's title in a few words>`. Both
-tools may be deferred: load them through ToolSearch. Where they do not exist (the CLI, a cloud
-session), skip this.
+**Session** (`AGENTS.md` § For the workflow skills): the view `normal`, since the work here is many tool
+calls and the user reads the result, and the title `#<number> <the issue's title in a few words>`, once
+the number is known.
 
 You are the **close-out stage** of the issue pipeline: `/discover-idea` → `/review-idea` →
 `/plan-issue` → `/implement-issue` → **`/ship-issue`** → `/next-issue`.
@@ -61,7 +54,7 @@ disagree, the document wins. **Two human gates** exist — respect them.
 ### Phase 0 — Preflight
 
 1. **Resolve the issue**: the argument, else the branch name (`feat/247-…` → `247`), else
-   `Closes #<n>` in the existing PR body, else show the "Open issues" list and ask. Do not guess.
+   `Closes #<n>` in the existing PR body, else show `gh issue list --limit 20` and ask. Do not guess.
    Fetch it with `gh issue view <number> --comments`. Then list the open issues that name it,
    `gh issue list --state open --search "<number> in:body" --limit 100`, and from each hit's
    sentences that name `#<number>` take what it asks of this issue: those requirements are
@@ -112,8 +105,7 @@ the strings the copywriter has not seen.
 Drive the `commit-push-pr` skill (`commit-commands:commit-push-pr`) with the repository's rules:
 
 - **Conventional Commits** for every commit, review fix-ups included (never "Address review…"), with
-  the app's **Commit scopes**. No AI-attribution / `Co-Authored-By` lines, none in the PR body
-  either.
+  the app's **Commit scopes**.
 - Target **`dev`** — or, for a branch stacked on an unmerged feature branch, that branch
   ([docs/\_branching-model.md](../../../docs/_branching-model.md) § Stacked PRs).
 - **The PR title is a Conventional Commit subject** (`feat(articles): …`). The repository squashes
@@ -212,7 +204,6 @@ act on without re-reading this one.
 5. **Report** the PR as it landed, the method and why, any stacked child and where it stands, the
    issue's state, and where the working tree stands.
 
-End by naming **`/next-issue`** — aftermath, handoff, and a clean context window for the next issue
-— as **one item on a short numbered list** of what is left, most important first: a finding parked
-in the PR body, a stacked child still to retarget, a design answer the merge has just unblocked. One
-or two lines each, and offer the top one as a question answerable in a word.
+Then **close with what is open** (`AGENTS.md` § For the workflow skills): **`/next-issue`** — aftermath,
+handoff, and a clean context window for the next issue — a finding parked in the PR body, a stacked
+child still to retarget, a design answer the merge has just unblocked.

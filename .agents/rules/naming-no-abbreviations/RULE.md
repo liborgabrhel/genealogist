@@ -70,5 +70,7 @@ parameter. When in doubt, prefer the full word.
 
 ### What the lint checks
 
-Oxlint's `eslint/id-length` refuses a one-letter name, `_` and `T` excepted. It does not check the
-names of properties. Those, and every other abbreviation, are the reviewer's to catch.
+Oxlint's `eslint/id-length` refuses a one-letter name, `_` and `T` excepted, and does not check the
+names of properties. `eslint/id-denylist` refuses the abbreviations listed in `.oxlintrc.json`, such as
+`tx`, `res` and `idx`. Every other one is the reviewer's to catch, and goes on that list when it keeps
+coming back.

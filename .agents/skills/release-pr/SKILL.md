@@ -21,11 +21,8 @@ Cutting a release means opening a `dev → main` PR. `main` is what has been rel
 the moment that changes. [docs/\_branching-model.md](../../../docs/_branching-model.md) is the full
 model; this is the checklist.
 
-**Session view.** In the Claude desktop app, set this session's transcript view to `normal`
-(`mcp__ccd_view__set_transcript_view`): the work here is many tool calls, and the user reads the
-result. Then rename the session (`self`, `mcp__ccd_session_mgmt__set_session_title`) to
-`Release <YYYY-MM-DD>`. Both tools may be deferred: load them through ToolSearch. Where they do not
-exist (the CLI, a cloud session), skip this.
+**Session** (`AGENTS.md` § For the workflow skills): the view `normal`, since the work here is many tool
+calls and the user reads the result, and the title `Release <YYYY-MM-DD>`.
 
 ### 1. Look before opening
 
@@ -37,6 +34,8 @@ exist (the CLI, a cloud session), skip this.
   `git log --oneline origin/dev..origin/main`: the last release or a hotfix is not finished. Finish
   it first (step 4).
 - **An open release PR**: carry on with it instead of opening another.
+- **What the user has still to look at or do by hand**: `.remember/by-hand.md` in the main checkout,
+  when it is there. Name what concerns what ships before asking for the merge.
 
 No theme given → take it from what ships and say which you chose.
 
@@ -102,5 +101,5 @@ hotfix, or with a conflict, ask. Then confirm that both branches still exist
 ### 5. Report
 
 What was released (PR, merge commit), the back-merge, and what is left for the user: the copy of the
-database file before the new version starts, when a migration ships. Close with what is open, as a
-short numbered list.
+database file before the new version starts, when a migration ships. Close with what is open
+(`AGENTS.md` § For the workflow skills).

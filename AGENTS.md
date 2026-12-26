@@ -42,7 +42,8 @@ it holds only what every session needs. A new part gets a rule and a line in thi
 
 - A change of schema is a new folder in `db/migrations/<14-digit UTC time>_<name>/` with `up.sql`
   and `down.sql`. **An applied migration is never edited**: the journal keeps its checksum and
-  refuses a changed history.
+  refuses a changed history. `pnpm test` fails when an `up.sql` differs from the one on `origin/dev` or
+  `origin/main`, as they were last fetched.
 - Tables are `STRICT`, ids are CUIDs in `TEXT`, booleans `INTEGER` with a `CHECK (x IN (0, 1))`,
   moments UTC ISO text and calendar days `YYYY-MM-DD`. An incomplete one is stored as its first day,
   with the precision in a column beside it.
@@ -60,13 +61,19 @@ it holds only what every session needs. A new part gets a rule and a line in thi
   `app/actions/public/styles/`, never a value of its own. The colours, shadows and font families have
   the names of the design canvas.
 - `type` by default; `interface` only where merging into a library's type needs it.
-- Dependencies are pinned to exact versions.
-- Conventional Commits, one concise subject line, no AI-attribution trailers.
+- Dependencies are pinned to exact versions, never a range, so that every install is the same:
+  `pnpm add <package>@<version>` writes it so, and `scripts/exact-versions.test.ts` fails on a range.
+- Conventional Commits, one concise subject line. No AI attribution, such as a `Co-Authored-By` trailer,
+  in a commit or in the text of a pull request.
 - `dev` is the default branch and `main` holds what is released. Branch off `dev` and open the pull
   request into it; nobody pushes to either directly. [docs/\_branching-model.md](docs/_branching-model.md)
   has the rest.
 - The repository is public: no secrets, and nothing about a real person, in code, tests, documents or
-  issues. `.env` is tracked, so nothing secret goes into it.
+  issues. A real value goes only into `.env`, which Git ignores; `.env.example` names every variable the
+  app reads, and a new one gets its line there in the same change.
+- An agent does not read `.env`: `.claude/settings.json` denies Claude Code every `.env` and `.env.*` but
+  the example. That does not stop a command which reads it without naming it, such as `grep -r` from the
+  root, so search with `git grep`.
 
 ## Agent rules
 
@@ -82,7 +89,6 @@ before such a file is open, reads it by its path.
 - `layout`: choosing `display` or placing an element over another;
 - `no-layout-shift`: rendering a piece conditionally or adding media;
 - `css-before-js`: an island that changes how something looks or moves;
-- `package-versions`: installing or raising a dependency;
 - `generic-guidance-examples`: editing a rule, a skill or this file.
 
 Two are about a situation, not a file, so nothing loads them:
@@ -98,7 +104,9 @@ with `/run-issues` above them, and `/ask-design`, `/ask-copy`, `/log-work`, `/re
 `/release-pr` beside them. [docs/\_workflow-skills.md](docs/_workflow-skills.md) is their map.
 
 - `remix`: read it before changing a route, a controller, a component or a query.
-- `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript.
+- `modern-web-guidance`: search it before writing HTML, CSS or client-side JavaScript. Its guides are in
+  the repository too, `.agents/skills/modern-web-guidance/guides/<topic>/<id>.md`: read the one a search
+  names there when `npx` cannot reach the network, and look through a topic for what a search did not find.
 
 Skills and rules are tracked in `.agents/`. `pnpm install` links them into `.claude/`, where Claude Code
 looks, and `pnpm claude:link` does it by hand: after a pull that adds, renames or removes one. The links
@@ -110,6 +118,14 @@ the user anything.
 
 ## For the workflow skills
 
+- **Session**: a skill names the transcript view and the title its session takes. In the Claude desktop
+  app set them with `mcp__ccd_view__set_transcript_view` and `mcp__ccd_session_mgmt__set_session_title`
+  (the session is `self`), which may have to be loaded through ToolSearch. Skip it where they do not
+  exist (the CLI, a cloud session).
+- **The end of a stage** is a numbered list of what is open, in the order it should be done: three or four
+  items of one or two lines (what, what it waits on, the command that starts it). The next skill is one
+  item on it, not the list. Offer the first as a question answerable in a word. What is longer is a
+  backlog, and that is `gh issue list`.
 - **Gates**: `pnpm typecheck`, `pnpm lint`, `pnpm lint:css`, `pnpm format:check`,
   `pnpm run doctor`, `pnpm test` and `pnpm test:browser`. They do not depend on each other, so run them
   at once. CI runs the same ones on every pull request into `dev` and `main`
@@ -122,7 +138,7 @@ the user anything.
   database file and forgets everything when it stops or restarts, which it does after every edit of a
   source. A second one at the same time takes another port, `PORT=44520 pnpm app:fake`. A change to HMR or to how the server starts is checked with
   `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start` with the same variables;
-  without them it would migrate the database in `.env`.
+  without them it would migrate the database that `.env` names, or the default one.
 - **Written design**: this file, the rules named `app-*`, [README.md](README.md) and the topic documents
   in `docs/`. They change in the PR that changes what they describe.
 - **Design project**: `docs/design-project.md`, the canvas and its screen cutter.

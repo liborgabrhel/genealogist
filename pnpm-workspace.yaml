@@ -3,6 +3,9 @@
 # the node_modules it was started on.
 verifyDepsBeforeRun: false
 
+# `pnpm add` writes the exact version, without `^` or `~`.
+saveExact: true
+
 # An install script is somebody else's code running on this computer, so each one is answered here.
 allowBuilds:
   # The remix test runner uses it. Its script puts the binary of this platform in place.
