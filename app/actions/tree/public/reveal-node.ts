@@ -73,8 +73,11 @@ let finishPage: (() => void) | undefined
 
 function scrollPage(by: number, canvas: Element, motion?: Motion) {
   const start = scrollY
-  const show = (progress: number) =>
+  const show = (progress: number) => {
+    // The glide ends also when another page is here, which has a scroll of its own.
+    if (!canvas.isConnected) return
     scrollTo({ behavior: "instant", top: start + by * progress })
+  }
   if (motion === undefined || wantsLessMotion()) {
     show(1)
     return

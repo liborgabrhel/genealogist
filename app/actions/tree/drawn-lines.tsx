@@ -7,22 +7,33 @@ type Props = {
   layout: Pick<TreeLayout, "crossings" | "height" | "lines" | "width">
 }
 
-/** Those later in the order lie over the ones before. */
-const ORDER: LineKind[] = ["plain", "missing", "direct"]
+/** The kinds that lie over the thin lines, the later over the one before. */
+const OVER_THIN: LineKind[] = ["missing", "direct"]
 
-/* The green lines beside a way that is seen, so that only the way is thick (11u). */
-const besideWay = {
-  '& > [data-kind="direct"]': {
-    stroke: "var(--g-line)",
-    transitionDelay: "var(--rest)",
-  },
-  '& > path[data-kind="direct"]': {
-    strokeWidth: "max(1.5px, 1.5px / var(--tree-scale))",
-  },
-  '& > g[data-kind="direct"] > path:last-child': {
-    scale: "max(0.6, 0.6 / var(--tree-scale)) 1",
-    transitionDelay: "var(--rest)",
-  },
+/*
+ * A transition waits anew only for another value. So the lines fade by a value that differs, not to be seen,
+ * between a node and the ones next to it, and whoever only walks through the tree does not fade them.
+ */
+const NEXT_TO_EACH_OTHER = [
+  { place: "odd", row: "odd" },
+  { place: "even", row: "odd" },
+  { place: "odd", row: "even" },
+  { place: "even", row: "even" },
+]
+
+/*
+ * Beside a way that is seen, only the way is thick (11u). Each green line lies on a thin one, so it only
+ * fades: its thickness is counted from the scale, and a transition of it would lag behind a zoom.
+ */
+function fadeBeside(resting: string, canvas = "") {
+  const styles: Parameters<typeof css>[0] = {}
+  for (const [index, { place, row }] of NEXT_TO_EACH_OTHER.entries()) {
+    const node = `:nth-child(${row}) li:nth-child(${place}) > ${resting}`
+    styles[
+      `[data-tree]${canvas}:has(> div > ${node} + [data-way]) & path[data-kind="direct"]`
+    ] = { opacity: index / 1000, transitionDelay: "var(--rest)" }
+  }
+  return styles
 }
 
 /* In a smaller tree the lines stay as thick, because the thickness says something (11q). */
@@ -36,8 +47,12 @@ const linesStyle = css({
     stroke: "var(--g-line)",
     strokeWidth: "max(1.5px, 1.5px / var(--tree-scale))",
   },
-  '& > path[data-kind="direct"]': {
+  '& path[data-kind="direct"]': {
     stroke: "var(--g-lineage)",
+    transition: "opacity var(--motion-short) var(--ease-change)",
+    "@media (prefers-reduced-motion: reduce)": { transitionDuration: "0s" },
+  },
+  '& > path[data-kind="direct"]': {
     strokeWidth: "max(2.5px, 2.5px / var(--tree-scale))",
   },
   '& > path[data-kind="missing"]': { strokeDasharray: "5 4" },
@@ -45,7 +60,6 @@ const linesStyle = css({
   "& > g": {
     stroke: "var(--g-line)",
     strokeWidth: "max(6px, 3.5px / var(--tree-scale))",
-    '&[data-kind="direct"]': { stroke: "var(--g-lineage)" },
     "& > path": { scale: "max(1, 1 / var(--tree-scale)) 1" },
     "& > path:first-child": {
       // Wider than that it would reach the next line.
@@ -53,25 +67,14 @@ const linesStyle = css({
       stroke: "var(--bg-canvas)",
     },
   },
-  '& > [data-kind="direct"], & > g > path:last-child': {
-    transitionProperty: "stroke, stroke-width, scale",
-    transitionDuration: "var(--motion-short)",
-    transitionTimingFunction: "var(--ease-change)",
-    "@media (prefers-reduced-motion: reduce)": { transitionDuration: "0s" },
-  },
-  "@media (hover: hover)": {
-    "[data-tree]:has(a:hover + [data-way]) &": besideWay,
-  },
-  "[data-tree]:not(:has(a:hover)):has(a:focus-visible + [data-way]) &":
-    besideWay,
+  "@media (hover: hover)": fadeBeside("a:hover"),
+  // The pointer goes first.
+  ...fadeBeside("a:focus-visible", ":not(:has(a:hover))"),
 })
 
-/** Half of each line at 100 %, for the piece of it that goes over the gap. */
-const HALF_THICKNESS: Record<LineKind, number> = {
-  direct: 1.25,
-  missing: 0.75,
-  plain: 0.75,
-}
+/** The piece of a line that goes over the gap, as wide as the line is at 100 %. */
+const THIN_PIECE = "M-0.75 0H0.75"
+const THICK_PIECE = "M-1.25 0H1.25"
 
 /** The lines between the nodes, for the eye alone: a node says in words who it is to whom (11e). */
 export function DrawnLines(handle: Handle<Props>) {
@@ -86,15 +89,21 @@ export function DrawnLines(handle: Handle<Props>) {
         viewBox={`0 0 ${width} ${height}`}
         width={width}
       >
-        {ORDER.flatMap((kind) =>
+        {lines
+          .filter(({ kind }) => kind !== "missing")
+          .map(({ points }) => (
+            <path d={toPath(points)} />
+          ))}
+        {OVER_THIN.flatMap((kind) =>
           lines
             .filter((line) => line.kind === kind)
             .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
         )}
         {crossings.map(({ kind, left, top }) => (
-          <g data-kind={kind} style={{ translate: `${left}px ${top}px` }}>
+          <g style={{ translate: `${left}px ${top}px` }}>
             <path d="M-5 0H5" />
-            <path d={`M${-HALF_THICKNESS[kind]} 0H${HALF_THICKNESS[kind]}`} />
+            <path d={THIN_PIECE} />
+            {kind === "direct" && <path d={THICK_PIECE} data-kind="direct" />}
           </g>
         ))}
       </svg>

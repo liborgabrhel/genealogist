@@ -62,12 +62,33 @@ const waitForWay = (page: Page, id: string) =>
     )
   }, id)
 
-/** The thickness of the green lines between the nodes. */
+/** How a green line between the nodes is drawn. */
 const readGreenLine = (page: Page) =>
   page
     .locator('[data-tree] path[data-kind="direct"]')
     .first()
-    .evaluate((line) => getComputedStyle(line).strokeWidth)
+    .evaluate((line) => {
+      const { opacity, strokeWidth } = getComputedStyle(line)
+      return {
+        opacity: Number(opacity),
+        thickness: Number.parseFloat(strokeWidth),
+      }
+    })
+
+/** How far the canvas has gone to the left right after an arrow, before the next frame. */
+const pressLeftAtOnce = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector("[data-tree]")!
+    const start = canvas.scrollLeft
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: "ArrowLeft",
+      })
+    )
+    return start - canvas.scrollLeft
+  })
 
 const focusAnchor = (page: Page) => page.locator("[data-is-anchor]").focus()
 
@@ -124,6 +145,18 @@ describe("walking the tree by the arrow keys", () => {
     assert.deepEqual(await press(page, "Control+ArrowRight"), [
       "Antonín Novotný",
     ])
+
+    // Under a child there is the rest of the page to scroll to.
+    await press(page, "ArrowDown", "ArrowDown", "ArrowDown")
+    await page.waitForTimeout(250)
+    const { page: scrolled } = await read()
+    assert.deepEqual(await press(page, "ArrowDown"), ["Petr Novák"])
+    await page.waitForTimeout(250)
+    assert.equal((await read()).page, scrolled)
+    const room = await page.evaluate(
+      () => document.documentElement.scrollHeight - innerHeight - scrollY
+    )
+    assert.ok(room > 40, `${room}`)
   })
 
   it("brings the whole of the next node into the canvas and the window", async (testContext) => {
@@ -143,42 +176,33 @@ describe("walking the tree by the arrow keys", () => {
     }
   })
 
-  it("moves the tree at once for whoever wants less motion", async (testContext) => {
+  it("glides there, or goes at once for whoever wants less motion", async (testContext) => {
     const page = await openTree(testContext, { width: 390 })
-    await page.emulateMedia({ reducedMotion: "reduce" })
     await focusAnchor(page)
-    // The next frame would come only after what is read here.
-    const left = await page.evaluate(() => {
-      const canvas = document.querySelector("[data-tree]")!
-      const start = canvas.scrollLeft
-      document.activeElement!.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          bubbles: true,
-          cancelable: true,
-          key: "ArrowLeft",
-        })
-      )
-      return start - canvas.scrollLeft
-    })
-    assert.ok(left > 50, `${left}`)
+    const { left } = await readTree(page)
+    assertNear(await pressLeftAtOnce(page), 0)
+    await page.waitForTimeout(300)
+    assert.ok((await readTree(page)).left < left - 50)
+
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    assert.ok((await pressLeftAtOnce(page)) > 50)
   })
 })
 
 describe("the way to the person in the middle", () => {
   it("is seen after a while over a node and goes with the pointer", async (testContext) => {
     const page = await openTree(testContext)
-    const line = await readGreenLine(page)
     await findNode(page, FATHER).hover()
     await page.waitForTimeout(100)
     assert.deepEqual(await readWays(page), [])
     await waitForWay(page, "josef-novotny")
     assert.deepEqual(await readWays(page), ["josef-novotny"])
-    assert.notEqual(await readGreenLine(page), line)
+    assertNear((await readGreenLine(page)).opacity, 0, 0.01)
 
     await page.mouse.move(2, 2)
     await page.waitForTimeout(250)
     assert.deepEqual(await readWays(page), [])
-    assert.equal(await readGreenLine(page), line)
+    assert.equal((await readGreenLine(page)).opacity, 1)
   })
 
   it("follows the keyboard, but the pointer goes first", async (testContext) => {
@@ -190,6 +214,29 @@ describe("the way to the person in the middle", () => {
     await waitForWay(page, "josef-novotny")
     await page.waitForTimeout(200)
     assert.deepEqual(await readWays(page), ["josef-novotny"])
+  })
+
+  it("waits anew at each node, and so do the lines beside it", async (testContext) => {
+    const page = await openTree(testContext)
+    await focusAnchor(page)
+    await press(page, "ArrowUp")
+    const areNew = await page.evaluate(() => {
+      const line = document.querySelector(
+        '[data-tree] path[data-kind="direct"]'
+      )!
+      const waits = new Set([line.getAnimations()[0]])
+      const keys = ["ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"]
+      return keys.map((key) => {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent("keydown", { bubbles: true, key })
+        )
+        const [wait] = line.getAnimations()
+        const isNew = wait !== undefined && !waits.has(wait)
+        waits.add(wait)
+        return isNew
+      })
+    })
+    assert.deepEqual(areNew, [true, true, true, true])
   })
 
   it("is not there from the anchor nor from a sibling of nobody", async (testContext) => {
@@ -204,16 +251,20 @@ describe("the way to the person in the middle", () => {
     assert.equal(await line.count(), 0)
   })
 
-  it("stays as thick in a small tree", async (testContext) => {
+  it("stays as thick in a small tree, and the green lines too", async (testContext) => {
     const page = await openTree(testContext)
-    await page.locator("[data-is-anchor]").press("-")
-    await page.waitForTimeout(400)
+    await focusAnchor(page)
+    await press(page, "ArrowDown")
+    await waitForWay(page, "petr-novak")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.keyboard.press("-")
     const { scale } = await readTree(page)
     assert.ok(scale < 1)
-    const thickness = await page
+    const way = await page
       .locator("[data-way] path")
       .first()
-      .evaluate((way) => Number.parseFloat(getComputedStyle(way).strokeWidth))
-    assertNear(thickness * scale, 4, 0.1)
+      .evaluate((line) => Number.parseFloat(getComputedStyle(line).strokeWidth))
+    assertNear(way * scale, 4, 0.1)
+    assertNear((await readGreenLine(page)).thickness * scale, 2.5, 0.1)
   })
 })
