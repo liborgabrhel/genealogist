@@ -35,8 +35,7 @@ export function TreePage(handle: Handle<Props>) {
             <PageTitle>Rodokmen</PageTitle>
             <TreeTitle anchor={anchor} description={description} />
           </PageHeader>
-          {/* Another one for each person, so that it opens with them in the middle. */}
-          <TreeCanvas key={id} isAnchorFocused={isAnchorFocused} tree={tree} />
+          <TreeCanvas isAnchorFocused={isAnchorFocused} tree={tree} />
           <TreeLegend />
         </Page>
       </Document>

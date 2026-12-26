@@ -126,7 +126,8 @@ export function TreeCanvas(handle: Handle<Props>) {
     }
 
     return (
-      <div data-tree="" mix={canvasStyle}>
+      // A new element for each anchor, because one that stays keeps how far it was scrolled.
+      <div data-rmx-key={anchorId} data-tree="" mix={canvasStyle}>
         <div style={{ width: `${width}px`, height: `${height}px` }}>
           {grandparents !== null && (
             <TreeRow row={grandparents} title="Prarodiče">
