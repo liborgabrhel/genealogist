@@ -288,9 +288,13 @@ describe("a dialog that is a page", () => {
     // The button after the end of the form is another way out of it.
     await place.press("Enter")
     await page.locator("#page-dialog:modal").waitFor()
+    const scroll = await readScroll()
+    assert.ok(scroll > 0)
     await page.getByRole("link", { name: "Smazat osobu" }).last().click()
     await page.getByRole("heading", { name: "Smazat osobu?" }).waitFor()
     await page.locator('#page-dialog:modal:has-text("Smazat osobu?")').waitFor()
+    await page.waitForTimeout(300)
+    assert.equal(await readScroll(), scroll)
     await page.keyboard.press("Escape")
     await page.locator('#page-dialog:modal:has-text("Upravit osobu")').waitFor()
     await page.keyboard.press("Escape")

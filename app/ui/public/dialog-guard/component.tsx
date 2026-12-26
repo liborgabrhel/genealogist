@@ -271,8 +271,12 @@ export const DialogGuard = clientEntry(
             links.find((link) => readOpenerName(link) === openerName) ??
             links[0]
           if (opener === undefined) {
+            // Under another dialog the page is the same one, and has to stay where it was.
+            const title =
+              document.querySelector<HTMLElement>("h1:not([inert] *)")
+            if (title === null) return
             scrollTo(0, 0)
-            document.querySelector("h1")?.focus({ preventScroll: true })
+            title.focus({ preventScroll: true })
             return
           }
           // The page stays where it was; a form that is new here is still at its start.
