@@ -49,11 +49,7 @@ export const submitPerson = createAction(
     if (change !== undefined && outcome?.kind === "saved") {
       const name = writePersonName(change.firstName, change.lastName)
       return redirectWithMessage(
-        hrefToPersonOrigin(
-          readPersonOriginKind(url),
-          id,
-          readPersonsView(url)
-        ),
+        hrefToPersonOrigin(readPersonOriginKind(url), id, readPersonsView(url)),
         { text: `Uloženo — osoba ${name}`, tone: "info" }
       )
     }
