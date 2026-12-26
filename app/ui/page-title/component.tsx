@@ -7,14 +7,27 @@ const titleStyle = css({
   minWidth: 0,
   overflowWrap: "anywhere",
   font: "var(--type-title)",
+  '&[data-size="record"]': {
+    font: "var(--type-record)",
+    letterSpacing: "-0.02em",
+  },
 })
 
+type Props = {
+  children: RemixNode
+  /** `record` is the name of one record, under the `PageHeader` that has its `Breadcrumbs` (13c). */
+  size?: "page" | "record"
+}
+
 /** The name of the page, once on every one. */
-export function PageTitle(handle: Handle<{ children: RemixNode }>) {
-  return () => (
-    // Focusable by the skip link alone.
-    <h1 id={PAGE_TITLE_ID} tabIndex={-1} mix={titleStyle}>
-      {handle.props.children}
-    </h1>
-  )
+export function PageTitle(handle: Handle<Props>) {
+  return () => {
+    const { children, size = "page" } = handle.props
+    return (
+      // Focusable by the skip link alone.
+      <h1 id={PAGE_TITLE_ID} data-size={size} tabIndex={-1} mix={titleStyle}>
+        {children}
+      </h1>
+    )
+  }
 }
