@@ -5,7 +5,6 @@ import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { writeLifeYears } from "../../utils/public/life-years.ts"
 
 const yearsStyle = css({
-  fontVariantNumeric: "tabular-nums",
   "&[data-is-incomplete]": { color: "var(--warning-strong)" },
 })
 

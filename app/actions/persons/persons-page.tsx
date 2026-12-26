@@ -41,7 +41,6 @@ const countsStyle = css({
   margin: 0,
   color: "var(--text-muted)",
   font: "var(--type-hint)",
-  fontVariantNumeric: "tabular-nums",
 })
 
 /** The list of persons with its search, sorting and pages (12k). All of them are in the address. */

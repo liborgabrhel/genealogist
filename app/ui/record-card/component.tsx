@@ -47,7 +47,6 @@ const headStyle = css({
   "& > span": {
     color: "var(--text-muted)",
     font: "var(--type-hint)",
-    fontVariantNumeric: "tabular-nums",
   },
   "& > a": { marginLeft: "auto" },
 })

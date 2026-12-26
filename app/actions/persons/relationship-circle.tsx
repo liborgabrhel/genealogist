@@ -59,10 +59,7 @@ const lineStyle = css({
     backgroundColor: "currentColor",
   },
   "& strong": { color: "var(--text-primary)", font: "var(--type-name)" },
-  "& [data-is-years]": {
-    color: "var(--text-secondary)",
-    fontVariantNumeric: "tabular-nums",
-  },
+  "& [data-is-years]": { color: "var(--text-secondary)" },
   "& [data-is-chosen]": {
     padding: "0 var(--space-2)",
     border: "1px solid currentColor",

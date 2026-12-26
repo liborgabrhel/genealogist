@@ -26,7 +26,6 @@ const footStyle = css({
   backgroundColor: "var(--bg-canvas)",
   color: "var(--text-muted)",
   font: "var(--type-hint)",
-  fontVariantNumeric: "tabular-nums",
   "@container (width >= 960px)": { paddingInline: "18px" },
 })
 

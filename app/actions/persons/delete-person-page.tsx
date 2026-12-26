@@ -76,7 +76,6 @@ const tallyStyle = css({
     overflowWrap: "anywhere",
   },
   "& > section > p": { marginBottom: "2px" },
-  "& li": { fontVariantNumeric: "tabular-nums" },
   "& li + li": { marginTop: "2px" },
   "& b": { color: "var(--text-primary)", fontWeight: 600 },
 })

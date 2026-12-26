@@ -36,7 +36,6 @@ const lifeStyle = css({
     gap: "6px var(--space-6)",
     minWidth: 0,
     margin: 0,
-    fontVariantNumeric: "tabular-nums",
   },
   "& > dl > div": { display: "flex", gap: "var(--space-2)", minWidth: 0 },
   "& dt": { flex: "none", color: "var(--text-muted)" },
