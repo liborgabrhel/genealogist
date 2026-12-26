@@ -86,6 +86,24 @@ export function writeAge(
   return `${first.text}–${last.text} ${nameYears(last.count)}`
 }
 
+/**
+ * How old somebody was when something happened, while they lived: nothing after their death has an age,
+ * and what lasted past it only the one at its start.
+ */
+export function writeAgeInLife(
+  life: { birth: DateSpan | null; death: DateSpan | null },
+  { start, end }: DateSpan
+): string | undefined {
+  if (life.birth === null) return undefined
+  const last = life.death && (life.death.end ?? life.death.start)
+  const isOver = (date: PartialDate) => last !== null && isBefore(last, date)
+  if (isOver(start)) return undefined
+  return writeAge(life.birth.start, {
+    start,
+    end: end !== null && isOver(end) ? { precision: "unknown" } : end,
+  })
+}
+
 function countYears(birth: PartialDate, date: PartialDate): number | undefined {
   if (birth.year === undefined || date.year === undefined) return undefined
   if (isBefore(date, birth)) return undefined
