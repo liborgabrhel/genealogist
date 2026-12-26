@@ -82,7 +82,6 @@ const secondsStyle = css({
   minWidth: "4ch",
   color: "var(--toast-muted)",
   font: "var(--type-detail)",
-  fontVariantNumeric: "tabular-nums",
   textAlign: "end",
   counterReset: "message-seconds var(--message-seconds)",
   animation: "message-count 10s steps(10) both",

@@ -32,9 +32,7 @@ const linkStyle = css({
 
 const countStyle = css({
   marginLeft: "auto",
-  font: "var(--type-detail)",
-  fontWeight: 500,
-  fontVariantNumeric: "tabular-nums",
+  font: "var(--type-count)",
 })
 
 /** One section in the panel, the current one marked for the eye and for a screen reader. */

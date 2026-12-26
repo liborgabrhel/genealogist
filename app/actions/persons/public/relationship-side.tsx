@@ -47,7 +47,6 @@ export const SIDE_LIST = {
   "& [data-is-years]": {
     color: "var(--text-muted)",
     font: "var(--type-detail)",
-    fontVariantNumeric: "tabular-nums",
   },
   "& [data-is-incomplete]": { color: "var(--warning-strong)" },
   "& [data-is-new]": {

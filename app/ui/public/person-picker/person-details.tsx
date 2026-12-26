@@ -36,7 +36,6 @@ const namesStyle = css({
 const lineStyle = css({
   color: "var(--text-secondary)",
   font: "var(--type-hint)",
-  fontVariantNumeric: "tabular-nums",
   "& [data-is-incomplete]": { color: "var(--warning-strong)" },
 })
 

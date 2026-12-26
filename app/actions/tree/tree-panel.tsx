@@ -42,7 +42,6 @@ const factsStyle = css({
   gridTemplateColumns: "minmax(64px, max-content) minmax(0, 1fr)",
   gap: "6px var(--space-2)",
   margin: 0,
-  fontVariantNumeric: "tabular-nums",
   "& > dt": { color: "var(--text-muted)" },
   "& > dd": { minWidth: 0, margin: 0 },
   // Apart enough for what is pressed for one not to reach over the other.

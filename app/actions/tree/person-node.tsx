@@ -51,9 +51,6 @@ const wordsStyle = css({
     font: "var(--type-node-years)",
     WebkitLineClamp: 1,
   },
-  // In a rule of its own: Remix copies a rule by its `cssText`, where a `font` from a property is lost
-  // beside a part of it that is set apart.
-  "&& > small": { fontVariantNumeric: "tabular-nums" },
   "[data-is-anchor] &": { "& > small": { color: "var(--accent-text)" } },
   "&&[data-is-incomplete] > small": { color: "var(--warning-strong)" },
   "&[data-is-long]": {

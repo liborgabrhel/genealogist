@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "import", "unicorn", "oxc"],
+  "jsPlugins": ["./scripts/lint-styles.ts"],
   "env": {
     "builtin": true,
     "node": true
@@ -86,6 +87,10 @@
     ]
   },
   "overrides": [
+    {
+      "files": ["app/**"],
+      "rules": { "styles/no-part-after-variable": "error" }
+    },
     {
       "files": ["app/**", "scripts/**", "server.ts", "hmr.ts"],
       "excludeFiles": [

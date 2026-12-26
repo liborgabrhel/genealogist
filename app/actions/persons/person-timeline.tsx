@@ -83,7 +83,6 @@ const dateStyle = css({
   flexWrap: "wrap",
   alignItems: "baseline",
   gap: "0 var(--space-2)",
-  fontVariantNumeric: "tabular-nums",
   "& > b": { fontWeight: 600 },
   "& > small": { color: "var(--text-muted)", font: "var(--type-detail)" },
   "[data-is-doubtful] > & > :is(b, [data-is-doubt])": {
