@@ -19,7 +19,7 @@ canvas under a dialog, whether it is closed or saved, because the anchor is the 
 closed. It is an extract: who the person is and who is around them. The rest is on their page.
 
 **In the panel everybody is there by name and leads to their tree** (11n), the derived siblings and the
-step-relatives too. The page of the person has them as numbers.
+stepsiblings too, whom the page of the person has as numbers.
 
 **A dialog opened from the tree carries `from=tree`**, lies over the tree and leads back to it. The question
 before a deletion, asked in the form over the tree, carries `from=tree-form`, so that its way out is that
