@@ -323,6 +323,7 @@ export const PersonPicker = clientEntry(
       const { omission, persons } = handle.props
       if (isUnused) {
         search = ""
+        announcement = ""
         refusal = undefined
         close()
       }

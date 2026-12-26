@@ -41,9 +41,8 @@ the IDE; use Write only for new files.
   (`log 0013`).
 - **A dialog with an address** is a page over another one: `Document` takes a `Dialog` as `dialog`,
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with
-  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`, which stand there without
-  it when there is nothing to fill in. It scrolls as a whole,
-  and only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
+  the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. It scrolls as a whole, and
+  only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
   the island `DialogGuard` asks before a change is lost (`log 0009`). What has to be read before the form
   is sent again, and takes more than a sentence, is a `FormNotice` with a `FormNoticeTitle`, given as
   `notice`. A question about a record is a

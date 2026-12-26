@@ -77,9 +77,7 @@ export const DialogGuard = clientEntry(
     let isDiscarded = false
 
     function guard(dialog: HTMLDialogElement, signal: AbortSignal) {
-      // A dialog with nothing to fill in has none, and then there is nothing to lose.
-      const form =
-        dialog.querySelector("form") ?? document.createElement("form")
+      const form = dialog.querySelector("form")!
       const closeLink = dialog.querySelector<HTMLAnchorElement>(
         "[data-dialog-close]"
       )!
@@ -332,8 +330,9 @@ function focusInvalid(form: HTMLFormElement) {
     form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
     form.querySelector<HTMLInputElement>("input:invalid")
   if (invalid === null) {
-    // Nothing was refused: the page came back because it was asked for something else.
-    form.querySelector<HTMLElement>("[autofocus]")?.focus()
+    // The form came back with something else to fill in. A question has only a title to start from, and
+    // when it is refused, the focus stays on the button that asks again.
+    form.querySelector<HTMLElement>("input[autofocus]")?.focus()
     return
   }
   if (invalid instanceof HTMLInputElement && invalid.closest("[hidden]")) {

@@ -134,6 +134,20 @@ describe("adding a relationship to a new person", () => {
     assert.ok(await isInArchive("Marie Malá"))
   })
 
+  it("saves them as a step-parent by the button of the warning", async () => {
+    const { response } = await request(
+      "/persons/add-relationship/anna-novakova",
+      { ...FATHER, saveAsStep: "yes" }
+    )
+
+    assert.equal(response.status, 303)
+    assert.match(
+      readMessage(response),
+      /nová osoba František Novák, nevlastní otec osoby Anna Nováková"/
+    )
+    assert.ok(await isInArchive("František Novák"))
+  })
+
   it("turns to a namesake of who cannot be chosen, and saves nothing by it", async () => {
     const path = "/persons/add-relationship/josef-novotny"
     const fields = { role: "parent", relative: "eva-novakova", note: "Zkouška" }

@@ -3,6 +3,9 @@ import { type RelationshipRole } from "./relationship-role.ts"
 /** What the choice of the other person says when nobody is chosen, and the preview until then (14h). */
 export const RELATIVE_REQUIRED = "Vyber druhou osobu."
 
+/** The same for the kind of a partner. */
+export const PARTNERSHIP_REQUIRED = "Vyber, o jaký vztah jde."
+
 /** The switch over the choice, by the name the sentences send to it. */
 export const NEW_PERSON_LABEL = "Nová osoba"
 
@@ -15,9 +18,6 @@ export const SEARCH_UNFINISHED = `Vyber osobu z nabídky, nebo zapni přepínač
 /** What to do about a role that leaves nobody to choose, there and in the preview (14g). */
 export const writeNobodyLeftAdvice = (roleLabel: string) =>
   `Změň volbu „${roleLabel}“, nebo zapni přepínač „${NEW_PERSON_LABEL}“.`
-
-/** The same for the kind of a partner. */
-export const PARTNERSHIP_REQUIRED = "Vyber, o jaký vztah jde."
 
 /** Whom each role leaves out of the choice of the other person, as `findFittingRoles()` does (14g). */
 export const OMISSIONS: Record<RelationshipRole, string> = {

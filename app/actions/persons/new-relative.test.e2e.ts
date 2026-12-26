@@ -140,6 +140,7 @@ describe("a new person in the form of a relationship", () => {
     await getSwitch(page).check()
     await waitForFocus(page, '[role="switch"]')
     assert.equal(await getText(page, "lastName").inputValue(), "malý")
+    assert.match((await readPreview(page))[0]!, /^karel malý /)
     await getText(page, "birth.date").fill("1901")
 
     await getSwitch(page).uncheck()
@@ -216,10 +217,16 @@ describe("a new person in the form of a relationship", () => {
     assert.equal(await getText(page, "lastName").inputValue(), "Dvořák")
     assert.equal(await getText(page, "birth.date").inputValue(), "")
     assert.match((await readPreview(page))[0]!, /^B\. Dvořák .*nová osoba/)
+
+    // The picker is another one by now, and the preview is not.
+    await getSwitch(page).uncheck()
+    await getSearch(page).fill("jan zkouška")
+    await getSwitch(page).check()
+    assert.match((await readPreview(page))[0]!, /^jan zkouška /)
     await save(page)
     // They would be a third parent.
     await page.getByRole("button", { name: "Uložit i tak" }).click()
-    await page.getByText("Uloženo — nová osoba B. Dvořák, rodič").waitFor()
+    await page.getByText("Uloženo — nová osoba jan zkouška, rodič").waitFor()
   })
 
   it("is the whole form when there is nobody to choose", async (testContext) => {

@@ -82,14 +82,12 @@ export const RelatedPerson = clientEntry(
       if (signal.aborted) return
       const form = parts.closest("form")!
       const options = { signal: handle.signal }
-      form.addEventListener(
-        "change",
-        (event) => {
-          carrySearch(form, event)
-          readForm(form)
-        },
-        options
-      )
+      // On the way down, so that whoever reads the form at the same `change` finds the name in it.
+      form.addEventListener("change", (event) => carrySearch(form, event), {
+        capture: true,
+        ...options,
+      })
+      form.addEventListener("change", () => readForm(form), options)
       parts.addEventListener(
         NEW_PERSON_EVENT,
         (event) => startNewPerson(form, (event as CustomEvent<string>).detail),

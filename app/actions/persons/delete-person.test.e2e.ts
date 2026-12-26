@@ -174,6 +174,8 @@ describe("deleting a person in a browser", () => {
     )
     const box = (await refusal.boundingBox())!
     assert.ok(box.y > 0 && box.y + box.height < 500, `at ${box.y}`)
+    const focused = await page.evaluate(() => document.activeElement?.tagName)
+    assert.equal(focused, "BUTTON")
   })
 
   it("asks first about what was not saved in the form", async (testContext) => {
