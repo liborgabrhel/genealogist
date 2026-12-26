@@ -25,6 +25,9 @@ step-relatives too. The page of the person has them as numbers.
 before a deletion, asked in the form over the tree, carries `from=tree-form`, so that its way out is that
 form. A person who was deleted has no tree, so that ends in the list.
 
+**When the pressed link is gone, the focus goes to the button that stays**, in every dialog, and no longer to
+the first link to the same address (log 0018). In the panel other gaps stand before the button.
+
 **The tree and the panel are read by two queries**, `findFamilyTree()` and `findPersonProfile()`. A few rows
 are read twice; one query for both would tie the page of a person to the shape of the tree.
 
@@ -39,6 +42,8 @@ height written by the server, which has laid it out.
 - The photos of the person (#45) are one more `RecordCard` in the panel.
 - With the overview of the relationships the way back is only _Rodokmen_ in the panel of the app. When that
   is not enough, the overview needs an origin too.
+- The link in a message about an unusually long life opens the form over the page of the person, as it does
+  after a relationship added from the list. It may be about the relative, whose tree is another one.
 
 ## Turned down
 

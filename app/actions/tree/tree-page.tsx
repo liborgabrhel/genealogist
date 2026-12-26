@@ -31,7 +31,8 @@ const containerStyle = css({ containerType: "inline-size" })
 
 /*
  * Only the page scrolls down (11l). The tree stands under the header while a longer panel goes by, and in a
- * window lower than the tree it stops with its last row in sight.
+ * window lower than the tree it stops with its last row in sight. A scrollbar that takes up space is not
+ * counted into the height, so there the legend ends that much under the edge.
  */
 const partsStyle = css({
   display: "grid",
