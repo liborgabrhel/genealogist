@@ -21,8 +21,8 @@ export function readPersonsView({ searchParams }: URL): PersonListView {
 }
 
 /**
- * The view as the parameters of an address, without what is the default. The forms over the list
- * carry them too, so that closing or saving one leads back to the same list.
+ * The view as the parameters of an address, without what is the default. The page of a person and the
+ * dialogs carry them too, so that the way back leads to the same list.
  */
 export function toSearchParams(view: PersonListView): Record<string, string> {
   return {
@@ -40,4 +40,12 @@ export function hrefToList(
 ): string {
   const searchParams = toSearchParams({ ...view, page: 1, ...change })
   return routes.persons.index.href(null, { searchParams })
+}
+
+/** The address of a person's page, from which the way back leads to the same list. */
+export function hrefToPerson(personId: string, view: PersonListView): string {
+  return routes.persons.show.href(
+    { personId },
+    { searchParams: toSearchParams(view) }
+  )
 }

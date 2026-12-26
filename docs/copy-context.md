@@ -91,6 +91,10 @@ ale všude najednou.
     údaj špatně, jen `Zkontroluj, …`. Z neúplného data je věk jen mez: `nejvýš 12 let`, `aspoň 83 let`.
   - Kruh, ve kterém by byl někdo **sám sobě předkem**, ukazuje osoby pod sebou: `Každá další osoba je
     dítětem té nad ní.` Slovo _kruh_ ani _linie_ správce nikde nečte.
+  - Na stránce osoby má každý příbuzný jen jméno a pod ním slovo `otec`, `dcera` nebo `bývalá manželka`,
+    bez `osoby …`: čí je, říká stránka sama. Skupiny jsou `Rodiče`, `Partneři`, `Děti`, `Sourozenci`,
+    `Nevlastní rodiče` a `Nevlastní děti`. Odvození sourozenci jsou jen počtem: `Podle rodičů: 7
+    sourozenců. Jména najdeš na stránce společného rodiče v oddílu Děti.`
   - **rodiče** v seznamu osob: `rodiče: Josef Novotný, Marie Novotná`, u jednoho známého
     `rodič: Václav Dvořák, další rodič neuveden`, u žádného `rodiče neuvedeni`. Rodičů může být víc
     než dva.
@@ -104,14 +108,21 @@ ale všude najednou.
   - **vlastní událost**: patří té osobě, třeba její narození nebo její sňatek. Vlastní narození a vlastní
     úmrtí má osoba nejvýš jedno a její roky se čtou z nich.
   - **související událost**: s osobou souvisí, ale není její vlastní, třeba narození syna u jeho matky.
-    Neříká, že u ní osoba byla.
+    Neříká, že u ní osoba byla. Na časové ose má štítek `související`.
+  - **zařazení neuvedeno**: štítek události, u které archiv nemá, jestli je pro osobu vlastní nebo
+    související. Neříká, že se neví, čí je: vlastní ji může mít někdo jiný.
   - Narození a úmrtí mají ve formuláři osoby svá pole, všechny ostatní události jsou v oddílu
     `Další události`.
+- **časová osa**: oddíl na stránce osoby s jejími vlastními, souvisejícími i nezařazenými událostmi, jak
+  šly za sebou, a s jejím věkem u nich. Po smrti osoby se věk nepíše.
+- **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne
+  `místo neuvedeno, doplnit místo úmrtí`. Drobné údaje, které chybí, stojí v jednom řádku `Neuvedeno`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:
   `celé datum`, `měsíc a rok`, `jen rok`, `okolo roku`, `neznámé`. Všechny jsou platná odpověď.
   - **okolo roku**: rok je jen přibližný. Ne _asi_, _cca_ ani _kolem_.
   - **neznámé**: archiv datum nemá, prázdné pole se uloží taky takhle. Smí mít **odhad**, rok, který
-    slouží jen k řazení. Věta ho nesmí vydávat za rok, kdy se to stalo.
+    slouží jen k řazení. Věta ho nesmí vydávat za rok, kdy se to stalo. Na stránce osoby má u sebe slova
+    `odhad pro řazení`.
 - **začátek** a **konec**: dvě strany data, které trvalo déle. Každá má svou přesnost.
 - **typ**: druh události, fotky nebo dokumentu. Ne _kategorie_. U události archiv sám zná `Narození`,
   `Úmrtí`, `Sňatek`, `Rozvod` a `Stěhování`, ostatní typy si správce píše sám. `Neurčený typ` má událost,
@@ -119,8 +130,10 @@ ale všude najednou.
 - **místo**: kde se událost stala nebo kde někdo žil.
 - **fotka** a **dokument**: fotka je obrázek, dokument je doklad, třeba sken matriky. Ne _médium_,
   _příloha_ ani _soubor_. Soubor je jen to, co se při nahrání vybírá.
-- **rodokmen**: strom nakreslený z osob a vztahů.
+- **rodokmen**: strom nakreslený z osob a vztahů. Tlačítko na stránce osoby je jen `Rodokmen`, čtečka řekne
+  `Rodokmen osoby Anna Nováková`.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
+  Popis může mít i událost ze starších dat, na časové ose je bez nadpisu nad její poznámkou.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
 
 Akce mají ustálená slovesa: osoba, vztah nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**

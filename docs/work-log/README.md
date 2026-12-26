@@ -36,12 +36,13 @@ Code comments cite an entry by its number (`log 0001`).
 | [0006](0006-a-date-is-one-text-with-its-precision-in-a-column.md) | A date is one text in the form, with its precision in a column | 2026-12-24 | |
 | [0007](0007-one-fade-for-pages-and-themes-started-in-two-ways.md) | One fade for pages and themes, started in two ways | 2026-12-24 | |
 | [0008](0008-a-birth-is-known-by-a-key-and-whose-it-is-by-a-role.md) | A birth is known by the key of its type, and whose it is by a role | 2026-12-25 | |
-| [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | |
-| [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | |
+| [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
+| [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | |
 | [0012](0012-what-is-deleted-is-kept-for-an-hour.md) | What is deleted is gone at once and kept beside the archive for an hour | 2026-12-25 | |
 | [0013](0013-a-form-carries-a-key-and-a-second-one-gets-the-first-answer.md) | A form carries a key, and a second one gets the first answer | 2026-12-25 | |
 | [0014](0014-a-person-is-chosen-in-a-list-the-browser-searches.md) | A person is chosen in a list the browser searches, over a select that keeps the choice | 2026-12-25 | [0017](0017-a-new-relative-is-saved-with-the-relationship.md) |
-| [0015](0015-a-relationship-is-asked-for-as-a-role-and-checked-twice.md) | A relationship is asked for as a role, and whether it fits is checked twice | 2026-12-25 | [0016](0016-a-warning-is-confirmed-by-what-it-says.md), [0017](0017-a-new-relative-is-saved-with-the-relationship.md) |
+| [0015](0015-a-relationship-is-asked-for-as-a-role-and-checked-twice.md) | A relationship is asked for as a role, and whether it fits is checked twice | 2026-12-25 | [0016](0016-a-warning-is-confirmed-by-what-it-says.md), [0017](0017-a-new-relative-is-saved-with-the-relationship.md), [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
 | [0016](0016-a-warning-is-confirmed-by-what-it-says.md) | An impossible relationship is refused with its reason, and an unlikely one is confirmed by what the warning says | 2026-12-25 | [0017](0017-a-new-relative-is-saved-with-the-relationship.md) |
 | [0017](0017-a-new-relative-is-saved-with-the-relationship.md) | A new relative is written in the form of the relationship and saved with it | 2026-12-26 | |
+| [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) | A person has one page, and a dialog goes back where it was opened | 2026-12-26 | |

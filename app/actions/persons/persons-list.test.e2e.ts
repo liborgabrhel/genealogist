@@ -150,8 +150,8 @@ describe("the list of persons in a browser", () => {
     await page.locator('tbody a[href$="?search=horakova"]').first().waitFor()
     await page.locator('[aria-sort="ascending"]:has-text("Jméno")').waitFor()
 
-    await answerSlowly("**/persons/edit-person/**")
-    await getNames(page).first().click()
+    await answerSlowly("**/persons/add-relationship/**")
+    await page.getByRole("link", { name: "Přidat vztah" }).first().click()
     await field.press("Backspace")
     await page.locator("#page-dialog:modal").waitFor()
     // Longer than the pause after which the word would be searched for.
@@ -160,38 +160,33 @@ describe("the list of persons in a browser", () => {
     await waitForValue(page, "horakova")
   })
 
-  it("is the same one after the form of a person, with the focus on the name", async (testContext) => {
+  it("is the same one after the page of a person and their form", async (testContext) => {
     const page = await openList(testContext)
     const view = "?search=horak&sort=birth&page=2"
     await page.goto(`/persons${view}`, { waitUntil: "networkidle" })
-    const link = getNames(page).nth(3)
-    const id = await link.getAttribute("href")
-    const dialog = page.locator("#page-dialog")
-    const waitForReturn = async () => {
-      await dialog.waitFor({ state: "detached" })
-      await page.locator("tbody a:focus").waitFor()
+    const name = (await getNames(page).nth(3).textContent())!
+    await getNames(page).nth(3).click()
+    await page.getByRole("heading", { level: 1, name }).waitFor()
+
+    for (const leave of [
+      () => page.keyboard.press("Escape"),
+      () => page.getByRole("button", { name: "Uložit" }).click(),
+    ]) {
+      await page.getByRole("link", { name: "Upravit osobu" }).click()
+      await page.locator("#page-dialog:modal").waitFor()
       assert.equal(await readSearch(page), view)
-      assert.equal(await page.locator("tbody a:focus").getAttribute("href"), id)
+      await leave()
+      await page.locator("#page-dialog").waitFor({ state: "detached" })
+      await page.locator('a:focus:has-text("Upravit osobu")').waitFor()
+      assert.equal(await readSearch(page), view)
     }
 
-    await link.click()
-    await page.locator("#page-dialog:modal").waitFor()
+    await page
+      .getByRole("navigation", { name: "Drobečková" })
+      .getByRole("link")
+      .click()
+    await page.getByRole("heading", { level: 1, name: "Osoby" }).waitFor()
     assert.equal(await readSearch(page), view)
-    await page.keyboard.press("Escape")
-    await waitForReturn()
-
-    await link.press("Enter")
-    await page.locator("#page-dialog:modal").waitFor()
-    await page.getByRole("button", { name: "Uložit" }).click()
-    await waitForReturn()
-
-    // Under another name the person is not in what was found.
-    await link.press("Enter")
-    await page.locator("#page-dialog:modal").waitFor()
-    await page.getByLabel("Příjmení", { exact: true }).fill("Zeman")
-    await page.getByRole("button", { name: "Uložit" }).click()
-    await dialog.waitFor({ state: "detached" })
-    await page.locator("h1:focus").waitFor()
-    assert.equal(await readSearch(page), view)
+    assert.equal(await getNames(page).nth(3).textContent(), name)
   })
 })

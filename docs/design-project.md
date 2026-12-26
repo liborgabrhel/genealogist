@@ -29,7 +29,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | ------------------ | ------------------------- | ------- | -------------------------------------------------------------------------- |
 | 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
 | 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01h | palettes, roles in both themes, type, shapes, icons, contrast, the mark, motion    |
-| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f | buttons, fields, pickers, person and feedback, the app panel, a dialog  |
+| 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f, 02h | buttons, fields, pickers, person and feedback, the app panel, a dialog, a record: its card, a missing fact, a relative, an event |
 | 02 Seznam          | `02-Seznam.dc.html`       | 02g     | a search with sorting and pages                                            |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
@@ -39,7 +39,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |
 | 12 Formulář osoby  | `12-Formular-osoby.dc.html` | 12b, 12f–12j | add and edit, a birth that is shared, leaving, errors, saving |
 | 12 Smazání osoby   | `12-Smazani-osoby.dc.html` | 12d, 12q–12s | the question before a person is deleted, its states and words, on a phone, the messages after it |
-| 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
+| 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | where a person's record is heading, a record with little in it             |
+| 13 Stránka osoby   | `13-Stranka-osoby.dc.html` | 13c–13i | the page of a person as it is built: the head, the timeline, the relationships, a person with a name only, narrow windows, the ways here and back |
 | 14 Přidat vztah    | `14-Pridat-vztah.dc.html` | 14a, 14f–14j | add a relationship, the kind of a partner, whom a role leaves out, errors, without a script, on a phone, from the list and back |
 | 14 Kontroly vztahu | `14-Kontroly-vztahu.dc.html` | 14c–14d, 14k–14n | what is checked, a circle, a warning and its confirmation, the words of a refusal, the notes after a save, on a phone |
 | 14 Nová osoba      | `14-Nova-osoba.dc.html`   | 14o–14r | a relative who is not in the archive yet, the offer in the menu, errors, warnings and edges, on a phone |

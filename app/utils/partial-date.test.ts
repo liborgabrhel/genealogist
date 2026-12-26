@@ -7,6 +7,7 @@ import {
   isInCalendar,
   isReversed,
   writeAge,
+  writeAgeInLife,
 } from "./partial-date.ts"
 import { readDateSpan, writeDateSpan } from "./public/date-text.ts"
 
@@ -118,5 +119,36 @@ describe("an age", () => {
     assert.equal(age("neznámé", "1940"), undefined)
     assert.equal(age(BIRTH, "13. 3. 1934"), undefined)
     assert.equal(age(BIRTH, "1933"), undefined)
+  })
+})
+
+describe("an age in a life", () => {
+  const age = (birth: string, death: string | null, date: string) =>
+    writeAgeInLife(
+      { birth: read(birth), death: death === null ? null : read(death) },
+      read(date)
+    )
+
+  it("ends with the death", () => {
+    assert.equal(age("1934", "2. 11. 2019", "2. 11. 2019"), "85 let")
+    assert.equal(age("1934", "2. 11. 2019", "8. 11. 2019"), undefined)
+    assert.equal(age("1934", "1940–1948", "1947"), "13 let")
+    assert.equal(age("1934", "1940–1948", "1949"), undefined)
+    assert.equal(age("1868", "okolo 1931", "1940"), undefined)
+  })
+
+  it("is the one at the start of what lasted past the death", () => {
+    assert.equal(age("1934", "1950", "1940–1960"), "od 6 let")
+    assert.equal(age("1934", "1950", "?–1960"), undefined)
+  })
+
+  it("goes on without a death that has a date", () => {
+    assert.equal(age("1934", null, "2024"), "90 let")
+    assert.equal(age("1934", "neznámé", "2024"), "90 let")
+  })
+
+  it("needs a birth", () => {
+    const life = { birth: null, death: read("1950") }
+    assert.equal(writeAgeInLife(life, read("1940")), undefined)
   })
 })

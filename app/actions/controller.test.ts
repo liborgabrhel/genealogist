@@ -25,10 +25,10 @@ describe("the pages", () => {
   const pages = [
     ["/", "Přehled"],
     ["/tree/anna-novakova", "Rodokmen"],
-    ["/tree/anna-novakova/detail/anna-novakova", "Rodokmen"],
     ["/persons", "Osoby"],
     ["/persons/add-person", "Osoby"],
-    ["/persons/edit-person/anna-novakova", "Osoby"],
+    ["/persons/anna-novakova", "Anna Nováková"],
+    ["/persons/edit-person/anna-novakova", "Anna Nováková"],
     ["/photos", "Fotky"],
     ["/photos/add-photo", "Nahrát fotku"],
     ["/photos/edit-photo/anna-svatebni-portret", "Upravit fotku"],
@@ -36,7 +36,7 @@ describe("the pages", () => {
 
   const missing = [
     ["/tree/any", "Osoba neexistuje", "/persons"],
-    ["/tree/anna-novakova/detail/any", "Osoba neexistuje", "/persons"],
+    ["/persons/any", "Osoba neexistuje", "/persons"],
     ["/persons/edit-person/any", "Osoba neexistuje", "/persons"],
     ["/photos/edit-photo/any", "Fotka neexistuje", "/photos"],
   ] as const

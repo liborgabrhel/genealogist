@@ -66,7 +66,7 @@ describe("correcting a person", () => {
     })
 
     assert.equal(response.status, 303)
-    assert.equal(response.headers.get("Location"), "/persons")
+    assert.equal(response.headers.get("Location"), "/persons/petr-novak")
     assert.match(
       decodeURIComponent(response.headers.get("Set-Cookie") ?? ""),
       /Uloženo — osoba Novák"/

@@ -50,27 +50,56 @@ describe("adding a relationship", () => {
       ),
     ].map(([tag]) => / value="([^"]*)"/.exec(tag)?.[1])
 
+  /** Where every way out of the dialog leads. */
+  const readWayOut = (page: string) =>
+    /data-dialog-close[^>]*href="([^"]+)"/.exec(page)?.[1]
+
   const readConfirmations = (page: string) =>
     [...page.matchAll(/<input[^>]* name="confirmedWarning"[^>]*>/g)].map(
       ([tag]) => / value="([^"]*)"/.exec(tag)![1]!.replaceAll("&quot;", '"')
     )
 
   it("opens with nothing chosen, over the list it came from", async () => {
-    const view = "?search=novak&sort=birth"
+    const view = "?search=novak&sort=birth&from=list"
     const { page, response } = await request(PATH + view)
 
     assert.equal(response.status, 200)
     assert.match(page, /Kým je druhá osoba pro osobu Anna Nováková\?/)
     assert.deepEqual(readChosen(page).filter(Boolean), [])
     assert.ok(page.includes(`action="${PATH}${view}"`))
-    assert.ok(!page.includes("/persons/edit-person/terezie-novotna"))
+    assert.ok(!page.includes('href="/persons/terezie-novotna'))
     assert.ok(
       page.includes(`href="/persons/add-relationship/eva-novakova${view}"`)
     )
+    assert.equal(readWayOut(page), "/persons?search=novak&sort=birth")
+
+    const refused = await request(PATH + view, { role: "parent" })
+    assert.equal(refused.response.status, 400)
+    assert.ok(refused.page.includes(`action="${PATH}${view}"`))
+    assert.equal(readWayOut(refused.page), "/persons?search=novak&sort=birth")
+  })
+
+  it("leads back to the page of the person when it came from there", async () => {
+    const view = "?search=novak&sort=birth"
+    const back = `/persons/anna-novakova${view}`
+    const { page } = await request(PATH + view)
+    assert.match(page, /<h1[^>]*>Anna Nováková<\/h1>/)
+    assert.equal(readWayOut(page), back)
+
+    const refused = await request(PATH + view, { role: "parent" })
+    assert.equal(refused.response.status, 400)
+    assert.equal(readWayOut(refused.page), back)
+
+    const { response } = await request(PATH + view, {
+      role: "sibling",
+      relative: "vaclav-dvorak",
+    })
+    assert.equal(response.status, 303)
+    assert.equal(response.headers.get("Location"), back)
   })
 
   it("saves both sides and says what it saved, in the same list", async () => {
-    const path = "/persons/add-relationship/jiri-novak?search=novak"
+    const path = "/persons/add-relationship/jiri-novak?search=novak&from=list"
     const { response } = await request(path, {
       role: "parent",
       relative: "antonin-hajek",
@@ -227,7 +256,8 @@ describe("adding a relationship", () => {
 
   it("shows the line that would lead back to its start", async () => {
     const readLine = (page: string) => {
-      const list = /<ol[^>]*>(.*?)<\/ol>/s.exec(page)?.[1] ?? ""
+      const dialog = page.slice(page.indexOf("<dialog"))
+      const list = /<ol[^>]*>(.*?)<\/ol>/s.exec(dialog)?.[1] ?? ""
       return [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item]) =>
         item!
           .replaceAll(/<[^>]*>/g, " ")

@@ -1,7 +1,7 @@
 import { type Handle } from "remix/component"
 
-import { type PersonList } from "../../data/person-list.server.ts"
-import { type PersonRecord } from "../../data/person-record.server.ts"
+import { type PersonListView } from "../../data/person-list.server.ts"
+import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
@@ -14,10 +14,11 @@ import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { shortenId } from "../../utils/shorten-id.ts"
+import { toOriginParams } from "./dialog-origin.ts"
 import { PersonFields } from "./person-fields.tsx"
 import { type PersonValues } from "./person-form.ts"
-import { PersonsPage } from "./persons-page.tsx"
-import { hrefToList, toSearchParams } from "./persons-view.ts"
+import { PersonPage } from "./person-page.tsx"
+import { hrefToPerson, toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The database refused the change, not the form. */
@@ -25,27 +26,28 @@ type Props = {
   errors?: FieldErrors
   /** The values are what somebody sent and not what the archive has. */
   isUnsaved?: boolean
-  person: PersonRecord
-  /** The list under the dialog. */
-  persons: PersonList
-  /** What stands for a missing first name, which tells that the right person is open (12p). */
-  role?: string
+  /** Whose form it is, with what the page under it says. */
+  profile: PersonProfile
   values: PersonValues
+  /** The list that page leads back to. */
+  view: PersonListView
 }
 
-/** The list of persons with the form of one of them over it (12b). */
+/** The page of a person with their form over it (12b). */
 export function EditPersonPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, isUnsaved, values } = handle.props
-    const { person, persons, role } = handle.props
+    const { profile, view } = handle.props
+    const { person } = profile
     const { first_name, last_name } = person
-    const searchParams = toSearchParams(persons.view)
+    // What stands for a missing first name tells that the right person is open (12p).
+    const role = profile.roles.get(person.id)
 
     return (
-      <PersonsPage
+      <PersonPage
         dialog={
           <Dialog
-            closeHref={hrefToList(persons.view)}
+            closeHref={hrefToPerson(person.id, view)}
             isUnsaved={isUnsaved}
             lossNotice={`Změny u osoby ${writePersonName(first_name, last_name)} se neuloží.`}
             recordId={person.id}
@@ -60,7 +62,7 @@ export function EditPersonPage(handle: Handle<Props>) {
             <DialogForm
               action={routes.persons.update.href(
                 { personId: person.id },
-                { searchParams }
+                { searchParams: toSearchParams(view) }
               )}
               canRetry={canRetry}
               errors={errors[""]}
@@ -76,7 +78,12 @@ export function EditPersonPage(handle: Handle<Props>) {
                     data-rmx-reset-scroll="manual"
                     href={routes.persons.askToDelete.href(
                       { personId: person.id },
-                      { searchParams }
+                      {
+                        searchParams: {
+                          ...toSearchParams(view),
+                          ...toOriginParams("form"),
+                        },
+                      }
                     )}
                     variant="danger"
                   >
@@ -90,8 +97,9 @@ export function EditPersonPage(handle: Handle<Props>) {
             </DialogForm>
           </Dialog>
         }
-        persons={persons}
+        profile={profile}
         title="Upravit osobu"
+        view={view}
       />
     )
   }

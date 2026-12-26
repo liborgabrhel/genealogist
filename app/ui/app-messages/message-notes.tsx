@@ -43,7 +43,6 @@ export function MessageNotes(handle: Handle<Props>) {
                   {" "}
                   <a
                     aria-label={`${link.label}: ${link.subject}`}
-                    data-rmx-reset-scroll="manual"
                     href={link.path}
                   >
                     {link.label}

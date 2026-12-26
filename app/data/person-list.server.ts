@@ -44,14 +44,6 @@ export type PersonList = {
 
 export const PERSONS_ON_PAGE = 50
 
-const COLUMNS = [
-  "id",
-  "first_name",
-  "last_name",
-  "birth_last_name",
-  "gender",
-] as const
-
 /**
  * Reads one page of the list. Everybody is read for it, because SQLite neither sorts Czech, where
  * _Hájek_ comes before _Chalupa_, nor finds _Čapek_ under _capek_. The relatives are read only for
@@ -63,7 +55,7 @@ export async function findPersonList(
 ): Promise<PersonList> {
   const people = await database
     .query(persons)
-    .select(...COLUMNS)
+    .select("id", "first_name", "last_name", "birth_last_name", "gender")
     .all()
   const lives = await findLives(
     database,
@@ -95,24 +87,6 @@ export async function findPersonList(
     livingCount: everybody.filter(({ life }) => life.state.kind === "living")
       .length,
   }
-}
-
-/** Reads one person as the list has them, or `null` when there is none with the id. */
-export async function findListedPerson(
-  database: Database,
-  id: string
-): Promise<PersonListRow | null> {
-  const people = await database
-    .query(persons)
-    .where({ id })
-    .select(...COLUMNS)
-    .all()
-  const lives = await findLives(database, [id])
-  const [row] = await addRelatives(
-    database,
-    people.map((person) => ({ ...person, life: lives.get(id)! }))
-  )
-  return row ?? null
 }
 
 async function addRelatives(

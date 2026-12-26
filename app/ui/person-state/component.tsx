@@ -5,6 +5,8 @@ import { type PersonLife } from "../../data/person-lives.server.ts"
 
 type Props = {
   gender: Gender | null
+  /** Says how old they died, where the years do not stand beside it (13d). */
+  hasAge?: boolean
   state: PersonLife["state"]
 }
 
@@ -54,7 +56,7 @@ const labelStyle = css({
  */
 export function PersonState(handle: Handle<Props>) {
   return () => {
-    const { gender, state } = handle.props
+    const { gender, hasAge, state } = handle.props
     const isUndated = state.kind === "deceased" && state.isUndated
     return (
       <span data-state={isUndated ? "undated" : state.kind} mix={labelStyle}>
@@ -63,6 +65,9 @@ export function PersonState(handle: Handle<Props>) {
           : isUndated
             ? "Datum neznámé"
             : DECEASED[gender ?? "unstated"]}
+        {hasAge && !isUndated && state.kind === "deceased" && state.age
+          ? ` · ${state.age}`
+          : ""}
       </span>
     )
   }

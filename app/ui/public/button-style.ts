@@ -140,9 +140,12 @@ export const buttonStyle = css({
     "&:hover": { "--button-fill": "var(--danger-pressed)" },
   },
 
-  // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n).
+  // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n) and at
+  // the foot of a record (13h).
   "@media (width < 48rem)": {
-    ":is([data-page-actions], [data-form-notice]) &": { minHeight: "44px" },
+    ":is([data-page-actions], [data-form-notice], [data-record-foot]) &": {
+      minHeight: "44px",
+    },
     "[data-form-notice] &": { whiteSpace: "normal" },
   },
 

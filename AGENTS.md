@@ -23,7 +23,9 @@ the IDE; use Write only for new files.
   `PageActions`. The panel beside it lists the parts of the archive that have a page: a new one is a
   `PanelItem` in `app/ui/app-panel/component.tsx`, and its number a query in
   `app/data/count-records.server.ts`. An icon is a component of its own, `app/ui/icon-*/`,
-  or `app/ui/public/icon-*/` when an island draws it.
+  or `app/ui/public/icon-*/` when an island draws it. The page of one record has `Breadcrumbs` in its
+  header instead, the title in a head of its own under it (`size="record"`) and its parts in
+  `RecordCard`s.
 - **The browser loads only what sits in `app/**/public/`** and `app/routes.ts`. A `.server.` file is
   refused. A component an island draws lives in `app/ui/public/`, one only the server draws in
   `app/ui/`.
@@ -43,7 +45,10 @@ the IDE; use Write only for new files.
   draws it open over the `Page` and makes the rest `inert`. In the `Dialog` are a `DialogHeader` with
   the `DialogTitle` and a `DialogForm` of a `DialogBody` and a `DialogFooter`. It scrolls as a whole, and
   only the footer stands at the foot of the window. Every way out is the link to `closeHref`, and
-  the island `DialogGuard` asks before a change is lost (`log 0009`). What has to be read before the form
+  the island `DialogGuard` asks before a change is lost (`log 0009`) and gives the focus back to the link
+  that was pressed. The page under it is the one it was opened from: a dialog of a person lies over their
+  page, and one that is opened elsewhere too carries `from` in its address, which only
+  `app/actions/persons/dialog-origin.ts` reads and writes (`log 0018`). What has to be read before the form
   is sent again, and takes more than a sentence, is a `FormNotice` with a `FormNoticeTitle`, given as
   `notice`. A question about a record is a
   `QuestionDialog` instead, with a `QuestionDialogTitle`, what the answer does and the
@@ -52,7 +57,14 @@ the IDE; use Write only for new files.
   One file reads and writes that part of the address (`app/actions/persons/persons-view.ts`), the query
   returns one page (`app/data/person-list.server.ts`), and the screen puts `SearchField`, `SortLink`,
   `Pagination` and `EmptyNotice` together. A person in any list is a `PersonName` and a `PersonState`
-  (`log 0010`).
+  (`log 0010`). The page of a record carries that part of the address on, so it leads back to the same
+  place of the list.
+- **The page of a person** is `/persons/:personId`, the only address of theirs: `hrefToPerson()` in
+  `app/actions/persons/persons-view.ts` writes it. `findPersonProfile()` in
+  `app/data/person-profile.server.ts` reads all it says, for the page itself and for the dialogs over it.
+  Its parts are `person-head.tsx`, `person-timeline.tsx`, `person-relationships.tsx` and
+  `person-facts.tsx`. What the archive does not have is a `MissingFact`, a word that leads to the form
+  where it is filled in. A part of the page comes with its content and is never drawn empty (`log 0018`).
 - **What the app says after an action** is a message: `redirectWithMessage()` in `app/utils/message.ts`
   sends it with the redirect, in a cookie that the next page shows and clears. What follows from the
   action are its `notes`. How long it stays, and that it waits under the pointer or the focus, is CSS
@@ -72,7 +84,9 @@ the IDE; use Write only for new files.
 - **A date** may say less than a day, or be a span, and is one text in a form, a `DateField` that
   `dateSpan` in `app/utils/form-date.ts` parses. `app/utils/public/date-text.ts` reads and writes it,
   `app/utils/partial-date.ts` sorts by it and counts an age, `app/data/date-columns.ts` turns it into
-  columns. `Temporal` stays out of `public/`, because not every browser has it (`log 0006`).
+  columns. Where a doubt has to be said in a word, `describeDate()` in `app/utils/describe-date.ts` says it,
+  also for a screen reader, which skips a question mark. `Temporal` stays out of `public/`, because not
+  every browser has it (`log 0006`).
 - **An event** has a type, and the app tells a birth from other events by the type's `key`, never by its
   name. The link to a person says in `role` whether the event is their `own` or only `related` to them.
   Their birth, death and state come from `findLives()` in `app/data/person-lives.server.ts`, and no
@@ -194,10 +208,12 @@ the user anything.
 - **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
   the design canvas, an empty one, a married pair, or one of 248 persons), a reset, the messages, the pages of
-  missing records, and a trouble (slow answers, a database that cannot be saved to or read, a failure on
-  every page). It never opens a database file and forgets everything when it stops or restarts, which it does after every edit of a source. A change to HMR or to how the
-  server starts is checked with `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start`
-  with the same variables; without them it would migrate the database in `.env`.
+  persons about whom little or something unusual is known, those of missing records, and a trouble
+  (slow answers, a database that cannot be saved to or read, a failure on every page). It never opens a
+  database file and forgets everything when it stops or restarts, which it does after every edit of a
+  source. A change to HMR or to how the server starts is checked with
+  `PORT=3010 DATABASE_PATH=./tmp/check.sqlite pnpm dev`, or `pnpm start` with the same variables;
+  without them it would migrate the database in `.env`.
 - **Written design**: this file, [README.md](README.md) and the topic documents in `docs/`. They
   change in the PR that changes what they describe.
 - **Design project**: `docs/design-project.md`, the canvas and its screen cutter.

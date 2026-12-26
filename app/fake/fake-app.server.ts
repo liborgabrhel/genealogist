@@ -227,6 +227,22 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           <a href="${routes.home.href()}">Home</a> ·
           <a href="${routes.persons.index.href()}">Persons</a> ·
           <a href="${routes.persons.add.href()}">Add a person</a> ·
+          <a href="${routes.persons.show.href({ personId: "anna-novakova" })}"
+            >A person with everything</a
+          >,
+          <a href="${routes.persons.show.href({ personId: "b-dvorak" })}"
+            >with nothing</a
+          >,
+          <a href="${routes.persons.show.href({ personId: "maly" })}"
+            >without a first name</a
+          >,
+          <a href="${routes.persons.show.href({ personId: "josef-novotny" })}"
+            >with nine children</a
+          >,
+          <a href="${routes.persons.show.href({ personId: "vojtech-novotny" })}"
+            >with an event nobody has said whose it is</a
+          >
+          ·
           <a
             href="${routes.persons.askToDelete.href({ personId: "josef-novotny" })}"
             >Delete a person with everything</a
@@ -251,7 +267,7 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
         </p>
         <p>
           Records that do not exist:
-          <a href="${routes.persons.edit.href({ personId: MISSING_ID })}"
+          <a href="${routes.persons.show.href({ personId: MISSING_ID })}"
             >a person</a
           >,
           <a href="${routes.photos.edit.href({ photoId: MISSING_ID })}"

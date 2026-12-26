@@ -42,12 +42,19 @@ describe("deleting a person", () => {
   const readWayBack = (page: string) =>
     /action="(\/persons\/restore-person\/[^"]+)"/.exec(page)?.[1]
 
-  it("asks first, and the way out leads to the form", async () => {
-    const page = await (await send("GET", DELETE + VIEW)).text()
-    assert.match(
-      page,
-      /data-dialog-close[^>]*href="\/persons\/edit-person\/josef-novotny\?search=novot&amp;sort=birth"/
+  it("asks first, and the way out leads where the question came from", async () => {
+    const readWayOut = (page: string) =>
+      /data-dialog-close[^>]*href="([^"]+)"/
+        .exec(page)?.[1]
+        ?.replaceAll("&amp;", "&")
+    const fromForm = await send("GET", `${DELETE}${VIEW}&from=form`)
+    assert.equal(
+      readWayOut(await fromForm.text()),
+      `/persons/edit-person/josef-novotny${VIEW}`
     )
+
+    const page = await (await send("GET", DELETE + VIEW)).text()
+    assert.equal(readWayOut(page), `/persons/josef-novotny${VIEW}`)
     assert.match(
       toText(page),
       /12 zapsaných vztahů: 2 rodiče, 1 manželství, 9 dětí 3 události: Narození, Stěhování, Úmrtí/
@@ -66,7 +73,7 @@ describe("deleting a person", () => {
     assert.equal(deleted.headers.get("Location"), `/persons${VIEW}`)
     const list = await follow(deleted)
     assert.match(toText(list), /Smazáno — osoba Josef Novotný/)
-    assert.doesNotMatch(list, /edit-person\/josef-novotny/)
+    assert.doesNotMatch(list, /\/persons\/josef-novotny/)
 
     const wayBack = readWayBack(list)!
     assert.ok(wayBack.endsWith(VIEW))
@@ -76,7 +83,7 @@ describe("deleting a person", () => {
       assert.equal(restored.headers.get("Location"), `/persons${VIEW}`)
       const page = await follow(restored)
       assert.match(toText(page), /Vráceno — osoba Josef Novotný (?!Chybí)/)
-      assert.match(page, /edit-person\/josef-novotny/)
+      assert.match(page, /\/persons\/josef-novotny/)
     }
   })
 
@@ -101,11 +108,17 @@ describe("deleting a person", () => {
   it("offers another try when the database is locked", async (testContext) => {
     testContext.mock.method(console, "error", () => {})
     app.trouble("locked")
-    const refused = await send("POST", DELETE + VIEW)
+    const refused = await send("POST", `${DELETE}${VIEW}&from=form`)
     assert.equal(refused.status, 503)
+    const question = await refused.text()
     assert.match(
-      toText(await refused.text()),
+      toText(question),
       /Smazat osobu\? ! Smazat se nepovedlo, databázi používá jiný program\. Zkusit znovu/
+    )
+    // It still knows its way out.
+    assert.match(
+      question,
+      /data-dialog-close[^>]*href="\/persons\/edit-person\/josef-novotny\?/
     )
     app.trouble(undefined)
     const wayBack = readWayBack(

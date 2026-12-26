@@ -1,59 +1,64 @@
 import { type PersonChoice } from "./person-choice.ts"
 import { type RelationshipType } from "./relationship-types.ts"
 
-/** What a person is, before the name of whom they are it to, which stays undeclined (12p). */
+/** What a person is to another, by their sex. */
 const WORDS: Record<
   RelationshipType,
   Record<"male" | "female" | "unstated", string>
 > = {
-  parent: {
-    male: "otec osoby",
-    female: "matka osoby",
-    unstated: "rodič osoby",
-  },
-  child: { male: "syn osoby", female: "dcera osoby", unstated: "dítě osoby" },
-  spouse: {
-    male: "manžel osoby",
-    female: "manželka osoby",
-    unstated: "v manželství s osobou",
-  },
+  parent: { male: "otec", female: "matka", unstated: "rodič" },
+  child: { male: "syn", female: "dcera", unstated: "dítě" },
+  spouse: { male: "manžel", female: "manželka", unstated: "v manželství" },
   "ex-spouse": {
-    male: "bývalý manžel osoby",
-    female: "bývalá manželka osoby",
-    unstated: "dříve v manželství s osobou",
+    male: "bývalý manžel",
+    female: "bývalá manželka",
+    unstated: "dříve v manželství",
   },
   partner: {
-    male: "partner osoby",
-    female: "partnerka osoby",
-    unstated: "v partnerském vztahu s osobou",
+    male: "partner",
+    female: "partnerka",
+    unstated: "v partnerském vztahu",
   },
   "ex-partner": {
-    male: "bývalý partner osoby",
-    female: "bývalá partnerka osoby",
-    unstated: "dříve v partnerském vztahu s osobou",
+    male: "bývalý partner",
+    female: "bývalá partnerka",
+    unstated: "dříve v partnerském vztahu",
   },
   "step-parent": {
-    male: "nevlastní otec osoby",
-    female: "nevlastní matka osoby",
-    unstated: "nevlastní rodič osoby",
+    male: "nevlastní otec",
+    female: "nevlastní matka",
+    unstated: "nevlastní rodič",
   },
   "step-child": {
-    male: "nevlastní syn osoby",
-    female: "nevlastní dcera osoby",
-    unstated: "nevlastní dítě osoby",
+    male: "nevlastní syn",
+    female: "nevlastní dcera",
+    unstated: "nevlastní dítě",
   },
-  sibling: {
-    male: "bratr osoby",
-    female: "sestra osoby",
-    unstated: "sourozenec osoby",
-  },
+  sibling: { male: "bratr", female: "sestra", unstated: "sourozenec" },
 }
 
-/** Says what somebody is to another person, _otec osoby Alois Malý_ (12p). */
+const PARTNERS = new Set<RelationshipType>([
+  "spouse",
+  "ex-spouse",
+  "partner",
+  "ex-partner",
+])
+
+/** The word alone, _otec_, where it is plain whom they are it to (13f). */
+export function nameRelationship(
+  type: RelationshipType,
+  gender: PersonChoice["gender"]
+): string {
+  return WORDS[type][gender ?? "unstated"]
+}
+
+/** Says what somebody is to another person, whose name stays undeclined, _otec osoby Alois Malý_ (12p). */
 export function writeRelationship(
   type: RelationshipType,
   gender: PersonChoice["gender"],
   relativeName: string
 ): string {
-  return `${WORDS[type][gender ?? "unstated"]} ${relativeName}`
+  // A partner whose sex is not stated has no noun, only what they are in with the other.
+  const isIn = gender === null && PARTNERS.has(type)
+  return `${nameRelationship(type, gender)} ${isIn ? "s osobou" : "osoby"} ${relativeName}`
 }

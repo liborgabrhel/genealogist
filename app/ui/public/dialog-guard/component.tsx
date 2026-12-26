@@ -8,6 +8,7 @@ import {
 } from "remix/component"
 
 import { Button } from "../button/component.tsx"
+import { readOpenerName, recallOpenerName } from "../pressed-link.ts"
 import { hasChanges } from "./has-changes.ts"
 
 type Props = {
@@ -82,6 +83,7 @@ export const DialogGuard = clientEntry(
         "[data-dialog-close]"
       )!
       const { pathname } = location
+      const openerName = recallOpenerName(pathname)
       let isSending = false
       /** From the press on, because a browser may announce one save as two navigations. */
       let isSubmitted = false
@@ -251,19 +253,35 @@ export const DialogGuard = clientEntry(
         { signal }
       )
 
-      // The link the dialog was opened by leads to its address, whatever parameters it carries. A
-      // save may have moved the record to another page of the list, and the link with it. The way out
-      // of a dialog that came after this one may lead here too.
+      // The link the dialog was opened by leads to its address, whatever parameters it carries. Of
+      // several it is the one that was pressed; a gap that was filled in is gone, and the first is the
+      // button that stays. A save may have moved the record to another page of the list, and the link
+      // with it, and what comes after a deletion is another page. The way out of a dialog that came
+      // after this one may lead here too, and so may a link of the page that lies `inert` under that
+      // dialog.
       signal.addEventListener("abort", () => {
         setTimeout(() => {
           const path = CSS.escape(pathname)
+          const links = [
+            ...document.querySelectorAll<HTMLElement>(
+              `a:not([data-dialog-close], [inert] *):is([href="${path}"], [href^="${path}?"])`
+            ),
+          ]
           const opener =
-            document.querySelector<HTMLElement>(
-              `a:not([data-dialog-close]):is([href="${path}"], [href^="${path}?"])`
-            ) ?? document.querySelector("h1")
-          // The list stays where it was; a form that is new here is still at its start.
-          const isInDialog = opener?.closest("dialog") !== null
-          opener?.focus({ preventScroll: !isInDialog })
+            links.find((link) => readOpenerName(link) === openerName) ??
+            links[0]
+          if (opener === undefined) {
+            // Under another dialog the page is the same one, and has to stay where it was.
+            const title =
+              document.querySelector<HTMLElement>("h1:not([inert] *)")
+            if (title === null) return
+            scrollTo(0, 0)
+            title.focus({ preventScroll: true })
+            return
+          }
+          // The page stays where it was; a form that is new here is still at its start.
+          const isSeen = opener.closest("dialog") === null && isInWindow(opener)
+          opener.focus({ preventScroll: isSeen })
         })
       })
     }
@@ -313,6 +331,11 @@ export const DialogGuard = clientEntry(
     }
   }
 )
+
+function isInWindow(element: Element): boolean {
+  const { bottom, top } = element.getBoundingClientRect()
+  return top >= 0 && bottom <= innerHeight
+}
 
 /**
  * What to read before the form is sent again. Without it the field to correct first, or in a group the

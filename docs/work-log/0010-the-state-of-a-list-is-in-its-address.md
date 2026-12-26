@@ -1,6 +1,7 @@
 # 0010. The state of a list is in its address, and JavaScript finds and sorts
 
 - Date: 2026-12-25
+- Later: 0018
 - Issues: #27
 
 ## Context

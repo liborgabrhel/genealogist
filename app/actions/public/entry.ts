@@ -5,8 +5,11 @@ import {
 } from "remix/multiple-import-maps-polyfill"
 import { defaultResolveFrame, run } from "remix/component"
 
+import { rememberPressedLinks } from "../../ui/public/pressed-link.ts"
 import { fadePage } from "./fade-page.ts"
 import { fetchPage } from "./fetch-page.ts"
+
+rememberPressedLinks()
 
 const app = run({
   resolveFrame: (src, options) =>
