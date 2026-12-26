@@ -153,6 +153,21 @@ describe("the page of a person", () => {
     )
   })
 
+  it("speaks of one parent when the only sibling is a half-sibling", async () => {
+    const parents = ["mother", "jana-father", "eva-father"]
+    const page = await readPage("jana", {
+      ...EMPTY_ARCHIVE,
+      persons: [
+        ...parents.map((key) => ({ ...JANA, key })),
+        { ...JANA, parents: ["mother", "jana-father"] },
+        { ...JANA, key: "eva", parents: ["mother", "eva-father"] },
+      ],
+    })
+    assert.deepEqual(readLinks(page, "/persons/relationships/jana#siblings"), [
+      "1 polorodý sourozenec, jméno a společný rodič",
+    ])
+  })
+
   it("declines the number of siblings", async () => {
     const siblings = (count: number): FakeArchive => ({
       ...EMPTY_ARCHIVE,

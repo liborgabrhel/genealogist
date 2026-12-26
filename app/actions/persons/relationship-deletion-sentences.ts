@@ -12,6 +12,7 @@ import {
   type RelationshipType,
   SIBLING_KINDS,
   type SiblingKind,
+  toWrittenType,
 } from "../../utils/public/relationship-types.ts"
 import {
   nameRelationship,
@@ -37,14 +38,14 @@ type NamedRestoration = Omit<RelationshipRestoration, "people"> & {
 /** More names than that nobody would read in a question. */
 const MAX_NAMES = 3
 
-/** What the two stay to each other, besides the relationship that is deleted. */
+/** What the two stay to each other as it is written down, besides the relationship that is deleted. */
 export function writeKeptRelationships(
   others: Relative[],
   personName: string
 ): string {
   const relationships = others.map(
     ({ first_name, gender, last_name, type }) =>
-      `${writePersonName(first_name, last_name)}, ${writeRelationship(type, gender, personName)}`
+      `${writePersonName(first_name, last_name)}, ${writeRelationship(toWrittenType(type), gender, personName)}`
   )
   return relationships.length === 1
     ? `Zapsaný zůstane i druhý vztah: ${relationships[0]}.`

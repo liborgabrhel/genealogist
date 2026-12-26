@@ -102,7 +102,8 @@ describe("the question before a relationship is deleted", () => {
   })
 
   it("tells the other relationships of the two", () => {
-    const others = (["step-parent", "sibling"] as const).map((type) => ({
+    // Whatever the parents make of a sibling, that is what is written down.
+    const others = (["step-parent", "half-sibling"] as const).map((type) => ({
       ...JOSEF,
       type,
     })) as Relative[]

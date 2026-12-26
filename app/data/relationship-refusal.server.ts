@@ -55,7 +55,9 @@ export async function readKin(
   const links = (await listParentLinks(database)).filter(
     (link) => changed === undefined || !isLinkOf(link, changed)
   )
-  const relatives = (await findRelatives(database, [personId])).get(personId)!
+  const relatives = (await findRelatives(database, [personId], changed)).get(
+    personId
+  )!
   return {
     personId,
     ancestors: findLine(
@@ -66,15 +68,7 @@ export async function readKin(
       personId,
       links.map(({ childId, parentId }) => [parentId, childId])
     ),
-    known: Map.groupBy(
-      Object.values(relatives)
-        .flat()
-        .filter(
-          ({ relationshipId }) =>
-            changed === undefined || relationshipId !== changed.id
-        ),
-      ({ id }) => id
-    ),
+    known: Map.groupBy(Object.values(relatives).flat(), ({ id }) => id),
   }
 }
 

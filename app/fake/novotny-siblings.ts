@@ -5,7 +5,8 @@ import { birth, death } from "./fake-life.ts"
  * Those who show the kinds of siblings (14s). Zdeněk Hájek has one of each: a sister with whom he shares
  * two of his three parents, a half-brother by his adoptive father, and the children of his step-mother.
  * Pavel Malý is written down as a brother of the younger František Novotný, and by the parents he is only
- * a stepbrother (14aa).
+ * a stepbrother. Jarmila Kučerová need not be written down as a sister of Oldřich, who is her
+ * half-brother by the parents (14aa).
  */
 export const NOVOTNY_SIBLINGS: Pick<
   FakeArchive,
@@ -73,6 +74,7 @@ export const NOVOTNY_SIBLINGS: Pick<
     ["vilem-kucera", "spouse", "frantiska-kucerova"],
     ["antonin-hajek", "spouse", "josefa-mala"],
     ["josefa-mala", "step-parent", "zdenek-hajek"],
+    ["jarmila-kucerova", "sibling", "oldrich-kucera"],
     [
       "pavel-maly",
       "sibling",

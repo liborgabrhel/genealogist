@@ -130,4 +130,22 @@ describe("half-siblings and stepsiblings in the dialogs", () => {
     assert.match(text, /\|bratr osoby Pavel Malý\|/)
     assert.match(text, /Archiv je pak ukáže jako nevlastní sourozence\./)
   })
+
+  it("say that a half-sibling who is written down stays one by the parents", async () => {
+    const { page } = await pages.get("/persons/relationships/oldrich-kucera")
+    assert.match(
+      readText(page),
+      /\|Jarmila Kučerová\|také podle rodičů\|polorodá sestra ·/
+    )
+    const { text } = await ask(
+      "oldrich-kucera",
+      "Jarmila Kučerová, polorodá sestra"
+    )
+    // The question is about what is written down.
+    assert.match(text, /\|sestra osoby Oldřich Kučera\|/)
+    assert.match(
+      text,
+      /Podle rodičů je archiv dál ukáže jako polorodé sourozence\./
+    )
+  })
 })

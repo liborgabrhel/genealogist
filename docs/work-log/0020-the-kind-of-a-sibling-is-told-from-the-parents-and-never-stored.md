@@ -48,8 +48,10 @@ child. When not even that is known, it belongs in the note of the person.
 - The tree (#38, #57) asks the same function about the whole archive. It takes the links as a list and no
   database for that reason. `listParentLinks()` reads the parents only, so the step-parents have to be
   added to it.
-- The message after a save names new siblings of every kind. It does not say that somebody known has become
-  another kind; the overview does.
+- The message after a save names those who are siblings only by the saved relationship. Whoever was one
+  without it and is another kind now is not in it; the overview says what they are. A changed relationship is
+  away while it is judged (log 0019), so after a step-mother becomes the mother her children are named again,
+  as what they are now.
 - The question before a **person** is deleted says nothing about siblings who change with them.
 
 ## Turned down

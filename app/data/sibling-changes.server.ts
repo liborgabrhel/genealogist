@@ -67,7 +67,10 @@ function listSiblings({ siblings, stepSiblings }: Relatives): Sibling[] {
 
 /** Whom a parent or a step-parent makes a sibling. */
 export type NewSiblings = {
-  /** Who was no sibling before, each only under what they are now. */
+  /**
+   * Who was no sibling without that parent, each only under what they are now. A relationship that is
+   * being changed is away meanwhile, so whom it made a sibling before is among them.
+   */
   siblings: SiblingsByKind
   /** Who is written down as a sibling, and by the parents is only a stepsibling now (14aa). */
   doubtfulIds: string[]

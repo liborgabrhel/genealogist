@@ -202,7 +202,13 @@ export function PersonRelationships(handle: Handle<Props>) {
               derived.length > 0 && (
                 <>
                   Podle rodičů:{" "}
-                  {renderCount("siblings", derived, "společní rodiče")}
+                  {renderCount(
+                    "siblings",
+                    derived,
+                    derived.length === 1 && derived[0]!.type === "half-sibling"
+                      ? "společný rodič"
+                      : "společní rodiče"
+                  )}
                 </>
               )
             )}
