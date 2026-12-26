@@ -11,12 +11,19 @@ import {
   viewPoint,
 } from "./tree-position.ts"
 
-type Options = {
+export type DrawnTree = {
   /** The middle of the person the tree is around. */
   anchor: Point
-  canvas: HTMLElement
-  scale: number
   size: TreeSize
+}
+
+type Options = {
+  canvas: HTMLElement
+  /** The tree that is in the canvas now. A dialog over it may have changed it. */
+  getTree: () => DrawnTree
+  /** The view is another one. */
+  onMove: () => void
+  scale: number
 }
 
 /** Lengths of `motion.css` (11r). What the hand does itself has none. */
@@ -28,11 +35,15 @@ export type TreeMover = ReturnType<typeof createTreeMover>
  * Scrolls the canvas and sets the scale of the tree in it. A move that comes while another one runs
  * starts from its end.
  */
-export function createTreeMover({ anchor, canvas, scale, size }: Options) {
+export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
+  let tree = getTree()
   let view: View = { left: canvas.scrollLeft, top: canvas.scrollTop, scale }
   let running: { animation: Animation; end: View } | undefined
 
-  const measure = (): Canvas => ({ size, width: canvas.clientWidth })
+  const measure = (): Canvas => ({
+    size: tree.size,
+    width: canvas.clientWidth,
+  })
 
   /** The browser rounds how far it scrolls, which would add up over a pinch. */
   function readView(): View {
@@ -47,6 +58,7 @@ export function createTreeMover({ anchor, canvas, scale, size }: Options) {
     view = next
     canvas.style.setProperty("--tree-scale", String(next.scale))
     canvas.scrollTo({ behavior: "instant", left: next.left, top: next.top })
+    onMove()
   }
 
   /** Puts the tree where a running move would have ended. */
@@ -95,10 +107,13 @@ export function createTreeMover({ anchor, canvas, scale, size }: Options) {
 
   const findMiddle = (): Point => ({
     left: canvas.clientWidth / 2,
-    top: size.height / 2,
+    top: tree.size.height / 2,
   })
   const findCentre = () =>
-    viewPoint(measure(), view.scale, anchor, findMiddle())
+    viewPoint(measure(), view.scale, tree.anchor, findMiddle())
+
+  const isAt = ({ left, top }: View) =>
+    Math.abs(left - view.left) < 2 && Math.abs(top - view.top) < 2
 
   return {
     finish,
@@ -109,9 +124,8 @@ export function createTreeMover({ anchor, canvas, scale, size }: Options) {
 
     /** The person is in the middle, or as near to it as the edges of the tree let them. */
     isCentred() {
-      const { left, top } = readView()
-      const centre = findCentre()
-      return Math.abs(left - centre.left) < 2 && Math.abs(top - centre.top) < 2
+      readView()
+      return isAt(findCentre())
     },
 
     /** @param onEnd Is not called when somebody moves the tree elsewhere before that. */
@@ -159,19 +173,25 @@ export function createTreeMover({ anchor, canvas, scale, size }: Options) {
     },
 
     /**
-     * Takes the scale the canvas is drawn in, when a page drawn again under a dialog has the one of another
-     * tab. Says whether it was another one.
+     * Leaves what is seen as it was when the server has drawn the same tree again, under a dialog or after
+     * it: in its scale, which may be the one of another tab, and with somebody new or gone.
      */
-    adoptScale(): boolean {
+    keepView() {
+      const { anchor } = tree
+      const next = getTree()
+      const isSame =
+        next.anchor.left === anchor.left &&
+        next.anchor.top === anchor.top &&
+        next.size.height === tree.size.height &&
+        next.size.width === tree.size.width
       const drawn = Number(canvas.style.getPropertyValue("--tree-scale"))
-      if (drawn === view.scale) return false
-      running?.animation.cancel()
-      running = undefined
-      const middle = findMiddle()
-      show(
-        viewPoint(measure(), drawn, findPoint(measure(), view, middle), middle)
-      )
-      return true
+      if (isSame && drawn === view.scale) return
+      finish()
+      const place = isAt(findCentre())
+        ? undefined
+        : findPlace(measure(), view, anchor)
+      tree = next
+      show(viewPoint(measure(), view.scale, next.anchor, place ?? findMiddle()))
     },
 
     /** Puts a point of the tree at a place of the canvas, for two fingers that move and pinch at once. */
@@ -185,10 +205,11 @@ export function createTreeMover({ anchor, canvas, scale, size }: Options) {
 
     /** Where in the canvas a node is seen, and how large. */
     measureNode(node: Element) {
+      finish()
       const { height, middle, width } = measureNode(
         node,
         canvas,
-        size,
+        tree.size,
         view.scale
       )
       return {

@@ -80,6 +80,37 @@ describe("moving a tree by the mouse", () => {
   })
 })
 
+describe("a zoom while the mouse holds the tree", () => {
+  it("does not make it jump, nor a click a drag", async (testContext) => {
+    const page = await openTree(testContext)
+    const place = await findMiddle(page, FATHER)
+    const zoomIn = async () => {
+      await page.keyboard.down("Control")
+      await page.mouse.wheel(0, -100)
+      await page.keyboard.up("Control")
+      await page.waitForTimeout(100)
+    }
+    await page.mouse.move(place.left, place.top)
+    await page.mouse.down()
+    await page.mouse.move(place.left + 40, place.top)
+    await zoomIn()
+    const before = await findMiddle(page, FATHER)
+    await page.mouse.move(place.left + 50, place.top)
+    assertNear((await findMiddle(page, FATHER)).left, before.left)
+    await page.mouse.move(place.left + 70, place.top)
+    assertNear((await findMiddle(page, FATHER)).left, before.left + 20)
+    await page.mouse.up()
+
+    const after = await findMiddle(page, FATHER)
+    await page.mouse.move(after.left, after.top)
+    await page.mouse.down()
+    await zoomIn()
+    await page.mouse.move(after.left + 1, after.top)
+    await page.mouse.up()
+    await page.waitForURL("**/tree/josef-novotny")
+  })
+})
+
 /** Two fingers in the middle of the tree move apart and then a little to the right. */
 async function spreadFingers(page: Page) {
   const session = await page.context().newCDPSession(page)

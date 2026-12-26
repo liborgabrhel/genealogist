@@ -132,7 +132,6 @@ export const TreeControls = clientEntry(
       scale = mover.getScale()
       document.cookie = toTreeScaleCookie(scale)
       clearTimeout(stillTimer)
-      refresh()
       void handle.update()
     }
 
@@ -199,8 +198,15 @@ export const TreeControls = clientEntry(
       const view = row.parentElement
       const canvas = view?.querySelector<HTMLElement>("[data-tree]")
       if (!view || !canvas) return
-      const { anchor, size } = handle.props
-      const treeMover = createTreeMover({ anchor, canvas, scale, size })
+      const treeMover = createTreeMover({
+        canvas,
+        getTree: () => ({
+          anchor: handle.props.anchor,
+          size: handle.props.size,
+        }),
+        onMove: refresh,
+        scale,
+      })
       mover = treeMover
 
       // Safari and Firefox do not open in the middle by CSS yet. Where it has done so, somebody may have
@@ -240,13 +246,13 @@ export const TreeControls = clientEntry(
         refresh()
       })
       sizeObserver.observe(canvas)
-      const scaleObserver = new MutationObserver(() => {
-        if (treeMover.adoptScale()) keepScale()
-      })
-      scaleObserver.observe(canvas, { attributeFilter: ["style"] })
+      const drawingObserver = new MutationObserver(() => treeMover.keepView())
+      for (const drawn of [canvas, canvas.firstElementChild!]) {
+        drawingObserver.observe(drawn, { attributeFilter: ["style"] })
+      }
       signal.addEventListener("abort", () => {
         sizeObserver.disconnect()
-        scaleObserver.disconnect()
+        drawingObserver.disconnect()
         clearTimeout(stillTimer)
       })
     }

@@ -11,6 +11,7 @@ import {
   findStatus,
   isDone,
   openTree,
+  type Page,
   readTree,
   waitForCentre,
   waitForScale,
@@ -128,8 +129,11 @@ describe("the scale of a tree", () => {
 })
 
 describe("the scale of another tab", () => {
-  it("comes with the next page, a dialog over the tree too", async (testContext) => {
+  it("comes with the next person, not under a dialog", async (testContext) => {
     const page = await openTree(testContext)
+    await findControl(page, "Oddálit").click()
+    await waitForScale(page, 0.8)
+    const before = await readTree(page)
     await page
       .context()
       .addCookies([
@@ -137,13 +141,51 @@ describe("the scale of another tab", () => {
       ])
     await page.getByRole("link", { name: "Upravit osobu" }).click()
     await page.getByRole("dialog").waitFor()
+    assert.deepEqual(await readTree(page), before)
     await page.getByRole("link", { name: "Zrušit" }).click()
     await page.getByRole("dialog").waitFor({ state: "detached" })
+    assert.deepEqual(await readTree(page), before)
 
+    await page.getByRole("link", { name: FATHER }).click()
     await findControl(page, /^Měřítko 150/).waitFor()
+    assert.equal((await readTree(page)).scale, 1.5)
+  })
+})
+
+describe("a tree with somebody new", () => {
+  async function addRelative(page: Page, role: string) {
+    await page.getByRole("link", { name: /^Přidat vztah/ }).click()
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByRole("radio", { name: role }).first().check()
+    const field = page.getByRole("combobox", { name: "Druhá osoba" })
+    await field.fill("vilém")
+    await field.press("Enter")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.locator("[data-tree] a", { hasText: "Vilém Kučera" }).waitFor()
+  }
+
+  it("keeps the person in the middle there", async (testContext) => {
+    const page = await openTree(testContext, { id: "petr-novak" })
+    await addRelative(page, "Sourozenec")
     assertNear((await readTree(page)).anchor.left, 0)
+    assert.ok(await isDone(page, /^Vycentrovat/))
+  })
+
+  it("keeps a moved tree in its place and knows the new middle", async (testContext) => {
+    const page = await openTree(testContext, { id: "petr-novak", width: 1112 })
     await findControl(page, "Přiblížit").click()
-    await waitForScale(page, 2)
+    await waitForScale(page, 1.25)
+    await drag(page, EMPTY, { left: -60, top: 0 })
+    const before = await readTree(page)
+    await addRelative(page, "Sourozenec")
+    const after = await readTree(page)
+    assertNear(after.anchor.left, before.anchor.left)
+    assert.ok(after.left > before.left + 50)
+
+    await page.waitForTimeout(400)
+    await findControl(page, /^Vycentrovat/).click()
+    await waitForCentre(page)
+    assertNear((await readTree(page)).anchor.left, 0)
   })
 })
 
@@ -164,6 +206,19 @@ describe("the way back to the person in the middle", () => {
     assert.equal(scale, 1.5)
     assertNear(anchor.left, 0)
     assertNear(anchor.top, 0)
+  })
+
+  it("has nothing to do once the tree fits", async (testContext) => {
+    const page = await openTree(testContext)
+    await drag(page, EMPTY, { left: 600, top: 0 })
+    assert.equal((await readTree(page)).left, 0)
+    assert.ok(!(await isDone(page, /^Vycentrovat/)))
+    for (const scale of [0.8, 0.67, 0.5]) {
+      await findControl(page, "Oddálit").click()
+      await waitForScale(page, scale)
+    }
+    await waitForCentre(page)
+    await page.locator("[data-tree-controls]:not([data-can-move])").waitFor()
   })
 
   it("keeps them in the middle when the window changes", async (testContext) => {
@@ -192,6 +247,16 @@ describe("the keys over a tree", () => {
     await page.waitForSelector("[data-is-anchor]:focus")
     await waitForCentre(page)
     assert.equal((await readTree(page)).scale, 1)
+  })
+
+  it("zooms around the middle right after Home", async (testContext) => {
+    const page = await openTree(testContext)
+    await drag(page, EMPTY, { left: 150, top: 0 })
+    await page.getByRole("link", { name: FATHER }).focus()
+    await page.keyboard.press("Home")
+    await page.keyboard.press("+")
+    await waitForScale(page, 1.25)
+    assertNear((await readTree(page)).anchor.left, 0)
   })
 
   it("leaves the keys alone where the focus is elsewhere", async (testContext) => {

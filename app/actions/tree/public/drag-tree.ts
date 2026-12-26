@@ -16,11 +16,18 @@ type Options = {
  * canvas scrolls.
  */
 export function dragTree({ canvas, mover, onHold, signal }: Options) {
-  let start: { left: number; pointerId: number; top: number } | undefined
+  let press: { left: number; pointerId: number; top: number } | undefined
+  /** How the canvas would be scrolled with the pointer at its corner. */
+  let hold = { left: 0, scale: 1, top: 0 }
   let isHeld = false
 
+  function takeHold({ clientX, clientY }: PointerEvent) {
+    const { left, scale, top } = mover.getView()
+    hold = { left: left + clientX, scale, top: top + clientY }
+  }
+
   function letGo() {
-    start = undefined
+    press = undefined
     if (!isHeld) return
     isHeld = false
     onHold(false)
@@ -33,12 +40,12 @@ export function dragTree({ canvas, mover, onHold, signal }: Options) {
       // On a Mac it opens the menu of a link.
       if (event.ctrlKey || !mover.canMove() || isOnScrollbar(event)) return
       mover.finish()
-      const view = mover.getView()
-      start = {
-        left: view.left + event.clientX,
+      press = {
+        left: event.clientX,
         pointerId: event.pointerId,
-        top: view.top + event.clientY,
+        top: event.clientY,
       }
+      takeHold(event)
     },
     { signal }
   )
@@ -46,29 +53,30 @@ export function dragTree({ canvas, mover, onHold, signal }: Options) {
   window.addEventListener(
     "pointermove",
     (event) => {
-      if (start?.pointerId !== event.pointerId) return
+      if (press?.pointerId !== event.pointerId) return
       // The button was let go where nobody told us.
       if (event.buttons % 2 === 0) {
         letGo()
         return
       }
-      const view = mover.getView()
-      const left = start.left - event.clientX
-      const top = start.top - event.clientY
+      const { clientX, clientY } = event
       if (!isHeld) {
-        if (Math.hypot(left - view.left, top - view.top) < DRAG_DISTANCE) return
+        const distance = Math.hypot(clientX - press.left, clientY - press.top)
+        if (distance < DRAG_DISTANCE) return
         isHeld = true
         canvas.setPointerCapture(event.pointerId)
         onHold(true)
       }
-      mover.scrollTo({ left, top })
+      // A wheel or a key has zoomed the tree in the hand.
+      if (hold.scale !== mover.getScale()) takeHold(event)
+      mover.scrollTo({ left: hold.left - clientX, top: hold.top - clientY })
     },
     { signal }
   )
   window.addEventListener(
     "pointerup",
     (event) => {
-      if (start?.pointerId !== event.pointerId) return
+      if (press?.pointerId !== event.pointerId) return
       if (isHeld) ignoreClick()
       letGo()
     },
@@ -79,7 +87,7 @@ export function dragTree({ canvas, mover, onHold, signal }: Options) {
   canvas.addEventListener(
     "dragstart",
     (event) => {
-      if (start !== undefined) event.preventDefault()
+      if (press !== undefined) event.preventDefault()
     },
     { signal }
   )
