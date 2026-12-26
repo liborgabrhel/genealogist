@@ -43,7 +43,7 @@ export function describeSaved(
             { personId: note.personId },
             { searchParams: toSearchParams(view) }
           ),
-          subject: nameOf(note.personId),
+          spokenLabel: `Upravit osobu: ${nameOf(note.personId)}`,
         },
       }),
     })),

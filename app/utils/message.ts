@@ -19,8 +19,11 @@ export type Message = {
 
 export type MessageNote = {
   text: string
-  /** A link after the text. `subject` is for a screen reader, which can read a link without the text. */
-  link?: { label: string; path: string; subject: string }
+  /**
+   * A link after the text. A screen reader can read it without the text, so its `spokenLabel` says
+   * whose it is too.
+   */
+  link?: { label: string; path: string; spokenLabel: string }
 }
 
 const COOKIE_NAME = "genealogist-message"
@@ -136,9 +139,9 @@ function toNote(value: unknown): MessageNote | undefined {
   if (typeof text !== "string" || text === "") return undefined
   const target = toAction(link)
   if (target === undefined) return { text }
-  const { subject } = link as Record<string, unknown>
-  return typeof subject === "string"
-    ? { text, link: { ...target, subject } }
+  const { spokenLabel } = link as Record<string, unknown>
+  return typeof spokenLabel === "string"
+    ? { text, link: { ...target, spokenLabel } }
     : { text }
 }
 

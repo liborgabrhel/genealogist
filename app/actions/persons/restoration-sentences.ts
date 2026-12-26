@@ -68,7 +68,7 @@ function writeClashes(
   const link = {
     label: "Upravit vztahy",
     path: hrefToRelationships(person.id, view),
-    subject: writeName(person),
+    spokenLabel: `Upravit vztahy osoby ${writeName(person)}`,
   }
   const notes: MessageNote[] = []
   if (circle.length > 0) {
@@ -82,22 +82,14 @@ function writeClashes(
     })
   }
   if (partners.length > 0) {
-    const wordings = writeClashing(partners)
-    const writeReason = (isNamed: boolean) => {
-      if (partners.length > 1) {
-        return "U každé dvojice už je v archivu jiný vztah partnerů."
-      }
-      return isNamed
-        ? "Tyhle dvě osoby už mají v archivu jiný vztah partnerů."
-        : "Mezi stejnými osobami už je v archivu jiný vztah partnerů."
-    }
+    const reason =
+      partners.length > 1
+        ? "U každé dvojice už je v archivu jiný vztah partnerů."
+        : "Tyhle dvě osoby už mají v archivu jiný vztah partnerů."
     notes.push({
       link,
       text: chooseWording(
-        wordings.map(
-          (clashing) =>
-            `${clashing} ${writeReason(clashing !== wordings.at(-1))}`
-        )
+        writeClashing(partners).map((clashing) => `${clashing} ${reason}`)
       ),
     })
   }

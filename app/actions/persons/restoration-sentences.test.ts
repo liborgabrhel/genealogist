@@ -150,7 +150,7 @@ describe("the message after a person was brought back", () => {
     assert.deepEqual(notes?.[0]?.link, {
       label: "Upravit vztahy",
       path: "/persons/relationships/josef?search=novot",
-      subject: "Josef Novotný",
+      spokenLabel: "Upravit vztahy osoby Josef Novotný",
     })
     assert.deepEqual(
       readNotes({ clashingRelatives: [{ ...petr, type: "child" }] }),
@@ -209,7 +209,7 @@ describe("the message after a person was brought back", () => {
         ],
       }),
       [
-        "Nevrátil se 1 vztah. Mezi stejnými osobami už je v archivu jiný vztah partnerů.",
+        "Nevrátil se 1 vztah. Tyhle dvě osoby už mají v archivu jiný vztah partnerů.",
       ]
     )
   })

@@ -44,10 +44,7 @@ export function MessageNotes(handle: Handle<Props>) {
               {link !== undefined && (
                 <>
                   {" "}
-                  <a
-                    aria-label={`${link.label}: ${link.subject}`}
-                    href={link.path}
-                  >
+                  <a aria-label={link.spokenLabel} href={link.path}>
                     {link.label}
                   </a>
                 </>

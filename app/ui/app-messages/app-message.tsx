@@ -38,6 +38,9 @@ const messageStyle = css({
     "--message-line": "var(--danger-text)",
   },
 
+  // The mark and the way out belong to the first sentence.
+  "&[data-notes]": { alignItems: "flex-start" },
+
   '&[data-stay="short"]': {
     animation: "message-leave var(--motion-long) var(--ease-leave) 4s both",
   },
@@ -46,7 +49,6 @@ const messageStyle = css({
   },
   // As long as an action for each note, because each takes a decision (14m).
   '&[data-stay="notes"]': {
-    alignItems: "flex-start",
     animation:
       "message-leave var(--motion-long) var(--ease-leave) var(--message-stay) both",
   },

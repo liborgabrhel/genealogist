@@ -45,7 +45,11 @@ describe("a message for the next page", () => {
   })
 
   it("carries what follows from it, as much as a cookie holds", () => {
-    const link = { label: "Upravit osobu", path: "/persons", subject: "Eva" }
+    const link = {
+      label: "Upravit osobu",
+      path: "/persons",
+      spokenLabel: "Upravit osobu: Eva",
+    }
     const notes = [{ text: "První." }, { link, text: "Druhá." }]
     assert.deepEqual(
       carry({ notes, text: "Uloženo", tone: "info" })?.notes,
@@ -66,7 +70,11 @@ describe("a message for the next page", () => {
   })
 
   it("keeps the text of a note whose link leads to another server", () => {
-    const link = { label: "Upravit", path: "//elsewhere.test", subject: "Eva" }
+    const link = {
+      label: "Upravit",
+      path: "//elsewhere.test",
+      spokenLabel: "Upravit: Eva",
+    }
     const message = readRaw({
       notes: [{ link, text: "Druhá." }, 7, { text: "" }],
       text: "Uloženo",
