@@ -1,0 +1,58 @@
+import { css } from "remix/component"
+
+const legendStyle = css({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "6px 18px",
+  margin: 0,
+  padding: "11px var(--space-6)",
+  borderTop: "1px solid var(--border-default)",
+  backgroundColor: "var(--bg-surface)",
+  color: "var(--text-secondary)",
+  font: "var(--type-detail)",
+  listStyle: "none",
+  "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
+  "& > li": {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "var(--space-2)",
+  },
+})
+
+/* The corners of a node are cut to the size of the sample. */
+const sampleStyle = css({
+  flex: "none",
+  width: "26px",
+  height: "16px",
+  border: "1px solid var(--text-faint)",
+  backgroundColor: "var(--bg-surface-raised)",
+  '&[data-sample="male"]': { borderRadius: "3px" },
+  '&[data-sample="female"]': { borderRadius: "8px" },
+  '&[data-sample="unstated"]': { borderRadius: "2px 8px" },
+  '&[data-sample="direct"]': {
+    height: 0,
+    border: 0,
+    borderTop: "2.5px solid var(--g-lineage)",
+  },
+})
+
+const SAMPLES = [
+  { key: "male", text: "muž" },
+  { key: "female", text: "žena" },
+  { key: "unstated", text: "pohlaví neuvedeno" },
+  { key: "direct", text: "prarodiče, rodiče a děti" },
+]
+
+/** What the shapes and the thick line of the tree mean (11e). */
+export function TreeLegend() {
+  return () => (
+    <ul mix={legendStyle} role="list">
+      {SAMPLES.map(({ key, text }) => (
+        <li key={key}>
+          <span data-sample={key} mix={sampleStyle} />
+          {text}
+        </li>
+      ))}
+    </ul>
+  )
+}

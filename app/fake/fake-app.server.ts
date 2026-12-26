@@ -340,15 +340,32 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >without any</a
           >
           ·
+          <a href="${routes.tree.open.href()}">The tree shown last</a>,
+          <a href="${routes.tree.index.href({ treePersonId: "anna-novakova" })}"
+            >with eight siblings</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "zdenek-hajek" })}"
+            >with three parents and a half-sibling</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "josef-novotny" })}"
+            >wider than the window</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "maly" })}"
+            >of somebody without a first name</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "b-dvorak" })}"
+            >with nobody else</a
+          >,
+          <a href="${routes.tree.index.href({ treePersonId: "viktor-vrana" })}"
+            >with a circle, in the tangled family only</a
+          >
+          ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>
         <p>
           An id in the family is a readable name, so an address stays the same
           after a reset:
-          <a href="${routes.tree.index.href({ treePersonId: "anna-novakova" })}"
-            >the tree of Anna Nováková</a
-          >,
           <a
             href="${routes.resources.photo.href({ photoId: "anna-svatebni-portret" })}"
             >the file of a photo</a

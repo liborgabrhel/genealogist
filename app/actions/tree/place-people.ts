@@ -1,0 +1,119 @@
+import { type FamilyTree } from "../../data/family-tree.server.ts"
+import { type Relative } from "../../data/relationships.server.ts"
+import { spreadBlocks } from "./spread-blocks.ts"
+import {
+  BLOCK_GAP,
+  GAP,
+  GROUP_GAP,
+  HALF_STEP,
+  NODE_BOTTOM,
+  NODE_MIDDLE,
+  STEP,
+} from "./tree-measures.ts"
+
+/** Somebody or nobody, by the middle of the node. */
+export type Spot = { person: Relative | null; middle: number }
+
+/**
+ * Whoever is written down, with the middle of them all at `middle`. A person has two parents, so there are
+ * at least two places: a father leaves the one on the right empty, a mother the one on the left.
+ */
+export function placeParents(parents: Relative[], middle: number): Spot[] {
+  const [first] = parents
+  const people: (Relative | null)[] =
+    first === undefined
+      ? [null, null]
+      : parents.length > 1
+        ? parents
+        : first.gender === "female"
+          ? [null, first]
+          : [first, null]
+  return people.map((person, index) => ({
+    person,
+    middle: middle + (index - (people.length - 1) / 2) * STEP,
+  }))
+}
+
+export type Couple = {
+  child: Relative
+  /** Where the child stands, and where the middle of the parents is. */
+  childMiddle: number
+  middle: number
+  spots: Spot[]
+}
+
+/** The parents of each parent, together and as near above their child as the others allow. */
+export function placeGrandparents(
+  parentSpots: Spot[],
+  parentsOf: FamilyTree["parentsOf"]
+): Couple[] {
+  const couples = parentSpots.flatMap(({ person, middle }) =>
+    person === null
+      ? []
+      : [
+          {
+            child: person,
+            childMiddle: middle,
+            parents: parentsOf.get(person.id) ?? [],
+          },
+        ]
+  )
+  const middles = spreadBlocks(
+    couples.map(({ childMiddle, parents }) => ({
+      wanted: childMiddle,
+      width: widthOf(Math.max(parents.length, 2)),
+    })),
+    BLOCK_GAP
+  )
+  return couples.map(({ child, childMiddle, parents }, index) => {
+    const middle = middles[index]!
+    return { child, childMiddle, middle, spots: placeParents(parents, middle) }
+  })
+}
+
+const widthOf = (count: number) => count * STEP - GAP
+
+export type ChildGroup = {
+  /** Where the line to the children starts. */
+  stem: { middle: number; top: number }
+  spots: { person: Relative; middle: number }[]
+}
+
+/**
+ * The children under whom they are of: those of no partner under the anchor alone, then those of each
+ * partner under the line between the two (11i).
+ */
+export function placeChildren(
+  children: Relative[],
+  partnerSpots: { person: Relative; middle: number }[],
+  parentsOf: FamilyTree["parentsOf"]
+): ChildGroup[] {
+  const isChildOf = (child: Relative, parentId: string) =>
+    (parentsOf.get(child.id) ?? []).some(({ id }) => id === parentId)
+  const ofPartner = Map.groupBy(children, (child) =>
+    partnerSpots.find(({ person }) => isChildOf(child, person.id))
+  )
+  const groups = [undefined, ...partnerSpots].flatMap((partner) => {
+    const people = ofPartner.get(partner)
+    if (people === undefined) return []
+    const stem =
+      partner === undefined
+        ? { middle: 0, top: NODE_BOTTOM }
+        : { middle: partner.middle - HALF_STEP, top: NODE_MIDDLE }
+    return [{ people, stem }]
+  })
+  const middles = spreadBlocks(
+    groups.map(({ people, stem }) => ({
+      wanted: stem.middle,
+      width: widthOf(people.length),
+    })),
+    GROUP_GAP
+  )
+  return groups.map(({ people, stem }, index) => ({
+    stem,
+    spots: people.map((person, place) => ({
+      person,
+      middle: middles[index]! + (place - (people.length - 1) / 2) * STEP,
+    })),
+  }))
+}

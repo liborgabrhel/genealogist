@@ -38,6 +38,10 @@
   --type-detail: 400 0.75rem / 1.125rem var(--font-sans);
   /* The initials of a person (02d), 12 / 12. */
   --type-initials: 600 0.75rem / 1 var(--font-serif);
+  /* A name in the tree, the years under it and what an empty place says (11f), 14 / 17, 12 / 16, 13 / 17. */
+  --type-node: 600 0.875rem / 1.0625rem var(--font-serif);
+  --type-node-years: 400 0.75rem / 1rem var(--font-sans);
+  --type-node-missing: 600 0.8125rem / 1.0625rem var(--font-sans);
   /* The heading of a group, 11 / 16. */
   --type-group: 600 0.6875rem / 1rem var(--font-sans);
   /* A call number, a file, coordinates, 12 / 18. */

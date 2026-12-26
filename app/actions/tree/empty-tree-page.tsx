@@ -1,5 +1,3 @@
-import { type Handle } from "remix/component"
-
 import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { EmptyNotice } from "../../ui/empty-notice/component.tsx"
@@ -12,7 +10,7 @@ import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
 import { Document } from "../document.tsx"
 
 /** The tree of an archive without persons, which offers the same as their list (12m). */
-export function EmptyTreePage(_: Handle) {
+export function EmptyTreePage() {
   return () => (
     <Document title="Rodokmen">
       <Page>

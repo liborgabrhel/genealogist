@@ -29,7 +29,8 @@ export async function openPages(archive: FakeArchive = NOVOTNY_FAMILY) {
 
   return {
     close: () => app.close(),
-    get: (path: string) => send(path, {}),
+    get: (path: string, headers: Record<string, string> = {}) =>
+      send(path, { headers }),
     post: (path: string, fields: Record<string, string | string[]> = {}) => {
       const body = new URLSearchParams()
       for (const [name, values] of Object.entries(fields)) {
