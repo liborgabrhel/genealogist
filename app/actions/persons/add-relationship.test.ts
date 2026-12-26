@@ -72,6 +72,11 @@ describe("adding a relationship", () => {
       page.includes(`href="/persons/add-relationship/eva-novakova${view}"`)
     )
     assert.equal(readWayOut(page), "/persons?search=novak&sort=birth")
+
+    const refused = await request(PATH + view, { role: "parent" })
+    assert.equal(refused.response.status, 400)
+    assert.ok(refused.page.includes(`action="${PATH}${view}"`))
+    assert.equal(readWayOut(refused.page), "/persons?search=novak&sort=birth")
   })
 
   it("leads back to the page of the person when it came from there", async () => {

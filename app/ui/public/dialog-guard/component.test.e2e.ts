@@ -277,13 +277,35 @@ describe("a dialog that is a page", () => {
       assert.equal(await readScroll(), scroll)
     }
 
-    // What was filled in is no gap any more, so the button to the same form has it.
+    // Filled in only partly, the link is still there and says something else.
+    await facts.press("Enter")
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByRole("textbox", { name: "Poznámka" }).fill("Zkouška")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await waitForPage(page)
+    await waitForFocus("etnická příslušnost, vyznání, doplnit údaje")
+
+    // The button after the end of the form is another way out of it.
+    await place.press("Enter")
+    await page.locator("#page-dialog:modal").waitFor()
+    await page.getByRole("link", { name: "Smazat osobu" }).last().click()
+    await page.getByRole("heading", { name: "Smazat osobu?" }).waitFor()
+    await page.locator('#page-dialog:modal:has-text("Smazat osobu?")').waitFor()
+    await page.keyboard.press("Escape")
+    await page.locator('#page-dialog:modal:has-text("Upravit osobu")').waitFor()
+    await page.keyboard.press("Escape")
+    await waitForPage(page)
+    await waitForFocus((await place.textContent())!)
+
+    // What was filled in is no gap any more, so the button to the same form has it, and is in sight.
     await place.press("Enter")
     await page.locator("#page-dialog:modal").waitFor()
     await page.getByLabel("Místo úmrtí").fill("Kolín")
     await page.getByRole("button", { name: "Uložit" }).click()
     await waitForPage(page)
     await waitForFocus("Upravit osobu")
+    const box = (await getEditLink(page).boundingBox())!
+    assert.ok(box.y >= 0 && box.y + box.height <= 500, `at ${box.y}`)
   })
 
   it("is a page of links and a form without a script", async (testContext) => {

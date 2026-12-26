@@ -21,7 +21,7 @@ const linkStyle = css({
   textUnderlineOffset: "3px",
   "&[data-is-date]": { color: "var(--warning-strong)" },
   "&:hover": { color: "var(--accent-hover)" },
-  "@media (width < 48rem)": { paddingBlock: "11px" },
+  "@media (width < 48rem)": { paddingBlock: "13px" },
 })
 
 /** A fact the archive does not have, said in a word that leads where it is filled in (02h). */
@@ -31,6 +31,7 @@ export function MissingFact(handle: Handle<Props>) {
     return (
       <a
         data-is-date={isDate ? "" : undefined}
+        data-opener={outcome}
         data-rmx-reset-scroll="manual"
         href={href}
         mix={linkStyle}

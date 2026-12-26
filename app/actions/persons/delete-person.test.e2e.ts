@@ -178,6 +178,19 @@ describe("deleting a person in a browser", () => {
       assert.equal(await page.evaluate(() => scrollY), scroll)
     }
 
+    const setTrouble = (trouble: string) =>
+      page.request.post(`${CONTROLS_PATH}/trouble`, { form: { trouble } })
+    const scroll = await page.evaluate(() => scrollY)
+    await askToDelete(page)
+    await waitForQuestion(page)
+    await setTrouble("locked")
+    await page.getByRole("button", { name: "Smazat osobu" }).click()
+    await page.getByText("Smazat se nepovedlo, databázi používá").waitFor()
+    await setTrouble("none")
+    await page.keyboard.press("Escape")
+    await waitForFocus(page, "Smazat osobu")
+    assert.equal(await page.evaluate(() => scrollY), scroll)
+
     await askToDelete(page)
     await waitForQuestion(page)
     await page.getByRole("button", { name: "Smazat osobu" }).click()

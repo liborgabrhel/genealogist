@@ -3,25 +3,34 @@
  * page that comes has replaced them all.
  */
 
-let pressedLink: { path: string; text: string | null } | undefined
+/** What each address was last opened by, by its path. */
+const openerNames = new Map<string, string | null>()
 
-const toPath = (link: HTMLAnchorElement) => new URL(link.href).pathname
+/**
+ * What tells a link from the others that lead to the same address: what it does, where it says so, for
+ * its text may be another one once the dialog has been saved.
+ */
+export const readOpenerName = (link: HTMLElement): string | null =>
+  link.dataset.opener ?? link.textContent
 
-/** Remembers the last link that was pressed, from the start of the app on. */
+/** Remembers the links that are pressed, from the start of the app on. */
 export function rememberPressedLinks(): void {
   document.addEventListener(
     "click",
     ({ target }) => {
       if (!(target instanceof Element)) return
-      const link = target.closest<HTMLAnchorElement>("a[href]")
+      // A way out of one dialog may lead to another one, which it has not opened.
+      const link = target.closest<HTMLAnchorElement>(
+        "a[href]:not([data-dialog-close])"
+      )
       if (link === null) return
-      pressedLink = { path: toPath(link), text: link.textContent }
+      openerNames.set(new URL(link.href).pathname, readOpenerName(link))
     },
     { capture: true }
   )
 }
 
-/** What the link said that led to the path, when it was the last one pressed. */
-export function readPressedText(path: string): string | null {
-  return pressedLink?.path === path ? pressedLink.text : null
+/** The name of the link that was last pressed to get to the path. */
+export function recallOpenerName(path: string): string | null {
+  return openerNames.get(path) ?? null
 }
