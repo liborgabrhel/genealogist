@@ -12,7 +12,8 @@ const OVER_THIN: LineKind[] = ["missing", "direct"]
 
 /*
  * A transition waits anew only for another value. So the lines fade by a value that differs, not to be seen,
- * between a node and the ones next to it, and whoever only walks through the tree does not fade them.
+ * between a node and the ones next to it, over an empty place too, and whoever only walks through the tree
+ * does not fade them. Once they have faded, they stay so on the way to the next node and do not flicker.
  */
 const NEXT_TO_EACH_OTHER = [
   { place: "odd", row: "odd" },
@@ -28,7 +29,7 @@ const NEXT_TO_EACH_OTHER = [
 function fadeBeside(resting: string, canvas = "") {
   const styles: Parameters<typeof css>[0] = {}
   for (const [index, { place, row }] of NEXT_TO_EACH_OTHER.entries()) {
-    const node = `:nth-child(${row}) li:nth-child(${place}) > ${resting}`
+    const node = `:nth-child(${row}) li:nth-child(${place} of :not([data-is-empty])) > ${resting}`
     styles[
       `[data-tree]${canvas}:has(> div > ${node} + [data-way]) & path[data-kind="direct"]`
     ] = { opacity: index / 1000, transitionDelay: "var(--rest)" }

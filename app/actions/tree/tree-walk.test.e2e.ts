@@ -90,6 +90,31 @@ const pressLeftAtOnce = (page: Page) =>
     return start - canvas.scrollLeft
   })
 
+/**
+ * Jumps with the pointer from one node to the next, touching nothing between them, and says at which the
+ * green lines began to wait anew.
+ */
+async function jumpOver(page: Page, ...names: string[]) {
+  const line = page.locator('[data-tree] path[data-kind="direct"]').first()
+  const areNew: boolean[] = []
+  for (const name of names) {
+    const node = page
+      .locator("[data-tree] a")
+      .filter({ has: page.locator("b", { hasText: name }) })
+    const box = (await node.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 20)
+    areNew.push(
+      await line.evaluate((element) => {
+        const [wait] = element.getAnimations()
+        const isNew = wait !== undefined && wait.id !== "seen"
+        if (wait !== undefined) wait.id = "seen"
+        return isNew
+      })
+    )
+  }
+  return areNew
+}
+
 const focusAnchor = (page: Page) => page.locator("[data-is-anchor]").focus()
 
 describe("walking the tree by the arrow keys", () => {
@@ -218,25 +243,46 @@ describe("the way to the person in the middle", () => {
 
   it("waits anew at each node, and so do the lines beside it", async (testContext) => {
     const page = await openTree(testContext)
-    await focusAnchor(page)
-    await press(page, "ArrowUp")
-    const areNew = await page.evaluate(() => {
-      const line = document.querySelector(
-        '[data-tree] path[data-kind="direct"]'
-      )!
-      const waits = new Set([line.getAnimations()[0]])
-      const keys = ["ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"]
-      return keys.map((key) => {
-        document.activeElement!.dispatchEvent(
-          new KeyboardEvent("keydown", { bubbles: true, key })
-        )
-        const [wait] = line.getAnimations()
-        const isNew = wait !== undefined && !waits.has(wait)
-        waits.add(wait)
-        return isNew
-      })
+    assert.deepEqual(
+      await jumpOver(
+        page,
+        "Josef Novotný",
+        "Marie Novotná",
+        "Václav Dvořák",
+        "Marie Novotná"
+      ),
+      [true, true, true, true]
+    )
+  })
+
+  it("waits anew over an empty place too", async (testContext) => {
+    const man = { gender: "male", isAlive: false, lastName: "Král" } as const
+    const page = await openTree(testContext, {
+      archive: {
+        ...MARRIED_PAIR,
+        events: [],
+        persons: [
+          { ...man, key: "first", firstName: "První", parents: [] },
+          { ...man, key: "second", firstName: "Druhý", parents: [] },
+          { ...man, key: "father", firstName: "Otec", parents: ["first"] },
+          { ...man, key: "other", firstName: "Jiný", parents: ["second"] },
+          {
+            ...man,
+            key: "child",
+            firstName: "Syn",
+            parents: ["father", "other"],
+          },
+        ],
+        relationships: [],
+      },
+      id: "child",
+      width: 1680,
     })
-    assert.deepEqual(areNew, [true, true, true, true])
+    assert.equal(await page.locator("li[data-is-empty]").count(), 2)
+    assert.deepEqual(await jumpOver(page, "První Král", "Druhý Král"), [
+      true,
+      true,
+    ])
   })
 
   it("is not there from the anchor nor from a sibling of nobody", async (testContext) => {

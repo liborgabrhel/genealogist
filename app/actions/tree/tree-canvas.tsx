@@ -157,7 +157,10 @@ export function TreeCanvas(handle: Handle<Props>) {
           })
         ) : (
           // Two empty places are one thing to hear.
-          <li aria-hidden={!hasOther && index > 0 ? "true" : undefined}>
+          <li
+            aria-hidden={!hasOther && index > 0 ? "true" : undefined}
+            data-is-empty=""
+          >
             <MissingNode
               child={child}
               hasOther={hasOther}
