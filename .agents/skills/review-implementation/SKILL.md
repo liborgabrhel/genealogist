@@ -25,17 +25,13 @@ allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(git rev-parse:
 
 !`gh issue view $ARGUMENTS --comments 2>/dev/null || true`
 
-## Open issues (fallback list)
-
-!`gh issue list --limit 20 --json number,title,labels --template '{{range .}}{{.number}}  [{{range .labels}}{{.name}} {{end}}]  {{.title}}{{"\n"}}{{end}}'`
-
 ## Task
 
 Review the implementation on this branch against the issue above. This is a **pre-PR** stage: the
 review runs on the local diff. `/ship-issue` runs the same review as its Phase A.
 
 1. **Resolve the issue**: the argument, else the branch name (`feat/247-…` → `247`) and
-   `gh issue view <number> --comments`, else ask. Do not guess.
+   `gh issue view <number> --comments`, else show `gh issue list --limit 20` and ask. Do not guess.
 
 2. **Read `AGENTS.md`** § For the workflow skills.
 

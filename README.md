@@ -46,7 +46,12 @@ shows a message, and lets the app answer slowly, fail, or find its database lock
 
 ## Configuration
 
-Variables are read from `.env`:
+The app needs no configuration. To change a variable, copy `.env.example` to `.env`, which Git ignores,
+and set it there:
+
+```bash
+cp .env.example .env
+```
 
 - `DATABASE_PATH`: the SQLite file, `./db/genealogist.sqlite` by default
 - `PORT`: `3000` by default
@@ -64,7 +69,7 @@ per change. The app applies pending migrations when it starts. A migration that
 has run is never edited; a change is a new one. `app/data/tables.ts` describes the
 tables for typed queries, and a test holds it to the migrations.
 
-The `db:*` commands open the database named in `.env`, like the app. `db:rollback`
+The `db:*` commands open the database named in `.env`, or the default one, like the app. `db:rollback`
 asks nothing: it reverts the newest migration together with what was written since that
 only the new schema can hold, such as whose event it is or every incomplete date.
 

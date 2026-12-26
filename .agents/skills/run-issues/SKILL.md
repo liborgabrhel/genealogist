@@ -39,9 +39,8 @@ belongs to the session of that issue.
 may be deferred, load it through ToolSearch). Where it does not exist (the CLI, a cloud session), do
 Phases 1 and 2 and print the commands to run by hand instead of Phase 3.
 
-**Session title.** Rename this session (`self`, `mcp__ccd_session_mgmt__set_session_title`) to
-`Epic #<number> <its title in a few words>`, or `Issues #<a>, #<b>`. Skip it where the tool does not
-exist.
+**Session** (`AGENTS.md` § For the workflow skills): the title
+`Epic #<number> <its title in a few words>`, or `Issues #<a>, #<b>`.
 
 No argument → ask for the epic or the issues, and stop. Do not pick them: that is `/next-issue`.
 
@@ -86,7 +85,9 @@ Give each issue one state:
 | **waiting**   | on another issue or somebody's answer; say which                          |
 | **ready**     | none of these: a session could start on it now                            |
 
-A step by hand that is unblocked goes to what waits for the user, with its date when it has one.
+A step by hand that is unblocked goes to what waits for the user, with its date when it has one. What
+landed issues left for the user to look at is in `.remember/by-hand.md` of the main checkout: say how
+many items it has, not each.
 
 ### Phase 2 — What may start
 
@@ -161,7 +162,7 @@ left, and a clean-up that runs after the start then deletes it under the running
    all of this holds:
    - its PR is merged, and it is neither `working` nor `needs_input`;
    - its last report says the aftermath of `/next-issue` is done. The issue closes at the merge, but
-     the handoff in `.remember/` is still moved out of the worktree after it;
+     the handoff is still written to the main checkout's `.remember/` after it;
    - `git -C <worktree> status --short` is empty;
    - no commit is left behind: `git -C <worktree> rev-parse HEAD` is what
      `gh pr view <pr> --json headRefOid --jq .headRefOid` says, or an ancestor of `origin/dev`.
@@ -202,7 +203,7 @@ leaves to their sessions: a branch checked out in another worktree cannot be reb
   one. For a change that needs the dev server also its `PORT` and `DATABASE_PATH`: that server takes
   three ports in a row, so the numbers are at least three apart;
 - what its last report holds: the PR, merged or what it waits on, what was not verified, and that
-  the aftermath of `/next-issue` is done, its `.remember/` handoff moved to the main checkout.
+  the aftermath of `/next-issue` is done, its handoff written to the main checkout's `.remember/`.
 
 ### Phase 4 — When a session reports
 

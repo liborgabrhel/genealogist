@@ -74,6 +74,12 @@ gh api -X POST repos/{owner}/{repo}/issues/<parent>/sub_issues \
 
 Each stage ends with what is still open, as a short numbered list in the order it should be done.
 
+`/next-issue` puts each thing where the one who needs it will look: how a part of the app works into its
+rule, what another issue has to hold into a comment there, what only you can do (another browser, a
+screen reader, a copy of the database) into `.remember/by-hand.md`, and what is open into the handoff,
+`.remember/remember.md`. A new session is shown the first 2 kB of the handoff, so it stays under 20 lines.
+Both files are yours alone, outside Git.
+
 ## Czech goes through the copywriter
 
 Every Czech string of the interface that is added or changed goes through `/ask-copy` **before it is
