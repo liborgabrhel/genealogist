@@ -99,6 +99,7 @@ describe("deleting a person", () => {
       missingRelationships: 0,
       missingRelatives: [],
       unnamedRelatives: 0,
+      clashingRelatives: [],
       missingLinks: 0,
     })
     assert.deepEqual(await readArchive(), before)

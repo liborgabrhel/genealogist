@@ -13,6 +13,7 @@ function write(losses: Partial<Restoration>) {
     missingRelationships: 0,
     missingRelatives: [],
     unnamedRelatives: 0,
+    clashingRelatives: [],
     missingLinks: 0,
     ...losses,
   })

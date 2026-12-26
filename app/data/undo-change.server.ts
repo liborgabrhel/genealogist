@@ -19,6 +19,7 @@ import {
   toJson,
 } from "./kept-changes.server.ts"
 import { findLifeEvents } from "./life-events.server.ts"
+import { takeAwayClashes } from "./relationship-clashes.server.ts"
 import {
   type KeptChangeRow,
   keptChanges,
@@ -27,11 +28,16 @@ import {
   type PersonEventRow,
   personEvents,
   persons,
+  relationships,
 } from "./tables.ts"
 import * as tables from "./tables.ts"
 
-/** A row that could not be put back, as it was. */
-export type LeftOutRow = { table: AnyTable; earlier: RowValues }
+/** A row that could not be put back, as it was, and whether it may still come back with another change. */
+export type LeftOutRow = {
+  table: AnyTable
+  earlier: RowValues
+  outcome: Exclude<Outcome, "returned">
+}
 
 /** What SQLite calls these errors by. */
 const UNIQUE = 2067
@@ -44,12 +50,15 @@ type PutBack = { kept: KeptRow; key: RowValues; table: AnyTable }
 /**
  * Takes a change back, from its last step to the first, and says what could not be put back. A row that
  * belongs to one that is gone by now waits, and comes back with the change that took that one away. A
- * value somebody has replaced since stays as they wrote it. A change taken back already is left alone.
+ * value somebody has replaced since stays as they wrote it, and a relationship gives way to one written
+ * since that it cannot be beside. What had waited and gives way now is among the answer too. A change
+ * taken back already is left alone.
  */
 export async function undoChange(
   transaction: Database,
   change: KeptChangeRow
 ): Promise<LeftOutRow[]> {
+  const givenUp: KeptRow[] = []
   if (change.undone_at === null) {
     const rows = await listRowsToPutBack(transaction, change.id)
     await transaction.exec(rawSql("PRAGMA defer_foreign_keys = ON"))
@@ -68,9 +77,17 @@ export async function undoChange(
       else await writeOutcome(transaction, kept, outcome)
     }
     const returned = await leaveOutOrphans(transaction, putBack)
+    const clashing = await leaveOutClashes(transaction, returned)
     for (const row of putBack) {
+      const { kept } = row
+      const isClashing = clashing.includes(row)
+      if (isClashing) {
+        await writeOutcome(transaction, kept, "replaced")
+        if (kept.change_id !== change.id) givenUp.push(kept)
+        continue
+      }
       const outcome = returned.includes(row) ? "returned" : "waiting"
-      await writeOutcome(transaction, row.kept, outcome)
+      await writeOutcome(transaction, kept, outcome)
     }
     await transaction.update(keptChanges, change.id, {
       undone_at: new Date().toISOString(),
@@ -83,10 +100,31 @@ export async function undoChange(
     .where(ne("outcome", "returned"))
     .orderBy("position")
     .all()
-  return leftOut.map(({ earlier, table_name }) => ({
+  return [
+    ...leftOut.map((row) => ({ ...row, outcome: row.outcome! })),
+    ...givenUp.map((row) => ({ ...row, outcome: "replaced" as const })),
+  ].map(({ earlier, outcome, table_name }) => ({
     table: findTable(table_name),
     earlier: JSON.parse(earlier) as RowValues,
+    // The query leaves out the rest.
+    outcome: outcome as LeftOutRow["outcome"],
   }))
+}
+
+/** Takes away the relationships that cannot be beside what has come since, and returns them. */
+async function leaveOutClashes(
+  transaction: Database,
+  putBack: PutBack[]
+): Promise<PutBack[]> {
+  const rows = putBack.filter(({ table }) => table === relationships)
+  const clashingIds = await takeAwayClashes(
+    transaction,
+    rows.map(({ kept, key }) => ({
+      changeId: kept.change_id,
+      id: String(key["id"]),
+    }))
+  )
+  return rows.filter(({ key }) => clashingIds.includes(String(key["id"])))
 }
 
 function writeOutcome(

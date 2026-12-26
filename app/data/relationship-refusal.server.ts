@@ -6,11 +6,10 @@ import {
   listParentLinks,
   type NewRelationship,
   type Relative,
-  type Sibling,
 } from "./relationships.server.ts"
 
 /** Two persons are one of these to each other, and a former partner is a change of it, not another. */
-const PARTNER_TYPES: RelationshipType[] = [
+export const PARTNER_TYPES: RelationshipType[] = [
   "spouse",
   "ex-spouse",
   "partner",
@@ -35,7 +34,7 @@ export type Kin = {
   ancestors: Map<string, string>
   descendants: Map<string, string>
   /** What each relative is to the person already, by their id. */
-  known: Map<string, (Relative | Sibling)[]>
+  known: Map<string, Relative[]>
 }
 
 export async function readKin(
@@ -83,7 +82,7 @@ export function refuse(
         (PARTNER_TYPES.includes(relative.type) && PARTNER_TYPES.includes(type))
     )
   if (same === undefined) return undefined
-  const isDerived = "isWritten" in same && !same.isWritten
+  const isDerived = same.relationshipId === null
   return { reason: "duplicate", type: same.type, isDerived }
 }
 
@@ -99,7 +98,7 @@ export async function findRefusal(
  * Everybody a line leads to from the person, with who comes before them on the shortest one. The
  * archive may hold a cycle, so each is passed once.
  */
-function findLine(
+export function findLine(
   personId: string,
   steps: [from: string, to: string][]
 ): Map<string, string> {

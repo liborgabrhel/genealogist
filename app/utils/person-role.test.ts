@@ -24,13 +24,14 @@ function relative(name: string, type: RelationshipType): Relative {
     gender: null,
     type,
     life: { birth: null, death: null, state: { kind: "living" } },
+    relationshipId: `${type} ${name}`,
+    note: null,
   }
 }
 
 const sibling = (name: string) => ({
   ...relative(name, "sibling"),
   sharedParentIds: [],
-  isWritten: true,
 })
 
 describe("the role of a person without a first name", () => {

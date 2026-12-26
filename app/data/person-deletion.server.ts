@@ -33,9 +33,10 @@ import {
   personResidences,
   persons,
   type PersonRow,
+  type RelationshipRow,
   relationships,
 } from "./tables.ts"
-import { undoChange } from "./undo-change.server.ts"
+import { type LeftOutRow, undoChange } from "./undo-change.server.ts"
 
 /*
  * Deleting a person and bringing them back. With the person go their relationships and the events that
@@ -60,11 +61,16 @@ export type Deletion = { changeId: string; person: PersonName }
 
 export type Restoration = {
   person: PersonName
+  /** To those who were deleted since. */
   missingRelationships: number
-  /** Those on the other side of them, who were deleted since. */
   missingRelatives: PersonName[]
   /** How many more there are, whose deletion is final by now, and their name with it. */
   unnamedRelatives: number
+  /**
+   * What the relatives were to the person and are not any more, because of what was written since: a
+   * parent or a child would make somebody their own ancestor, a partner is one in another way by now.
+   */
+  clashingRelatives: (PersonName & { id: string; type: RelationshipType })[]
   /** Links to events, photos and other records that were deleted since. */
   missingLinks: number
 }
@@ -182,27 +188,49 @@ export async function restorePerson(
     return latest && restorePerson(transaction, latest.changeId)
   }
 
-  const missingIds = new Set<string>()
-  for (const { earlier, table } of leftOut) {
-    if (table !== relationships) continue
-    const { source_person_id: source, target_person_id: target } = earlier
-    missingIds.add(String(source === person.id ? target : source))
-  }
-  const missingRelatives = await findDeletedPersons(
-    transaction,
-    inList("row_key", [...missingIds].map(toPersonKey))
-  )
+  // Each has two rows, and the person is the target of one.
+  const listMissing = (wanted: LeftOutRow["outcome"]) =>
+    leftOut
+      .filter(({ outcome, table }) => {
+        return table === relationships && outcome === wanted
+      })
+      .map(({ earlier }) => earlier as RelationshipRow)
+      .filter(({ target_person_id }) => target_person_id === person.id)
+  const missing = listMissing("waiting")
+  const missingIds = [
+    ...new Set(missing.map(({ source_person_id }) => source_person_id)),
+  ]
+  const missingRelatives = await findDeletedPeople(transaction, missingIds)
+  const clashing = listMissing("replaced")
+  const clashingPeople = await transaction
+    .query(persons)
+    .where(
+      inList(
+        "id",
+        clashing.map(({ source_person_id }) => source_person_id)
+      )
+    )
+    .all()
   return {
     person,
-    // Each has two rows, and the person is the target of one.
-    missingRelationships: leftOut.filter(
-      ({ earlier, table }) =>
-        table === relationships && earlier["target_person_id"] === person.id
-    ).length,
+    missingRelationships: missing.length,
     missingRelatives,
-    unnamedRelatives: missingIds.size - missingRelatives.length,
+    unnamedRelatives: missingIds.length - missingRelatives.length,
+    clashingRelatives: clashing.flatMap(({ source_person_id, type }) =>
+      clashingPeople
+        .filter(({ id }) => id === source_person_id)
+        .map((relative) => ({ ...relative, type }))
+    ),
     missingLinks: leftOut.filter(({ table }) => LINKS.includes(table)).length,
   }
+}
+
+/** Those of the people who are not in the archive and can still come back, as they were. */
+export function findDeletedPeople(
+  database: Database,
+  ids: string[]
+): Promise<PersonRow[]> {
+  return findDeletedPersons(database, inList("row_key", ids.map(toPersonKey)))
 }
 
 /** The ids of the person's events that nobody else is linked to in any way. */

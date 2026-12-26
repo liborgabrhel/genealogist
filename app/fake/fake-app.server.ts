@@ -80,6 +80,7 @@ const MESSAGES = [
         { first_name: "Marie", last_name: "Novotná" },
         { first_name: "Karel", last_name: "Novotný" },
       ],
+      clashingRelatives: [],
       missingLinks: 1,
     }),
   },

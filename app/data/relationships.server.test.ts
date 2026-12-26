@@ -16,8 +16,11 @@ import {
 } from "./database.server.ts"
 import {
   createRelationships,
+  findRelationship,
   findRelatives,
   type Relatives,
+  removeRelationshipRows,
+  rewriteRelationship,
 } from "./relationships.server.ts"
 import { relationships } from "./tables.ts"
 
@@ -217,9 +220,9 @@ describe("the relatives of a person", () => {
 
     const { siblings } = await find("Jan")
     assert.deepEqual(
-      siblings.map(({ id, isWritten, sharedParentIds }) => [
+      siblings.map(({ id, relationshipId, sharedParentIds }) => [
         id,
-        isWritten,
+        relationshipId !== null,
         sharedParentIds.toSorted(),
       ]),
       [
@@ -255,6 +258,64 @@ describe("the relatives of a person", () => {
     assert.deepEqual(
       rows.map(({ note }) => note),
       ["Z dopisu.", "Z dopisu."]
+    )
+  })
+
+  it("come with the note and the id of the row that points at the person", async () => {
+    await write("Jan", "Eva")
+    await createRelationships(connection.database, [
+      { personId: "Jan", relativeId: "Eva", type: "parent", note: "Z dopisu." },
+    ])
+
+    const [mother] = (await find("Jan")).parents
+    const [son] = (await find("Eva")).children
+    assert.equal(mother?.note, "Z dopisu.")
+    const fromJan = await findRelationship(
+      connection.database,
+      mother!.relationshipId!
+    )
+    const fromEva = await findRelationship(
+      connection.database,
+      son!.relationshipId!
+    )
+    assert.deepEqual(
+      [fromJan!.personId, fromJan!.relativeId, fromJan!.type],
+      ["Jan", "Eva", "parent"]
+    )
+    assert.deepEqual(
+      [fromEva!.personId, fromEva!.relativeId, fromEva!.type],
+      ["Eva", "Jan", "child"]
+    )
+    assert.equal(fromJan!.inverseId, fromEva!.id)
+    assert.equal(await findRelationship(connection.database, "nothing"), null)
+  })
+
+  it("keep the ids of a relationship written over by another", async () => {
+    await write("Jan", "Eva")
+    await relate(["Eva", "parent", "Jan"])
+    const [mother] = (await find("Jan")).parents
+    const stored = (await findRelationship(
+      connection.database,
+      mother!.relationshipId!
+    ))!
+
+    await connection.database.transaction(async (transaction) => {
+      await removeRelationshipRows(transaction, stored)
+      await rewriteRelationship(transaction, {
+        ...stored,
+        type: "child",
+        note: "Opačně.",
+      })
+    })
+    assert.deepEqual(await findRelationship(connection.database, stored.id), {
+      ...stored,
+      type: "child",
+      note: "Opačně.",
+    })
+    const [parent] = (await find("Eva")).parents
+    assert.deepEqual(
+      [parent?.id, parent?.relationshipId, parent?.note],
+      ["Jan", stored.inverseId, "Opačně."]
     )
   })
 })

@@ -111,7 +111,11 @@ describe("a change that is kept", () => {
     await database.update(persons, JOSEF, { note: "Opravená" })
 
     assert.deepEqual(await undo(id), [
-      { table: persons, earlier: { note: "Poznámka josef" } },
+      {
+        table: persons,
+        earlier: { note: "Poznámka josef" },
+        outcome: "replaced",
+      },
     ])
     assert.equal((await find(JOSEF)).note, "Opravená")
   })
@@ -152,7 +156,11 @@ describe("a change that is kept", () => {
     await database.delete(persons, JOSEF)
 
     assert.deepEqual(await undo(id), [
-      { table: personPhotos, earlier: { person_id: JOSEF } },
+      {
+        table: personPhotos,
+        earlier: { person_id: JOSEF },
+        outcome: "waiting",
+      },
     ])
     assert.deepEqual(await database.query(personPhotos).all(), [
       { person_id: MARIE, photo_id: "photo" },
@@ -181,7 +189,11 @@ describe("a change that is kept", () => {
 
     const { created_at, updated_at, ...rest } = type
     assert.deepEqual(await undo(id), [
-      { table: eventTypes, earlier: { ...rest, created_at, updated_at } },
+      {
+        table: eventTypes,
+        earlier: { ...rest, created_at, updated_at },
+        outcome: "replaced",
+      },
     ])
     assert.equal(await database.find(eventTypes, type.id), null)
   })

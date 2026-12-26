@@ -216,6 +216,7 @@ export const sentForms = table({
 })
 
 export type PersonRow = TableRow<typeof persons>
+export type RelationshipRow = TableRow<typeof relationships>
 export type PhotoTypeRow = TableRow<typeof photoTypes>
 export type PhotoRow = TableRow<typeof photos>
 export type EventTypeRow = TableRow<typeof eventTypes>
