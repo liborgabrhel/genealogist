@@ -23,6 +23,7 @@ import {
 } from "./add-relationship-page.tsx"
 import { isOpenedFrom } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
+import { readPersonOrigin, readPersonOriginKind } from "./person-origin.tsx"
 import { readPersonsView } from "./persons-view.ts"
 import {
   PARTNERSHIPS,
@@ -198,13 +199,18 @@ async function readOrigin(
   if (kind === "list") {
     return { kind, persons: await findPersonList(database, view) }
   }
-  const profile = await findPersonProfile(database, personId)
-  return profile === null ? undefined : { kind, profile, view }
+  if (kind === "relationships") {
+    const profile = await findPersonProfile(database, personId)
+    return profile === null ? undefined : { kind, profile, view }
+  }
+  return readPersonOrigin(database, personId, url)
 }
 
 function readOriginKind(url: URL): RelationshipOrigin["kind"] {
   if (isOpenedFrom(url, "list")) return "list"
-  return isOpenedFrom(url, "relationships") ? "relationships" : "person"
+  return isOpenedFrom(url, "relationships")
+    ? "relationships"
+    : readPersonOriginKind(url)
 }
 
 const nameOf = ({ first_name, last_name }: PersonRow) =>

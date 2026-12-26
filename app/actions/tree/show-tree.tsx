@@ -1,6 +1,7 @@
 import { createAction } from "remix/router"
 
 import { findFamilyTree } from "../../data/family-tree.server.ts"
+import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { toTreePersonCookie } from "../../utils/tree-person.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
@@ -12,11 +13,16 @@ export const showTree = createAction(
   async ({ database, params, render, request }) => {
     const { treePersonId: id } = params
     const tree = await findFamilyTree(database, id)
-    if (tree === null) {
+    const profile = await findPersonProfile(database, id)
+    if (tree === null || profile === null) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
     return render(
-      <TreePage isAnchorFocused={isFromTree(request)} tree={tree} />,
+      <TreePage
+        isAnchorFocused={isFromTree(request)}
+        profile={profile}
+        tree={tree}
+      />,
       { headers: { "Set-Cookie": toTreePersonCookie(id) } }
     )
   }

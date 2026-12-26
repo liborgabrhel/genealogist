@@ -1,8 +1,9 @@
 /**
  * What a dialog about a person was opened from, when it was not from their page: the list of persons,
- * the form of the person, or the overview of their relationships.
+ * the form of the person, the overview of their relationships, or the tree around them. The last one is
+ * the form that lies over the tree itself, so that the way out leads through it back to the tree.
  */
-type DialogOrigin = "list" | "form" | "relationships"
+type DialogOrigin = "list" | "form" | "relationships" | "tree" | "tree-form"
 
 const PARAMETER = "from"
 

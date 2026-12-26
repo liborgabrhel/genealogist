@@ -1,6 +1,5 @@
 import { createAction } from "remix/router"
 
-import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
@@ -11,7 +10,12 @@ import {
   readPersonValues,
   toPersonValues,
 } from "./person-form.ts"
-import { hrefToPerson, readPersonsView } from "./persons-view.ts"
+import {
+  hrefToPersonOrigin,
+  readPersonOrigin,
+  readPersonOriginKind,
+} from "./person-origin.tsx"
+import { readPersonsView } from "./persons-view.ts"
 import { savePerson } from "./save-person.ts"
 
 /** Shows the form with what the archive has. */
@@ -19,16 +23,15 @@ export const openPerson = createAction(
   routes.persons.edit,
   async ({ database, params, render, url }) => {
     const { personId: id } = params
-    const profile = await findPersonProfile(database, id)
-    if (profile === null) {
+    const origin = await readPersonOrigin(database, id, url)
+    if (origin === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
-    const { life, person } = profile
+    const { life, person } = origin.profile
     return render(
       <EditPersonPage
-        profile={profile}
+        origin={origin}
         values={toPersonValues(person, life.state.kind === "living")}
-        view={readPersonsView(url)}
       />
     )
   }
@@ -45,14 +48,18 @@ export const submitPerson = createAction(
 
     if (change !== undefined && outcome?.kind === "saved") {
       const name = writePersonName(change.firstName, change.lastName)
-      return redirectWithMessage(hrefToPerson(id, readPersonsView(url)), {
-        text: `Uloženo — osoba ${name}`,
-        tone: "info",
-      })
+      return redirectWithMessage(
+        hrefToPersonOrigin(
+          readPersonOriginKind(url),
+          id,
+          readPersonsView(url)
+        ),
+        { text: `Uloženo — osoba ${name}`, tone: "info" }
+      )
     }
 
-    const profile = await findPersonProfile(database, id)
-    if (profile === null) {
+    const origin = await readPersonOrigin(database, id, url)
+    if (origin === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
     const isRefused = outcome?.kind === "refused"
@@ -61,9 +68,8 @@ export const submitPerson = createAction(
         canRetry={isRefused}
         errors={{ ...errors, ...outcome?.errors }}
         isUnsaved
-        profile={profile}
-        values={readPersonValues(formData, profile.person.gender)}
-        view={readPersonsView(url)}
+        origin={origin}
+        values={readPersonValues(formData, origin.profile.person.gender)}
       />,
       { status: isRefused ? 503 : 400 }
     )

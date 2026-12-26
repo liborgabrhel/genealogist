@@ -6,7 +6,6 @@ import {
   deletePerson,
   summarizeDeletion,
 } from "../../data/person-deletion.server.ts"
-import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
@@ -15,6 +14,7 @@ import { renderMissingRecord } from "../missing-record.tsx"
 import { refuseSave } from "../refuse-save.ts"
 import { DeletePersonPage } from "./delete-person-page.tsx"
 import { isOpenedFrom } from "./dialog-origin.ts"
+import { readPersonOrigin } from "./person-origin.tsx"
 import { hrefToList, readPersonsView, toSearchParams } from "./persons-view.ts"
 
 /** Asks whether to delete the person and says what goes with them (12d). */
@@ -62,17 +62,16 @@ async function renderQuestion(
   id: string,
   refusal?: string
 ) {
-  const profile = await findPersonProfile(database, id)
-  if (profile === null) {
+  const origin = await readPersonOrigin(database, id, url)
+  if (origin === undefined) {
     return renderMissingRecord({ render }, { id, kind: "person" })
   }
   return render(
     <DeletePersonPage
-      isFromForm={isOpenedFrom(url, "form")}
-      profile={profile}
+      isFromForm={isOpenedFrom(url, "form") || isOpenedFrom(url, "tree-form")}
+      origin={origin}
       refusal={refusal}
       summary={await summarizeDeletion(database, id)}
-      view={readPersonsView(url)}
     />,
     { status: refusal === undefined ? 200 : 503 }
   )

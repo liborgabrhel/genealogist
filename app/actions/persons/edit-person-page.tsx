@@ -1,7 +1,5 @@
 import { type Handle } from "remix/component"
 
-import { type PersonListView } from "../../data/person-list.server.ts"
-import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
@@ -17,8 +15,13 @@ import { shortenId } from "../../utils/shorten-id.ts"
 import { toOriginParams } from "./dialog-origin.ts"
 import { PersonFields } from "./person-fields.tsx"
 import { type PersonValues } from "./person-form.ts"
-import { PersonPage } from "./person-page.tsx"
-import { hrefToPerson, toSearchParams } from "./persons-view.ts"
+import {
+  hrefToPersonOrigin,
+  type PersonOrigin,
+  PersonOriginPage,
+  toPersonOriginParams,
+} from "./person-origin.tsx"
+import { toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The database refused the change, not the form. */
@@ -26,28 +29,27 @@ type Props = {
   errors?: FieldErrors
   /** The values are what somebody sent and not what the archive has. */
   isUnsaved?: boolean
-  /** Whose form it is, with what the page under it says. */
-  profile: PersonProfile
+  /** The page under the form, which every way out of it leads to. */
+  origin: PersonOrigin
   values: PersonValues
-  /** The list that page leads back to. */
-  view: PersonListView
 }
 
-/** The page of a person with their form over it (12b). */
+/** The form of a person, over their page or over the tree around them (12b). */
 export function EditPersonPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, isUnsaved, values } = handle.props
-    const { profile, view } = handle.props
+    const { origin } = handle.props
+    const { kind, profile, view } = origin
     const { person } = profile
     const { first_name, last_name } = person
     // What stands for a missing first name tells that the right person is open (12p).
     const role = profile.roles.get(person.id)
 
     return (
-      <PersonPage
+      <PersonOriginPage
         dialog={
           <Dialog
-            closeHref={hrefToPerson(person.id, view)}
+            closeHref={hrefToPersonOrigin(kind, person.id, view)}
             isUnsaved={isUnsaved}
             lossNotice={`Změny u osoby ${writePersonName(first_name, last_name)} se neuloží.`}
             recordId={person.id}
@@ -62,7 +64,12 @@ export function EditPersonPage(handle: Handle<Props>) {
             <DialogForm
               action={routes.persons.update.href(
                 { personId: person.id },
-                { searchParams: toSearchParams(view) }
+                {
+                  searchParams: {
+                    ...toSearchParams(view),
+                    ...toPersonOriginParams(kind),
+                  },
+                }
               )}
               canRetry={canRetry}
               errors={errors[""]}
@@ -81,7 +88,9 @@ export function EditPersonPage(handle: Handle<Props>) {
                       {
                         searchParams: {
                           ...toSearchParams(view),
-                          ...toOriginParams("form"),
+                          ...toOriginParams(
+                            kind === "tree" ? "tree-form" : "form"
+                          ),
                         },
                       }
                     )}
@@ -97,9 +106,8 @@ export function EditPersonPage(handle: Handle<Props>) {
             </DialogForm>
           </Dialog>
         }
-        profile={profile}
+        origin={origin}
         title="Upravit osobu"
-        view={view}
       />
     )
   }

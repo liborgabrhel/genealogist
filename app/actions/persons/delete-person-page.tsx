@@ -1,8 +1,6 @@
 import { css, type Handle } from "remix/component"
 
 import { type DeletionSummary } from "../../data/person-deletion.server.ts"
-import { type PersonListView } from "../../data/person-list.server.ts"
-import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { FormFailure } from "../../ui/form-failure/component.tsx"
 import { PersonName } from "../../ui/person-name/component.tsx"
@@ -18,21 +16,24 @@ import {
   writeKept,
 } from "./deletion-sentences.ts"
 import { toOriginParams } from "./dialog-origin.ts"
-import { PersonPage } from "./person-page.tsx"
+import {
+  hrefToPersonOrigin,
+  type PersonOrigin,
+  PersonOriginPage,
+  toPersonOriginParams,
+} from "./person-origin.tsx"
 import { PersonParents } from "./person-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
-import { hrefToPerson, toSearchParams } from "./persons-view.ts"
+import { toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The question was opened from the form of the person, which it then goes back to. */
   isFromForm: boolean
-  /** Whom it asks about, with what the page under it says. */
-  profile: PersonProfile
+  /** The page under the question, of the person it asks about. */
+  origin: PersonOrigin
   /** Why the database did not delete the person. */
   refusal?: string
   summary: DeletionSummary
-  /** The list that page leads back to. */
-  view: PersonListView
 }
 
 const personStyle = css({
@@ -86,18 +87,23 @@ const noteStyle = css({
   font: "var(--type-hint)",
 })
 
-/** The page of a person with the question whether to delete them over it (12d). */
+/** The question whether to delete a person, over their page or over the tree around them (12d). */
 export function DeletePersonPage(handle: Handle<Props>) {
   return () => {
-    const { isFromForm, profile, refusal, summary, view } = handle.props
+    const { isFromForm, origin, refusal, summary } = handle.props
+    const { kind, profile, view } = origin
     const { life, person, relatives, roles } = profile
     const { first_name, gender, id } = person
-    const searchParams = toSearchParams(view)
+    const searchParams = {
+      ...toSearchParams(view),
+      ...toPersonOriginParams(kind),
+    }
+    const formOrigin = kind === "tree" ? "tree-form" : "form"
     const deleted = writeDeleted(summary)
     const kept = writeKept(summary)
 
     return (
-      <PersonPage
+      <PersonOriginPage
         dialog={
           <QuestionDialog
             action={routes.persons.delete.href(
@@ -105,14 +111,14 @@ export function DeletePersonPage(handle: Handle<Props>) {
               {
                 searchParams: {
                   ...searchParams,
-                  ...(isFromForm && toOriginParams("form")),
+                  ...(isFromForm && toOriginParams(formOrigin)),
                 },
               }
             )}
             closeHref={
               isFromForm
                 ? routes.persons.edit.href({ personId: id }, { searchParams })
-                : hrefToPerson(id, view)
+                : hrefToPersonOrigin(kind, id, view)
             }
             recordId={id}
           >
@@ -173,9 +179,8 @@ export function DeletePersonPage(handle: Handle<Props>) {
             </QuestionDialogActions>
           </QuestionDialog>
         }
-        profile={profile}
+        origin={origin}
         title="Smazat osobu"
-        view={view}
       />
     )
   }
