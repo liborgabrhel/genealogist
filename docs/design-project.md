@@ -42,6 +42,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 13 Detail osoby    | `13-Detail-osoby.dc.html` | 13a–13b | a person's record, a record with little in it                              |
 | 14 Přidat vztah    | `14-Pridat-vztah.dc.html` | 14a, 14f–14j | add a relationship, the kind of a partner, whom a role leaves out, errors, without a script, on a phone, from the list and back |
 | 14 Kontroly vztahu | `14-Kontroly-vztahu.dc.html` | 14c–14d, 14k–14n | what is checked, a circle, a warning and its confirmation, the words of a refusal, the notes after a save, on a phone |
+| 14 Nová osoba      | `14-Nova-osoba.dc.html`   | 14o–14r | a relative who is not in the archive yet, the offer in the menu, errors, warnings and edges, on a phone |
 | 14 Vztahy          | `14-Vztahy.dc.html`       | 14b, 14e | all relationships of one person, an empty slot                            |
 | 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
 | 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |

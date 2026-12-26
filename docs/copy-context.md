@@ -79,6 +79,10 @@ ale všude najednou.
   - **druhá osoba**: ta, kterou správce při přidání vztahu vybírá. Formulář se ptá, kým je pro tu první:
     `Rodič`, `Dítě`, `Partner`, `Sourozenec`, `Nevlastní rodič` nebo `Nevlastní dítě`. Slovo _role_ správce
     nikde nečte, věta mluví o volbě: `Změň volbu „Partner“`.
+  - **nová osoba**: druhá osoba, která v archivu ještě není. Zapíná ji přepínač `Nová osoba`, nebo řádek
+    nabídky `Přidat osobu „marie nov“`, který převezme napsané jméno. Uloží se až spolu se vztahem, ne
+    dřív, a stačí jí příjmení. Hláška pak řekne `Uloženo — nová osoba František Novák, otec osoby Jiří
+    Novák`.
   - Partner je jeden ze čtyř: `Manželství` i po ovdovění, `Partnerský vztah` bez sňatku, `Bývalé
     manželství` po rozvodu a `Bývalý partnerský vztah` po rozchodu.
   - Koho k volbě vybrat nejde, toho nabídka **vynechává**: `Nabídka vynechává už zapsané nevlastní děti.`
