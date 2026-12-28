@@ -8,8 +8,15 @@ import {
   readDateSpan,
   SPAN_REFUSAL,
   splitSides,
+  writeDateSpan,
   writePartialDate,
 } from "./public/date-text.ts"
+
+/** The text a `DateField` opens with for a date the archive has. */
+export function writeDateValue(date: DateSpan): string {
+  const isUnknown = date.end === null && date.start.year === undefined
+  return isUnknown ? "neznámé" : writeDateSpan(date)
+}
 
 /** The date of a `DateField`. An empty one is unknown. */
 export const dateSpan = createSchema<unknown, DateSpan>((value, context) => {

@@ -40,7 +40,7 @@ export function describeRecorded(
 
 /** What saving does with a recorded death once the person is marked as living. */
 export function describeRemoval(death: RecordedLifeEvent): string {
-  const { coOwners, hasNote, hasRelated, name } = death
+  const { coOwners, hasNote, hasRelated, name, unplaced } = death
   const date = keepTogether(writeDateSpan(death.date))
   const facts = death.place === null ? date : `${date}, ${death.place}`
 
@@ -51,7 +51,8 @@ export function describeRemoval(death: RecordedLifeEvent): string {
         : coOwners.length === 1
           ? `Osobě ${coOwners[0]!.name} zůstane.`
           : `Těmto osobám zůstane: ${listNames(coOwners)}.`
-    return `Uložením se úmrtí této osobě odebere: ${facts}. ${rest} Úmrtí zatím nejde připojit zpátky.`
+    const [left] = [...coOwners, ...unplaced]
+    return `Uložením se úmrtí této osobě odebere: ${facts}. ${rest} Úmrtí můžeš znovu připojit, když ho upravíš na časové ose osoby ${left!.name}.`
   }
 
   if (name === null && !hasNote && !hasRelated) {

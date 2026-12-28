@@ -119,6 +119,7 @@ export function PersonPage(handle: Handle<Props>) {
                   events={events}
                   formHref={routes.persons.addEvent.href(...address)}
                   life={life}
+                  personId={id}
                   personName={name}
                   view={view}
                 />

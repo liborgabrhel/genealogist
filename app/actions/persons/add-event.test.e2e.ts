@@ -147,7 +147,10 @@ describe("the form of an event in a browser", () => {
       document.activeElement?.textContent?.startsWith("Přidat událost")
     )
     assert.equal(new URL(page.url()).pathname, PERSON)
-    assert.equal(await page.getByText("Křest dvojčat").count(), 1)
+    assert.equal(
+      await page.getByText("Křest dvojčat", { exact: true }).count(),
+      1
+    )
     assert.equal(await page.getByText("1961", { exact: true }).count(), 2)
   })
 

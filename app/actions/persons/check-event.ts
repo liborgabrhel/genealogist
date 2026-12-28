@@ -13,11 +13,14 @@ import { isDeathBeforeBirth } from "../../utils/partial-date.ts"
 import { writeDateSpan } from "../../utils/public/date-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
+import { toPlacementName } from "./public/event-placement.ts"
 
 /**
  * What is wrong with an event that only the database can tell, for everybody whose it is: a second birth
  * or death of their own, and a death that is certain to come before the birth.
  *
+ * @param placedIds Those whom the form that corrects the event asks about one by one, beside whom it says
+ * what is wrong with the answer.
  * @param recorded The event as the archive has it, when it is being corrected. It does not count, nor is
  * judged again what the correction leaves as it is.
  * @returns `undefined` when one of the persons is not in the archive any more.
@@ -25,7 +28,10 @@ import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
 export async function checkEvent(
   database: Database,
   { date, ownerIds, relatedIds, type }: NewEvent,
-  recorded?: EventRecord
+  {
+    placedIds = [],
+    recorded,
+  }: { placedIds?: string[]; recorded?: EventRecord } = {}
 ): Promise<FieldErrors | undefined> {
   const ids = [...ownerIds, ...relatedIds]
   const people = await database.query(persons).where(inList("id", ids)).all()
@@ -58,7 +64,10 @@ export async function checkEvent(
       recorded?.type.key === key && recorded.ownerIds.includes(id)
     const other = life[key]
     if (other !== null && !isOwnerKept) {
-      ;(errors["owners"] ??= []).push(writeRepeated(key, name, other))
+      const isPlaced = placedIds.includes(id)
+      ;(errors[isPlaced ? toPlacementName(id) : "owners"] ??= []).push(
+        `${writeRepeated(key, name, other)} ${isPlaced ? PLACE_AS_RELATED : MOVE_TO_RELATED}`
+      )
       continue
     }
     if (isOwnerKept && isDateKept) continue
@@ -85,5 +94,11 @@ function writeRepeated(
 ): string {
   const { spoken, text } = describeDate(date)
   const facts = [spoken ?? text, place].filter((fact) => fact !== null)
-  return `Osoba ${name} už má ${REPEATED[key]} (${facts.join(", ")}). Pokud s novou událostí jen souvisí, vyber ji v poli „S kým jen souvisí“. Datum můžeš opravit ve formuláři „Upravit osobu“.`
+  return `Osoba ${name} už má ${REPEATED[key]} (${facts.join(", ")}).`
 }
+
+/* What to do about it, in the field where they were chosen and beside their own answer (15h, 15k). */
+const MOVE_TO_RELATED =
+  "Pokud s touhle událostí jen souvisí, vyber ji v poli „S kým jen souvisí“. Datum můžeš opravit ve formuláři „Upravit osobu“."
+const PLACE_AS_RELATED =
+  "Pokud s touhle událostí jen souvisí, zvol „Související událost“."

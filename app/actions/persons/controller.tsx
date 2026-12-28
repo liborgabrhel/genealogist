@@ -13,6 +13,7 @@ import {
   askToDeleteRelationship,
   submitRelationshipDeletion,
 } from "./delete-relationship.tsx"
+import { openEvent, submitEvent } from "./edit-event.tsx"
 import { openPerson, submitPerson } from "./edit-person.tsx"
 import { openRelationship, submitRelationship } from "./edit-relationship.tsx"
 import { PersonsPage } from "./persons-page.tsx"
@@ -39,6 +40,8 @@ export default createController(routes.persons, {
     restore: submitRestoration,
     addEvent: openEventForm,
     createEvent: submitEventForm,
+    editEvent: openEvent,
+    updateEvent: submitEvent,
     addRelationship: openRelationshipForm,
     createRelationship: submitRelationshipForm,
     relationships: showRelationships,

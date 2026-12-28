@@ -166,6 +166,15 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     },
     death("antonin-novotny", "20. 2. 1938", "Křesetice"),
     birth("terezie-novotna", "3. 10. 1872", "Křesetice"),
+    {
+      // Whose it was is not in the archive.
+      date: "1898",
+      key: "stehovani-do-sedlce",
+      persons: [],
+      place: "Sedlec",
+      related: ["terezie-novotna", "antonin-novotny"],
+      type: "moving",
+    },
     death("terezie-novotna", "28. 12. 1949", "Křesetice"),
     birth("vaclav-dvorak", "okolo 1868"),
     {
@@ -175,6 +184,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     birth("josef-novotny", "8. 3. 1902", "Křesetice"),
     {
       date: "12. 5. 1923",
+      key: "svatba-novotnych",
       persons: JOSEF_AND_MARIE,
       place: "Kutná Hora, sv. Jakub",
       type: "marriage",
@@ -238,6 +248,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     },
     {
       date: "1972",
+      key: "rodinny-sraz",
       name: "Rodinný sraz v Křeseticích",
       persons: [],
       place: "Křesetice",
@@ -249,6 +260,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       // After the death, so without an age, and with both of the texts an event can have.
       date: "8. 11. 2019",
       description: "Hrob 4/112, společný s Jiřím Novákem.",
+      key: "pohreb-anny",
       note: "Datum podle parte v krabici č. 4.",
       persons: ["anna-novakova"],
       place: "Kutná Hora, městský hřbitov",

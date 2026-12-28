@@ -33,8 +33,11 @@ export type PersonEvent = {
   role: EventRole | null
   /** The others whose own it is. */
   owners: EventPerson[]
-  /** The others nobody has said it of either, when nobody has said it of the person. */
-  unplaced: EventPerson[]
+  /**
+   * The others it is linked to, where nobody has said whose it is: those not placed either, when the
+   * person is not placed, and all of them when the event is only related to the person and nobody's own.
+   */
+  linked: EventPerson[]
 }
 
 /**
@@ -72,18 +75,27 @@ export async function findPersonEvents(
   )
 
   return rows
-    .map((row) => ({
-      id: row.id,
-      name: row.name,
-      type: { key: row.typeKey, name: row.typeName },
-      date: fromSpanColumns(row),
-      place: row.place,
-      description: row.description,
-      note: row.note,
-      role: row.role,
-      owners: pickOthers(others.get(row.id), "own"),
-      unplaced: row.role === null ? pickOthers(others.get(row.id), null) : [],
-    }))
+    .map((row) => {
+      const links = others.get(row.id) ?? []
+      const owners = pickOthers(links, "own")
+      return {
+        id: row.id,
+        name: row.name,
+        type: { key: row.typeKey, name: row.typeName },
+        date: fromSpanColumns(row),
+        place: row.place,
+        description: row.description,
+        note: row.note,
+        role: row.role,
+        owners,
+        linked:
+          row.role === null
+            ? pickOthers(links, null)
+            : row.role === "related" && owners.length === 0
+              ? links.map(({ person }) => person)
+              : [],
+      }
+    })
     .toSorted(
       (first, second) =>
         compareDateSpans(first.date, second.date) ||
@@ -138,10 +150,7 @@ async function findOthers(
   return links
 }
 
-function pickOthers(
-  links: OtherLink[] = [],
-  role: EventRole | null
-): EventPerson[] {
+function pickOthers(links: OtherLink[], role: EventRole | null): EventPerson[] {
   return links.filter((link) => link.role === role).map(({ person }) => person)
 }
 

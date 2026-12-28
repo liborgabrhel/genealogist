@@ -6,6 +6,8 @@ type Props = {
   /** What it adds, _Přidat vztah_. */
   children: RemixNode
   href: string
+  /** Set where it gets the focus instead of a link that has gone. */
+  id?: string
 }
 
 const linkStyle = css({
@@ -30,7 +32,12 @@ const linkStyle = css({
 /** Opens the form of a new record, from the heading of the card with all of them (13e, 13f, 11k). */
 export function NewRecordLink(handle: Handle<Props>) {
   return () => (
-    <a data-rmx-reset-scroll="manual" href={handle.props.href} mix={linkStyle}>
+    <a
+      data-rmx-reset-scroll="manual"
+      href={handle.props.href}
+      id={handle.props.id}
+      mix={linkStyle}
+    >
       <IconPlus />
       <span>{handle.props.children}</span>
     </a>

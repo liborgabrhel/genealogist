@@ -15,7 +15,7 @@ const event = (more: Partial<RecordedLifeEvent> = {}): RecordedLifeEvent => ({
   date: readDateSpan("2. 11. 2019")!,
   place: "Praha 6",
   coOwners: [],
-  isUnrecorded: false,
+  unplaced: [],
   hasRelated: false,
   ...more,
 })
@@ -70,18 +70,19 @@ describe("what the form says about a recorded event", () => {
 
   it("says whose a death stays", () => {
     const start = "Uložením se úmrtí této osobě odebere: 2. 11. 2019, Praha 6."
-    const end = "Úmrtí zatím nejde připojit zpátky."
+    const end =
+      "Úmrtí můžeš znovu připojit, když ho upravíš na časové ose osoby"
     assert.equal(
       remove({ coOwners: [KAREL], hasNote: true }),
-      `${start} Osobě Karel Novák zůstane. ${end}`
+      `${start} Osobě Karel Novák zůstane. ${end} Karel Novák.`
     )
     assert.equal(
       remove({ coOwners: [KAREL, EVA] }),
-      `${start} Těmto osobám zůstane: Karel Novák, Eva Nováková. ${end}`
+      `${start} Těmto osobám zůstane: Karel Novák, Eva Nováková. ${end} Karel Novák.`
     )
     assert.equal(
-      remove({ isUnrecorded: true }),
-      `${start} Událost v archivu zůstane. ${end}`
+      remove({ unplaced: [EVA] }),
+      `${start} Událost v archivu zůstane. ${end} Eva Nováková.`
     )
   })
 })

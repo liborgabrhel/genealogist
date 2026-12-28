@@ -19,6 +19,8 @@ type Props = {
   eventTypes: Suggestion[]
   /** The question the form opens on. */
   focused?: "type" | "date"
+  /** The archive has the event with several persons, and the form changes it for all of them. */
+  isShared?: boolean
   /** Everybody in the archive. */
   persons: PersonChoice[]
   values: EventValues
@@ -50,12 +52,26 @@ const personsHeadStyle = css({
   "@media (width < 48rem)": { "& > p": { marginLeft: 0 } },
 })
 
+const sharedStyle = css({
+  margin: 0,
+  color: "var(--text-muted)",
+  font: "var(--type-hint)",
+})
+
+const textsStyle = css({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "var(--space-4)",
+})
+
 /** What is asked of an event, a new one or one that is being corrected (15d). */
 export function EventFields(handle: Handle<Props>) {
   const personsId = `event-persons-${handle.id}`
 
   return () => {
-    const { errors, eventTypes, focused, persons, values } = handle.props
+    const { errors, eventTypes, focused, isShared } = handle.props
+    const { persons, values } = handle.props
+    const { placements = {} } = values
     return (
       <>
         <FieldColumns>
@@ -89,21 +105,45 @@ export function EventFields(handle: Handle<Props>) {
         <div aria-labelledby={personsId} mix={personsStyle} role="group">
           <div mix={personsHeadStyle}>
             <h3 id={personsId}>Osoby</h3>
-            <p>Stačí vybrat jednu osobu v kterémkoli z obou polí.</p>
+            <p>
+              {Object.keys(placements).length === 0
+                ? "Stačí vybrat jednu osobu v kterémkoli z obou polí."
+                : "Stačí jedna osoba, i bez zařazení."}
+            </p>
           </div>
+          {isShared && (
+            <p mix={sharedStyle}>
+              Změna se projeví na časové ose všech připojených osob.
+            </p>
+          )}
           <EventPersons
             defaultIds={{ owners: values.owners, related: values.related }}
-            errors={{ owners: errors["owners"], related: errors["related"] }}
+            defaultPlacements={placements}
+            errors={errors}
             persons={persons}
           />
         </div>
-        <Field
-          errors={errors["note"]}
-          hint="Třeba odkud to víš nebo co je nejisté."
-        >
-          <FieldLabel>Poznámka</FieldLabel>
-          <FieldTextArea name="note" defaultValue={values.note} />
-        </Field>
+        <div mix={textsStyle}>
+          {values.description !== undefined && (
+            <Field
+              errors={errors["description"]}
+              hint="Když popis smažeš a změny uložíš, pole se příště nezobrazí. U nových událostí se popis nevyplňuje."
+            >
+              <FieldLabel>Popis</FieldLabel>
+              <FieldTextArea
+                name="description"
+                defaultValue={values.description}
+              />
+            </Field>
+          )}
+          <Field
+            errors={errors["note"]}
+            hint="Třeba odkud to víš nebo co je nejisté."
+          >
+            <FieldLabel>Poznámka</FieldLabel>
+            <FieldTextArea name="note" defaultValue={values.note} />
+          </Field>
+        </div>
       </>
     )
   }

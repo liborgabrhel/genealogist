@@ -5,14 +5,13 @@ import {
   type LifeEventKey,
   type RecordedLifeEvent,
 } from "../../data/life-events.server.ts"
-import { singleDate } from "../../utils/form-date.ts"
+import { singleDate, writeDateValue } from "../../utils/form-date.ts"
 import {
   type FieldErrors,
   optionalText,
   readText,
   toFieldErrors,
 } from "../../utils/form-values.ts"
-import { writeDateSpan } from "../../utils/public/date-text.ts"
 
 /** The texts of a birth or a death, and those the form came with, which say what was changed. */
 export type LifeEventValues = {
@@ -34,10 +33,8 @@ export function toLifeEventValues(
   recorded: RecordedLifeEvent | null
 ): LifeEventValues {
   if (recorded === null) return EMPTY_LIFE_EVENT
-  const { end, start } = recorded.date
-  // An empty field would say that nothing is recorded.
-  const isUnknown = end === null && start.year === undefined
-  const date = isUnknown ? "neznámé" : writeDateSpan(recorded.date)
+  // An unknown one is written out, for an empty field would say that nothing is recorded.
+  const date = writeDateValue(recorded.date)
   const place = recorded.place ?? ""
   return { date, place, recordedDate: date, recordedPlace: place }
 }

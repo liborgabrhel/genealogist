@@ -14,6 +14,8 @@ type Props = {
   isUnsaved?: boolean
   /** What would not be saved, a whole sentence for the question before leaving. */
   lossNotice: string
+  /** What gets the focus when the link the dialog was opened by has gone with what was saved. */
+  nextFocusId?: string
   /** Keeps what was typed at one record from the form of another. */
   recordId?: string
 }
@@ -86,7 +88,7 @@ export function Dialog(handle: Handle<Props, DialogContext>) {
 
   return () => {
     const { children, closeHref, isUnsaved = false } = handle.props
-    const { lossNotice, recordId } = handle.props
+    const { lossNotice, nextFocusId, recordId } = handle.props
     handle.context.set({ closeHref, titleId })
     return (
       <dialog
@@ -97,7 +99,11 @@ export function Dialog(handle: Handle<Props, DialogContext>) {
         mix={shadeStyle}
       >
         <div mix={surfaceStyle}>{children}</div>
-        <DialogGuard isUnsaved={isUnsaved} lossNotice={lossNotice} />
+        <DialogGuard
+          isUnsaved={isUnsaved}
+          lossNotice={lossNotice}
+          nextFocusId={nextFocusId}
+        />
       </dialog>
     )
   }
