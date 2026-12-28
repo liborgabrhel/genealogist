@@ -22,3 +22,25 @@ export function isOpenedFrom(
 export function toOriginParams(origin: DialogOrigin): Record<string, string> {
   return { [PARAMETER]: origin }
 }
+
+const TREE_PARAMETER = "tree"
+
+/**
+ * The tree the dialog lies over, as parameters of the address. It is named only when it is of somebody
+ * else than the dialog is about: a parent of the anchor stands in the tree too.
+ */
+export function toTreeOriginParams(
+  treePersonId: string,
+  personId: string
+): Record<string, string> {
+  return {
+    ...toOriginParams("tree"),
+    ...(treePersonId !== personId && { [TREE_PARAMETER]: treePersonId }),
+  }
+}
+
+/** Whose tree the address names, `undefined` when it is of the person the dialog is about. */
+export function readTreePersonId(url: URL): string | undefined {
+  if (!isOpenedFrom(url, "tree")) return undefined
+  return url.searchParams.get(TREE_PARAMETER) ?? undefined
+}

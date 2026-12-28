@@ -5,7 +5,7 @@ import { findFittingRoles } from "../../data/fitting-roles.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
 import { findPersonProfile } from "../../data/person-profile.server.ts"
-import { type PersonRow } from "../../data/tables.ts"
+import { type PersonRow, persons } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
 import {
   type FieldErrors,
@@ -21,10 +21,11 @@ import {
   hrefToOrigin,
   type RelationshipOrigin,
 } from "./add-relationship-page.tsx"
-import { isOpenedFrom } from "./dialog-origin.ts"
+import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
 import { readPersonOrigin, readPersonOriginKind } from "./person-origin.tsx"
 import { readPersonsView } from "./persons-view.ts"
+import { readPresetRole } from "./preset-role.ts"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
@@ -55,7 +56,13 @@ export const openRelationshipForm = createAction(
     if (choices === undefined || origin === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
-    return render(<AddRelationshipPage {...choices} origin={origin} />)
+    return render(
+      <AddRelationshipPage
+        {...choices}
+        origin={origin}
+        presetRole={readPresetRole(url)}
+      />
+    )
   }
 )
 
@@ -78,6 +85,7 @@ export const submitRelationshipForm = createAction(
           {...choices}
           isNamesake
           origin={origin}
+          presetRole={readPresetRole(url)}
           values={nameNewRelative(values, namesake)}
         />
       )
@@ -93,8 +101,13 @@ export const submitRelationshipForm = createAction(
     if (outcome?.kind === "saved") {
       const view = readPersonsView(url)
       const { notes, people, relativeId } = outcome
+      const treePersonId = readTreePersonId(url)
+      // Somebody may have deleted the anchor since, and the person has a tree too.
+      const isTreeKept =
+        treePersonId !== undefined &&
+        (await database.find(persons, treePersonId)) !== null
       return redirectWithMessage(
-        hrefToOrigin(readOriginKind(url), id, view),
+        hrefToOrigin(readOriginKind(url), isTreeKept ? treePersonId : id, view),
         describeSaved(
           {
             isNewRelative: "newRelative" in relationship!,
@@ -138,6 +151,7 @@ export const submitRelationshipForm = createAction(
             : undefined
         }
         origin={origin}
+        presetRole={readPresetRole(url)}
         warnings={outcome?.kind === "unconfirmed" ? outcome.warnings : []}
         values={isRelativeKept ? values : { ...values, relative: "" }}
       />,
@@ -203,7 +217,10 @@ async function readOrigin(
     const profile = await findPersonProfile(database, personId)
     return profile === null ? undefined : { kind, profile, view }
   }
-  return readPersonOrigin(database, personId, url)
+  const treePersonId = readTreePersonId(url)
+  const tree =
+    treePersonId && (await readPersonOrigin(database, treePersonId, url))
+  return tree || readPersonOrigin(database, personId, url)
 }
 
 function readOriginKind(url: URL): RelationshipOrigin["kind"] {
