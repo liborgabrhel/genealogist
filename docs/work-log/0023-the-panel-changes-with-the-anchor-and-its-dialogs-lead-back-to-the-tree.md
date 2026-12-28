@@ -1,6 +1,7 @@
 # 0023. The panel beside a tree changes with the anchor, and its dialogs lead back to the tree
 
 - Date: 2026-12-26
+- Later: 0025
 - Issues: #39
 
 ## Context
