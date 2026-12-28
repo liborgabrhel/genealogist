@@ -65,12 +65,17 @@ export async function undoChange(
     await transaction.exec(rawSql("PRAGMA defer_foreign_keys = ON"))
 
     const putBack: PutBack[] = []
-    // They are judged by what the person has, so all of it has to be back.
-    const ordered = [...rows.filter((row) => !corrected.has(row)), ...corrected]
+    const isOwn = (row: KeptRow) => row.change_id === change.id
+    // They are judged by what the person has, so all of it has to be back, but nothing that waited.
+    const ordered = [
+      ...rows.filter((row) => isOwn(row) && !corrected.has(row)),
+      ...corrected,
+      ...rows.filter((row) => !isOwn(row)),
+    ]
     for (const kept of ordered) {
       const table = findTable(kept.table_name)
       const row = { kept, key: JSON.parse(kept.row_key) as RowValues, table }
-      const isJudged = kept.change_id !== change.id || corrected.has(kept)
+      const isJudged = !isOwn(kept) || corrected.has(kept)
       const isOutdated =
         isJudged && (await isLifeEventReplaced(transaction, row))
       const outcome = isOutdated

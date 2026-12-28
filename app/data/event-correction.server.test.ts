@@ -14,6 +14,7 @@ import {
   type EventCorrection,
 } from "./event-correction.server.ts"
 import { findEvent } from "./event-record.server.ts"
+import { findEventSummary } from "./event-summary.server.ts"
 import { events, personEvents, persons } from "./tables.ts"
 
 const LONG_AGO = "2020-01-01T00:00:00.000Z"
@@ -65,6 +66,25 @@ describe("correcting an event", () => {
     (await connection.database.query(persons).orderBy("id").all()).map(
       ({ id, is_alive, updated_at }) => [id, is_alive, updated_at !== LONG_AGO]
     )
+
+  it("has the persons in the order of Czech names, as every list of them", async () => {
+    const id = await write({
+      date: "1932",
+      persons: ["anna", "karel", "eva"],
+      type: "marriage",
+    })
+    const { database } = connection
+    await database.update(persons, "anna", { last_name: "Zeman" })
+    await database.update(persons, "karel", { last_name: "Čapek" })
+    await database.update(persons, "eva", { last_name: "Novák" })
+    const order = ["karel", "eva", "anna"]
+    assert.deepEqual((await findEvent(database, id))!.ownerIds, order)
+    const { owners } = (await findEventSummary(database, id))!
+    assert.deepEqual(
+      owners.map((owner) => owner.id),
+      order
+    )
+  })
 
   it("writes everything it is told, the description of an older one too", async () => {
     const id = await write({

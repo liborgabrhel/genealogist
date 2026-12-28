@@ -59,9 +59,7 @@ async function write(
   const { correction, placedIds } = keepPlaces(asked, recorded)
 
   const { ownerIds, relatedIds, unplacedIds } = correction
-  const isLinked = [...recorded.ownerIds, ...recorded.relatedIds]
-    .concat(recorded.unplacedIds)
-    .some((id) => unplacedIds.includes(id))
+  const isLinked = recorded.unplacedIds.some((id) => unplacedIds.includes(id))
   // Whoever was to stay without a place has been deleted, and the event would belong to nobody.
   if (ownerIds.length + relatedIds.length === 0 && !isLinked) {
     return { kind: "missing-person" }

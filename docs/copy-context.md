@@ -222,7 +222,8 @@ Vrátit jde jen smazaná osoba a smazaný vztah, a to tlačítkem v hlášce, kt
 S osobou se smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události,
 fotky a dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu
 k němu. Se vztahem se nesmaže ani jedna z těch dvou osob, jen jeho poznámka. Nevrátí se vztah, se kterým by
-kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Úprava
+kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Osobě se
+nevrátí ani připojení k události, ze které se mezitím opravou stalo její druhé vlastní narození nebo úmrtí. Úprava
 se vrátit nedá.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.

@@ -3,6 +3,7 @@ import { type Database, eq } from "remix/data-table"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import { type EventRole, type EventTypeKey } from "./event-columns.ts"
+import { compareNames } from "./person-order.ts"
 import { events, eventTypes, personEvents, persons } from "./tables.ts"
 
 export type EventRecord = {
@@ -51,12 +52,17 @@ export async function findEvent(
     .query(personEvents)
     .join(persons, eq(personEvents.person_id, persons.id))
     .where(eq(personEvents.event_id, id))
-    .select({ personId: persons.id, role: personEvents.role })
-    .orderBy(persons.last_name)
-    .orderBy(persons.first_name)
+    .select({
+      first_name: persons.first_name,
+      id: persons.id,
+      last_name: persons.last_name,
+      role: personEvents.role,
+    })
+    .orderBy(persons.id)
     .all()
+  links.sort(compareNames)
   const pick = (role: EventRole | null) =>
-    links.filter((link) => link.role === role).map((link) => link.personId)
+    links.filter((link) => link.role === role).map((link) => link.id)
   return {
     id: row.id,
     name: row.name,
