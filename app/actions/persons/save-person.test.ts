@@ -332,11 +332,6 @@ describe("saving the birth and the death of a person", () => {
       for (const [name, value] of Object.entries(fields)) form.set(name, value)
       return send(undefined, form)
     }
-    const newEvent = (type: string, date: string) => ({
-      "eventsToCreate[0].name": "",
-      "eventsToCreate[0].type": type,
-      "eventsToCreate[0].date": date,
-    })
     const readIsAlive = async () =>
       (await connection.database.findOne(persons, {
         where: { last_name: "Nová" },
@@ -354,9 +349,10 @@ describe("saving the birth and the death of a person", () => {
     })
 
     it("lets a death among the other events turn it off", async () => {
-      await write()
+      await write(death(["anna"]))
+      const [event] = await connection.database.query(events).all()
 
-      await add({ isAlive: "on", ...newEvent("Úmrtí", "2019") })
+      await add({ isAlive: "on", ownEventsToConnect: event!.id })
       assert.equal(await readIsAlive(), false)
     })
 
@@ -364,11 +360,6 @@ describe("saving the birth and the death of a person", () => {
       await write(birth(["anna"], { date: "1950" }))
       const [event] = await connection.database.query(events).all()
 
-      const created = await add({
-        "birth.date": "1934",
-        ...newEvent("úmrtí", "1930"),
-      })
-      assert.deepEqual(Object.keys(created.errors), ["eventsToCreate[0].date"])
       const connected = await add({
         "death.date": "1940",
         ownEventsToConnect: event!.id,

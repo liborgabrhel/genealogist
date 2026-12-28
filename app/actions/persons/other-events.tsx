@@ -9,14 +9,11 @@ import { IconChevronDown } from "../../ui/public/icon-chevron-down/component.tsx
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { writeDateSpan } from "../../utils/public/date-text.ts"
 import { type PersonValues } from "./person-form.ts"
-import { NewEvents } from "./public/new-events.tsx"
 
 type Props = {
   errors: FieldErrors
   /** The events a person can be linked to. */
   events: EventListItem[]
-  /** The names a type of a new event is offered from. */
-  eventTypes: string[]
   values: PersonValues
 }
 
@@ -60,14 +57,10 @@ function toOption({ date, id, name }: EventListItem) {
 /** The events of a new person beside the birth and the death, folded until somebody needs them (12f). */
 export function OtherEvents(handle: Handle<Props>) {
   return () => {
-    const { errors, events, eventTypes, values } = handle.props
-    const {
-      eventsToCreate,
-      ownEventsToConnect: own,
-      relatedEventsToConnect: related,
-    } = values
+    const { errors, events, values } = handle.props
+    const { ownEventsToConnect: own, relatedEventsToConnect: related } = values
     // An error is only about what was filled in. `DialogGuard` unfolds what somebody folded over it.
-    const isUsed = eventsToCreate.length + own.length + related.length > 0
+    const isUsed = own.length + related.length > 0
 
     return (
       <details open={isUsed} mix={detailsStyle}>
@@ -112,12 +105,6 @@ export function OtherEvents(handle: Handle<Props>) {
           ) : (
             <p>Zatím tu nejsou žádné události k připojení.</p>
           )}
-
-          <NewEvents
-            errors={errors}
-            events={eventsToCreate}
-            eventTypes={eventTypes}
-          />
         </div>
       </details>
     )

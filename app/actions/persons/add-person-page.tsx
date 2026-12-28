@@ -23,8 +23,6 @@ type Props = {
   errors?: FieldErrors
   /** The events a person can be linked to. */
   events: EventListItem[]
-  /** The names a type of a new event is offered from. */
-  eventTypes: string[]
   /** The list under the dialog. */
   persons: PersonList
   /** What the form was sent with, when it comes back with errors. */
@@ -36,7 +34,7 @@ const NOT_RECORDED = { birth: null, death: null }
 /** The list of persons with the form for a new one over it (12f). */
 export function AddPersonPage(handle: Handle<Props>) {
   return () => {
-    const { canRetry, errors = {}, events, eventTypes, persons } = handle.props
+    const { canRetry, errors = {}, events, persons } = handle.props
     const searchParams = toSearchParams(persons.view)
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? EMPTY_PERSON
@@ -65,12 +63,7 @@ export function AddPersonPage(handle: Handle<Props>) {
                   recorded={NOT_RECORDED}
                   values={values}
                 />
-                <OtherEvents
-                  errors={errors}
-                  events={events}
-                  eventTypes={eventTypes}
-                  values={values}
-                />
+                <OtherEvents errors={errors} events={events} values={values} />
               </DialogBody>
               <DialogFooter>
                 <SubmitButton waitingLabel="Ukládání…">Uložit</SubmitButton>

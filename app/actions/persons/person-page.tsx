@@ -115,7 +115,13 @@ export function PersonPage(handle: Handle<Props>) {
           <PageBody>
             <div mix={recordStyle}>
               <div mix={partsStyle}>
-                <PersonTimeline events={events} life={life} view={view} />
+                <PersonTimeline
+                  events={events}
+                  formHref={routes.persons.addEvent.href(...address)}
+                  life={life}
+                  personName={name}
+                  view={view}
+                />
                 <div>
                   <PersonRelationships
                     formHref={routes.persons.addRelationship.href(...address)}

@@ -1,7 +1,6 @@
 import { type Database } from "remix/data-table"
 
 import { type EventTypeKey } from "../../data/event-columns.ts"
-import { findEventType, listEventTypes } from "../../data/event-types.server.ts"
 import { findEvents } from "../../data/events.server.ts"
 import {
   applyChange,
@@ -19,7 +18,7 @@ import {
   writeDateSpan,
 } from "../../utils/public/date-text.ts"
 import { lifeEventFieldName } from "./life-event-form.ts"
-import { eventFieldName } from "./public/event-values.ts"
+import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
 
 /** What a person has at most once among the events that are their own. */
 const ONCE_IN_LIFE: Partial<Record<EventTypeKey, string>> = {
@@ -30,7 +29,7 @@ const ONCE_IN_LIFE: Partial<Record<EventTypeKey, string>> = {
 const NO_LIFE_EVENTS: RecordedLifeEvents = { birth: null, death: null }
 
 type OwnEvent = {
-  key: EventTypeKey | null | undefined
+  key: EventTypeKey | null
   date: DateSpan
   /** The fields that show a second event of the kind, and a date that cannot be true. */
   field: string
@@ -47,7 +46,7 @@ export async function checkEvents(
   person: NewPerson,
   recorded = NO_LIFE_EVENTS
 ): Promise<FieldErrors> {
-  const { eventsToConnect, eventsToCreate } = person
+  const { eventsToConnect } = person
   const known = await findEvents(
     database,
     eventsToConnect.map(({ id }) => id)
@@ -56,7 +55,6 @@ export async function checkEvents(
     return { "": ["Některá z vybraných událostí už neexistuje"] }
   }
 
-  const types = await listEventTypes(database)
   const ownEvents: OwnEvent[] = [
     ...LIFE_EVENT_KEYS.flatMap((key) => {
       if (key === "death" && isRemoved(recorded.death, person)) return []
@@ -76,16 +74,6 @@ export async function checkEvents(
         dateField: "ownEventsToConnect",
         field: "ownEventsToConnect",
       })),
-    ...eventsToCreate.flatMap(({ date, role, type }, index) =>
-      role === "own"
-        ? {
-            date,
-            dateField: eventFieldName(index, "date"),
-            field: eventFieldName(index, "type"),
-            key: findEventType(types, type)?.key,
-          }
-        : []
-    ),
   ]
 
   const errors = findRepeated(ownEvents)
@@ -100,7 +88,7 @@ function findRepeated(ownEvents: OwnEvent[]): FieldErrors {
   const errors: FieldErrors = {}
   const seen = new Set<EventTypeKey>()
   for (const { field, key } of ownEvents) {
-    if (key === undefined || key === null) continue
+    if (key === null) continue
     const message = ONCE_IN_LIFE[key]
     if (message !== undefined && seen.has(key)) {
       errors[field] = [...new Set([...(errors[field] ?? []), message])]
@@ -117,7 +105,7 @@ function findReversed(ownEvents: OwnEvent[]): FieldErrors {
   if (!birth || !death || !isDeathBeforeBirth(birth.date, death.date)) return {}
   return {
     [death.dateField]: [
-      `Úmrtí vychází dřív než narození ${write(birth.date)}. Zkontroluj obě data.`,
+      `Úmrtí vychází dřív než narození ${keepTogether(writeDateSpan(birth.date))}. Zkontroluj obě data.`,
     ],
   }
 }
@@ -152,10 +140,10 @@ async function findReversedCoOwners(
       ) as [LifeEventDates, LifeEventDates]
       if (key === "birth") {
         if (death === null || !isDeathBeforeBirth(date, death.date)) return []
-        return `U osoby ${name} by úmrtí ${write(death.date)} vycházelo dřív než narození. Zkontroluj datum narození.`
+        return writeLateBirth(name, death.date)
       }
       if (birth === null || !isDeathBeforeBirth(birth.date, date)) return []
-      return `U osoby ${name} by úmrtí vycházelo dřív než narození ${write(birth.date)}. Zkontroluj datum úmrtí.`
+      return writeEarlyDeath(name, birth.date)
     })
     if (messages.length > 0) {
       errors[lifeEventFieldName(key, "date")] = messages
@@ -163,5 +151,3 @@ async function findReversedCoOwners(
   }
   return errors
 }
-
-const write = (date: DateSpan) => keepTogether(writeDateSpan(date))

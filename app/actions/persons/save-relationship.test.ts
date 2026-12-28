@@ -206,7 +206,6 @@ describe("saving a relationship", () => {
         death: toChange(dates.death),
         deathToRemove: null,
         eventsToConnect: [],
-        eventsToCreate: [],
       }
     }
 

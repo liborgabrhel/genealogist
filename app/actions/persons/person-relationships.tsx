@@ -9,7 +9,7 @@ import {
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { MissingParents } from "./missing-parents.tsx"
-import { NewRelationshipLink } from "./new-relationship-link.tsx"
+import { NewRecordLink } from "./new-record-link.tsx"
 import { hrefToPerson, hrefToRelationships } from "./persons-view.ts"
 import { RelationshipsLink } from "./relationships-link.tsx"
 import { FRAGMENTS } from "./relationships-page.tsx"
@@ -84,7 +84,7 @@ export function PersonRelationships(handle: Handle<Props>) {
 
     return (
       <RecordCard
-        action={<NewRelationshipLink href={formHref} />}
+        action={<NewRecordLink href={formHref}>Přidat vztah</NewRecordLink>}
         foot={
           hasWritten && (
             <RelationshipsLink

@@ -307,6 +307,14 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >with an event nobody has said whose it is</a
           >
           ·
+          <a href="${routes.persons.addEvent.href({ personId: "b-dvorak" })}"
+            >Add an event to a person with nothing</a
+          >,
+          <a
+            href="${routes.persons.addEvent.href({ personId: "anna-novakova" })}"
+            >with a birth and a death already</a
+          >
+          ·
           <a
             href="${routes.persons.askToDelete.href({ personId: "josef-novotny" })}"
             >Delete a person with everything</a

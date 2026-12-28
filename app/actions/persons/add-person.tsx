@@ -1,7 +1,6 @@
 import { type Database } from "remix/data-table"
 import { createAction } from "remix/router"
 
-import { listEventTypes } from "../../data/event-types.server.ts"
 import { listEvents } from "../../data/events.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
 import { routes } from "../../routes.ts"
@@ -13,14 +12,10 @@ import { hrefToList, readPersonsView } from "./persons-view.ts"
 import { savePerson } from "./save-person.ts"
 
 /** The list under the form, and what the form offers of what is in the archive. */
-async function readPage(database: Database, url: URL) {
-  const types = await listEventTypes(database)
-  return {
-    events: await listEvents(database),
-    eventTypes: types.map(({ name }) => name),
-    persons: await findPersonList(database, readPersonsView(url)),
-  }
-}
+const readPage = async (database: Database, url: URL) => ({
+  events: await listEvents(database),
+  persons: await findPersonList(database, readPersonsView(url)),
+})
 
 /** Shows the empty form. */
 export const openPersonForm = createAction(

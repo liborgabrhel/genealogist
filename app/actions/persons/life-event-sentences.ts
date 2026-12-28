@@ -3,11 +3,15 @@ import {
   type LifeEventKey,
   type RecordedLifeEvent,
 } from "../../data/life-events.server.ts"
-import { keepTogether, writeDateSpan } from "../../utils/public/date-text.ts"
+import {
+  type DateSpan,
+  keepTogether,
+  writeDateSpan,
+} from "../../utils/public/date-text.ts"
 
 /*
- * What the form of a person says about a recorded birth or death, because its fields do not show it
- * (12g).
+ * What a form says about a recorded birth or death, because its fields do not show it (12g), or because
+ * the date in them cannot be true (12i).
  */
 
 const EVENT_NAMES: Record<LifeEventKey, string> = {
@@ -62,6 +66,14 @@ export function describeRemoval(death: RecordedLifeEvent): string {
     : ""
   return `Uložením se smaže celá událost ${whole}: ${facts}.${others} Vrátit to nepůjde.`
 }
+
+/** A new date of a death that comes before the birth of somebody whose it is. */
+export const writeEarlyDeath = (name: string, birth: DateSpan) =>
+  `U osoby ${name} by úmrtí vycházelo dřív než narození ${keepTogether(writeDateSpan(birth))}. Zkontroluj datum úmrtí.`
+
+/** A new date of a birth that comes after the death of somebody whose it is. */
+export const writeLateBirth = (name: string, death: DateSpan) =>
+  `U osoby ${name} by úmrtí ${keepTogether(writeDateSpan(death))} vycházelo dřív než narození. Zkontroluj datum narození.`
 
 const listNames = (owners: { name: string }[]) =>
   owners.map(({ name }) => name).join(", ")
