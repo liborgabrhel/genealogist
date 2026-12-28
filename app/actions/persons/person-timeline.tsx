@@ -7,7 +7,6 @@ import {
 } from "../../data/person-events.server.ts"
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type PersonLife } from "../../data/person-lives.server.ts"
-import { routes } from "../../routes.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { describeDate } from "../../utils/describe-date.ts"
@@ -17,7 +16,7 @@ import { type DateSpan } from "../../utils/public/date-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { isOwnBirthOrDeath, writeTimelineTitle } from "./event-title.ts"
 import { NewRecordLink } from "./new-record-link.tsx"
-import { hrefToPerson, toSearchParams } from "./persons-view.ts"
+import { hrefToEvent, hrefToPerson } from "./persons-view.ts"
 
 type Props = {
   events: PersonEvent[]
@@ -31,6 +30,20 @@ type Props = {
 
 /** The link to the form of a new event, which is there also when an event has left the timeline. */
 export const NEW_EVENT_LINK_ID = "new-event-link"
+
+/** The way to the form of an event, which gets the focus when the event is brought back. */
+export const toEventLinkId = (eventId: string) => `event-link-${eventId}`
+
+/** What gets the focus once an event is gone: the one after it, or the one before the last (15n). */
+export function findNextEventLinkId(
+  events: PersonEvent[],
+  eventId: string
+): string {
+  const index = events.findIndex(({ id }) => id === eventId)
+  const next =
+    index === -1 ? undefined : (events[index + 1] ?? events[index - 1])
+  return next === undefined ? NEW_EVENT_LINK_ID : toEventLinkId(next.id)
+}
 
 const timelineStyle = css({
   containerType: "inline-size",
@@ -216,10 +229,8 @@ function renderEditLink(
   return (
     <a
       data-rmx-reset-scroll="manual"
-      href={routes.persons.editEvent.href(
-        { eventId: event.id, personId },
-        { searchParams: toSearchParams(view) }
-      )}
+      href={hrefToEvent(event.id, personId, view)}
+      id={toEventLinkId(event.id)}
       mix={editStyle}
     >
       Upravit

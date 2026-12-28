@@ -28,6 +28,7 @@ const RECORDED: EventRecord = {
   ownerIds: ["anna"],
   relatedIds: ["karel"],
   unplacedIds: ["eva"],
+  updatedAt: "2026-12-01T00:00:00.000Z",
 }
 
 const FIELDS: [string, string][] = [

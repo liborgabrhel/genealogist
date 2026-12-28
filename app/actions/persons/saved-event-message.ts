@@ -9,12 +9,9 @@ import { type PersonListView } from "../../data/person-list.server.ts"
 import { findRefusal } from "../../data/relationship-refusal.server.ts"
 import { persons } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
-import {
-  chooseWording,
-  type Message,
-  type MessageNote,
-} from "../../utils/message.ts"
+import { type Message, type MessageNote } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { tellEvent } from "./event-title.ts"
 import { toSearchParams } from "./persons-view.ts"
 import { toRelationshipPresetParams } from "./relationship-preset.ts"
 
@@ -48,26 +45,10 @@ export async function describeSavedEvent(
       },
       ...(await offerMarriage(transaction, summary, { personId, view })),
     ],
-    text: writeSavedEvent(summary),
+    text: tellEvent("Uloženo —", summary),
     tone: "info",
   }
 }
-
-/** Which event is saved: by its own name, however long it is, or by its type and whose it is. */
-export function writeSavedEvent({
-  name,
-  owners,
-  typeName,
-}: EventSummary): string {
-  if (name !== null) return `Uloženo — ${name}`
-  const start = `Uloženo — ${typeName}`
-  return owners.length === 0
-    ? start
-    : chooseWording([`${start}: ${writeNames(owners)}`, start])
-}
-
-const writeNames = (people: { name: string }[]) =>
-  people.map((person) => person.name).join(", ")
 
 /**
  * Leads from the wedding of two to their marriage, when the archive does not have them as partners, nor as
@@ -109,7 +90,7 @@ export async function offerMarriage(
             },
           }
         ),
-        spokenLabel: `Přidat manželství: ${writeNames([person, relative])}`,
+        spokenLabel: `Přidat manželství: ${person.name}, ${relative.name}`,
       },
     },
   ]

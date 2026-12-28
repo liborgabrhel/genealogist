@@ -17,6 +17,7 @@ import {
   toWrittenType,
 } from "../../utils/public/relationship-types.ts"
 import { hrefToRelationships, toSearchParams } from "./persons-view.ts"
+import { noteStyle } from "./question-styles.ts"
 import {
   RelationshipSide,
   SIDE_LIST,
@@ -80,12 +81,6 @@ const changesStyle = css({
     overflow: "hidden",
     whiteSpace: "pre-line",
   },
-})
-
-const noteStyle = css({
-  margin: 0,
-  color: "var(--text-muted)",
-  font: "var(--type-hint)",
 })
 
 /** The overview of relationships with the question whether to delete one of them over it (14x). */
