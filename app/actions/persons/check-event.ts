@@ -1,5 +1,6 @@
 import { type Database, inList } from "remix/data-table"
 
+import { type EventRecord } from "../../data/event-record.server.ts"
 import { findEventType, listEventTypes } from "../../data/event-types.server.ts"
 import { type LifeEventKey } from "../../data/life-events.server.ts"
 import { type NewEvent } from "../../data/new-event.server.ts"
@@ -9,6 +10,7 @@ import { persons } from "../../data/tables.ts"
 import { describeDate } from "../../utils/describe-date.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { isDeathBeforeBirth } from "../../utils/partial-date.ts"
+import { writeDateSpan } from "../../utils/public/date-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
 
@@ -16,11 +18,14 @@ import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
  * What is wrong with an event that only the database can tell, for everybody whose it is: a second birth
  * or death of their own, and a death that is certain to come before the birth.
  *
+ * @param recorded The event as the archive has it, when it is being corrected. It does not count, nor is
+ * judged again what the correction leaves as it is.
  * @returns `undefined` when one of the persons is not in the archive any more.
  */
-export async function checkNewEvent(
+export async function checkEvent(
   database: Database,
-  { date, ownerIds, relatedIds, type }: NewEvent
+  { date, ownerIds, relatedIds, type }: NewEvent,
+  recorded?: EventRecord
 ): Promise<FieldErrors | undefined> {
   const ids = [...ownerIds, ...relatedIds]
   const people = await database.query(persons).where(inList("id", ids)).all()
@@ -42,15 +47,21 @@ export async function checkNewEvent(
 
   const key = findEventType(await listEventTypes(database), type)?.key
   if (key !== "birth" && key !== "death") return errors
-  const lives = await findLives(database, ownerIds)
+  const lives = await findLives(database, ownerIds, recorded?.id)
+  const isDateKept =
+    recorded !== undefined &&
+    writeDateSpan(recorded.date) === writeDateSpan(date)
   for (const id of ownerIds) {
     const life = lives.get(id)!
     const name = nameOf(id)
-    const recorded = life[key]
-    if (recorded !== null) {
-      ;(errors["owners"] ??= []).push(writeRepeated(key, name, recorded))
+    const isOwnerKept =
+      recorded?.type.key === key && recorded.ownerIds.includes(id)
+    const other = life[key]
+    if (other !== null && !isOwnerKept) {
+      ;(errors["owners"] ??= []).push(writeRepeated(key, name, other))
       continue
     }
+    if (isOwnerKept && isDateKept) continue
     if (key === "birth") {
       if (life.death && isDeathBeforeBirth(date, life.death.date)) {
         ;(errors["date"] ??= []).push(writeLateBirth(name, life.death.date))

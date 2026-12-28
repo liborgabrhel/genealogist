@@ -22,10 +22,13 @@ export type PersonLife = {
 /**
  * Reads the birth, the death and the state of each person, by the person's id. The years of a person
  * come only from the events that are their own; no screen reads them another way.
+ *
+ * @param withoutEventId An event to leave out, to see what the rest says without it.
  */
 export async function findLives(
   database: Database,
-  personIds: string[]
+  personIds: string[],
+  withoutEventId?: string
 ): Promise<Map<string, PersonLife>> {
   if (personIds.length === 0) return new Map()
   const people = await database
@@ -45,6 +48,7 @@ export async function findLives(
       )
     )
     .select({
+      eventId: events.id,
       personId: personEvents.person_id,
       key: eventTypes.key,
       place: events.place,
@@ -56,10 +60,12 @@ export async function findLives(
     .all()
 
   const lifeEvents = new Map(
-    rows.map((row) => [
-      `${row.key} ${row.personId}`,
-      { date: fromSpanColumns(row), place: row.place },
-    ])
+    rows
+      .filter((row) => row.eventId !== withoutEventId)
+      .map((row) => [
+        `${row.key} ${row.personId}`,
+        { date: fromSpanColumns(row), place: row.place },
+      ])
   )
   return new Map(
     people.map(({ id, is_alive }) => {
