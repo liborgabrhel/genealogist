@@ -48,6 +48,9 @@ paths:
   they are until somebody places them or takes them away. The archive never guesses it.
 - **A death takes _Žijící_ away and its loss does not give it back**, because the archive does not know whether
   the person had it before. `describeLostDeaths()` says so of everybody `findWithoutDeath()` finds.
+- **An event is deleted** from that form, after a question over the page of the same person:
+  `/persons/delete-event/:personId/:eventId`. It leaves the timelines of everybody it is linked to, so the
+  question names them all (15m). How it comes back is in `app-kept-changes`.
 - **What the form of an event opens with** is in its address, which only `event-preset.ts` reads and writes.
   After a save it names the saved event, and the type and the place are read from that one (`log 0027`).
   Before the first one it may name a type by its `key` and another person whose event it is.

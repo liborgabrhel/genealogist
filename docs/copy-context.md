@@ -218,13 +218,18 @@ nebo **zruší**, věc, která už v archivu je, se k jiné **připojí**. **Sma
 **odebrat**, že se jen odpojí. **Vrátit** znamená, že se smazané zase objeví v archivu, hláška pak řekne
 `Vráceno`. Ne _obnovit_.
 
-Vrátit jde jen smazaná osoba a smazaný vztah, a to tlačítkem v hlášce, která po deseti vteřinách zmizí.
-S osobou se smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události,
+Vrátit jde jen smazaná osoba, smazaný vztah a smazaná událost, a to tlačítkem v hlášce, která po deseti
+vteřinách zmizí, i když v ní stojí další věty. S osobou se smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události,
 fotky a dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu
 k němu. Se vztahem se nesmaže ani jedna z těch dvou osob, jen jeho poznámka. Nevrátí se vztah, se kterým by
 kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Osobě se
 nevrátí ani připojení k události, ze které se mezitím opravou stalo její druhé vlastní narození nebo úmrtí. Úprava
 se vrátit nedá.
+
+Událost se smaže všem připojeným osobám najednou a osoby v archivu zůstanou. Kdo tím přijde o vlastní úmrtí,
+toho archiv sám za žijícího neoznačí. Vrátí se všem ve stejném zařazení, jen bez těch, kdo už v archivu nejsou.
+Když má někdo z nich mezitím jiné vlastní narození nebo úmrtí, nebo má teď zapnuté `Žijící`, nevrátí se nikomu
+a jde to po opravě zkusit znovu.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.
 
