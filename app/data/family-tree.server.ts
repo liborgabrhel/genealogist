@@ -23,8 +23,10 @@ export type FamilyTree = {
   parentsOf: Map<string, Relative[]>
   /** The children of each descendant but the farthest, by the id of that one. */
   childrenOf: Map<string, Relative[]>
-  /** Who in the farthest generation has parents, or children, that the range leaves out. */
-  beyond: { children: Set<string>; parents: Set<string> }
+  /** Who of everybody here has a recorded parent, whether the range leaves them out or not. */
+  withParents: Set<string>
+  /** Who in the farthest generation has children, whom the range leaves out. */
+  withChildren: Set<string>
   /** What stands for the first name of the anchor when nobody knows it (12p). */
   role: string | null
 }
@@ -44,7 +46,7 @@ export async function findFamilyTree(
   if (anchor === undefined) return null
 
   const relatives = (await findRelatives(database, [anchorId])).get(anchorId)!
-  const { children, parents } = relatives
+  const { children, parents, partners, siblings } = relatives
   const ofChildren = await findNextGeneration(
     database,
     children.map(({ id }) => id),
@@ -57,16 +59,26 @@ export async function findFamilyTree(
     "child",
     range.descendants
   )
+  const everybody = [
+    anchor,
+    ...parents,
+    ...siblings,
+    ...partners,
+    ...children,
+    ...[...over.found.values(), ...under.found.values()].flat(),
+  ]
   return {
     anchor,
     range,
     relatives,
     parentsOf: new Map([...ofChildren, ...over.found]),
     childrenOf: under.found,
-    beyond: {
-      children: await findWhoHas(database, "child", under.farthestIds),
-      parents: await findWhoHas(database, "parent", over.farthestIds),
-    },
+    withParents: await findWhoHas(
+      database,
+      "parent",
+      everybody.map(({ id }) => id)
+    ),
+    withChildren: await findWhoHas(database, "child", under.farthestIds),
     role:
       anchor.first_name === null
         ? writePersonRole(anchor.gender, relatives)

@@ -88,7 +88,7 @@ describe("the family tree", () => {
     }
   })
 
-  it("knows who has parents or children past its range", async () => {
+  it("knows who has parents, and children past its range", async () => {
     await write([
       person("great-grandfather"),
       person("grandfather", "great-grandfather"),
@@ -100,14 +100,16 @@ describe("the family tree", () => {
       person("grandson", "elder"),
     ])
 
-    assert.deepEqual((await find("anchor")).beyond, {
-      children: new Set(["elder"]),
-      parents: new Set(["grandfather"]),
-    })
-    assert.deepEqual((await find("anchor", 3, 2)).beyond, {
-      children: new Set(),
-      parents: new Set(),
-    })
+    const { withChildren, withParents } = await find("anchor")
+    assert.deepEqual(withChildren, new Set(["elder"]))
+    assert.deepEqual(
+      withParents,
+      new Set(["grandfather", "father", "anchor", "elder", "younger"])
+    )
+    const further = await find("anchor", 3, 2)
+    assert.deepEqual(further.withChildren, new Set())
+    assert.ok(further.withParents.has("grandson"))
+    assert.ok(!further.withParents.has("great-grandfather"))
   })
 
   it("follows whoever stands in two generations from both", async () => {

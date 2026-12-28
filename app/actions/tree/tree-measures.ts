@@ -44,8 +44,12 @@ export const CHOICE_HEIGHT = 40
 export const PANEL_WIDTH = 344
 /** The legend under the tree, with the line over it. */
 export const LEGEND_HEIGHT = 41
-/** What each further line of it adds, with the gap before it. */
-export const LEGEND_LINE = 24
+/** What each further line of it adds. */
+export const LEGEND_LINE = 32
+/** From this width of the canvas the whole legend fits in one line, with two digits in each number (11ab). */
+export const ONE_LINE_LEGEND = 1084
+/** From this one its switches do. */
+export const TWO_LINE_LEGEND = 634
 /** The canvas is never lower than the tree as it is opened, with two generations up and one down. */
 export const LOWEST_CANVAS = 596
 

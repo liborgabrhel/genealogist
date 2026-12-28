@@ -30,8 +30,18 @@ paths:
   `tree-controls.tsx` glides to a new generation at the edge and says the range and the number of persons.
 - **The header says how many persons of the archive are in the tree** (`PageCount`).
 - **A short arrow says that the archive goes on** (11x): over whoever in the farthest generation has recorded
-  parents and under whoever has children. `beyond` of `FamilyTree` has them and `find-continuations.ts` their
-  places. Nobody else has one, because the tree has their parents or an empty place for them.
+  parents and under whoever has children. `withParents` and `withChildren` of `FamilyTree` have them and
+  `find-continuations.ts` their places. Nobody else has one, because the tree has their parents or an empty
+  place for them.
+- **The marks and the green lines are turned on and off in the legend** (02l, 11aa, 11ab). What is on is in the
+  address with the range: `lines=thin`, `parentless=marked`, `incomplete=marked`. `find-marks.ts` says who has a
+  mark: _parentless_ is whoever has no recorded parent, of everybody in the tree and not only of those with an
+  empty place, _incomplete_ whoever has no first name or a `?` instead of a year (`writeLifeYears()`). The
+  legend counts them also while they are not shown. A mark is said in the sentence and the title of the node only
+  while it is seen, and a missing year not again, because they always say it.
+- **A switch of the legend is a form** (`legend-switch.tsx`), so it works without a script. Its button is the first
+  child: after a navigation an element keeps the focus by its place in the parent, and the number of hidden inputs
+  changes. Nothing moves after a press.
 - **`/tree` opens the tree this browser showed last**, kept in the cookie `genealogist-tree-person`, or
   else the one of whoever was edited last (`log 0022`).
 - **Reading**: `findFamilyTree()` in `app/data/family-tree.server.ts` asks for a whole generation at once,
@@ -39,7 +49,7 @@ paths:
   is asked about once.
 - **A node is a place, not a person.** Whoever is an ancestor from both sides, or in a circle, stands in
   the tree more than once. The id of a node (`node-ids.ts`) is therefore the way to it from the anchor, and
-  `countPeople()` counts persons, not nodes.
+  `listPeople()` has persons, not nodes.
 - **Laying out**: `layOutTree()` in `tree-layout.ts` knows no database and no HTML. It gives every node,
   line and crossing its coordinates, from the anchor outwards, so a further generation moves nobody to the side. The sizes are in `tree-measures.ts`, who stands where in
   `place-people.ts`, what is joined in `join-nodes.ts`. A new shape of a family gets a sample in `TREES` in
@@ -47,7 +57,8 @@ paths:
   the line of somebody else, and that the way to the anchor runs from node to node.
 - **A line claims only what is written down.** A sibling hangs from the parents they share with the anchor,
   and one who shares none has no line. A child hangs from the anchor and the partner who is their other
-  parent, or from the anchor alone. The thick lines join the anchor with all their ancestors and descendants.
+  parent, or from the anchor alone. The thick lines join the anchor with all their ancestors and descendants. Each
+  has a thin one under it, which stays when they are turned off.
 - **An empty place is a link** (11v): one beside a recorded parent, two where there is none. It opens the form
   of a relationship over the tree with the role of a parent, and never says _matka_ or _otec_, because the sex
   of one parent does not tell that of the other. Its `data-next-focus` is the id of the node under it, which
@@ -63,8 +74,9 @@ paths:
   the anchor in `tree` as well (`log 0025`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
 - **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
   panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
-  into it, the rows of the controls and each line of the legend too. In a narrower one the panel is under the
-  legend.
+  into it, the rows of the controls and each line of the legend too. How many lines it has at which width is in
+  `tree-measures.ts`, measured with the words of today, so a longer word or a further switch is measured anew. In
+  a narrower one the panel is under the legend.
 - **The canvas has the height of the tree at 100 %**, whatever the scale, but it is not higher than the window with
   what stands over and under it (`--highest-canvas`), nor lower for that than the default tree. A higher tree is
   moved up and down in it. Without a script nothing would move it, so the canvas has no such limit. The tree in it is zoomed by the CSS
@@ -97,5 +109,5 @@ paths:
   CSS alone shows it. The order over the canvas is lines, way, nodes, frames of the way, title of a row.
 - **The state of the island is on its row**, as `data-can-move` and others, and the styles of the canvas read
   it from there. The canvas is the server's, and a navigation writes its attributes anew.
-- **Without a script** the generations can be chosen, the buttons beside them are hidden and the tree scrolls
-  sideways.
+- **Without a script** the generations can be chosen and the switches of the legend work, the buttons over the
+  canvas are hidden and the tree scrolls sideways.

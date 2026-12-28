@@ -1,13 +1,13 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { countPeople } from "./count-people.ts"
+import { listPeople } from "./list-people.ts"
 import { layOutTree } from "./tree-layout.ts"
 import { TREES } from "./tree-samples.ts"
 
 const count = (name: string) => {
   const tree = TREES[name]!
-  return countPeople(layOutTree(tree), tree.anchor.id)
+  return listPeople(layOutTree(tree), tree.anchor).length
 }
 
 describe("the persons in a tree", () => {

@@ -8,7 +8,9 @@ import { IconWoman } from "../../ui/icon-woman/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { PersonAvatar } from "../../ui/public/person-avatar/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { type Mark } from "./find-marks.ts"
 import { type Neighbors } from "./find-neighbors.ts"
+import { NodeMark } from "./node-mark.tsx"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
 import { writeNodeYears } from "./node-years.ts"
 import { hrefToTree, type TreeView } from "./tree-view.ts"
@@ -25,6 +27,8 @@ type Props = {
   isFar?: boolean
   /** The kinship written under the node, for those beside the anchor. */
   kinship?: string
+  /** Those that are shown, at the top right corner. */
+  marks: Mark[]
   /** Where the arrow keys lead from here (11t). */
   neighbors: Neighbors
   /** The id of the element, for the anchor, their ancestors and descendants. */
@@ -95,6 +99,15 @@ const kinshipStyle = css({
   textAlign: "center",
 })
 
+/* No line leads to this corner, and nothing in the node is covered (11aa). */
+const marksStyle = css({
+  position: "absolute",
+  right: "-9px",
+  bottom: "calc(100% - 5px)",
+  display: "flex",
+  gap: "max(3px, 2px / var(--tree-scale))",
+})
+
 /**
  * A person in the tree (11b, 11f). It leads to the tree around them, and wherever the anchor stands, to
  * the page of the person, because their tree is already here.
@@ -108,6 +121,7 @@ export function PersonNode(handle: Handle<Props>) {
       isFar,
       isFocused,
       kinship,
+      marks,
       neighbors,
       nodeId,
       person,
@@ -122,6 +136,13 @@ export function PersonNode(handle: Handle<Props>) {
     const sex = SEXES[shape]
     const name = writePersonName(first_name, last_name)
     const destination = id === anchorId ? "stránka osoby" : undefined
+    const missing = [
+      marks.includes("parentless") ? "rodiče neuvedeni" : undefined,
+      // The years that are missing are said already.
+      marks.includes("incomplete") && first_name === null
+        ? "křestní jméno neuvedeno"
+        : undefined,
+    ]
     return (
       <a
         id={nodeId}
@@ -145,7 +166,13 @@ export function PersonNode(handle: Handle<Props>) {
         <span
           aria-hidden="true"
           mix={nodeFaceStyle}
-          title={join([name, isFar ? relation : undefined, destination, text])}
+          title={join([
+            name,
+            isFar ? relation : undefined,
+            destination,
+            text,
+            ...missing,
+          ])}
         >
           <PersonAvatar
             firstName={first_name}
@@ -163,6 +190,13 @@ export function PersonNode(handle: Handle<Props>) {
           </span>
           <sex.Icon mix={signStyle} size={11} />
           {kinship !== undefined && <span mix={kinshipStyle}>{kinship}</span>}
+          {marks.length > 0 && (
+            <span mix={marksStyle}>
+              {marks.map((mark) => (
+                <NodeMark key={mark} mark={mark} />
+              ))}
+            </span>
+          )}
         </span>
         <span mix={hiddenTextStyle}>
           {join([
@@ -171,6 +205,7 @@ export function PersonNode(handle: Handle<Props>) {
             destination,
             spoken,
             sex.text,
+            ...missing,
             continuation && CONTINUATIONS[continuation],
           ])}
         </span>
