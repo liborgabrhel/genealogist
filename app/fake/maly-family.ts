@@ -85,7 +85,6 @@ export const MALY_FAMILY: Pick<
     },
     {
       ...death("rozalie-mala", "okolo 1950", "Křesetice"),
-      key: "umrti-rozalie",
       unrecorded: ["terezie-novotna"],
     },
   ],

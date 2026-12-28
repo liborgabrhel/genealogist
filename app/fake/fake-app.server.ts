@@ -45,6 +45,7 @@ const WHOLE_JOSEF: Restoration = {
   unnamedRelatives: 0,
   clashingRelatives: [],
   missingLinks: 0,
+  hasClashingLinks: false,
 }
 
 const ARCHIVES = [

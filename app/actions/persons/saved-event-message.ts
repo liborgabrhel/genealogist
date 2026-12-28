@@ -53,18 +53,17 @@ export async function describeSavedEvent(
   }
 }
 
-/** Which event is saved: by its own name, or by its type and whose it is. */
+/** Which event is saved: by its own name, however long it is, or by its type and whose it is. */
 export function writeSavedEvent({
   name,
   owners,
   typeName,
 }: EventSummary): string {
-  const wordings = [`Uloženo — ${typeName}`]
-  if (name !== null) wordings.unshift(`Uloženo — ${name}`)
-  else if (owners.length > 0) {
-    wordings.unshift(`Uloženo — ${typeName}: ${writeNames(owners)}`)
-  }
-  return chooseWording(wordings)
+  if (name !== null) return `Uloženo — ${name}`
+  const start = `Uloženo — ${typeName}`
+  return owners.length === 0
+    ? start
+    : chooseWording([`${start}: ${writeNames(owners)}`, start])
 }
 
 const writeNames = (people: { name: string }[]) =>

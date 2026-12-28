@@ -147,12 +147,14 @@ function writeMissingRelationships({
 }
 
 function writeMissingLinks({
+  hasClashingLinks,
   missingLinks,
   missingRelationships,
 }: Restoration): string {
   if (missingLinks === 0) return ""
   const count = writeLinkCount(missingLinks)
   if (missingRelationships > 0) return `Chybí i ${count}.`
+  if (hasClashingLinks) return `Chybí ${count}.`
   return missingLinks === 1
     ? `Chybí ${count}, který už v archivu není.`
     : `Chybí ${count}, které už v archivu nejsou.`

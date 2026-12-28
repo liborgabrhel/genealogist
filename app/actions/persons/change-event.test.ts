@@ -136,6 +136,29 @@ describe("changing an event", () => {
     )
   })
 
+  it("judges whoever another window has placed since by the place they have", async () => {
+    await write(
+      { date: "1901", persons: ["anna", "eva"], type: "marriage" },
+      {
+        ...BIRTH,
+        persons: ["eva"],
+      }
+    )
+    const unplacedEva = { ownerIds: ["anna"], unplacedIds: ["eva"] }
+    assert.deepEqual(await readErrors({ ...unplacedEva, type: "Narození" }), {
+      "placement.eva": [
+        "Osoba Eva Zkušební už má vlastní narození (1901). Pokud s touhle událostí jen souvisí, zvol „Související událost“.",
+      ],
+    })
+
+    assert.equal(
+      (await change({ ...unplacedEva, date: "1950", type: "Úmrtí" })).kind,
+      "saved"
+    )
+    const eva = await connection.database.find(persons, "eva")
+    assert.equal(eva!.is_alive, false)
+  })
+
   it("lets nobody die before they were born, not one of several", async () => {
     await write(
       { date: "1990", persons: ["anna", "eva"], type: "death" },

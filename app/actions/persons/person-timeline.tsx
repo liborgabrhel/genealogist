@@ -42,7 +42,7 @@ const timelineStyle = css({
 /*
  * The shape of the point says whose the event is and only the colour whether its date is certain; both
  * are said in a word too (13e). The date is over the name, and beside it from 480 px up. The way to the
- * form stands in a column of its own, so it takes no room from the name (15j).
+ * form stands in a column of its own, and in the narrow shape it takes no room from the name (15j).
  */
 const eventStyle = css({
   "--point-fill": "var(--text-faint)",
@@ -123,7 +123,7 @@ const editStyle = css({
   "&::before": {
     content: '""',
     position: "absolute",
-    inset: "-17px -12px -6px",
+    inset: "-18px -12px -6px",
   },
   "@container (width >= 480px)": { gridArea: "1 / 4", marginTop: "1px" },
 })

@@ -1,5 +1,6 @@
 import { css, type Handle } from "remix/component"
 
+import { FieldLabel } from "../../../ui/public/field-label/component.tsx"
 import { FieldSelect } from "../../../ui/public/field-select/component.tsx"
 import { Field } from "../../../ui/public/field/component.tsx"
 import { speakPerson } from "../../../ui/public/describe-person.ts"
@@ -95,8 +96,10 @@ export function UnplacedPersons(handle: Handle<Props>) {
               <Field errors={errors[person.id]}>
                 <div mix={personStyle}>
                   <PersonDetails person={person} />
+                  <FieldLabel isHidden>
+                    Zařazení: {speakPerson(person)}
+                  </FieldLabel>
                   <FieldSelect
-                    aria-label={`Zařazení: ${speakPerson(person)}`}
                     defaultValue={defaultPlacements[person.id]}
                     name={toPlacementName(person.id)}
                   >

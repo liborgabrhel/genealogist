@@ -5,7 +5,7 @@ import {
   correctEvent,
   type EventCorrection,
 } from "../../data/event-correction.server.ts"
-import { findEvent } from "../../data/event-record.server.ts"
+import { type EventRecord, findEvent } from "../../data/event-record.server.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { type Message } from "../../utils/message.ts"
 import { refuseSave } from "../refuse-save.ts"
@@ -51,11 +51,12 @@ export async function changeEvent(
 async function write(
   transaction: Database,
   eventId: string,
-  { correction, placedIds }: Correction,
+  asked: Correction,
   form: EventForm
 ): Promise<Outcome> {
   const recorded = await findEvent(transaction, eventId)
   if (recorded === undefined) return { kind: "missing" }
+  const { correction, placedIds } = keepPlaces(asked, recorded)
 
   const { ownerIds, relatedIds, unplacedIds } = correction
   const isLinked = [...recorded.ownerIds, ...recorded.relatedIds]
@@ -79,4 +80,27 @@ async function write(
     form
   )
   return { kind: "saved", message }
+}
+
+/**
+ * Whoever the form was to leave without a place may have got one in another window. They keep it, and are
+ * judged by it as anybody else.
+ */
+function keepPlaces(
+  { correction, placedIds }: Correction,
+  recorded: EventRecord
+): Correction {
+  const { ownerIds, relatedIds, unplacedIds } = correction
+  const owners = unplacedIds.filter((id) => recorded.ownerIds.includes(id))
+  const related = unplacedIds.filter((id) => recorded.relatedIds.includes(id))
+  const placed = [...owners, ...related]
+  return {
+    correction: {
+      ...correction,
+      ownerIds: [...ownerIds, ...owners],
+      relatedIds: [...relatedIds, ...related],
+      unplacedIds: unplacedIds.filter((id) => !placed.includes(id)),
+    },
+    placedIds: [...placedIds, ...placed],
+  }
 }

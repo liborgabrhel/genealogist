@@ -28,7 +28,8 @@ kept, though a new birth could not be a span, and a death before a birth that wa
 a note from being saved. A new type, date or owner is judged as in a new event, and the event itself is
 left out of the check for a second birth or death.
 
-**Of two windows the later save wins**, as with a person and a relationship.
+**Of two windows the later save wins**, as with a person and a relationship. Only the answer _Nechat bez
+zařazení_ gives way: it leaves a place that another window has given meanwhile, and the person is judged by it.
 
 ## What follows
 
@@ -36,6 +37,8 @@ left out of the check for a second birth or death.
   (#48) adds an address of its own for the same form.
 - `findWithoutDeath()` and `describeLostDeaths()` say the same after a death is deleted (#141).
 - The description has a field only where there is one. Once no event has any, the field and the column can go.
+- The type of an event can change now while somebody linked to it is deleted. `undoChange()` therefore judges
+  such a link once the rest of the person is back, and leaves it out when it would be a second own birth or death.
 - The link on the timeline is found again by its address, so the event may change its name with the save.
 
 ## Turned down

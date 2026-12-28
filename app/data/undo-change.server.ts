@@ -61,15 +61,18 @@ export async function undoChange(
   const givenUp: KeptRow[] = []
   if (change.undone_at === null) {
     const rows = await listRowsToPutBack(transaction, change.id)
+    const corrected = await listCorrectedSince(transaction, rows, change)
     await transaction.exec(rawSql("PRAGMA defer_foreign_keys = ON"))
 
     const putBack: PutBack[] = []
-    for (const kept of rows) {
+    // They are judged by what the person has, so all of it has to be back.
+    const ordered = [...rows.filter((row) => !corrected.has(row)), ...corrected]
+    for (const kept of ordered) {
       const table = findTable(kept.table_name)
       const row = { kept, key: JSON.parse(kept.row_key) as RowValues, table }
+      const isJudged = kept.change_id !== change.id || corrected.has(kept)
       const isOutdated =
-        kept.change_id !== change.id &&
-        (await isLifeEventReplaced(transaction, row))
+        isJudged && (await isLifeEventReplaced(transaction, row))
       const outcome = isOutdated
         ? "replaced"
         : await putRowBack(transaction, row)
@@ -163,8 +166,39 @@ async function listRowsToPutBack(
 }
 
 /**
- * Whether the row is a birth or a death of somebody who has been in the archive without it, and whose
- * form has another one by now, or says that they live.
+ * The links that the change took away and whose event has been corrected since, so it may be a birth or a
+ * death by now. The person had the others beside the rest of what comes back with them.
+ */
+async function listCorrectedSince(
+  transaction: Database,
+  rows: KeptRow[],
+  { created_at, id }: KeptChangeRow
+): Promise<Set<KeptRow>> {
+  const links = rows
+    .filter(({ change_id, later, table_name }) => {
+      const isLink = table_name === getTableName(personEvents)
+      return isLink && change_id === id && later === null
+    })
+    .map((kept) => {
+      const { event_id } = JSON.parse(kept.earlier) as PersonEventRow
+      return { eventId: event_id, kept }
+    })
+  const found = await findEvents(
+    transaction,
+    links.map(({ eventId }) => eventId)
+  )
+  return new Set(
+    links
+      .filter(({ eventId }) => {
+        const event = found.get(eventId)
+        return event !== undefined && event.updatedAt >= created_at
+      })
+      .map(({ kept }) => kept)
+  )
+}
+
+/**
+ * Whether the row is a birth or a death of somebody who has another one by now, or is marked as living.
  */
 async function isLifeEventReplaced(
   transaction: Database,

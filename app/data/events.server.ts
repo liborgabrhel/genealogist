@@ -80,11 +80,13 @@ async function listOwnersOfUnnamedEvents(
   return owners
 }
 
-/** The date and the key of the type by the event's id; an id that names no event is not in it. */
+/** The date, the key of the type and the last change by the event's id; an id that names no event is not in it. */
 export async function findEvents(
   database: Database,
   ids: string[]
-): Promise<Map<string, { date: DateSpan; key: EventTypeKey | null }>> {
+): Promise<
+  Map<string, { date: DateSpan; key: EventTypeKey | null; updatedAt: string }>
+> {
   if (ids.length === 0) return new Map()
   const rows = await database
     .query(events)
@@ -93,6 +95,7 @@ export async function findEvents(
     .select({
       id: events.id,
       key: eventTypes.key,
+      updatedAt: events.updated_at,
       date: events.date,
       date_precision: events.date_precision,
       end_date: events.end_date,
@@ -100,6 +103,9 @@ export async function findEvents(
     })
     .all()
   return new Map(
-    rows.map((row) => [row.id, { date: fromSpanColumns(row), key: row.key }])
+    rows.map(({ id, key, updatedAt, ...row }) => [
+      id,
+      { date: fromSpanColumns(row), key, updatedAt },
+    ])
   )
 }

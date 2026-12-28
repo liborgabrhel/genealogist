@@ -6,6 +6,7 @@ const EVENTS = [
   ["svatba-novotnych", "josef-novotny", "a wedding of two"],
   ["rodinny-sraz", "vojtech-novotny", "an event nobody is placed at"],
   ["pohreb-anny", "anna-novakova", "one with an older description"],
+  ["padl-na-fronte", "terezie-novotna", "a death, from somebody related"],
   ["narozeni-maleho", "maly", "a birth that is a span"],
   ["stehovani-do-sedlce", "terezie-novotna", "one that is nobody's own"],
 ] as const
