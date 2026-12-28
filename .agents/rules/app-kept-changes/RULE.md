@@ -23,4 +23,5 @@ paths:
 - **A relationship** is deleted with either of the two, or by `deleteRelationship()` in
   `app/data/relationship-deletion.server.ts`.
 - **What has come since goes first**: a relationship that would close a circle or be a second one of
-  partners is not brought back, and the message says so (`log 0019`).
+  partners is not brought back, and the message says so (`log 0019`). Nor is the link to an event that has
+  been corrected since into a second own birth or death of the person (`log 0029`).

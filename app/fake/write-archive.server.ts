@@ -63,6 +63,7 @@ export async function writeArchive(
     )
     const eventRows = archive.events.map((event) => ({
       ...newRow(),
+      ...(event.key !== undefined && { id: event.key }),
       name: event.name ?? null,
       type_id: idOf(eventTypeIds, event.type),
       ...toSpanColumns(readDate(event.date)),

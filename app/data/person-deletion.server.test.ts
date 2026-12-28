@@ -18,6 +18,8 @@ import {
   type OpenDatabase,
   runTransaction,
 } from "./database.server.ts"
+import { correctEvent } from "./event-correction.server.ts"
+import { findEvent } from "./event-record.server.ts"
 import { findLifeEvents, saveLifeEvent } from "./life-events.server.ts"
 import {
   deletePerson,
@@ -101,6 +103,7 @@ describe("deleting a person", () => {
       unnamedRelatives: 0,
       clashingRelatives: [],
       missingLinks: 0,
+      hasClashingLinks: false,
     })
     assert.deepEqual(await readArchive(), before)
   })
@@ -225,6 +228,18 @@ describe("deleting a person", () => {
       [twin.birth!.id, twin.death!.id],
       [own.birth!.id, own.death!.id]
     )
+  })
+
+  it("does not give a second birth to somebody whose shared event became one meanwhile", async () => {
+    const own = await findLifeEvents(database, JOSEF)
+    const deletion = await remove(JOSEF)
+    const wedding = (await findEvent(database, "svatba-novotnych"))!
+    await correctEvent(database, wedding, { ...wedding, type: "Narození" })
+
+    const restoration = (await restore(deletion!.changeId))!
+    assert.equal(restoration.missingLinks, 1)
+    assert.equal(restoration.hasClashingLinks, true)
+    assert.deepEqual(await findLifeEvents(database, JOSEF), own)
   })
 
   it("comes back without what the archive has no longer", async () => {

@@ -4,7 +4,7 @@ import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { writePersonName } from "../../../utils/public/person-name.ts"
 import { hiddenTextStyle } from "../hidden-text-style.ts"
 import { PersonAvatar } from "../person-avatar/component.tsx"
-import { writeBirthPlace, writeChildren } from "./describe-person.ts"
+import { writeBirthPlace, writeChildren } from "../describe-person.ts"
 
 const personStyle = css({
   display: "flex",

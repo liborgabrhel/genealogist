@@ -8,7 +8,7 @@ import { hiddenTextStyle } from "../hidden-text-style.ts"
 import { moveActive } from "../move-active.ts"
 import { placeMenu } from "../place-menu.ts"
 import { ChosenPersons } from "./chosen-persons.tsx"
-import { speakPerson } from "./describe-person.ts"
+import { speakPerson } from "../describe-person.ts"
 import { PersonSelect } from "./person-select.tsx"
 import { PersonsMenu, speakFound } from "./persons-menu.tsx"
 import {
@@ -23,14 +23,20 @@ import {
 import { ReleasedPerson } from "./released-person.tsx"
 import { SearchBox } from "./search-box.tsx"
 
+/** Another place of the form, where nobody can be in both. */
+type Elsewhere = {
+  /** Who is there. Whoever comes to it leaves the picker. */
+  ids: string[]
+  /** What the menu says of them. */
+  note: string
+  /** Where they come from when they are chosen, _z pole „…“_. */
+  origin: string
+}
+
 type Props = {
   /** Who is chosen when the page comes. */
   defaultIds?: string[]
-  /**
-   * Who is chosen in another picker of the form, where nobody can be in both, and the label of its
-   * field. The menu says so of them. Whoever comes to it leaves this one.
-   */
-  elsewhere?: { ids: string[]; label: string }
+  elsewhere?: Elsewhere[]
   /** Why the server refused the choice, shown until it is another. */
   errors?: string[]
   hint?: string
@@ -74,6 +80,9 @@ export const NEW_PERSON_EVENT = "person-picker:new-person"
  */
 export const PICKER_READY_EVENT = "person-picker:ready"
 
+const readIdsElsewhere = ({ elsewhere = [] }: Props) =>
+  elsewhere.flatMap(({ ids }) => ids)
+
 const pickerStyle = css({
   // Each menu hangs from the field of its own picker.
   anchorScope: "--menu-field",
@@ -101,7 +110,7 @@ export const PersonPicker = clientEntry(
     let defaultKey = (handle.props.defaultIds ?? []).join()
     /** The last chosen one first. */
     let chosen = handle.props.defaultIds ?? []
-    let { ids: idsElsewhere = [] } = handle.props.elsewhere ?? {}
+    let idsElsewhere = readIdsElsewhere(handle.props)
     /** Whom the form around knows of. */
     let announced = chosen
     let search = ""
@@ -176,14 +185,16 @@ export const PersonPicker = clientEntry(
     }
 
     function pick(person: PersonChoice) {
-      const { elsewhere } = handle.props
-      const isMoved =
-        !chosen.includes(person.id) && elsewhere?.ids.includes(person.id)
-      setChosen(choose(chosen, person.id, handle.props.isSingle === true))
+      const { elsewhere = [], isSingle = false } = handle.props
+      const left = chosen.includes(person.id)
+        ? undefined
+        : elsewhere.find(({ ids }) => ids.includes(person.id))
+      setChosen(choose(chosen, person.id, isSingle))
       clearSearch()
-      announcement = isMoved
-        ? `Osoba ${writePersonName(person.firstName, person.lastName)} se přesunula z pole „${elsewhere!.label}“.`
-        : `Vybráno: ${speakPerson(person)}`
+      announcement =
+        left === undefined
+          ? `Vybráno: ${speakPerson(person)}`
+          : `Osoba ${writePersonName(person.firstName, person.lastName)} se přesunula ${left.origin}.`
       void handle.update()
     }
 
@@ -355,7 +366,8 @@ export const PersonPicker = clientEntry(
         defaultKey = defaultIds.join()
         chosen = adopt(chosen, defaultIds)
       }
-      const { ids: nextElsewhere = [] } = handle.props.elsewhere ?? {}
+      const { elsewhere = [] } = handle.props
+      const nextElsewhere = readIdsElsewhere(handle.props)
       const gained = nextElsewhere.filter((id) => !idsElsewhere.includes(id))
       idsElsewhere = nextElsewhere
       if (chosen.some((id) => gained.includes(id))) {
@@ -429,7 +441,7 @@ export const PersonPicker = clientEntry(
             <PersonsMenu
               active={active}
               chosen={chosen}
-              chosenElsewhere={idsElsewhere}
+              elsewhere={elsewhere}
               found={found}
               id={menuId}
               isNewOffered={isOpen && isNewOffered()}

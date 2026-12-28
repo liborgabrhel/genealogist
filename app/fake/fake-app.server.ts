@@ -13,6 +13,7 @@ import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
 import { type Message, redirectWithMessage } from "../utils/message.ts"
 import { drawControlsPage } from "./controls-page.ts"
+import { drawEventLinks } from "./event-links.ts"
 import { EMPTY_ARCHIVE, type FakeArchive } from "./fake-archive.ts"
 import {
   createFakeGenealogist,
@@ -44,6 +45,7 @@ const WHOLE_JOSEF: Restoration = {
   unnamedRelatives: 0,
   clashingRelatives: [],
   missingLinks: 0,
+  hasClashingLinks: false,
 }
 
 const ARCHIVES = [
@@ -314,7 +316,7 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             href="${routes.persons.addEvent.href({ personId: "anna-novakova" })}"
             >with a birth and a death already</a
           >
-          ·
+          · Correct ${drawEventLinks()} ·
           <a
             href="${routes.persons.askToDelete.href({ personId: "josef-novotny" })}"
             >Delete a person with everything</a
@@ -368,6 +370,10 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           <a
             href="${routes.persons.editRelationship.href({ relationshipId: MISSING_ID })}"
             >a relationship</a
+          >,
+          <a
+            href="${routes.persons.editEvent.href({ eventId: MISSING_ID, personId: "anna-novakova" })}"
+            >an event</a
           >,
           <a href="${routes.photos.edit.href({ photoId: MISSING_ID })}"
             >a photo</a

@@ -13,14 +13,14 @@ import {
 } from "../field-menu-style.ts"
 import { IconCheck } from "../icon-check/component.tsx"
 import { IconPlus } from "../icon-plus/component.tsx"
-import { PersonDetails } from "./person-details.tsx"
+import { PersonDetails } from "../person-details/component.tsx"
 import { MENU_LENGTH } from "./picker-state.ts"
 
 type Props = {
   active: number | undefined
   chosen: string[]
-  /** Who is chosen in the other field of the form, and leaves it when chosen here. */
-  chosenElsewhere: string[]
+  /** Who is in another place of the form, and leaves it when chosen here. */
+  elsewhere: { ids: string[]; note: string }[]
   /** Everybody the search finds; `undefined` when the menu is closed. */
   found: PersonChoice[] | undefined
   /** The id of the listbox, which starts those of its options. */
@@ -56,7 +56,7 @@ const footerStyle = css({
 /** Who can be chosen, in a layer under the field (12c). It keeps the focus where it is. */
 export function PersonsMenu(handle: Handle<Props>) {
   return () => {
-    const { active, chosen, chosenElsewhere, found = [] } = handle.props
+    const { active, chosen, elsewhere, found = [] } = handle.props
     const { id, isNewOffered, isSingle, omission, search } = handle.props
     const { onAdd, onChoose } = handle.props
     const isNobodyFound = handle.props.found?.length === 0
@@ -92,6 +92,7 @@ export function PersonsMenu(handle: Handle<Props>) {
           >
             {shown.map((person, index) => {
               const isChosen = chosen.includes(person.id)
+              const other = elsewhere.find(({ ids }) => ids.includes(person.id))
               return (
                 <div
                   key={person.id}
@@ -108,8 +109,8 @@ export function PersonsMenu(handle: Handle<Props>) {
                       vybráno
                     </span>
                   )}
-                  {!isChosen && chosenElsewhere.includes(person.id) && (
-                    <span mix={chosenStyle}>v druhém poli</span>
+                  {!isChosen && other !== undefined && (
+                    <span mix={chosenStyle}>{other.note}</span>
                   )}
                 </div>
               )

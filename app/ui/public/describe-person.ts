@@ -1,6 +1,6 @@
-import { writeCount } from "../../../utils/public/count-text.ts"
-import { type PersonChoice } from "../../../utils/public/person-choice.ts"
-import { writePersonName } from "../../../utils/public/person-name.ts"
+import { writeCount } from "../../utils/public/count-text.ts"
+import { type PersonChoice } from "../../utils/public/person-choice.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
 
 /** The children the archive knows of. When it has none, it cannot say there were none (12t). */
 export function writeChildren({ childCount }: PersonChoice): string | null {

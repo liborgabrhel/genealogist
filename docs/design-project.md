@@ -64,6 +64,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 15 Přidat událost  | `15-Pridat-udalost.dc.html` | 15d–15f | add an event over the page of a person, whose it is, what stays after a save |
 | 15 Kontroly události | `15-Kontroly-udalosti.dc.html` | 15h–15i | what is refused; the warnings before an event that is unlikely |
 | 15 Událost na telefonu | `15-Udalost-na-telefonu.dc.html` | 15g | the form on a phone and without a script |
+| 15 Úprava události | `15-Uprava-udalosti.dc.html` | 15j–15l | correct an event: the form and its header, whom nobody has placed, on a phone |
+| 15 Smazání události | `15-Smazani-udalosti.dc.html` | 15m–15o | the question before an event is deleted, the messages and the focus after a correction, a deletion and a return |
 | 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |
 | 17 Fotky           | `17-Fotky.dc.html`        | 17a–17b | the grid with bulk upload, one photo                                       |
 | 18 Dokumenty       | `18-Dokumenty.dc.html`    | 18a     | the list with a preview                                                    |

@@ -114,7 +114,7 @@ describe("saving an event", () => {
       { date: "1938?", persons: ["anna"], type: "death" }
     )
     const rest =
-      "Pokud s novou událostí jen souvisí, vyber ji v poli „S kým jen souvisí“. Datum můžeš opravit ve formuláři „Upravit osobu“."
+      "Pokud s touhle událostí jen souvisí, vyber ji v poli „S kým jen souvisí“. Datum můžeš opravit ve formuláři „Upravit osobu“."
 
     assert.deepEqual(await readErrors("narození", "1935", ["anna", "karel"]), {
       owners: [

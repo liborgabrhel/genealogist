@@ -2,6 +2,7 @@ import { and, type Database, eq } from "remix/data-table"
 
 import { writePersonName } from "../utils/public/person-name.ts"
 import { type EventTypeKey } from "./event-columns.ts"
+import { compareNames } from "./person-order.ts"
 import { events, eventTypes, personEvents, persons } from "./tables.ts"
 
 export type EventSummary = {
@@ -37,18 +38,19 @@ export async function findEventSummary(
     .join(persons, eq(personEvents.person_id, persons.id))
     .where(and(eq(personEvents.event_id, id), eq(personEvents.role, "own")))
     .select({
-      firstName: persons.first_name,
+      first_name: persons.first_name,
       id: persons.id,
-      lastName: persons.last_name,
+      last_name: persons.last_name,
     })
-    .orderBy(persons.last_name)
-    .orderBy(persons.first_name)
+    .orderBy(persons.id)
     .all()
   return {
     ...event,
-    owners: owners.map(({ firstName, id: ownerId, lastName }) => ({
-      id: ownerId,
-      name: writePersonName(firstName, lastName),
-    })),
+    owners: owners
+      .toSorted(compareNames)
+      .map(({ first_name, id: ownerId, last_name }) => ({
+        id: ownerId,
+        name: writePersonName(first_name, last_name),
+      })),
   }
 }

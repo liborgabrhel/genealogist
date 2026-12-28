@@ -63,7 +63,7 @@ export const MALY_FAMILY: Pick<
     ],
   ],
   events: [
-    birth("maly", "1838–1842", "Křesetice"),
+    { ...birth("maly", "1838–1842", "Křesetice"), key: "narozeni-maleho" },
     death("maly", "1901", "Křesetice"),
     birth("anna-mala", "1850", "Křesetice"),
     death("anna-mala", "11. 1919", "Křesetice"),
@@ -78,6 +78,7 @@ export const MALY_FAMILY: Pick<
     },
     {
       ...death("alois-maly", "9. 1916", "Halič"),
+      key: "padl-na-fronte",
       name: "Padl na frontě",
       note: "Podle zápisu na pomníku v Křeseticích.",
       related: ["terezie-novotna"],

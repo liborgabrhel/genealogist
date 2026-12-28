@@ -9,11 +9,11 @@ import {
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { followFormMessage } from "../../middleware/take-message.ts"
 import { routes } from "../../routes.ts"
-import { type FieldErrors } from "../../utils/form-values.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { AddEventPage } from "./add-event-page.tsx"
 import {
+  dropMissingPersons,
   parseEventForm,
   readEventValues,
   toPresetValues,
@@ -23,6 +23,7 @@ import {
   readEventPreset,
   toEventPresetParams,
 } from "./event-preset.ts"
+import { describeEventRefusal } from "./event-refusal.ts"
 import {
   readPersonOrigin,
   readPersonOriginAddress,
@@ -112,20 +113,13 @@ export const submitEventForm = createAction(
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
     const isRefused = outcome?.kind === "refused"
-    const values = readEventValues(formData)
-    // Whoever is not in the archive any more is not left in the form.
-    const known = new Set(page.persons.map((person) => person.id))
     return render(
       <AddEventPage
         {...page}
         canRetry={isRefused}
-        errors={{ ...errors, ...describeRefusal(outcome) }}
+        errors={outcome === undefined ? errors : describeEventRefusal(outcome)}
         isUnsaved
-        values={{
-          ...values,
-          owners: values.owners.filter((owner) => known.has(owner)),
-          related: values.related.filter((person) => known.has(person)),
-        }}
+        values={dropMissingPersons(readEventValues(formData), page.persons)}
       />,
       { status: isRefused ? 503 : 400 }
     )
@@ -147,19 +141,4 @@ async function readPage(database: Database, personId: string, url: URL) {
     persons,
     preset: isOtherKnown ? { ...preset, otherOwnerId } : preset,
   }
-}
-
-function describeRefusal(
-  outcome: Awaited<ReturnType<typeof saveEvent>> | undefined
-): FieldErrors {
-  if (outcome?.kind === "invalid") return outcome.errors
-  if (outcome?.kind === "refused") return { "": [outcome.reason] }
-  if (outcome?.kind === "missing-person") {
-    return {
-      "": [
-        "Událost se neuložila. Ve výběru byl někdo, kdo už v archivu není. Zkontroluj výběr a ulož událost znovu.",
-      ],
-    }
-  }
-  return {}
 }

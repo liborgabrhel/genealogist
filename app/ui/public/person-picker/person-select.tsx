@@ -4,7 +4,7 @@ import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { fieldAttributes } from "../field-control.ts"
 import { selectStyle } from "../field-control-style.ts"
 import { Field } from "../field/component.tsx"
-import { writeOption } from "./describe-person.ts"
+import { writeOption } from "../describe-person.ts"
 
 type Props = {
   defaultIds: string[]

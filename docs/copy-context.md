@@ -127,6 +127,7 @@ ale všude najednou.
     Neříká, že u ní osoba byla. Na časové ose má štítek `související`.
   - **zařazení neuvedeno**: štítek události, u které archiv nemá, jestli je pro osobu vlastní nebo
     související. Neříká, že se neví, čí je: vlastní ji může mít někdo jiný.
+  - Související událost, kterou v archivu nemá nikdo za vlastní, má na ose `neuvedeno, čí je to událost`.
   - Narození a úmrtí mají ve formuláři osoby svá pole. V oddílu `Další události` se tam jen vybírá z událostí,
     které v archivu už jsou.
   - Nová se zapisuje v okně `Přidat událost`, které se otevírá z časové osy. Stačí typ a jedna osoba. Čí je,
@@ -135,6 +136,12 @@ ale všude najednou.
   - Po uložení okno zůstane otevřené pro další zápis. Pruh nahoře řekne `Uloženo — Křest: Anna Nováková`
     a `Vyplněné zůstaly typ, místo a osoba Anna Nováková.`, ostatní pole jsou prázdná a `Zrušit` se jmenuje
     `Zavřít`.
+  - Opravuje se v okně `Upravit událost`, které otevře odkaz `Upravit` u ní na časové ose. Změna se projeví u
+    všech připojených osob a okno se po uložení zavře.
+  - **bez zařazení**: oddíl toho okna s osobami, u kterých zařazení není uvedeno. U každé je volba `Nechat bez
+    zařazení`, `Vlastní událost`, `Související událost` a `Odebrat z události`. Nechat je tak je platná odpověď.
+  - Kdo opravou přijde o vlastní úmrtí, neoznačí se sám za žijícího, protože archiv neví, jestli jím předtím byl.
+    Hláška to řekne a nabídne `Upravit osobu`.
   - **sňatek** je událost, **manželství** je vztah. Archiv jedno z druhého sám nezaloží, jen k němu vede: po
     sňatku dvou osob, které v archivu partnery nejsou ani nebyly, řekne pruh `V archivu spolu zatím nemají
     zapsané manželství.` a nabídne `Přidat manželství`. Hláška po uložení manželství bez společného sňatku
@@ -202,7 +209,8 @@ ale všude najednou.
     vrátí doprostřed osobu, čí rodokmen to je. Čtečka u něj řekne `Vycentrovat osobu Anna Nováková`, po změně
     `Měřítko 67 %` nebo `Vycentrováno`. Ne _zoom_ ani _zvětšení_.
 - **poznámka**: volný text správce u záznamu. **Popis** je něco jiného, říká, co je na fotce.
-  Popis může mít i událost ze starších dat, na časové ose je bez nadpisu nad její poznámkou.
+  Popis může mít i událost ze starších dat, na časové ose je bez nadpisu nad její poznámkou. Opravit ho jde,
+  dokud nějaký je, u ostatních událostí se na něj formulář neptá.
 - **Motiv**: vzhled aplikace, `Světlý`, `Tmavý` nebo `Podle systému`.
 
 Akce mají ustálená slovesa: osoba, vztah nebo událost se **přidá** a později **upraví**, fotka se **nahraje**, formulář se **uloží**
@@ -214,7 +222,8 @@ Vrátit jde jen smazaná osoba a smazaný vztah, a to tlačítkem v hlášce, kt
 S osobou se smažou její zapsané vztahy a události, ke kterým není připojený nikdo jiný. Ostatní události,
 fotky a dokumenty v archivu zůstanou bez ní. Když mezitím zmizel i někdo další, vrátí se osoba bez vztahu
 k němu. Se vztahem se nesmaže ani jedna z těch dvou osob, jen jeho poznámka. Nevrátí se vztah, se kterým by
-kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Úprava
+kvůli tomu, co mezitím přibylo, byl někdo sám sobě předkem nebo by ti dva měli dva vztahy partnerů. Osobě se
+nevrátí ani připojení k události, ze které se mezitím opravou stalo její druhé vlastní narození nebo úmrtí. Úprava
 se vrátit nedá.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.

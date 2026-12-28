@@ -5,7 +5,7 @@ import { createEvent, type NewEvent } from "../../data/new-event.server.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { type Message } from "../../utils/message.ts"
 import { refuseSave } from "../refuse-save.ts"
-import { checkNewEvent } from "./check-new-event.ts"
+import { checkEvent } from "./check-event.ts"
 import { describeSavedEvent, type EventForm } from "./saved-event-message.ts"
 
 type Outcome =
@@ -28,7 +28,7 @@ export async function saveEvent(
   let outcome: Outcome | undefined
   const reason = await refuseSave(() =>
     runTransaction(database, async (transaction) => {
-      const errors = await checkNewEvent(transaction, event)
+      const errors = await checkEvent(transaction, event)
       if (errors === undefined) outcome = { kind: "missing-person" }
       else if (Object.keys(errors).length > 0) {
         outcome = { errors, kind: "invalid" }

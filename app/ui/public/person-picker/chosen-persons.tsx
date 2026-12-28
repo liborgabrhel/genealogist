@@ -2,8 +2,8 @@ import { css, type Handle, on } from "remix/component"
 
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { IconX } from "../icon-x/component.tsx"
-import { speakPerson } from "./describe-person.ts"
-import { PersonDetails } from "./person-details.tsx"
+import { speakPerson } from "../describe-person.ts"
+import { PersonDetails } from "../person-details/component.tsx"
 
 type Props = {
   onRemove: (person: PersonChoice, event: MouseEvent) => void

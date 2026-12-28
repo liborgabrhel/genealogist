@@ -113,6 +113,11 @@ describe("the page of a person", () => {
       )
     )
     assert.ok(owned.includes("|Úmrtí: |Rozálie Malá|zařazení neuvedeno|"))
+    assert.ok(
+      owned.includes(
+        "|Stěhování|související|Sedlec · neuvedeno, čí je to událost · další připojená osoba: |Antonín Novotný|"
+      )
+    )
   })
 
   it("keeps a birth that twins share theirs, and names the other one beside it", async () => {

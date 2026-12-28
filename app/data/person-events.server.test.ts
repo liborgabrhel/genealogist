@@ -117,14 +117,36 @@ describe("the events of a person", () => {
       const [event] = await find(key)
       return {
         owners: event!.owners.map(({ id }) => id),
-        unplaced: event!.unplaced.map(({ id }) => id),
+        linked: event!.linked.map(({ id }) => id),
       }
     }
     assert.deepEqual(await readOthers("jana"), {
+      linked: ["eva"],
       owners: ["petra"],
-      unplaced: ["eva"],
     })
-    assert.deepEqual(await readOthers("petra"), { owners: [], unplaced: [] })
+    assert.deepEqual(await readOthers("petra"), { linked: [], owners: [] })
+  })
+
+  it("name everybody else linked to a related one that is nobody's own", async () => {
+    await write(
+      [person("jana", "Jana"), person("eva", "Eva"), person("petra", "Petra")],
+      [
+        {
+          date: "1970",
+          persons: [],
+          related: ["jana", "petra"],
+          type: "Sraz",
+          unrecorded: ["eva"],
+        },
+      ]
+    )
+
+    const [event] = await find("jana")
+    assert.deepEqual(
+      event!.linked.map(({ id }) => id),
+      ["eva", "petra"]
+    )
+    assert.deepEqual((await find("eva"))[0]!.linked, [])
   })
 
   it("tell an owner without a first name by their role", async () => {

@@ -1,7 +1,7 @@
 import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
-import { type PersonChoice } from "../../../utils/public/person-choice.ts"
+import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { speakPerson, writeOption } from "./describe-person.ts"
 
 const JOSEF: PersonChoice = {

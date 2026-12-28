@@ -17,6 +17,7 @@ function writeWhole(losses: Partial<Restoration>) {
       unnamedRelatives: 0,
       clashingRelatives: [],
       missingLinks: 0,
+      hasClashingLinks: false,
       ...losses,
     },
     { ...DEFAULT_VIEW, search: "novot" }
@@ -73,6 +74,10 @@ describe("the message after a person was brought back", () => {
       [
         { missingLinks: 1 },
         "Chybí 1 připojení k události, fotce nebo dokumentu, který už v archivu není.",
+      ],
+      [
+        { hasClashingLinks: true, missingLinks: 1 },
+        "Chybí 1 připojení k události, fotce nebo dokumentu.",
       ],
       [
         { missingLinks: 5 },

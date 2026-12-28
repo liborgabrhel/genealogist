@@ -34,13 +34,6 @@ export async function describeSavedEvent(
   { personId, view }: EventForm
 ): Promise<Message> {
   const summary = (await findEventSummary(transaction, eventId))!
-  const { name, owners, place, typeName } = summary
-  const wordings = [`Uloženo — ${typeName}`]
-  if (name !== null) wordings.unshift(`Uloženo — ${name}`)
-  else if (owners.length > 0) {
-    wordings.unshift(`Uloženo — ${typeName}: ${writeNames(owners)}`)
-  }
-
   const person = [...ownerIds, ...relatedIds].includes(personId)
     ? await transaction.find(persons, personId)
     : null
@@ -49,15 +42,28 @@ export async function describeSavedEvent(
     notes: [
       {
         text: writeKept(
-          place !== null,
+          summary.place !== null,
           person && writePersonName(person.first_name, person.last_name)
         ),
       },
       ...(await offerMarriage(transaction, summary, { personId, view })),
     ],
-    text: chooseWording(wordings),
+    text: writeSavedEvent(summary),
     tone: "info",
   }
+}
+
+/** Which event is saved: by its own name, however long it is, or by its type and whose it is. */
+export function writeSavedEvent({
+  name,
+  owners,
+  typeName,
+}: EventSummary): string {
+  if (name !== null) return `Uloženo — ${name}`
+  const start = `Uloženo — ${typeName}`
+  return owners.length === 0
+    ? start
+    : chooseWording([`${start}: ${writeNames(owners)}`, start])
 }
 
 const writeNames = (people: { name: string }[]) =>
@@ -67,7 +73,7 @@ const writeNames = (people: { name: string }[]) =>
  * Leads from the wedding of two to their marriage, when the archive does not have them as partners, nor as
  * former ones. The form lies over the page of the person this one is about, when the wedding is theirs.
  */
-async function offerMarriage(
+export async function offerMarriage(
   transaction: Database,
   { owners, typeKey }: EventSummary,
   { personId, view }: EventForm

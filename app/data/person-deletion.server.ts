@@ -71,8 +71,10 @@ export type Restoration = {
    * parent or a child would make somebody their own ancestor, a partner is one in another way by now.
    */
   clashingRelatives: (PersonName & { id: string; type: RelationshipType })[]
-  /** Links to events, photos and other records that were deleted since. */
+  /** Links to events, photos and other records, most often because the record was deleted since. */
   missingLinks: number
+  /** Whether some of them would give the person a second birth or death, so the event is still there. */
+  hasClashingLinks: boolean
 }
 
 const LINKS: AnyTable[] = [
@@ -211,6 +213,7 @@ export async function restorePerson(
       )
     )
     .all()
+  const links = leftOut.filter(({ table }) => LINKS.includes(table))
   return {
     person,
     missingRelationships: missing.length,
@@ -221,7 +224,8 @@ export async function restorePerson(
         .filter(({ id }) => id === source_person_id)
         .map((relative) => ({ ...relative, type }))
     ),
-    missingLinks: leftOut.filter(({ table }) => LINKS.includes(table)).length,
+    missingLinks: links.length,
+    hasClashingLinks: links.some(({ outcome }) => outcome === "replaced"),
   }
 }
 
