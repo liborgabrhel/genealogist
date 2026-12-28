@@ -82,7 +82,7 @@ export function SuggestionsMenu(handle: Handle<Props>) {
         popover="manual"
       >
         {isNothingFound && (
-          <div mix={noticeStyle}>
+          <div data-notice="" mix={noticeStyle}>
             <strong>{words.notFound}</strong>
             {rows.length > 0 ? (
               <span>{writeSimilarHeading(rows.length)}</span>

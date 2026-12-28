@@ -25,7 +25,7 @@ type Props = {
   isRequired?: boolean
   label: string
   name: string
-  /** What the archive has, the most used first. */
+  /** What the archive has, the most used first. No two may differ only in case or accents. */
   values: Suggestion[]
   words: SuggestionWords
 }
@@ -37,7 +37,10 @@ const fieldStyle = css({
   width: "100%",
 })
 
-/* The place to press is 44 px high and the line stays low, so the fields under it do not move (02o). */
+/*
+ * The place to press is 44 px high and the line stays low, so the fields under it do not move (02o). It ends at
+ * the box above, where a press sets the caret and must not replace the text.
+ */
 const replaceStyle = css({
   position: "relative",
   margin: 0,
@@ -51,7 +54,11 @@ const replaceStyle = css({
   textAlign: "left",
   textDecoration: "underline",
   textUnderlineOffset: "3px",
-  "&::before": { content: '""', position: "absolute", inset: "-12px -8px" },
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    inset: "-4px -8px -20px",
+  },
   "&:focus-visible": {
     outline: "3px solid var(--focus-ring)",
     outlineOffset: "1px",
@@ -140,6 +147,11 @@ export const SuggestionField = clientEntry(
 
     function type() {
       setText(input.value)
+      // The runtime repeats what was typed before the script came, and the focus may be elsewhere by then.
+      if (document.activeElement !== input) {
+        leave()
+        return
+      }
       open(true)
       const { values, words } = handle.props
       announcement = hasText()
@@ -194,8 +206,10 @@ export const SuggestionField = clientEntry(
       // Another window took the focus, and gives it back to the field.
       if (document.activeElement === input) return
       close()
-      // The same value written another way is not a new one, so it gets the form the archive has.
-      setText(findSame(handle.props.values, text)?.name ?? text)
+      const { defaultValue = "", values } = handle.props
+      // The same value written another way is not a new one, so it gets the form the archive has. What the
+      // record came with stays: to pass through a field changes nothing.
+      if (text !== defaultValue) setText(findSame(values, text)?.name ?? text)
       void handle.update()
     }
 

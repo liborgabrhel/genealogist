@@ -49,6 +49,8 @@ export const listStyle = css({
   overflowY: "auto",
   overscrollBehavior: "contain",
   "&:empty": { display: "none" },
+  // The notice has a space of its own under it.
+  "[data-notice] + * > &": { paddingTop: 0 },
 })
 
 /** What every option has. Each menu adds how its own are laid out. */

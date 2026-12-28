@@ -12,7 +12,16 @@ const PATH = "/persons/add-event/person-0-0"
 /** The type of an event in the large archive, where one person has _Zaměstání_ and 15 _Zaměstnání_. */
 async function openField(
   testContext: TestContext,
-  { hasScript = true, isTouched = false } = {}
+  {
+    hasScript = true,
+    isTouched = false,
+    untilScript,
+  }: {
+    hasScript?: boolean
+    isTouched?: boolean
+    /** The script of the field comes only after it. */
+    untilScript?: Promise<void>
+  } = {}
 ) {
   const app = await createFakeGenealogist(createLargeArchive(), "test")
   testContext.after(() => app.close())
@@ -35,7 +44,15 @@ async function openField(
     page = await context.newPage()
   }
   await page.setViewportSize({ width: isTouched ? 390 : 1000, height: 900 })
-  await page.goto(PATH, { waitUntil: "networkidle" })
+  if (untilScript !== undefined) {
+    await page.route(/suggestion-field\/component/, async (route) => {
+      await untilScript
+      await route.continue()
+    })
+  }
+  await page.goto(PATH, {
+    waitUntil: untilScript === undefined ? "networkidle" : "commit",
+  })
   return { page, saves }
 }
 
@@ -193,6 +210,23 @@ describe("a field with suggestions", () => {
     await page.getByRole("button", { name: "Uložit" }).click()
     await page.getByText("Uloženo — Zaměstání").waitFor()
     assert.deepEqual(saves, ["Zaměstání"])
+  })
+
+  it("takes over what was typed before the script came", async (testContext) => {
+    const script = Promise.withResolvers<void>()
+    const { page } = await openField(testContext, {
+      untilScript: script.promise,
+    })
+    const field = page.getByLabel("Typ události")
+    await field.fill("snatek")
+    await page.getByLabel("Název").focus()
+    assert.notEqual(await field.getAttribute("list"), null)
+
+    script.resolve()
+    await page.locator("input[name=type]:not([list])").waitFor()
+    assert.equal(await field.inputValue(), "Sňatek")
+    assert.equal(await getMenu(page).count(), 0)
+    assert.equal(await readFocused(page), "name")
   })
 
   it("lets an error go once there is another text", async (testContext) => {

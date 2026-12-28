@@ -28,9 +28,11 @@ the hint, already while somebody types, so that no field moves when the focus le
 ## What follows
 
 - Another field gives `SuggestionField` its values, sorted by the server, and its `words`. The ones for #51 are
-  settled in the copy thread `7asvah3r`.
+  drawn in 02n.
 - The values come with the page. That suits dozens of them, not the hundreds that persons are.
 - A small archive doubts nothing, because nothing in it is used ten times.
+- A type somebody made and no event has any more is not offered, and the field takes its name for a new one. The save
+  finds the type there is, so nothing is made twice.
 - A typo that is saved already is put right in the lists of values (#76), not here.
 
 ## Turned down
