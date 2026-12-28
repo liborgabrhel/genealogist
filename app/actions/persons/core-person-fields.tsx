@@ -17,6 +17,8 @@ import { type PersonValues } from "./person-form.ts"
 
 type Props = {
   errors: FieldErrors
+  /** All before the first name in the dialog is answered, so `DialogGuard` gives it the focus. */
+  isFirstQuestion?: boolean
   /** Takes the focus to the first name when the form opens. */
   isFocused?: boolean
   /**
@@ -34,7 +36,8 @@ const LAST_NAME_HINT = "Podle matriky, ne podle dnešního zápisu."
 /** Who somebody is: the names, the sex, the birth and the death (12b), here or in another form (14o). */
 export function CorePersonFields(handle: Handle<Props>) {
   return () => {
-    const { errors, isFocused, isHideable = false, values } = handle.props
+    const { errors, isFirstQuestion, isFocused } = handle.props
+    const { isHideable = false, values } = handle.props
     const { birth = null, death = null } = handle.props.recorded ?? {}
     return (
       <>
@@ -44,6 +47,7 @@ export function CorePersonFields(handle: Handle<Props>) {
             <FieldInput
               name="firstName"
               autofocus={isFocused}
+              data-first-question={isFirstQuestion ? "" : undefined}
               defaultValue={values.firstName}
             />
           </Field>

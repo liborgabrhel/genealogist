@@ -2,31 +2,30 @@ import * as assert from "remix/assert"
 import { describe, it } from "remix/test"
 
 import { type Direction, findNeighbors } from "./find-neighbors.ts"
-import { layOutTree, type PersonPlace, placeKey } from "./tree-layout.ts"
-import {
-  child,
-  father,
-  mother,
-  partner,
-  plant,
-  sibling,
-  TREES,
-} from "./tree-samples.ts"
+import { layOutTree, type ParentPlaces, placeKey } from "./tree-layout.ts"
+import { child, father, mother, partner, plant, TREES } from "./tree-samples.ts"
 
-/** Where an arrow leads, as the ids of people. */
+/** Where an arrow leads, as the ids of people and, for an empty place, _missing 0 of father_. */
 function walk(tree: Parameters<typeof layOutTree>[0]) {
   const layout = layOutTree(tree)
   const { anchor, partners, siblings } = layout.middle
-  const places = [
-    ...(layout.grandparents?.couples.flatMap(({ places }) => places) ?? []),
-    ...layout.parents.places,
-    ...siblings,
-    ...partners,
-    ...(layout.children?.places ?? []),
-  ].filter((place): place is PersonPlace => place.kind === "person")
+  const nameParents = ({ child, places }: ParentPlaces) =>
+    places.map(
+      (place, index) =>
+        [
+          placeKey(place),
+          place.kind === "person"
+            ? place.person.id
+            : `missing ${index} of ${child.id}`,
+        ] as const
+    )
   const ids = new Map([
     [placeKey(anchor), "anchor"],
-    ...places.map((place) => [placeKey(place), place.person.id] as const),
+    ...(layout.grandparents?.couples ?? []).flatMap(nameParents),
+    ...nameParents(layout.parents),
+    ...[...siblings, ...partners, ...(layout.children?.places ?? [])].map(
+      (place) => [placeKey(place), place.person.id] as const
+    ),
   ])
   const neighbors = findNeighbors(layout)
   return (from: string, direction: Direction) => {
@@ -57,7 +56,7 @@ describe("the arrow keys", () => {
     assert.equal(go("sibling 0", "up"), "father")
   })
 
-  it("lead along the row, over an empty place and to the other couple", () => {
+  it("lead along the row, to the other couple too", () => {
     assert.equal(go("father", "right"), "mother")
     assert.equal(go("Terezie", "right"), "Václav")
     assert.equal(go("sibling 2", "right"), "anchor")
@@ -66,7 +65,6 @@ describe("the arrow keys", () => {
   })
 
   it("lead nowhere at the edge and where no line does", () => {
-    assert.equal(go("Václav", "right"), undefined)
     assert.equal(go("Antonín", "left"), undefined)
     assert.equal(go("Antonín", "up"), undefined)
     assert.equal(go("sibling 0", "left"), undefined)
@@ -103,12 +101,22 @@ describe("the arrow keys", () => {
     assert.equal(go("third", "down"), undefined)
   })
 
-  it("lead nowhere from somebody alone, nor up to empty places", () => {
-    const go = walk(plant({ siblings: [sibling("written down")] }))
-    assert.equal(go("anchor", "up"), undefined)
-    assert.equal(go("anchor", "right"), undefined)
+  it("lead to an empty place along the row and from it to the child", () => {
+    assert.equal(go("Václav", "right"), "missing 1 of mother")
+    assert.equal(go("missing 1 of mother", "left"), "Václav")
+    assert.equal(go("missing 1 of mother", "right"), undefined)
+    assert.equal(go("missing 1 of mother", "down"), "mother")
+    assert.equal(go("missing 1 of mother", "up"), undefined)
+  })
+
+  it("lead up to an empty place only where nobody is written down", () => {
+    const alone = walk(plant())
+    assert.equal(alone("anchor", "up"), "missing 0 of anchor")
+    assert.equal(alone("missing 0 of anchor", "right"), "missing 1 of anchor")
+    assert.equal(alone("missing 1 of anchor", "down"), "anchor")
+
     const withMother = walk(plant({ parents: [mother()] }))
     assert.equal(withMother("anchor", "up"), "mother")
-    assert.equal(withMother("mother", "left"), undefined)
+    assert.equal(withMother("mother", "left"), "missing 0 of anchor")
   })
 })

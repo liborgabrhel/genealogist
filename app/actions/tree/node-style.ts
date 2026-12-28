@@ -30,8 +30,15 @@ export const nodeStyle = css({
     backgroundColor: "transparent",
     color: "var(--text-secondary)",
     boxShadow: "none",
+    // The border of a person under the pointer would be fainter in the dark than this one at rest.
+    "&:hover": {
+      borderColor: "var(--text-secondary)",
+      backgroundColor: "var(--bg-surface-raised)",
+      color: "var(--text-primary)",
+      boxShadow: "var(--elev-2)",
+    },
   },
-  "a&:hover": {
+  "&:hover": {
     borderColor: "var(--border-strong)",
     boxShadow: "var(--elev-2)",
   },

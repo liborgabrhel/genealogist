@@ -8,7 +8,8 @@ import {
 } from "remix/component"
 
 import { Button } from "../button/component.tsx"
-import { readOpenerName, recallOpenerName } from "../pressed-link.ts"
+import { recallOpener } from "../pressed-link.ts"
+import { findOpener } from "./find-opener.ts"
 import { hasChanges } from "./has-changes.ts"
 
 type Props = {
@@ -85,7 +86,7 @@ export const DialogGuard = clientEntry(
         "[data-dialog-close]"
       )!
       const { pathname } = location
-      const openerName = recallOpenerName(pathname)
+      const pressed = recallOpener(pathname)
       let isSending = false
       /** From the press on, because a browser may announce one save as two navigations. */
       let isSubmitted = false
@@ -107,6 +108,14 @@ export const DialogGuard = clientEntry(
       dialog.showModal()
       if (focused instanceof HTMLElement && dialog.contains(focused)) {
         focused.focus()
+      }
+      // A question that is answered already is passed over (14e). By touch it is not, because a field would
+      // bring out the keyboard, over the menu and over whom the dialog is about. The server cannot tell.
+      if (
+        document.activeElement?.matches("[autofocus]") &&
+        !matchMedia("(pointer: coarse)").matches
+      ) {
+        form.querySelector<HTMLElement>("[data-first-question]")?.focus()
       }
 
       dialog.addEventListener(
@@ -255,25 +264,9 @@ export const DialogGuard = clientEntry(
         { signal }
       )
 
-      // The link the dialog was opened by leads to its address, whatever parameters it carries. Of
-      // several it is the one that was pressed. A gap that was filled in is gone, and then it is the
-      // button that stays: only the other gaps carry `data-opener`. A save may have moved the record to
-      // another page of the list, and the link with it, and what comes after a deletion is another page.
-      // The way out of a dialog that came after this one may lead here too, and so may a link of the page
-      // that lies `inert` under that dialog.
       signal.addEventListener("abort", () => {
         setTimeout(() => {
-          const path = CSS.escape(pathname)
-          const links = [
-            ...document.querySelectorAll<HTMLElement>(
-              `a:not([data-dialog-close], [inert] *):is([href="${path}"], [href^="${path}?"])`
-            ),
-          ]
-          const opener =
-            links.find((link) => readOpenerName(link) === openerName) ??
-            links.find(({ dataset }) => dataset.opener === undefined) ??
-            links[0] ??
-            findNextFocus(handle.props.nextFocusId)
+          const opener = findOpener(pathname, pressed, handle.props.nextFocusId)
           if (opener === null) {
             // Under another dialog the page is the same one, and has to stay where it was.
             const title =
@@ -335,11 +328,6 @@ export const DialogGuard = clientEntry(
     }
   }
 )
-
-function findNextFocus(id: string | undefined): HTMLElement | null {
-  const next = id === undefined ? null : document.getElementById(id)
-  return next?.closest("[inert]") ? null : next
-}
 
 function isInWindow(element: Element): boolean {
   const { bottom, top } = element.getBoundingClientRect()

@@ -103,6 +103,7 @@ const partStyle = css({
 /** The form of a relationship to a person, over the page it was opened from (14a). */
 export function AddRelationshipPage(handle: Handle<Props>) {
   const previewId = `relationship-${handle.id}`
+  const relationshipId = `${previewId}-kind`
 
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
@@ -154,7 +155,9 @@ export function AddRelationshipPage(handle: Handle<Props>) {
             ))}
             <RelationshipRoleFields
               errors={errors}
-              focusedRole={isUnsaved ? undefined : RELATIONSHIP_ROLES[0]}
+              focusedRole={
+                isUnsaved ? undefined : (presetRole ?? RELATIONSHIP_ROLES[0])
+              }
               isRequired
               question={`Kým je druhá osoba pro osobu ${name}?`}
               siblingAdvice={<StepSiblingAdvice personName={name} />}
@@ -169,6 +172,8 @@ export function AddRelationshipPage(handle: Handle<Props>) {
                 isNamesake={isNamesake}
                 omittedIds={omittedIds}
                 person={person}
+                presetRole={isUnsaved ? undefined : presetRole}
+                relationshipId={relationshipId}
                 relatives={relatives}
                 values={values}
               />
@@ -186,6 +191,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
               omittedIds={omittedIds}
               person={toPreviewed(person)}
               persons={relatives.map(toPreviewed)}
+              relationshipId={relationshipId}
             />
             <Field
               errors={errors["note"]}

@@ -6,12 +6,17 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { CorePersonFields } from "./core-person-fields.tsx"
 import { type OmittedIds } from "./public/find-omitted.ts"
 import { RelatedPerson } from "./public/related-person.tsx"
+import { type RelationshipRole } from "./public/relationship-role.ts"
 import { NEW_PERSON_LABEL } from "./public/relative-sentences.ts"
 import { NEW_SOURCE_SELECTOR } from "./public/relative-source.ts"
 import { type RelationshipValues } from "./relationship-form.ts"
 
 type Props = {
   errors: FieldErrors
+  /** The role that is chosen when the form opens, so that who it is comes as the first question (14e). */
+  presetRole: RelationshipRole | undefined
+  /** The id of what says who they will be to whom, while it is not known who they are. */
+  relationshipId: string
   /** The new person comes with the name of somebody else, and goes on from there. */
   isNamesake: boolean
   omittedIds: OmittedIds
@@ -61,9 +66,13 @@ export function RelativeFields(handle: Handle<Props>) {
 
   return () => {
     const { errors, isNamesake, omittedIds, person } = handle.props
-    const { relatives, values } = handle.props
+    const { presetRole, relationshipId, relatives, values } = handle.props
     const isAlone = relatives.length === 0
     const isNew = values.relativeSource === "new"
+    const isAnswered = presetRole !== undefined
+    // The sentence that nobody is left stands where the search would.
+    const isNobodyLeft =
+      isAnswered && omittedIds[presetRole].length === relatives.length
     return (
       <div mix={groupStyle}>
         <div mix={headingStyle}>
@@ -71,13 +80,24 @@ export function RelativeFields(handle: Handle<Props>) {
           {isAlone ? (
             <input type="hidden" name="relativeSource" value="new" />
           ) : (
-            <Switch name="relativeSource" defaultChecked={isNew} value="new">
+            <Switch
+              name="relativeSource"
+              data-first-question={isNobodyLeft ? "" : undefined}
+              defaultChecked={isNew}
+              value="new"
+            >
               {NEW_PERSON_LABEL}
             </Switch>
           )}
         </div>
         {!isAlone && (
-          <div data-when-archive="">
+          // The focus may skip the role, so a screen reader hears here what is chosen.
+          <div
+            aria-describedby={relationshipId}
+            aria-labelledby={headingId}
+            data-when-archive=""
+            role="group"
+          >
             <RelatedPerson
               defaultAnswers={{
                 isNew,
@@ -85,6 +105,7 @@ export function RelativeFields(handle: Handle<Props>) {
                 role: values.role,
               }}
               errors={errors["relative"]}
+              isFirstQuestion={isAnswered && !isNobodyLeft}
               omittedIds={omittedIds}
               person={person}
               persons={relatives}
@@ -92,7 +113,7 @@ export function RelativeFields(handle: Handle<Props>) {
           </div>
         )}
         <div
-          aria-describedby={noteId}
+          aria-describedby={`${relationshipId} ${noteId}`}
           aria-labelledby={headingId}
           data-when-new=""
           role="group"
@@ -103,6 +124,7 @@ export function RelativeFields(handle: Handle<Props>) {
           </p>
           <CorePersonFields
             errors={errors}
+            isFirstQuestion={isAnswered && isAlone}
             isFocused={isNamesake}
             isHideable={!isAlone}
             values={values.newRelative}

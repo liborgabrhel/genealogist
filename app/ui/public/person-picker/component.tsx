@@ -28,6 +28,8 @@ type Props = {
   /** Why the server refused the choice, shown until it is another. */
   errors?: string[]
   hint?: string
+  /** All before it in the dialog is answered, so `DialogGuard` gives it the focus. */
+  isFirstQuestion?: boolean
   /** A heading over the picker says the same as its label. */
   isLabelHidden?: boolean
   /**
@@ -59,6 +61,12 @@ type Props = {
 
 /** Bubbles from the picker when the offer of a new person is taken. */
 export const NEW_PERSON_EVENT = "person-picker:new-person"
+
+/**
+ * Bubbles from the picker once it has taken over what the server drew. Until then it needs the `persons`
+ * of the server, or the `<select>` ends with some of them twice.
+ */
+export const PICKER_READY_EVENT = "person-picker:ready"
 
 const pickerStyle = css({
   // Each menu hangs from the field of its own picker.
@@ -306,6 +314,9 @@ export const PersonPicker = clientEntry(
     handle.queueTask((signal) => {
       if (signal.aborted) return
       readControls()
+      picker.dispatchEvent(
+        new CustomEvent(PICKER_READY_EVENT, { bubbles: true })
+      )
       // The keyboard of a phone comes out only after the menu, and takes a half of its room.
       window.visualViewport?.addEventListener(
         "resize",
@@ -370,6 +381,7 @@ export const PersonPicker = clientEntry(
               activeId={
                 active === undefined ? undefined : `${menuId}-${active}`
               }
+              isFirstQuestion={handle.props.isFirstQuestion === true}
               isNewOffered={handle.props.isNewOffered === true}
               isOpen={isOpen}
               menuId={menuId}

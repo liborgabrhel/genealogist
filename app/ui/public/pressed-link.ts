@@ -3,15 +3,26 @@
  * page that comes has replaced them all.
  */
 
-/** What each address was last opened by, by its path. */
-const openerNames = new Map<string, string | null>()
+export type Opener = {
+  /**
+   * What tells the link from the others that lead to the same address: what it does, where it says so,
+   * for its text may be another one once the dialog has been saved.
+   */
+  name: string | null
+  /**
+   * The id of what gets the focus when the link is gone, where that is not the button to the same
+   * dialog. Links that name the same one stand in for each other.
+   */
+  nextFocusId: string | undefined
+}
 
-/**
- * What tells a link from the others that lead to the same address: what it does, where it says so, for
- * its text may be another one once the dialog has been saved.
- */
-export const readOpenerName = (link: HTMLElement): string | null =>
-  link.dataset.opener ?? link.textContent
+/** What each address was last opened by, by its path. */
+const openers = new Map<string, Opener>()
+
+export const readOpener = (link: HTMLElement): Opener => ({
+  name: link.dataset.opener ?? link.textContent,
+  nextFocusId: link.dataset.nextFocus,
+})
 
 /** Remembers the links that are pressed, from the start of the app on. */
 export function rememberPressedLinks(): void {
@@ -24,13 +35,12 @@ export function rememberPressedLinks(): void {
         "a[href]:not([data-dialog-close])"
       )
       if (link === null) return
-      openerNames.set(new URL(link.href).pathname, readOpenerName(link))
+      openers.set(new URL(link.href).pathname, readOpener(link))
     },
     { capture: true }
   )
 }
 
-/** The name of the link that was last pressed to get to the path. */
-export function recallOpenerName(path: string): string | null {
-  return openerNames.get(path) ?? null
-}
+/** The link that was last pressed to get to the path, if any was. */
+export const recallOpener = (path: string): Opener | undefined =>
+  openers.get(path)

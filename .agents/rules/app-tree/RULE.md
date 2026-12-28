@@ -36,13 +36,18 @@ paths:
 - **A line claims only what is written down.** A sibling hangs from the parents they share with the anchor,
   and one who shares none has no line. A child hangs from the anchor and the partner who is their other
   parent, or from the anchor alone. The thick lines join the anchor's grandparents, parents and children.
+- **An empty place is a link** (11v): one beside a recorded parent, two where there is none. It opens the form
+  of a relationship over the tree with the role of a parent, and never says _matka_ or _otec_, because the sex
+  of one parent does not tell that of the other. Its `data-next-focus` is the id of the node under it, which
+  has the focus once nobody is missing over it (11w).
 - **Stepsiblings are not in it**, nor in the number, because the step-parents who join them are not drawn.
 - **For a screen reader** each generation is a list under its title and a node is one sentence, written in
   `person-node.tsx`. What is drawn in it is hidden from the reader, and so are the lines.
 - **The panel beside it** is about the anchor (11k–11o): `tree-panel.tsx` from `findPersonProfile()`, made of
   the parts of the page of a person. It names everybody the archive has around them, whom the tree does not
   draw too, and every name leads to a tree. Its dialogs carry `from=tree`, lie over the tree and lead back to
-  it (`log 0023`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
+  it (`log 0023`). A dialog about somebody else than the anchor, opened by an empty place over a parent, carries
+  the anchor in `tree` as well (`log 0025`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
 - **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
   panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
   into it, the row of the controls too. In a narrower one the panel is under the legend.
@@ -62,7 +67,8 @@ paths:
   `tree-mover.ts`, whose sums are in `tree-position.ts`. It counts from the sizes the server knows and from the
   scroll of the canvas, because browsers measure an element under `zoom` each in its own way.
 - **The arrow keys go by kinship, not by what is nearest** (11t): up and down only where a line leads, to the
-  sides along the row, over an empty place. `find-neighbors.ts` says where, and the server writes it on each
+  sides along the row, empty places too. Up they lead to an empty place only where no parent is recorded.
+  `find-neighbors.ts` says where, and the server writes it on each
   node as the keys of places (`placeKey()`), so another generation or a new kind of node is added there and
   the island stays as it is.
 - **The way to the anchor** (11u) is seen 300 ms after the pointer or the focus of the keyboard comes to a

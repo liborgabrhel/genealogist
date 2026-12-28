@@ -50,6 +50,8 @@ type Props = {
   defaultAnswers: Partial<Answers>
   /** What the button that saves is described by. */
   id: string
+  /** The id of who the other person will be, there until it is known who they are. */
+  relationshipId?: string
   omittedIds?: OmittedIds
   /** Whose relationship it is. */
   person: PreviewedPerson
@@ -154,7 +156,7 @@ export const RelationshipPreview = clientEntry(
     })
 
     return () => {
-      const { id, person, relative } = handle.props
+      const { id, person, relationshipId, relative } = handle.props
       const personName = writePersonName(person.firstName, person.lastName)
       // The form may have come back from the server with other answers, and with nothing required.
       handle.queueTask((signal) => {
@@ -174,7 +176,8 @@ export const RelationshipPreview = clientEntry(
               answers,
               findPreview(answers, handle.props, isRead),
               person,
-              personName
+              personName,
+              relationshipId
             )}
           </ul>
           <ul data-is-scriptless="" mix={listStyle} role="list">
@@ -249,7 +252,8 @@ function renderPreview(
   { partnership, role }: Answers,
   { isNew, isNobodyLeft, relative }: Preview,
   person: PreviewedPerson,
-  personName: string
+  personName: string,
+  relationshipId: string | undefined
 ) {
   const knownRole = toRole(role)
   const type = toRelationshipType(role, partnership)
@@ -278,7 +282,12 @@ function renderPreview(
           <span data-is-missing="">
             {isNew ? UNNAMED_PERSON : UNKNOWN_PERSON}
           </span>
-          {renderRelationship(type, relative?.gender ?? null, personName)}
+          {renderRelationship(
+            type,
+            relative?.gender ?? null,
+            personName,
+            relationshipId
+          )}
         </li>
         {missing(isNew ? NEW_LAST_NAME_REQUIRED : RELATIVE_REQUIRED)}
       </>
@@ -291,10 +300,11 @@ function renderPreview(
 function renderRelationship(
   type: RelationshipType,
   gender: PreviewedPerson["gender"],
-  personName: string
+  personName: string,
+  id?: string
 ) {
   return (
-    <span data-is-relationship="">
+    <span id={id} data-is-relationship="">
       {writeRelationship(type, gender, personName)}
     </span>
   )

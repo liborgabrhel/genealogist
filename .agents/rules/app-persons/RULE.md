@@ -51,7 +51,7 @@ paths:
   and is the control when there is no script; a form hears of a new choice by its `change`. The picker
   knows no roles: a form gives it only those who fit, by `findFittingRoles()` in
   `app/data/fitting-roles.server.ts`, and as `omission` those who do not, with the sentence that says why
-  (`log 0015`).
+  (`log 0015`). A form that gives it other persons than the server drew waits for its `PICKER_READY_EVENT`.
 - **A new person from the picker**: with `isNewOffered` the menu ends with the offer of one under the
   typed name. The picker writes nobody down: it sends `NEW_PERSON_EVENT`, and the form around has the
   fields, the `CorePersonFields` (`log 0017`).
