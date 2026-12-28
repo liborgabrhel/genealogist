@@ -34,13 +34,24 @@ paths:
   (`log 0009`). Any other event can only be chosen there from those that exist.
 - **A new event** is written in its own dialog, `/persons/add-event/:personId`, by `createEvent()` in
   `app/data/new-event.server.ts`, which also takes _Žijící_ from everybody whose death it is. Two fields of
-  the form say whose it is and who is only related to it, and nobody is in both. `checkNewEvent()` in
+  the form say whose it is and who is only related to it, and nobody is in both. `checkEvent()` in
   `app/actions/persons/` asks the same of everybody whose event it is, in the transaction that saves it: no
   second own birth or death, and no death certain to come before the birth. Its type is a `SuggestionField`
   (`app-forms`) of what `listEventTypeSuggestions()` in `app/data/event-types.server.ts` reads.
+- **An event is corrected** from the timeline, in `/persons/edit-event/:personId/:eventId`: the event belongs
+  to several persons, so the address says over whose page the form lies. `EventFields` are the fields of both
+  forms. `findEvent()` in `app/data/event-record.server.ts` reads the whole event, `correctEvent()` in
+  `app/data/event-correction.server.ts` writes it and touches only the links that differ, and `checkEvent()`
+  leaves the event itself out. A date that nobody has touched is not judged again while the type stays
+  (`log 0029`).
+- **Whoever nobody has placed**, a link without a role, is asked about by name in the form (15k), and stays as
+  they are until somebody places them or takes them away. The archive never guesses it.
+- **A death takes _Žijící_ away and its loss does not give it back**, because the archive does not know whether
+  the person had it before. `describeLostDeaths()` says so of everybody `findWithoutDeath()` finds.
 - **What the form of an event opens with** is in its address, which only `event-preset.ts` reads and writes.
   After a save it names the saved event, and the type and the place are read from that one (`log 0027`).
   Before the first one it may name a type by its `key` and another person whose event it is.
 - **A wedding and a marriage** lead to each other and never save one another. `describeSavedEvent()` offers
   the marriage of the two whose wedding was saved, unless they are partners of any kind already, former ones
-  too, and `describeSaved()` the wedding of a marriage that has none (15f, 14m).
+  too, and `describeSaved()` the wedding of a marriage that has none (15f, 14m). A correction offers it only
+  when it has changed the type or whose the event is.

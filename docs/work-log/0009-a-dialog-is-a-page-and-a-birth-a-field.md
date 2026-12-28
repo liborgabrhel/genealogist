@@ -1,7 +1,7 @@
 # 0009. A dialog is a page, and a birth is a field that writes an event
 
 - Date: 2026-12-25
-- Later: 0018
+- Later: 0018, 0029
 - Issues: #26
 
 ## Context
