@@ -84,6 +84,46 @@ describe("a dialog opened from a tree", () => {
     assert.equal(readAction(page), `${DELETE}?from=tree-form`)
   })
 
+  describe("of somebody else", () => {
+    const PARENT = "/persons/add-relationship/b-dvorak"
+    const isOverAnna = (page: string) =>
+      page.includes('href="/persons/anna-novakova"')
+
+    it("leads back to that tree, closed or refused", async () => {
+      const path = `${PARENT}?from=tree&tree=anna-novakova&role=parent`
+      const { page } = await pages.get(path)
+      assert.ok(isOverTree(page) && isOverAnna(page))
+      assert.equal(readWayOut(page), TREE)
+      assert.equal(readAction(page), path)
+
+      const refused = await pages.post(path)
+      assert.equal(refused.response.status, 400)
+      assert.equal(readWayOut(refused.page), TREE)
+      assert.equal(readAction(refused.page), path)
+    })
+
+    it("leads back to that tree once it is saved", async () => {
+      const { location } = await pages.post(
+        `${PARENT}?from=tree&tree=anna-novakova`,
+        { relative: "benes", role: "sibling" }
+      )
+      assert.equal(location, TREE)
+    })
+
+    it("leads to the tree of the person when the other one is gone", async () => {
+      const path = `${PARENT}?from=tree&tree=nobody`
+      const { page } = await pages.get(path)
+      assert.ok(isOverTree(page))
+      assert.equal(readWayOut(page), "/tree/b-dvorak")
+
+      const { location } = await pages.post(path, {
+        relative: "maly",
+        role: "sibling",
+      })
+      assert.equal(location, "/tree/b-dvorak")
+    })
+  })
+
   it("does not exist for somebody who is not in the archive", async () => {
     const { response } = await pages.get(
       "/persons/edit-person/nobody?from=tree"

@@ -20,7 +20,7 @@ import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
-import { toOriginParams } from "./dialog-origin.ts"
+import { toOriginParams, toTreeOriginParams } from "./dialog-origin.ts"
 import { type PersonValues } from "./person-form.ts"
 import {
   hrefToPersonOrigin,
@@ -33,9 +33,13 @@ import {
   hrefToRelationships,
   toSearchParams,
 } from "./persons-view.ts"
+import { toPresetRoleParams } from "./preset-role.ts"
 import { type OmittedIds } from "./public/find-omitted.ts"
 import { RelationshipPreview } from "./public/relationship-preview.tsx"
-import { RELATIONSHIP_ROLES } from "./public/relationship-role.ts"
+import {
+  RELATIONSHIP_ROLES,
+  type RelationshipRole,
+} from "./public/relationship-role.ts"
 import { type TypedPerson, toPreviewed } from "./public/typed-person.ts"
 import { RelationshipCircle } from "./relationship-circle.tsx"
 import { RelationshipDialogHeader } from "./relationship-dialog-header.tsx"
@@ -80,6 +84,8 @@ type Props = {
   origin: RelationshipOrigin
   /** Whom the relationship is added to. */
   person: PersonChoice
+  /** What the form opens with chosen, because the address says who is missing. Nobody has written it. */
+  presetRole?: RelationshipRole
   /** Everybody else in the archive. */
   relatives: PersonChoice[]
   /** What the form was sent with, when it comes back with errors. */
@@ -97,18 +103,23 @@ const partStyle = css({
 /** The form of a relationship to a person, over the page it was opened from (14a). */
 export function AddRelationshipPage(handle: Handle<Props>) {
   const previewId = `relationship-${handle.id}`
+  const relationshipId = `${previewId}-kind`
 
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
     const { confirmedWarnings = [], isNamesake = false } = handle.props
-    const { origin, relatives } = handle.props
+    const { origin, presetRole, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
-    const values = handle.props.values ?? EMPTY_RELATIONSHIP
+    const values = handle.props.values ?? {
+      ...EMPTY_RELATIONSHIP,
+      role: presetRole ?? "",
+    }
     const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
     const view = viewOf(origin)
     const searchParams = {
       ...toSearchParams(view),
-      ...(origin.kind !== "person" && toOriginParams(origin.kind)),
+      ...writeOrigin(origin, person.id),
+      ...(presetRole !== undefined && toPresetRoleParams(presetRole)),
     }
     const name = writePersonName(person.firstName, person.lastName)
 
@@ -144,7 +155,9 @@ export function AddRelationshipPage(handle: Handle<Props>) {
             ))}
             <RelationshipRoleFields
               errors={errors}
-              focusedRole={isUnsaved ? undefined : RELATIONSHIP_ROLES[0]}
+              focusedRole={
+                isUnsaved ? undefined : (presetRole ?? RELATIONSHIP_ROLES[0])
+              }
               isRequired
               question={`Kým je druhá osoba pro osobu ${name}?`}
               siblingAdvice={<StepSiblingAdvice personName={name} />}
@@ -159,6 +172,8 @@ export function AddRelationshipPage(handle: Handle<Props>) {
                 isNamesake={isNamesake}
                 omittedIds={omittedIds}
                 person={person}
+                presetRole={isUnsaved ? undefined : presetRole}
+                relationshipId={relationshipId}
                 relatives={relatives}
                 values={values}
               />
@@ -176,6 +191,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
               omittedIds={omittedIds}
               person={toPreviewed(person)}
               persons={relatives.map(toPreviewed)}
+              relationshipId={relationshipId}
             />
             <Field
               errors={errors["note"]}
@@ -204,6 +220,13 @@ export function AddRelationshipPage(handle: Handle<Props>) {
 }
 
 const isWarned = ({ warnings = [] }: Props) => warnings.length > 0
+
+function writeOrigin(origin: RelationshipOrigin, personId: string) {
+  if (origin.kind === "person") return {}
+  return origin.kind === "tree"
+    ? toTreeOriginParams(origin.tree.anchor.id, personId)
+    : toOriginParams(origin.kind)
+}
 
 /** The list the page under the form belongs to. */
 const viewOf = (origin: RelationshipOrigin): PersonListView =>
@@ -256,9 +279,10 @@ function renderNotice(props: Props, validFor: string | undefined) {
 function renderOver({ origin, person, values }: Props, content: RemixNode) {
   const { firstName, id, lastName } = person
   const title = "Přidat vztah"
+  const pagePersonId = origin.kind === "tree" ? origin.tree.anchor.id : id
   const dialog = (
     <Dialog
-      closeHref={hrefToOrigin(origin.kind, id, viewOf(origin))}
+      closeHref={hrefToOrigin(origin.kind, pagePersonId, viewOf(origin))}
       isUnsaved={values !== undefined}
       lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
       recordId={id}
@@ -286,7 +310,11 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
   return <PersonOriginPage dialog={dialog} origin={origin} title={title} />
 }
 
-/** Where the form leads back to, whether it is closed or saved. */
+/**
+ * Where the form leads back to, whether it is closed or saved.
+ *
+ * @param personId Whose page or tree it is, which may be another person than the form is about.
+ */
 export function hrefToOrigin(
   kind: RelationshipOrigin["kind"],
   personId: string,

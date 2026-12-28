@@ -163,7 +163,8 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
     /**
      * Leaves what is seen as it was when the server has drawn the same tree again, under a dialog or after
-     * it: in its scale, which may be the one of another tab, and with somebody new or gone.
+     * it: in its scale, which may be the one of another tab, and with somebody new or gone. A new generation
+     * over the person moves them down in the canvas, which is as high as the tree, so the page goes along.
      */
     keepView() {
       const { anchor } = tree
@@ -176,11 +177,19 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       const drawn = Number(canvas.style.getPropertyValue("--tree-scale"))
       if (isSame && drawn === view.scale) return
       finish()
-      const place = isAt(findCentre())
-        ? undefined
-        : findPlace(measure(), view, anchor)
+      const isInMiddle = isAt(findCentre())
+      const place = findPlace(measure(), view, anchor)
       tree = next
-      show(viewPoint(measure(), view.scale, next.anchor, place ?? findMiddle()))
+      show(
+        viewPoint(
+          measure(),
+          view.scale,
+          next.anchor,
+          isInMiddle ? findMiddle() : place
+        )
+      )
+      const { top } = findPlace(measure(), view, next.anchor)
+      scrollPageWith(canvas, top - place.top)
     },
 
     /** Puts a point of the tree at a place of the canvas, for two fingers that move and pinch at once. */
@@ -208,6 +217,17 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       }
     },
   }
+}
+
+/** Scrolls the page only as far as the canvas goes with it: beside a longer panel it stands still (11l). */
+function scrollPageWith(canvas: Element, by: number) {
+  if (Math.abs(by) < 1) return
+  const scroll = (top: number) => scrollBy({ behavior: "instant", top })
+  const pageStart = scrollY
+  const canvasStart = canvas.getBoundingClientRect().top
+  scroll(by)
+  const moved = canvasStart - canvas.getBoundingClientRect().top
+  scroll(moved - (scrollY - pageStart))
 }
 
 const mix = (start: View, end: View, progress: number): View => ({

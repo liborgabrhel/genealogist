@@ -1,6 +1,7 @@
 import {
   findSharedParents,
   isPerson,
+  type ParentPlaces,
   placeKey,
   type TreeLayout,
 } from "./tree-layout.ts"
@@ -17,14 +18,13 @@ type Stop = { place: Place; down?: Place | undefined; up?: Place | undefined }
 /**
  * Says where the arrow keys lead (11t). Up and down they go only where a line does, to the parents and to
  * the children, and to the first one from the left when there are more. To the sides they go along the row.
- * An empty place is not among them, so they pass over it.
+ * An empty place is one of the row, and up they come to it only where nobody is written down: whoever goes
+ * up is after the ancestors, and nobody stands over an empty place.
  */
 export function findNeighbors(layout: TreeLayout): Map<string, Neighbors> {
   const { anchor, partners, siblings } = layout.middle
   const parents = layout.parents.places.filter(isPerson)
-  const couples = (layout.grandparents?.couples ?? []).map(
-    ({ child, places }) => ({ child, places: places.filter(isPerson) })
-  )
+  const couples = layout.grandparents?.couples ?? []
   const children = layout.children?.places ?? []
 
   const rows: Stop[][] = [
@@ -34,19 +34,25 @@ export function findNeighbors(layout: TreeLayout): Map<string, Neighbors> {
         down: parents.find(({ person }) => person.id === child.id),
       }))
     ),
-    parents.map((place) => ({
+    layout.parents.places.map((place) => ({
       place,
       down: anchor,
-      up: findFirst(
-        couples.find(({ child }) => child.id === place.person.id)?.places
-      ),
+      up: isPerson(place)
+        ? findFirstParent(
+            couples.find(({ child }) => child.id === place.person.id)?.places
+          )
+        : undefined,
     })),
     [
       ...siblings.map((place) => ({
         place,
         up: findFirst(findSharedParents(place, parents)),
       })),
-      { place: anchor, down: findFirst(children), up: findFirst(parents) },
+      {
+        place: anchor,
+        down: findFirst(children),
+        up: findFirstParent(layout.parents.places),
+      },
       ...partners.map((place) => ({
         place,
         down: findFirst(
@@ -79,3 +85,7 @@ export function findNeighbors(layout: TreeLayout): Map<string, Neighbors> {
 
 const findFirst = (places: Place[] = []): Place | undefined =>
   places.toSorted((first, second) => first.left - second.left)[0]
+
+const findFirstParent = (
+  places: ParentPlaces["places"] = []
+): Place | undefined => findFirst(places.filter(isPerson)) ?? findFirst(places)

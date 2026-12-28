@@ -47,8 +47,11 @@ and makes the rest `inert`.
   `DialogFooter`. It scrolls as a whole, and only the footer stands at the foot of the window.
 - **Every way out** is the link to `closeHref`, and the island `DialogGuard` asks before a change is lost
   (`log 0009`) and gives the focus back to the link that was pressed. A gap that was
-  filled in leaves it to the button to the same dialog, a link without `data-opener`. When the link is gone
-  with what was deleted, `nextFocusId` names what gets the focus instead (`log 0019`).
+  filled in leaves it to the button to the same dialog, a link without `data-opener`, unless its
+  `data-next-focus` names another element. When the link is gone with what was deleted, `nextFocusId` names
+  what gets the focus instead (`log 0019`). `find-opener.ts` has the order.
+- **It opens with the focus on its `autofocus`.** Where that question is answered already,
+  `data-first-question` marks the one the guard goes on to, except by touch.
 - **The page under it** is the one it was opened from: a dialog of a person lies over their page, one that
   corrects a relationship over the overview of their relationships, and one that is opened elsewhere too
   carries `from` in its address, which only `app/actions/persons/dialog-origin.ts` reads and writes

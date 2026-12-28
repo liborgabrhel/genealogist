@@ -7,6 +7,7 @@ import { IconSearch } from "../icon-search/component.tsx"
 type Props = {
   /** The id of the marked option. */
   activeId: string | undefined
+  isFirstQuestion: boolean
   /** What is typed can become a name, so a phone offers its capitals. */
   isNewOffered: boolean
   isOpen: boolean
@@ -76,7 +77,8 @@ const inputStyle = css({
 /** Where a person is searched for. What is written here is never sent, so it has no name. */
 export function SearchBox(handle: Handle<Props>) {
   return () => {
-    const { activeId, isNewOffered, isOpen, menuId, placeholder } = handle.props
+    const { activeId, isFirstQuestion, isNewOffered } = handle.props
+    const { isOpen, menuId, placeholder } = handle.props
     // Empty after each choice, so whether somebody is chosen it cannot say by itself.
     const { required, ...attributes } = fieldAttributes(
       handle.context.get(Field)
@@ -93,6 +95,7 @@ export function SearchBox(handle: Handle<Props>) {
           aria-required={required || undefined}
           autocapitalize={isNewOffered ? "words" : "off"}
           autocomplete="off"
+          data-first-question={isFirstQuestion ? "" : undefined}
           mix={[
             inputStyle,
             ref((node) => handle.props.onNode(node as HTMLInputElement)),

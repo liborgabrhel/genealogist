@@ -159,8 +159,10 @@ ale všude najednou.
     se zalomí na dva řádky.
   - Vedle osoby jsou nejvýš tři sourozenci, ostatní jsou číslem: `+5 sourozenců a 2 polorodí`. Nevlastní
     sourozenci v rodokmenu nejsou.
-  - Kde chybí rodič, je prázdné místo `Rodič neuveden`, vedle zapsaného rodiče `Další rodič neuveden`.
-    Neříká _matka_ ani _otec_.
+  - Kde chybí rodič, je prázdné místo a celé je odkaz do formuláře vztahu: `Přidat rodiče`, vedle zapsaného
+    rodiče `Přidat dalšího rodiče`. Čtečka řekne `Přidat dalšího rodiče k osobě Marie Novotná`, u osoby bez
+    rodičů `Přidat rodiče k osobě B. Dvořák, první ze dvou odkazů` a `druhý ze dvou odkazů`. Neříká _matka_
+    ani _otec_.
   - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
   - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `prarodiče, rodiče a děti`.
   - Jak velký je, říká **měřítko**, `100 %`. Tlačítka nad ním jsou `Oddálit`, `Přiblížit` a `Vycentrovat`, které

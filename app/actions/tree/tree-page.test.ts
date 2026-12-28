@@ -70,7 +70,10 @@ describe("the page of a tree", () => {
         "Václav Dvořák, otec osoby Marie Novotná, narození okolo 1868, úmrtí 1931, muž",
         "/tree/vaclav-dvorak",
       ],
-      ["U osoby Marie Novotná není uveden další rodič.", undefined],
+      [
+        "Přidat dalšího rodiče k osobě Marie Novotná",
+        "/persons/add-relationship/marie-novotna?from=tree&tree=anna-novakova&role=parent",
+      ],
     ])
     assert.equal(
       readItems(readList(page, "Rodiče"))[0]![0],
@@ -132,15 +135,17 @@ describe("the page of a tree", () => {
     assert.match(readText(page), /\|V tomhle rodokmenu není nikdo další\.\|/)
     assert.equal(readList(page, "Prarodiče"), undefined)
     assert.equal(readList(page, "Děti"), undefined)
-    assert.match(
-      readText(readList(page, "Rodiče")!),
-      /\|U osoby B\. Dvořák nejsou uvedeni rodiče\.\|/
-    )
-    // The second empty place would only say it again.
-    assert.equal(
-      readList(page, "Rodiče")!.match(/<li[^>]* aria-hidden="true"/g)?.length,
-      1
-    )
+  })
+
+  it("has two places to add a parent to somebody without any", async () => {
+    const places = readList(await open("b-dvorak"), "Rodiče")
+    const formHref = "/persons/add-relationship/b-dvorak?from=tree&role=parent"
+
+    assert.deepEqual(readItems(places), [
+      ["Přidat rodiče k osobě B. Dvořák, první ze dvou odkazů", formHref],
+      ["Přidat rodiče k osobě B. Dvořák, druhý ze dvou odkazů", formHref],
+    ])
+    assert.doesNotMatch(places!, /<li[^>]* aria-hidden/)
   })
 
   it("tells somebody without a first name by their role beside the title", async () => {

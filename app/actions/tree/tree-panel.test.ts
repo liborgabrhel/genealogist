@@ -108,7 +108,7 @@ describe("the panel beside a tree", () => {
     assert.equal(findLink(panel, "Stránka osoby Malý"), "/persons/maly")
     assert.equal(
       findLink(panel, "rodiče neuvedeni, přidat rodiče"),
-      "/persons/add-relationship/maly?from=tree"
+      "/persons/add-relationship/maly?from=tree&role=parent"
     )
   })
 

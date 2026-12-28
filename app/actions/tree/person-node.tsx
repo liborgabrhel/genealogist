@@ -22,6 +22,8 @@ type Props = {
   kinship?: string
   /** Where the arrow keys lead from here (11t). */
   neighbors: Neighbors
+  /** The id of the element, for those over whom a parent may be missing. */
+  nodeId?: string
   person: PersonInFamily
   /** The key of the place, which the neighbors of others name. */
   place: string
@@ -93,6 +95,7 @@ export function PersonNode(handle: Handle<Props>) {
       isFocused,
       kinship,
       neighbors,
+      nodeId,
       person,
       place,
       relation,
@@ -106,6 +109,7 @@ export function PersonNode(handle: Handle<Props>) {
     const destination = id === anchorId ? "stránka osoby" : undefined
     return (
       <a
+        id={nodeId}
         aria-current={isAnchor ? "true" : undefined}
         autofocus={isFocused}
         data-down={neighbors.down}

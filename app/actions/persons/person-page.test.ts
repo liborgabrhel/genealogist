@@ -221,8 +221,9 @@ describe("the page of a person", () => {
     ])
 
     const parent = "/persons/add-relationship/antonin-novotny"
-    assert.deepEqual(readLinks(await readPage("antonin-novotny"), parent), [
-      "Přidat vztah",
+    const antonin = await readPage("antonin-novotny")
+    assert.deepEqual(readLinks(antonin, parent), ["Přidat vztah"])
+    assert.deepEqual(readLinks(antonin, `${parent}?role=parent`), [
       "rodiče neuvedeni, přidat rodiče",
     ])
   })

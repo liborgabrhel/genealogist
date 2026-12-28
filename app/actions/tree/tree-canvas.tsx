@@ -91,6 +91,10 @@ const nobodyStyle = css({
   textAlign: "center",
 })
 
+/* The same person may stand in the tree more than once, but as the anchor and as each parent only once. */
+const ANCHOR_NODE_ID = "tree-anchor"
+const toParentNodeId = (personId: string) => `tree-parent-${personId}`
+
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
@@ -114,8 +118,9 @@ export function TreeCanvas(handle: Handle<Props>) {
       rowTop: number,
       {
         hasKinship = false,
+        nodeId,
         relation,
-      }: { hasKinship?: boolean; relation?: string } = {}
+      }: { hasKinship?: boolean; nodeId?: string; relation?: string } = {}
     ) => {
       const { person } = place
       const kinship = nameRelationship(person.type, person.gender)
@@ -127,6 +132,7 @@ export function TreeCanvas(handle: Handle<Props>) {
             anchorId={anchorId}
             kinship={hasKinship ? kinship : undefined}
             neighbors={neighbors.get(key) ?? {}}
+            nodeId={nodeId}
             person={person}
             place={key}
             relation={relation ?? kinship}
@@ -147,6 +153,7 @@ export function TreeCanvas(handle: Handle<Props>) {
       return places.map((place, index) =>
         place.kind === "person" ? (
           renderPerson(place, rowTop, {
+            nodeId: isOfAnchor ? toParentNodeId(place.person.id) : undefined,
             relation: isOfAnchor
               ? undefined
               : writeRelationship(
@@ -156,14 +163,16 @@ export function TreeCanvas(handle: Handle<Props>) {
                 ),
           })
         ) : (
-          // Two empty places are one thing to hear.
-          <li
-            aria-hidden={!hasOther && index > 0 ? "true" : undefined}
-            data-is-empty=""
-          >
+          <li data-is-empty="">
             <MissingNode
+              anchorId={anchorId}
               child={child}
-              hasOther={hasOther}
+              childNodeId={
+                isOfAnchor ? ANCHOR_NODE_ID : toParentNodeId(child.id)
+              }
+              neighbors={neighbors.get(placeKey(place)) ?? {}}
+              order={hasOther ? undefined : index === 0 ? "first" : "second"}
+              place={placeKey(place)}
               style={placeAt(place, rowTop)}
             />
           </li>
@@ -226,6 +235,7 @@ export function TreeCanvas(handle: Handle<Props>) {
                 isAnchor
                 isFocused={isAnchorFocused}
                 neighbors={neighbors.get(placeKey(middle.anchor)) ?? {}}
+                nodeId={ANCHOR_NODE_ID}
                 person={tree.anchor}
                 place={placeKey(middle.anchor)}
                 style={placeAt(middle.anchor, middle.top)}

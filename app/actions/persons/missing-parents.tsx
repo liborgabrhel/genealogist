@@ -1,6 +1,7 @@
 import { type Handle } from "remix/component"
 
 import { MissingFact } from "./missing-fact.tsx"
+import { presetRole } from "./preset-role.ts"
 
 type Props = {
   /** How many parents the archive knows, fewer than two. */
@@ -14,7 +15,7 @@ export function MissingParents(handle: Handle<Props>) {
   return () => {
     const { count, href } = handle.props
     return (
-      <MissingFact href={href} outcome="přidat rodiče">
+      <MissingFact href={presetRole(href, "parent")} outcome="přidat rodiče">
         {count === 0 ? "rodiče neuvedeni" : "další rodič neuveden"}
       </MissingFact>
     )

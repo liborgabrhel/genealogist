@@ -158,7 +158,7 @@ describe("the overview of a person's relationships", () => {
     const page = await readPage(testContext, "jiri-novak")
     assert.equal(
       findLink(page, "rodiče neuvedeni, přidat rodiče"),
-      "/persons/add-relationship/jiri-novak?from=relationships"
+      "/persons/add-relationship/jiri-novak?from=relationships&role=parent"
     )
     assert.match(readText(page), /\|3 zapsané vztahy\|/)
   })

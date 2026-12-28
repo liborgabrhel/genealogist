@@ -4,6 +4,7 @@ import { PersonAbsence } from "../../../ui/public/person-absence/component.tsx"
 import {
   NEW_PERSON_EVENT,
   PersonPicker,
+  PICKER_READY_EVENT,
 } from "../../../ui/public/person-picker/component.tsx"
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
 import { writePersonName } from "../../../utils/public/person-name.ts"
@@ -22,6 +23,8 @@ type Props = {
   /** What the form came with. All but `relative` are controls of the form around. */
   defaultAnswers: { isNew: boolean; relative: string; role: string }
   errors?: string[]
+  /** The search gets the focus when the form opens. */
+  isFirstQuestion: boolean
   omittedIds: OmittedIds
   /** Whom the relationship is added to. */
   person: PersonChoice
@@ -114,10 +117,8 @@ export const RelatedPerson = clientEntry(
         },
         { capture: true, ...options }
       )
-      // Only once the browser has taken over what the server drew, which leaves nobody out.
-      queueMicrotask(() => {
-        if (!handle.signal.aborted) readForm(form)
-      })
+      // What the server drew leaves nobody out, and the picker takes it over after this island.
+      parts.addEventListener(PICKER_READY_EVENT, () => readForm(form), options)
     })
 
     return () => {
@@ -135,6 +136,7 @@ export const RelatedPerson = clientEntry(
           {/* It stays, because it remembers whom to give back at another role. */}
           <div hidden={isNobodyLeft}>
             <PersonPicker
+              isFirstQuestion={handle.props.isFirstQuestion}
               isLabelHidden
               isNewOffered
               isRequired
