@@ -166,9 +166,24 @@ describe("adding an event", () => {
     assert.equal(redrawn.location, saved.location)
     // The message is still there for the page it leads to.
     assert.equal(redrawn.cookie, "")
-    // Another page tells it in its own way.
+    // Another page tells it too, but not what stays in a form it does not have.
     const elsewhere = await request("/persons", { headers })
     assert.match(elsewhere.page, /data-message=.*?Uloženo — Křest/s)
+    assert.doesNotMatch(elsewhere.page, /Vyplněn/)
+  })
+
+  it("says what was saved also when the person of the page is gone", async () => {
+    const { status } = await request("/persons/delete-person/anna-novakova", {
+      method: "POST",
+    })
+    assert.equal(status, 303)
+    const next = await addAndFollow([
+      ["type", "Křest"],
+      ["owners", "josef-novotny"],
+    ])
+
+    assert.equal(next.status, 404)
+    assert.match(next.page, /data-message=.*?Uloženo — Křest: Josef Novotný/s)
   })
 
   it("offers the types there are, with those written since", async () => {

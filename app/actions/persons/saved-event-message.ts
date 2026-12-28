@@ -11,12 +11,12 @@ import { writePersonName } from "../../utils/public/person-name.ts"
  * @param keptPersonId The person of the page, when they stay chosen.
  */
 export async function describeSavedEvent(
-  database: Database,
+  transaction: Database,
   eventId: string,
   keptPersonId: string | undefined
 ): Promise<Message> {
   const { name, ownerNames, place, typeName } = (await findEventSummary(
-    database,
+    transaction,
     eventId
   ))!
   const wordings = [`Uloženo — ${typeName}`]
@@ -28,7 +28,7 @@ export async function describeSavedEvent(
   const person =
     keptPersonId === undefined
       ? null
-      : await database.find(persons, keptPersonId)
+      : await transaction.find(persons, keptPersonId)
   return {
     isInForm: true,
     notes: [

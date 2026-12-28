@@ -27,7 +27,6 @@ import {
 } from "./person-origin.tsx"
 import { toSearchParams } from "./persons-view.ts"
 import { saveEvent } from "./save-event.ts"
-import { describeSavedEvent } from "./saved-event-message.ts"
 
 /** Shows the form of an event of the person, with what stays from the one it has just saved. */
 export const openEventForm = createAction(
@@ -61,7 +60,7 @@ export const submitEventForm = createAction(
       await listEventTypes(database)
     )
     const outcome =
-      event === undefined ? undefined : await saveEvent(database, event)
+      event === undefined ? undefined : await saveEvent(database, event, id)
 
     if (outcome?.kind === "saved") {
       const { ownerIds, relatedIds } = event!
@@ -85,7 +84,7 @@ export const submitEventForm = createAction(
             },
           }
         ),
-        await describeSavedEvent(database, outcome.id, preset.personRole && id)
+        outcome.message
       )
     }
 

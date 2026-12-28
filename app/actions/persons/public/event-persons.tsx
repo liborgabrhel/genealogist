@@ -40,6 +40,11 @@ export const EventPersons = clientEntry(
     let parts: HTMLElement
     let chosen = handle.props.defaultIds
     let readyCount = 0
+    /**
+     * What the save asked of the owners and somebody only related has answered. The server's next errors
+     * are another array.
+     */
+    let answeredErrors: string[] | undefined
 
     function readFields() {
       // A picker that has not taken over what the server drew must not be drawn again.
@@ -70,8 +75,9 @@ export const EventPersons = clientEntry(
 
     return () => {
       const { defaultIds, errors, persons } = handle.props
-      // The save asked for one person in either field, and there is one.
-      const isAnswered = chosen.owners.length === 0 && chosen.related.length > 0
+      if (chosen.owners.length === 0 && chosen.related.length > 0) {
+        answeredErrors = errors.owners
+      }
       return (
         <div mix={ref((node) => (parts = node as HTMLElement))}>
           <FieldColumns>
@@ -83,7 +89,7 @@ export const EventPersons = clientEntry(
                   defaultIds={defaultIds[name]}
                   elsewhere={{ ids: chosen[other], label: LABELS[other] }}
                   errors={
-                    name === "owners" && isAnswered ? undefined : errors[name]
+                    errors[name] === answeredErrors ? undefined : errors[name]
                   }
                   hint={HINTS[name]}
                   label={LABELS[name]}

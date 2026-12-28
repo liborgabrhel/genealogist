@@ -14,7 +14,7 @@ a form again, and a form that is drawn full after its save can be saved a second
 
 **The address names the saved event**, `?after=<id>`, and `kept` says whose the next one is to the person of the
 page. The type and the place are read from that event. A reload keeps them, no script is needed, and nothing
-somebody wrote is in the address or the history. When the event is gone, the form is empty.
+somebody wrote is in the address or the history. When the event is gone, only the person stays.
 
 **The fields are new under each saved event**, by the `entryKey` of `DialogBody`. The dialog, its guard and the
 region a screen reader listens to stay the same elements, so the reader hears what was saved.
@@ -32,7 +32,8 @@ death turns off _Žijící_ without a word, as the form of a new person does.
 
 - Another form that stays open takes `entryKey`, `isInForm` and `followFormMessage()` as they are.
 - An event cannot be corrected or deleted yet (#34), but for the birth and the death in the form of a person.
-- The page of all events (#48) can open the same form, without a person of its own.
+- The form belongs to the page of a person: its address, its preset and `AddEventPage` all need one. The page of
+  all events (#48) and the correction of an event (#34) first take the fields out of `AddEventPage`.
 
 ## Turned down
 

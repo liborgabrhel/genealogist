@@ -25,10 +25,13 @@ const stripStyle = css({
 
 /** What a form that stays open has just saved, over the fields for the next record (15f). */
 export function SavedStrip(handle: Handle<{ message: Message }>) {
+  // Two records alike are saved with the same words, and a screen reader reads only what is new.
+  const key = crypto.randomUUID()
+
   return () => {
     const { notes = [], text } = handle.props.message
     return (
-      <div data-saved-strip="" mix={stripStyle}>
+      <div data-rmx-key={key} data-saved-strip="" mix={stripStyle}>
         <ToneMark tone="info" />
         <div>
           <strong>{text}</strong>

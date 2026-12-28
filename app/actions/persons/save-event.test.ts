@@ -44,16 +44,20 @@ describe("saving an event", () => {
     ownerIds: string[],
     more: Partial<NewEvent> = {}
   ) =>
-    saveEvent(connection.database, {
-      date: readDateSpan(date)!,
-      name: null,
-      note: null,
-      ownerIds,
-      place: null,
-      relatedIds: [],
-      type,
-      ...more,
-    })
+    saveEvent(
+      connection.database,
+      {
+        date: readDateSpan(date)!,
+        name: null,
+        note: null,
+        ownerIds,
+        place: null,
+        relatedIds: [],
+        type,
+        ...more,
+      },
+      "anna"
+    )
 
   const readErrors = async (...event: Parameters<typeof save>) => {
     const outcome = await save(...event)

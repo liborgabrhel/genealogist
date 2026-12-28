@@ -194,9 +194,12 @@ describe("the form of an event in a browser", () => {
     )
     assert.equal((await readForm(page)).place, "Zkušební Lhota")
 
-    // Somebody in either field answers it.
+    // Somebody in either field answers it, for good.
     await choose(page, getRelated(page), "Božena Novotná")
     await error.waitFor({ state: "detached" })
+    await choose(page, getOwners(page), "Josef Novotný")
+    await page.getByRole("button", { name: /^Odebrat.*Josef/ }).waitFor()
+    assert.equal(await error.count(), 0)
     await save(page)
     await page.getByText("Uloženo — Křest").waitFor()
     await page.getByText("Vyplněné zůstaly typ a místo.").waitFor()

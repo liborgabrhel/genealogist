@@ -83,7 +83,7 @@ export function Document(handle: Handle<Props>) {
         <body>
           <SkipLink inert={hasDialog} />
           {/* Early on, so that a keyboard reaches a message before it leaves. */}
-          <AppMessages />
+          <AppMessages isUnderDialog={hasDialog} />
           <AppPanel inert={hasDialog} path={path} />
           <AppBody inert={hasDialog}>{children}</AppBody>
           {dialog}
