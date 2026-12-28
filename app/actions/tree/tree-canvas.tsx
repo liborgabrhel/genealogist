@@ -10,14 +10,17 @@ import {
 } from "../../utils/public/relationship-words.ts"
 import { countSiblings } from "../persons/sibling-counts.ts"
 import { DrawnLines } from "./drawn-lines.tsx"
+import { findContinuations } from "./find-continuations.ts"
 import { findNeighbors } from "./find-neighbors.ts"
 import { findWays } from "./find-ways.ts"
+import { GenerationChoice } from "./generation-choice.tsx"
 import { ANCESTOR_NAMES, DESCENDANT_NAMES } from "./generation-names.ts"
 import { MissingNode } from "./missing-node.tsx"
 import { findNodeIds } from "./node-ids.ts"
 import { NodeWay } from "./node-way.tsx"
 import { PersonNode } from "./person-node.tsx"
 import { TreeControls } from "./public/tree-controls.tsx"
+import { TreeRail } from "./public/tree-rail.tsx"
 import {
   isPerson,
   type ParentPlaces,
@@ -31,6 +34,8 @@ import { TreeRow } from "./tree-row.tsx"
 import { type TreeView } from "./tree-view.ts"
 
 type Props = {
+  /** How many persons are in the tree, _18 z 248 osob_. */
+  count: string
   /** The anchor gets the focus when the page opens. */
   isAnchorFocused: boolean
   layout: TreeLayout
@@ -44,7 +49,7 @@ type Props = {
  * Alone it scrolls, never the page: the header and the legend stay (11e). It is as high as the tree at
  * 100 %, whatever the scale, but not higher than the window (log 0026), and the tree in it is `zoom`ed, so
  * that it stays text and the canvas knows how far it goes (11q, log 0024). Only the script scrolls it down,
- * so a wheel and a finger get to the page.
+ * so a wheel gets to the page. A finger scrolls a higher tree, and at its edge the page (11z).
  */
 const canvasStyle = css({
   display: "grid",
@@ -52,6 +57,7 @@ const canvasStyle = css({
   alignItems: "safe center",
   overflowX: "auto",
   overflowY: "hidden",
+  "@media (pointer: coarse)": { overflowY: "auto" },
   // What gets the focus is seen whole.
   scrollPadding: "24px",
   backgroundColor: "var(--bg-canvas)",
@@ -102,12 +108,16 @@ const nobodyStyle = css({
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
-    const { isAnchorFocused, layout, scale, tree, view } = handle.props
+    const { count, isAnchorFocused, layout, scale, tree, view } = handle.props
     const { ancestors, descendants, height, isAlone, middle, width } = layout
     const anchorId = tree.anchor.id
     const neighbors = findNeighbors(layout)
     const nodeIds = findNodeIds(layout)
     const ways = findWays(layout)
+    const continuations = findContinuations(layout, tree)
+    const continuationOf = new Map(
+      continuations.map(({ place, type }) => [placeKey(place), type])
+    )
 
     /** From the middle of the canvas, which is wider than the tree in a wide window. */
     const placeAt = ({ left, top }: Place, rowTop: number) => ({
@@ -128,23 +138,26 @@ export function TreeCanvas(handle: Handle<Props>) {
       const key = placeKey(place)
       const nodeId = nodeIds.get(key)
       const way = ways.get(key)
+      const isFar = next !== undefined && next.id !== anchorId
       return (
         <li key={nodeId ?? person.id}>
           <PersonNode
             anchorId={anchorId}
+            continuation={continuationOf.get(key)}
+            isFar={isFar}
             kinship={hasKinship ? kinship : undefined}
             neighbors={neighbors.get(key) ?? {}}
             nodeId={nodeId}
             person={person}
             place={key}
             relation={
-              next === undefined || next.id === anchorId
-                ? kinship
-                : writeRelationship(
+              isFar
+                ? writeRelationship(
                     person.type,
                     person.gender,
                     writePersonName(next.first_name, next.last_name)
                   )
+                : kinship
             }
             style={placeAt(place, rowTop)}
             view={view}
@@ -181,12 +194,15 @@ export function TreeCanvas(handle: Handle<Props>) {
     return (
       // A new element for each anchor, because one that stays keeps how far it was scrolled.
       <div data-rmx-key={anchorId}>
+        <GenerationChoice treePersonId={anchorId} view={view} />
         <TreeControls
           anchor={{
             left: middle.anchor.left + HALF_NODE,
             top: middle.anchor.top + NODE_HEIGHT / 2,
           }}
+          count={count}
           name={writePersonName(tree.anchor.first_name, tree.anchor.last_name)}
+          range={tree.range}
           scale={scale}
           size={{ height, width }}
         />
@@ -268,9 +284,10 @@ export function TreeCanvas(handle: Handle<Props>) {
                 )}
               </TreeRow>
             ))}
-            <DrawnLines layout={layout} />
+            <DrawnLines continuations={continuations} layout={layout} />
           </div>
         </div>
+        <TreeRail />
       </div>
     )
   }

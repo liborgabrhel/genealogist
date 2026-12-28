@@ -113,6 +113,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
     getView: () => goal ?? readView(),
     getScale: () => goal?.scale ?? view.scale,
     canMove: () => isLargerThan(measure(), view.scale),
+    isMoving: () => goal !== undefined,
 
     /** The window is another one, and the canvas with it. */
     resize() {
@@ -172,11 +173,13 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
     /**
      * Leaves what is seen as it was when the server has drawn the same tree again, under a dialog or after
-     * it: in its scale, which may be the one of another tab, and with somebody new or gone, or in another
-     * range. A new generation over the person moves them down, and where the canvas does not scroll that far,
-     * the page goes along.
+     * it: in its scale, which may be the one of another tab, and with somebody new or gone. A new generation
+     * over the person moves them down, and where the canvas does not scroll that far, the page goes along.
+     *
+     * @param isOtherRange Somebody has chosen the generations in the row over the canvas. The page stands
+     * still then, and so does the person, also where the middle of the canvas is elsewhere now (11z).
      */
-    keepView() {
+    keepView(isOtherRange = false) {
       const { anchor } = tree
       const next = getTree()
       const isSame =
@@ -196,9 +199,10 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
           measure(),
           view.scale,
           next.anchor,
-          isInMiddle ? findMiddle() : place
+          isInMiddle && !isOtherRange ? findMiddle() : place
         )
       )
+      if (isOtherRange) return
       const { top } = findPlace(measure(), view, next.anchor)
       scrollPageWith(canvas, top - place.top)
     },

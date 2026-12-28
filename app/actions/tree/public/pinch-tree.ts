@@ -21,7 +21,7 @@ type GestureEvent = UIEvent & {
 
 /**
  * Zooms the tree by a wheel with Ctrl or ⌘, a pinch on a touchpad and two fingers (11r). A wheel alone
- * goes to the page, and so does one finger that moves up or down.
+ * goes to the page. One finger is left to the browser, which scrolls the canvas and then the page (11z).
  *
  * A page that is zoomed itself keeps all of them. Safari zooms it by two fingers that come while it still
  * scrolls, and over a tree as large as the window nobody could zoom it back.

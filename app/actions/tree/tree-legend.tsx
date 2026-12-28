@@ -1,5 +1,7 @@
 import { css } from "remix/component"
 
+import { IconArrowUp } from "../../ui/icon-arrow-up/component.tsx"
+
 /* As high as `LEGEND_HEIGHT` where it stands in one line. */
 const legendStyle = css({
   display: "flex",
@@ -37,20 +39,27 @@ const sampleStyle = css({
   },
 })
 
+const arrowStyle = css({ color: "var(--text-muted)" })
+
 const SAMPLES = [
   { key: "male", text: "muž" },
   { key: "female", text: "žena" },
   { key: "unstated", text: "pohlaví neuvedeno" },
-  { key: "direct", text: "prarodiče, rodiče a děti" },
+  { key: "continuation", text: "pokračuje v archivu" },
+  { key: "direct", text: "předci a potomci" },
 ]
 
-/** What the shapes and the thick line of the tree mean (11e). */
+/** What the shapes, the arrow and the thick line of the tree mean (11e, 11x). */
 export function TreeLegend() {
   return () => (
     <ul mix={legendStyle} role="list">
       {SAMPLES.map(({ key, text }) => (
         <li key={key}>
-          <span data-sample={key} mix={sampleStyle} />
+          {key === "continuation" ? (
+            <IconArrowUp mix={arrowStyle} size={14} />
+          ) : (
+            <span data-sample={key} mix={sampleStyle} />
+          )}
           {text}
         </li>
       ))}

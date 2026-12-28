@@ -1,9 +1,12 @@
 import { css, type Handle } from "remix/component"
 
-import { type LineKind, toPath } from "./tree-lines.ts"
+import { type Continuation } from "./find-continuations.ts"
 import { type TreeLayout } from "./tree-layout.ts"
+import { type LineKind, toPath } from "./tree-lines.ts"
+import { HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
 
 type Props = {
+  continuations: Continuation[]
   layout: Pick<TreeLayout, "crossings" | "height" | "lines" | "width">
 }
 
@@ -57,6 +60,11 @@ const linesStyle = css({
     strokeWidth: "max(2.5px, 2.5px / var(--tree-scale))",
   },
   '& > path[data-kind="missing"]': { strokeDasharray: "5 4" },
+  '& > path[data-kind="continuation"]': {
+    stroke: "var(--text-muted)",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
   // Where a line goes under another, it is as much wider and higher as the lines are.
   "& > g": {
     stroke: "var(--g-line)",
@@ -77,10 +85,15 @@ const linesStyle = css({
 const THIN_PIECE = "M-0.75 0H0.75"
 const THICK_PIECE = "M-1.25 0H1.25"
 
+/* Out of the middle of a node, over it and under it (11x). */
+const ARROW_UP = "M0 -2v-14m-4 4l4 -4l4 4"
+const ARROW_DOWN = "M0 2v14m-4 -4l4 4l4 -4"
+
 /** The lines between the nodes, for the eye alone: a node says in words who it is to whom (11e). */
 export function DrawnLines(handle: Handle<Props>) {
   return () => {
-    const { crossings, height, lines, width } = handle.props.layout
+    const { continuations, layout } = handle.props
+    const { crossings, height, lines, width } = layout
     return (
       <svg
         aria-hidden="true"
@@ -100,6 +113,15 @@ export function DrawnLines(handle: Handle<Props>) {
             .filter((line) => line.kind === kind)
             .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
         )}
+        {continuations.map(({ place, type }) => (
+          <path
+            d={type === "parent" ? ARROW_UP : ARROW_DOWN}
+            data-kind="continuation"
+            style={{
+              translate: `${place.left + HALF_NODE}px ${place.top + (type === "parent" ? 0 : NODE_HEIGHT)}px`,
+            }}
+          />
+        ))}
         {crossings.map(({ kind, left, top }) => (
           <g style={{ translate: `${left}px ${top}px` }}>
             <path d="M-5 0H5" />

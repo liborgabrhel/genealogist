@@ -15,10 +15,14 @@ import { hrefToTree, type TreeView } from "./tree-view.ts"
 
 type Props = {
   anchorId: string
+  /** The archive has a parent or a child of theirs whom the tree leaves out (11x). */
+  continuation?: "child" | "parent"
   /** It gets the focus when the page opens. */
   isFocused?: boolean
   /** The one the tree is around, in the middle of it. */
   isAnchor?: boolean
+  /** The relation is not to the anchor. Their line may go far, so the title says it too (11z). */
+  isFar?: boolean
   /** The kinship written under the node, for those beside the anchor. */
   kinship?: string
   /** Where the arrow keys lead from here (11t). */
@@ -39,6 +43,11 @@ const SEXES = {
   male: { Icon: IconMan, text: "muž" },
   female: { Icon: IconWoman, text: "žena" },
   unstated: { Icon: IconQuestion, text: "pohlaví neuvedeno" },
+}
+
+const CONTINUATIONS = {
+  child: "v archivu má aspoň jedno dítě",
+  parent: "v archivu má aspoň jednoho rodiče",
 }
 
 const wordsStyle = css({
@@ -94,7 +103,9 @@ export function PersonNode(handle: Handle<Props>) {
   return () => {
     const {
       anchorId,
+      continuation,
       isAnchor,
+      isFar,
       isFocused,
       kinship,
       neighbors,
@@ -134,7 +145,7 @@ export function PersonNode(handle: Handle<Props>) {
         <span
           aria-hidden="true"
           mix={nodeFaceStyle}
-          title={join([name, destination, text])}
+          title={join([name, isFar ? relation : undefined, destination, text])}
         >
           <PersonAvatar
             firstName={first_name}
@@ -154,7 +165,14 @@ export function PersonNode(handle: Handle<Props>) {
           {kinship !== undefined && <span mix={kinshipStyle}>{kinship}</span>}
         </span>
         <span mix={hiddenTextStyle}>
-          {join([name, relation, destination, spoken, sex.text])}
+          {join([
+            name,
+            relation,
+            destination,
+            spoken,
+            sex.text,
+            continuation && CONTINUATIONS[continuation],
+          ])}
         </span>
       </a>
     )

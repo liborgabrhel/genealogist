@@ -64,6 +64,7 @@ export const plant = (
   },
   parentsOf: new Map(Object.entries(parentsOf)),
   childrenOf: new Map(Object.entries(childrenOf)),
+  beyond: { children: new Set(), parents: new Set() },
   role: null,
 })
 

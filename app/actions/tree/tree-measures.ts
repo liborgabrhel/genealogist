@@ -36,8 +36,16 @@ export const SENTENCE_HEIGHT = 50
 
 /** The buttons over the tree, with the line under them. */
 export const CONTROLS_HEIGHT = 49
+/** From this width of the canvas the choice of generations is in one row with them (11x). */
+export const WIDE_CANVAS = 640
+/** The row of that choice in a narrower canvas, where it is not on a phone. */
+export const CHOICE_HEIGHT = 40
+/** The panel beside the tree. */
+export const PANEL_WIDTH = 344
 /** The legend under the tree, with the line over it. */
 export const LEGEND_HEIGHT = 41
+/** What each further line of it adds, with the gap before it. */
+export const LEGEND_LINE = 24
 /** The canvas is never lower than the tree as it is opened, with two generations up and one down. */
 export const LOWEST_CANVAS = 596
 

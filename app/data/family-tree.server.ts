@@ -2,6 +2,7 @@ import { type Database } from "remix/data-table"
 
 import { writePersonRole } from "../utils/person-role.ts"
 import { findNextGeneration } from "./next-generation.server.ts"
+import { findWhoHas } from "./recorded-relatives.server.ts"
 import {
   findPeople,
   findRelatives,
@@ -22,6 +23,8 @@ export type FamilyTree = {
   parentsOf: Map<string, Relative[]>
   /** The children of each descendant but the farthest, by the id of that one. */
   childrenOf: Map<string, Relative[]>
+  /** Who in the farthest generation has parents, or children, that the range leaves out. */
+  beyond: { children: Set<string>; parents: Set<string> }
   /** What stands for the first name of the anchor when nobody knows it (12p). */
   role: string | null
 }
@@ -47,20 +50,23 @@ export async function findFamilyTree(
     children.map(({ id }) => id),
     "parent"
   )
+  const over = await findFurther(database, parents, "parent", range.ancestors)
+  const under = await findFurther(
+    database,
+    children,
+    "child",
+    range.descendants
+  )
   return {
     anchor,
     range,
     relatives,
-    parentsOf: new Map([
-      ...ofChildren,
-      ...(await findFurther(database, parents, "parent", range.ancestors)),
-    ]),
-    childrenOf: await findFurther(
-      database,
-      children,
-      "child",
-      range.descendants
-    ),
+    parentsOf: new Map([...ofChildren, ...over.found]),
+    childrenOf: under.found,
+    beyond: {
+      children: await findWhoHas(database, "child", under.farthestIds),
+      parents: await findWhoHas(database, "parent", over.farthestIds),
+    },
     role:
       anchor.first_name === null
         ? writePersonRole(anchor.gender, relatives)
@@ -74,7 +80,7 @@ async function findFurther(
   first: Relative[],
   type: "child" | "parent",
   generations: number
-): Promise<Map<string, Relative[]>> {
+): Promise<{ farthestIds: string[]; found: Map<string, Relative[]> }> {
   const found = new Map<string, Relative[]>()
   let ids = new Set(first.map(({ id }) => id))
   for (let generation = 1; generation < generations; generation += 1) {
@@ -84,5 +90,5 @@ async function findFurther(
     for (const [id, relatives] of next) found.set(id, relatives)
     ids = new Set([...ids].flatMap((id) => found.get(id)!.map(({ id }) => id)))
   }
-  return found
+  return { farthestIds: [...ids], found }
 }
