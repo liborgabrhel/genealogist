@@ -211,16 +211,6 @@ describe("a dialog that is a page", () => {
     const readName = () =>
       page.evaluate(() => document.activeElement?.getAttribute("name"))
     await fold.click()
-    await page.getByRole("button", { name: "Přidat událost" }).click()
-    await fold.click()
-    await page.getByRole("button", { name: "Uložit" }).click()
-    await page.waitForFunction(
-      () =>
-        document.activeElement?.getAttribute("name") ===
-        "eventsToCreate[0].type"
-    )
-
-    await page.keyboard.type("Sňatek")
     for (const label of ["Vlastní události", "Související události"]) {
       await page.getByLabel(label).selectOption({ index: 0 })
     }
@@ -228,6 +218,18 @@ describe("a dialog that is a page", () => {
     await page.getByRole("button", { name: "Uložit" }).click()
     await page.getByText("Každou událost vyber jen v jednom").waitFor()
     assert.equal(await readName(), "relatedEventsToConnect")
+
+    // What the browser itself refuses, too.
+    const select = page.getByLabel("Vlastní události")
+    await select.evaluate((node: HTMLSelectElement) => {
+      node.required = true
+      node.selectedIndex = -1
+    })
+    await fold.click()
+    await select.waitFor({ state: "hidden" })
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await select.waitFor()
+    assert.equal(await readName(), "ownEventsToConnect")
   })
 
   it("leaves the list where it was", async (testContext) => {

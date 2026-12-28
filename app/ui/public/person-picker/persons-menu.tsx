@@ -10,6 +10,8 @@ import { MENU_LENGTH } from "./picker-state.ts"
 type Props = {
   active: number | undefined
   chosen: string[]
+  /** Who is chosen in the other field of the form, and leaves it when chosen here. */
+  chosenElsewhere: string[]
   /** Everybody the search finds; `undefined` when the menu is closed. */
   found: PersonChoice[] | undefined
   /** The id of the listbox, which starts those of its options. */
@@ -154,8 +156,9 @@ const noticeStyle = css({
 /** Who can be chosen, in a layer under the field (12c). It keeps the focus where it is. */
 export function PersonsMenu(handle: Handle<Props>) {
   return () => {
-    const { active, chosen, found = [], id, isSingle } = handle.props
-    const { isNewOffered, omission, onAdd, onChoose, search } = handle.props
+    const { active, chosen, chosenElsewhere, found = [] } = handle.props
+    const { id, isNewOffered, isSingle, omission, search } = handle.props
+    const { onAdd, onChoose } = handle.props
     const isNobodyFound = handle.props.found?.length === 0
     const shown = found.slice(0, MENU_LENGTH)
     return (
@@ -204,6 +207,9 @@ export function PersonsMenu(handle: Handle<Props>) {
                       <IconCheck size={14} />
                       vybráno
                     </span>
+                  )}
+                  {!isChosen && chosenElsewhere.includes(person.id) && (
+                    <span mix={chosenStyle}>v druhém poli</span>
                   )}
                 </div>
               )

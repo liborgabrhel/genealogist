@@ -1,6 +1,12 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
+
+type Props = {
+  /** What it adds, _Přidat vztah_. */
+  children: RemixNode
+  href: string
+}
 
 const linkStyle = css({
   position: "relative",
@@ -21,12 +27,12 @@ const linkStyle = css({
   },
 })
 
-/** Opens the form of a new relationship, from the heading of the card with all of them (13f, 11k). */
-export function NewRelationshipLink(handle: Handle<{ href: string }>) {
+/** Opens the form of a new record, from the heading of the card with all of them (13e, 13f, 11k). */
+export function NewRecordLink(handle: Handle<Props>) {
   return () => (
     <a data-rmx-reset-scroll="manual" href={handle.props.href} mix={linkStyle}>
       <IconPlus />
-      Přidat vztah
+      <span>{handle.props.children}</span>
     </a>
   )
 }

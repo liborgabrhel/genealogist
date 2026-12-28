@@ -22,6 +22,8 @@ export const routes = route({
     askToDelete: get("/persons/delete-person/:personId"),
     delete: post("/persons/delete-person/:personId"),
     restore: post("/persons/restore-person/:changeId"),
+    addEvent: get("/persons/add-event/:personId"),
+    createEvent: post("/persons/add-event/:personId"),
     addRelationship: get("/persons/add-relationship/:personId"),
     createRelationship: post("/persons/add-relationship/:personId"),
     relationships: get("/persons/relationships/:personId"),

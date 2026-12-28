@@ -60,5 +60,10 @@ and makes the rest `inert`.
   which the app panel marks the part.
 - **What has to be read before the form is sent again**, and takes more than a sentence, is a
   `FormNotice` with a `FormNoticeTitle`, given as `notice`.
+- **A dialog that stays open after a save** goes to an address that names what was saved. That name is the
+  `entryKey` of its `DialogBody`, under which the fields are new and hold only what the page gives them. Its
+  message has `isInForm`, so `DialogForm` says it above the fields and not the page under the dialog, and
+  `closeLabel` is _Zavřít_. The action that draws the form begins with `followFormMessage()`: a change of the
+  theme may draw the older address first, whose filled in form would be sent again (`log 0027`).
 - **A question about a record** is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the
   answer does and the `QuestionDialogActions`.

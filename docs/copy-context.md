@@ -16,7 +16,7 @@ Správce není archivář ani programátor. Opisuje matriky, třídí krabici fo
 Hodně věcí neví a možná se je nikdy nedozví. Mluví se o jeho skutečných lidech, často mrtvých, takže
 vtip ani nadšení do textů nepatří.
 
-Texty čte na čtyřech místech:
+Texty čte na pěti místech:
 
 | Kde                | Co to je                                      | Co od textu potřebuje                      |
 | ------------------ | --------------------------------------------- | ------------------------------------------ |
@@ -24,6 +24,7 @@ Texty čte na čtyřech místech:
 | nápověda u pole    | věta pod polem, vidět je pořád                | co napsat, když to není jasné z popisku    |
 | chyba              | věta místo nápovědy, nebo celá stránka        | co se stalo a co s tím                     |
 | hláška po akci     | proužek dole, po čtyřech vteřinách sám zmizí, s tlačítkem po deseti | přečíst jedním pohledem |
+| pruh ve formuláři  | nad poli okna, které po uložení zůstane otevřené, sám nezmizí | co se uložilo a co zůstalo vyplněné |
 
 Hláška s chybou sama nezmizí. Do hlášky se vejde 200 znaků. Pod ní můžou být až tři **informace**, co z akce
 plyne, každá na svém řádku a nejvýš 200 znaků; za každou je hláška vidět deset vteřin. Otázka vždycky řekne, o které místo jde.
@@ -126,8 +127,14 @@ ale všude najednou.
     Neříká, že u ní osoba byla. Na časové ose má štítek `související`.
   - **zařazení neuvedeno**: štítek události, u které archiv nemá, jestli je pro osobu vlastní nebo
     související. Neříká, že se neví, čí je: vlastní ji může mít někdo jiný.
-  - Narození a úmrtí mají ve formuláři osoby svá pole, všechny ostatní události jsou v oddílu
-    `Další události`.
+  - Narození a úmrtí mají ve formuláři osoby svá pole. V oddílu `Další události` se tam jen vybírá z událostí,
+    které v archivu už jsou.
+  - Nová se zapisuje v okně `Přidat událost`, které se otevírá z časové osy. Stačí typ a jedna osoba. Čí je,
+    říkají dvě pole: `Čí je to událost` a `S kým jen souvisí`. Nikdo nemůže být v obou, kdo se vybere v jednom, z
+    druhého zmizí. V nabídce má `v druhém poli`.
+  - Po uložení okno zůstane otevřené pro další zápis. Pruh nahoře řekne `Uloženo — Křest: Anna Nováková`
+    a `Vyplněné zůstaly typ, místo a osoba Anna Nováková.`, ostatní pole jsou prázdná a `Zrušit` se jmenuje
+    `Zavřít`.
 - **časová osa**: oddíl na stránce osoby s jejími vlastními, souvisejícími i nezařazenými událostmi, jak
   šly za sebou, a s jejím věkem u nich. Po smrti osoby se věk nepíše.
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne

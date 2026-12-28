@@ -36,8 +36,7 @@ describe("a save the database refuses", () => {
         firstName: "Marie",
         lastName: "Zkušební",
         note: "Dlouhá poznámka",
-        "eventsToCreate[0].name": "Křest",
-        "eventsToCreate[0].type": "baptism",
+        "birth.place": "Kolín",
       })
     )
 
@@ -46,7 +45,26 @@ describe("a save the database refuses", () => {
       page,
       /Uložit se nepovedlo, databázi používá jiný program\.<.*?<button type="submit">Zkusit znovu/s
     )
-    for (const typed of ["Marie", "Zkušební", "Dlouhá poznámka", "Křest"]) {
+    for (const typed of ["Marie", "Zkušební", "Dlouhá poznámka", "Kolín"]) {
+      assert.ok(page.includes(typed), typed)
+    }
+  })
+
+  it("returns the form of an event with all that was typed", async (testContext) => {
+    testContext.mock.method(console, "error", () => {})
+    const { page, status } = await save(
+      "/persons/add-event/anna-novakova",
+      new URLSearchParams({
+        note: "Dlouhá poznámka",
+        place: "Zkušební Lhota",
+        related: "anna-novakova",
+        type: "Křest",
+      })
+    )
+
+    assert.equal(status, 503)
+    assert.match(page, /databázi používá jiný program/)
+    for (const typed of ["Křest", "Zkušební Lhota", "Dlouhá poznámka"]) {
       assert.ok(page.includes(typed), typed)
     }
   })

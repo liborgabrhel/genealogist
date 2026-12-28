@@ -6,7 +6,7 @@ import {
 } from "../../data/relationships.server.ts"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { MissingParents } from "../persons/missing-parents.tsx"
-import { NewRelationshipLink } from "../persons/new-relationship-link.tsx"
+import { NewRecordLink } from "../persons/new-record-link.tsx"
 import { DEFAULT_VIEW } from "../persons/persons-view.ts"
 import { RelationshipsLink } from "../persons/relationships-link.tsx"
 import { RelativeGroup } from "../persons/relative-group.tsx"
@@ -52,7 +52,7 @@ export function PanelRelationships(handle: Handle<Props>) {
 
     return (
       <RecordCard
-        action={<NewRelationshipLink href={formHref} />}
+        action={<NewRecordLink href={formHref}>Přidat vztah</NewRecordLink>}
         foot={
           everybody.some(({ relationshipId }) => relationshipId !== null) && (
             <RelationshipsLink

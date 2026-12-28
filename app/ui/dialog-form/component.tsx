@@ -1,8 +1,10 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
+import { getFormMessage } from "../../middleware/take-message.ts"
 import { FormFailure } from "../form-failure/component.tsx"
 import { FormKey } from "../form-key/component.tsx"
 import { hiddenTextStyle } from "../public/hidden-text-style.ts"
+import { SavedStrip } from "./saved-strip.tsx"
 
 type Props = {
   action: string
@@ -25,17 +27,21 @@ const formStyle = css({
 })
 
 const topStyle = css({
-  "&:has(> :is([data-form-notice], [role=alert]:not(:empty)))": {
+  "&:has(> :is([data-form-notice], [role]:not(:empty)))": {
     padding: "var(--space-4) var(--space-6) 0",
     "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
   },
 })
 
-/** The form of a `Dialog`. What went wrong with it as a whole stands over its fields. */
+/**
+ * The form of a `Dialog`. What went wrong with it as a whole stands over its fields, and so does what a
+ * form that stays open has just saved.
+ */
 export function DialogForm(handle: Handle<Props>) {
   return () => {
     const { action, canRetry = false, children } = handle.props
     const { errors = [], errorsLink, notice } = handle.props
+    const message = getFormMessage()
     return (
       <form
         action={action}
@@ -47,6 +53,9 @@ export function DialogForm(handle: Handle<Props>) {
         <FormKey />
         <div mix={topStyle}>
           {/* Always here: a screen reader reads only what comes into a region it already knows. */}
+          <div role="status">
+            {message !== undefined && <SavedStrip message={message} />}
+          </div>
           <div role="alert">
             {errors.length > 0 && (
               <FormFailure canRetry={canRetry} errors={errors}>

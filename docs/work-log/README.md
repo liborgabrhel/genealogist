@@ -54,3 +54,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0024](0024-a-tree-is-zoomed-in-a-canvas-that-keeps-its-height.md) | A tree is zoomed in a canvas that keeps its height, and the wheel stays with the page | 2026-12-26 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) |
 | [0025](0025-an-empty-place-carries-the-role-and-the-tree-in-the-address.md) | An empty place in a tree carries the role and the tree in the address | 2026-12-28 | |
 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) | A tree is as large as its address says, and its canvas is not higher than the window | 2026-12-28 | |
+| [0027](0027-the-form-of-an-event-stays-open-and-its-address-names-the-last-one.md) | The form of an event stays open, and its address names the last one | 2026-12-28 | |

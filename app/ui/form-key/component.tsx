@@ -4,6 +4,7 @@ import { getContext } from "remix/middleware/async-context"
 
 import { getMessage } from "../../middleware/take-message.ts"
 import { FORM_KEY } from "../../utils/form-key.ts"
+import { toAddress } from "../../utils/message.ts"
 
 /**
  * The key of one drawing of a form, by which `answerFormOnce()` knows the form when it comes twice
@@ -15,7 +16,7 @@ import { FORM_KEY } from "../../utils/form-key.ts"
  */
 export function FormKey() {
   const key = createId()
-  const isAfterSave = getMessage()?.page === getContext().url.pathname
+  const isAfterSave = getMessage()?.page === toAddress(getContext().url)
 
   return () => (
     <input

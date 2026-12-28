@@ -1,6 +1,6 @@
-import { css } from "remix/component"
+import { css, type Handle } from "remix/component"
 
-import { getMessage } from "../../middleware/take-message.ts"
+import { getFormMessage, getMessage } from "../../middleware/take-message.ts"
 import { AppMessage } from "./app-message.tsx"
 
 const messagesStyle = css({
@@ -21,9 +21,15 @@ const messagesStyle = css({
  * Where the app says what it has just done (10c). Both regions are on every page, empty too: a
  * screen reader reads only what comes into a region it already knows.
  */
-export function AppMessages() {
+export function AppMessages(handle: Handle<{ isUnderDialog: boolean }>) {
   return () => {
-    const message = getMessage()
+    let message = getMessage()
+    if (message?.isInForm) {
+      const isSaidByForm =
+        handle.props.isUnderDialog && getFormMessage() !== undefined
+      // Without the form there is nothing its notes could be about.
+      message = isSaidByForm ? undefined : { ...message, notes: undefined }
+    }
     const isFailure = message?.tone === "danger"
     return (
       <div mix={messagesStyle}>

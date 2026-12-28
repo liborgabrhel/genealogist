@@ -1,0 +1,78 @@
+import { type Database, inList } from "remix/data-table"
+
+import { findEventType, listEventTypes } from "../../data/event-types.server.ts"
+import { type LifeEventKey } from "../../data/life-events.server.ts"
+import { type NewEvent } from "../../data/new-event.server.ts"
+import { findLives, type LifeEvent } from "../../data/person-lives.server.ts"
+import { findPersonRoles } from "../../data/person-roles.server.ts"
+import { persons } from "../../data/tables.ts"
+import { describeDate } from "../../utils/describe-date.ts"
+import { type FieldErrors } from "../../utils/form-values.ts"
+import { isDeathBeforeBirth } from "../../utils/partial-date.ts"
+import { writePersonName } from "../../utils/public/person-name.ts"
+import { writeEarlyDeath, writeLateBirth } from "./life-event-sentences.ts"
+
+/**
+ * What is wrong with an event that only the database can tell, for everybody whose it is: a second birth
+ * or death of their own, and a death that is certain to come before the birth.
+ *
+ * @returns `undefined` when one of the persons is not in the archive any more.
+ */
+export async function checkNewEvent(
+  database: Database,
+  { date, ownerIds, relatedIds, type }: NewEvent
+): Promise<FieldErrors | undefined> {
+  const ids = [...ownerIds, ...relatedIds]
+  const people = await database.query(persons).where(inList("id", ids)).all()
+  const peopleById = new Map(people.map((person) => [person.id, person]))
+  if (ids.some((id) => !peopleById.has(id))) return undefined
+
+  const errors: FieldErrors = {}
+  const roles = await findPersonRoles(database, ids)
+  const nameOf = (id: string) => {
+    const { first_name, last_name } = peopleById.get(id)!
+    return writePersonName(first_name, last_name, roles.get(id))
+  }
+  const twice = relatedIds.filter((id) => ownerIds.includes(id))
+  if (twice.length > 0) {
+    errors["related"] = twice.map(
+      (id) => `Osoba ${nameOf(id)} je v obou polích. Nech ji jen v jednom.`
+    )
+  }
+
+  const key = findEventType(await listEventTypes(database), type)?.key
+  if (key !== "birth" && key !== "death") return errors
+  const lives = await findLives(database, ownerIds)
+  for (const id of ownerIds) {
+    const life = lives.get(id)!
+    const name = nameOf(id)
+    const recorded = life[key]
+    if (recorded !== null) {
+      ;(errors["owners"] ??= []).push(writeRepeated(key, name, recorded))
+      continue
+    }
+    if (key === "birth") {
+      if (life.death && isDeathBeforeBirth(date, life.death.date)) {
+        ;(errors["date"] ??= []).push(writeLateBirth(name, life.death.date))
+      }
+    } else if (life.birth && isDeathBeforeBirth(life.birth.date, date)) {
+      ;(errors["date"] ??= []).push(writeEarlyDeath(name, life.birth.date))
+    }
+  }
+  return errors
+}
+
+const REPEATED: Record<LifeEventKey, string> = {
+  birth: "vlastní narození",
+  death: "vlastní úmrtí",
+}
+
+function writeRepeated(
+  key: LifeEventKey,
+  name: string,
+  { date, place }: LifeEvent
+): string {
+  const { spoken, text } = describeDate(date)
+  const facts = [spoken ?? text, place].filter((fact) => fact !== null)
+  return `Osoba ${name} už má ${REPEATED[key]} (${facts.join(", ")}). Pokud s novou událostí jen souvisí, vyber ji v poli „S kým jen souvisí“. Datum můžeš opravit ve formuláři „Upravit osobu“.`
+}

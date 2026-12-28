@@ -1,6 +1,7 @@
 import { clientEntry, css, type Handle, ref } from "remix/component"
 
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
+import { writePersonName } from "../../../utils/public/person-name.ts"
 import { FieldLabel } from "../field-label/component.tsx"
 import { Field } from "../field/component.tsx"
 import { hiddenTextStyle } from "../hidden-text-style.ts"
@@ -25,6 +26,11 @@ import { SearchBox } from "./search-box.tsx"
 type Props = {
   /** Who is chosen when the page comes. */
   defaultIds?: string[]
+  /**
+   * Who is chosen in another picker of the form, where nobody can be in both, and the label of its
+   * field. The menu says so of them. Whoever comes to it leaves this one.
+   */
+  elsewhere?: { ids: string[]; label: string }
   /** Why the server refused the choice, shown until it is another. */
   errors?: string[]
   hint?: string
@@ -95,6 +101,7 @@ export const PersonPicker = clientEntry(
     let defaultKey = (handle.props.defaultIds ?? []).join()
     /** The last chosen one first. */
     let chosen = handle.props.defaultIds ?? []
+    let { ids: idsElsewhere = [] } = handle.props.elsewhere ?? {}
     /** Whom the form around knows of. */
     let announced = chosen
     let search = ""
@@ -169,9 +176,14 @@ export const PersonPicker = clientEntry(
     }
 
     function pick(person: PersonChoice) {
+      const { elsewhere } = handle.props
+      const isMoved =
+        !chosen.includes(person.id) && elsewhere?.ids.includes(person.id)
       setChosen(choose(chosen, person.id, handle.props.isSingle === true))
       clearSearch()
-      announcement = `Vybráno: ${speakPerson(person)}`
+      announcement = isMoved
+        ? `Osoba ${writePersonName(person.firstName, person.lastName)} se přesunula z pole „${elsewhere!.label}“.`
+        : `Vybráno: ${speakPerson(person)}`
       void handle.update()
     }
 
@@ -343,6 +355,12 @@ export const PersonPicker = clientEntry(
         defaultKey = defaultIds.join()
         chosen = adopt(chosen, defaultIds)
       }
+      const { ids: nextElsewhere = [] } = handle.props.elsewhere ?? {}
+      const gained = nextElsewhere.filter((id) => !idsElsewhere.includes(id))
+      idsElsewhere = nextElsewhere
+      if (chosen.some((id) => gained.includes(id))) {
+        setChosen(chosen.filter((id) => !gained.includes(id)))
+      }
       const byId = new Map(persons.map((person) => [person.id, person]))
       const gone = people.find(({ id }) => !byId.has(id))
       if (gone !== undefined) {
@@ -411,6 +429,7 @@ export const PersonPicker = clientEntry(
             <PersonsMenu
               active={active}
               chosen={chosen}
+              chosenElsewhere={idsElsewhere}
               found={found}
               id={menuId}
               isNewOffered={isOpen && isNewOffered()}

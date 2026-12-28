@@ -3,6 +3,13 @@ import { css, type Handle, type RemixNode } from "remix/component"
 import { ButtonLink } from "../button-link/component.tsx"
 import { Dialog } from "../dialog/component.tsx"
 
+type Props = {
+  /** The main button. */
+  children: RemixNode
+  /** _Zavřít_ once the form has saved something, because leaving takes nothing back. */
+  closeLabel?: "Zrušit" | "Zavřít"
+}
+
 const footerStyle = css({
   position: "sticky",
   bottom: 0,
@@ -28,14 +35,14 @@ const footerStyle = css({
  * What ends a `Dialog`: the way out, then the main button. It stands at the foot of the window while
  * the form goes on under it.
  */
-export function DialogFooter(handle: Handle<{ children: RemixNode }>) {
+export function DialogFooter(handle: Handle<Props>) {
   return () => (
     <footer mix={footerStyle}>
       <ButtonLink
         data-rmx-reset-scroll="manual"
         href={handle.context.get(Dialog).closeHref}
       >
-        Zrušit
+        {handle.props.closeLabel ?? "Zrušit"}
       </ButtonLink>
       {handle.props.children}
     </footer>

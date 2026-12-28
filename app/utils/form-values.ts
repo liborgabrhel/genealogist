@@ -32,14 +32,10 @@ export function readTexts(formData: FormData, name: string): string[] {
   return formData.getAll(name).filter((value) => typeof value === "string")
 }
 
-/** @param prefix Goes before every name, for the fields of a row such as `events[0].`. */
-export function toFieldErrors(
-  issues: readonly Issue[],
-  prefix = ""
-): FieldErrors {
+export function toFieldErrors(issues: readonly Issue[]): FieldErrors {
   const errors: FieldErrors = {}
   for (const issue of issues) {
-    const name = `${prefix}${String(issue.path?.[0] ?? "")}`
+    const name = String(issue.path?.[0] ?? "")
     ;(errors[name] ??= []).push(issue.message)
   }
   return errors

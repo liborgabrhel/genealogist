@@ -224,7 +224,9 @@ export const DialogGuard = clientEntry(
           if (signal.aborted) return
           // What was refused is said at the top, and a dialog that scrolls as a whole may be at its end.
           dialog.scrollTop = 0
-          focusInvalid(form)
+          if (form.querySelector("[data-saved-strip]") === null) {
+            focusInvalid(form)
+          } else focusNextEntry(dialog, form)
         },
         { signal }
       )
@@ -366,6 +368,20 @@ function focusInvalid(form: HTMLFormElement) {
     : null
   const field = option ?? invalid
   field.focus()
+}
+
+/**
+ * Where the next record starts in a form that stays open after a save (15f). By touch it is the title,
+ * because a field would bring out the keyboard over what was saved.
+ */
+function focusNextEntry(dialog: HTMLDialogElement, form: HTMLFormElement) {
+  if (!matchMedia("(pointer: coarse)").matches) {
+    form.querySelector<HTMLElement>("input[autofocus]")?.focus()
+    return
+  }
+  const title = dialog.querySelector<HTMLElement>("h2")!
+  title.tabIndex = -1
+  title.focus()
 }
 
 type TextField = HTMLInputElement | HTMLTextAreaElement

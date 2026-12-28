@@ -65,7 +65,7 @@ describe("the page of a person", () => {
   it("tells their events in order, with the age and what is not certain", async () => {
     const text = readText(await readPage("anna-novakova"))
     const entries = [
-      "|Časová osa|8 událostí|14. 3. 1934|Narození|Kutná Hora|",
+      "|Časová osa|8 událostí|Přidat událost|k osobě Anna Nováková|14. 3. 1934|Narození|Kutná Hora|",
       "|1940–1948|6–14 let|",
       "|1957?|datum neznámé, odhad pro řazení 1957|odhad pro řazení|~23 let|Sňatek: |Jiří Novák|",
       "|28 let|Narození: |Eva Nováková|související|Praha|",
@@ -233,7 +233,11 @@ describe("the page of a person", () => {
       await readPage("jana", { ...EMPTY_ARCHIVE, persons: [JANA] })
     )
     assert.ok(text.includes("|Žijící|Narození|neuvedeno|"))
-    assert.ok(text.includes("|Časová osa|Zatím tu nejsou žádné události.|"))
+    assert.ok(
+      text.includes(
+        "|Časová osa|Přidat událost|k osobě Jana Zkušební|Zatím tu nejsou žádné události.|"
+      )
+    )
     assert.ok(text.includes("|Zatím tu nejsou žádné vztahy.|"))
     // The living have no gap where a death would be, and no card without a note.
     assert.ok(!text.includes("|Úmrtí|"))

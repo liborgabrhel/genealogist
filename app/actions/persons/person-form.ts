@@ -3,8 +3,7 @@ import * as formSchema from "remix/data-schema/form-data"
 
 import { type Gender, GENDERS } from "../../data/genders.ts"
 import { type PersonRecord } from "../../data/person-record.server.ts"
-import { type NewEvent, type NewPerson } from "../../data/persons.server.ts"
-import { dateSpan } from "../../utils/form-date.ts"
+import { type NewPerson } from "../../data/persons.server.ts"
 import {
   chosenIds,
   type FieldErrors,
@@ -21,7 +20,6 @@ import {
   readLifeEventValues,
   toLifeEventValues,
 } from "./life-event-form.ts"
-import { eventFieldName, type EventValues } from "./public/event-values.ts"
 
 /** The texts of the form as somebody typed them, to draw it with them again. */
 export type PersonValues = {
@@ -38,7 +36,6 @@ export type PersonValues = {
   death: LifeEventValues
   ownEventsToConnect: string[]
   relatedEventsToConnect: string[]
-  eventsToCreate: EventValues[]
 }
 
 /** The hidden field with the id of the death that _Žijící_ takes away. */
@@ -58,7 +55,6 @@ export const EMPTY_PERSON: PersonValues = {
   death: EMPTY_LIFE_EVENT,
   ownEventsToConnect: [],
   relatedEventsToConnect: [],
-  eventsToCreate: [],
 }
 
 /** Another text comes only from a window left open since the sex was one. */
@@ -91,14 +87,6 @@ const personForm = formSchema.object({
   relatedEventsToConnect: formSchema.fields(chosenIds),
 })
 
-const eventForm = schema.object({
-  name: optionalText,
-  type: requiredText(),
-  date: dateSpan,
-  place: optionalText,
-  note: optionalText,
-})
-
 /** Reads the form: the person it describes, or what is wrong with it by the field's name. */
 export function parsePersonForm(formData: FormData): {
   errors: FieldErrors
@@ -106,20 +94,6 @@ export function parsePersonForm(formData: FormData): {
 } {
   const person = schema.parseSafe(personForm, formData)
   const errors = person.success ? {} : toFieldErrors(person.issues)
-
-  const eventsToCreate: NewEvent[] = []
-  for (const [index, values] of readEvents(formData).entries()) {
-    const event = schema.parseSafe(eventForm, values)
-    if (event.success) {
-      const role = values.isRelated ? "related" : "own"
-      eventsToCreate.push({ ...event.value, role })
-    } else {
-      Object.assign(
-        errors,
-        toFieldErrors(event.issues, eventFieldName(index, ""))
-      )
-    }
-  }
 
   const birth = parseLifeEvent("birth", readLifeEventValues(formData, "birth"))
   // Of somebody alive it is hidden by the switch, and without a script the browser sends it anyway.
@@ -154,7 +128,6 @@ export function parsePersonForm(formData: FormData): {
         ? readText(formData, DEATH_TO_REMOVE) || null
         : null,
       eventsToConnect,
-      eventsToCreate,
     },
   }
 }
@@ -187,7 +160,6 @@ export function readPersonValues(
     death: readLifeEventValues(formData, "death"),
     ownEventsToConnect: readTexts(formData, "ownEventsToConnect"),
     relatedEventsToConnect: readTexts(formData, "relatedEventsToConnect"),
-    eventsToCreate: readEvents(formData),
   }
 }
 
@@ -210,22 +182,4 @@ export function toPersonValues(
     birth: toLifeEventValues(person.birth),
     death: toLifeEventValues(person.death),
   }
-}
-
-/** The new events, whose rows are numbered from zero without a gap. */
-function readEvents(formData: FormData): EventValues[] {
-  const events: EventValues[] = []
-  while (formData.has(eventFieldName(events.length, "name"))) {
-    const read = (name: keyof EventValues) =>
-      readText(formData, eventFieldName(events.length, name))
-    events.push({
-      name: read("name"),
-      type: read("type"),
-      date: read("date"),
-      place: read("place"),
-      note: read("note"),
-      isRelated: formData.has(eventFieldName(events.length, "isRelated")),
-    })
-  }
-  return events
 }

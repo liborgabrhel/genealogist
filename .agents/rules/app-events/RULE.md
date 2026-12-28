@@ -11,7 +11,7 @@ description: |
   - Moments the app writes by itself, such as when a row was created
 paths:
   - "app/actions/persons/**/*.{ts,tsx}"
-  - "app/data/{date-columns,event-*,events,life-events,person-events,person-lives}*.ts"
+  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives}*.ts"
   - "app/ui/public/date-field/**/*"
   - "app/utils/{date-bounds,describe-date,form-date,partial-date}.ts"
   - "app/utils/public/{date-text,life-years}.ts"
@@ -31,4 +31,11 @@ paths:
   screen that shows them reads them another way (`log 0008`).
 - **The form of a person** writes the birth and the death as fields, so it reads the whole events with
   `findLifeEvents()` and saves them with `saveLifeEvent()`, both in `app/data/life-events.server.ts`
-  (`log 0009`).
+  (`log 0009`). Any other event can only be chosen there from those that exist.
+- **A new event** is written in its own dialog, `/persons/add-event/:personId`, by `createEvent()` in
+  `app/data/new-event.server.ts`, which also takes _Žijící_ from everybody whose death it is. Two fields of
+  the form say whose it is and who is only related to it, and nobody is in both. `checkNewEvent()` in
+  `app/actions/persons/` asks the same of everybody whose event it is, in the transaction that saves it: no
+  second own birth or death, and no death certain to come before the birth.
+- **What the form of an event opens with** is in its address, which only `event-preset.ts` reads and writes.
+  After a save it names the saved event, and the type and the place are read from that one (`log 0027`).

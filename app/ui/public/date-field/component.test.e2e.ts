@@ -4,19 +4,18 @@ import { describe, it, type TestContext } from "remix/test"
 
 import { createFakeApp } from "../../../fake/fake-app.server.ts"
 
-/** The form for a new person on the fake app, with one new event. */
-async function openEvent(testContext: TestContext) {
+/** The form of an event on the fake app, or another one with a date. */
+async function openEvent(
+  testContext: TestContext,
+  path = "/persons/add-event/anna-novakova"
+) {
   const app = await createFakeApp({ nodeEnv: "test" })
   testContext.after(() => app.close())
   const page = await testContext.serve(await createTestServer(app.fetch))
-  await page.goto("/persons/add-person", { waitUntil: "networkidle" })
-  await page.locator("summary").click()
-  await page.getByRole("button", { name: "Přidat událost" }).click()
+  await page.goto(path, { waitUntil: "networkidle" })
 
   const input = page.getByLabel("Datum", { exact: true })
-  const group = page
-    .getByRole("group", { name: "1. nová událost" })
-    .getByRole("group", { name: "Přesnost data" })
+  const group = page.getByRole("group", { name: "Přesnost data" })
   const press = (name: string) => group.getByRole("button", { name }).click()
   /** The pressed buttons, those of one side in brackets. */
   const readPressed = () =>
@@ -99,8 +98,6 @@ describe("the field of a date", () => {
 
   it("keeps a refused date until it can be read, then saves it", async (testContext) => {
     const { input, page, press, readSentence } = await openEvent(testContext)
-    await page.getByLabel("Jméno").fill("Marie")
-    await page.getByLabel("Příjmení", { exact: true }).fill("Zkušební")
     await page.getByLabel("Název").fill("Zkušební sňatek")
     await page.getByLabel("Typ události").fill("sňatek")
     await input.fill("31. 2. 1923")
@@ -134,7 +131,7 @@ describe("the field of a date", () => {
 
     await input.fill("2. 1923")
     await save.click()
-    await page.getByRole("heading", { level: 1, name: "Osoby" }).waitFor()
+    await page.getByText("Uloženo — Zkušební sňatek").waitFor()
     await page.goto("/persons/add-person")
     const option = page
       .getByLabel("Vlastní události")
@@ -143,10 +140,9 @@ describe("the field of a date", () => {
   })
 
   it("keeps a refused span refused where one date is wanted", async (testContext) => {
-    const { page } = await openEvent(testContext)
+    const { page } = await openEvent(testContext, "/persons/add-person")
     const birth = page.getByLabel("Datum narození")
     const refusal = page.getByText("Rozmezí se tu nedá uložit.")
-    await page.reload({ waitUntil: "networkidle" })
     await page.getByLabel("Příjmení", { exact: true }).fill("Zkušební")
     await birth.fill("1940–1948")
     await page.getByRole("button", { name: "Uložit" }).click()

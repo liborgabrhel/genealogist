@@ -1,9 +1,6 @@
 import { type Database } from "remix/data-table"
 
-import { type DateSpan } from "../utils/public/date-text.ts"
-import { toSpanColumns } from "./date-columns.ts"
 import { type EventRole } from "./event-columns.ts"
-import { saveEventTypes } from "./event-types.server.ts"
 import { type Gender } from "./genders.ts"
 import {
   findLifeEvents,
@@ -11,18 +8,7 @@ import {
   saveLifeEvent,
 } from "./life-events.server.ts"
 import { newRow } from "./new-row.ts"
-import { events, personEvents, persons } from "./tables.ts"
-
-export type NewEvent = {
-  /** The type stands in for a missing name. */
-  name: string | null
-  /** The name of the type; one that no type has makes a new type. */
-  type: string
-  date: DateSpan
-  place: string | null
-  note: string | null
-  role: EventRole
-}
+import { personEvents, persons } from "./tables.ts"
 
 /** What the form of a person says, for a new one and one that is there. */
 export type PersonData = {
@@ -43,7 +29,6 @@ export type PersonData = {
 }
 
 export type NewPerson = PersonData & {
-  eventsToCreate: NewEvent[]
   eventsToConnect: { id: string; role: EventRole }[]
 }
 
@@ -55,7 +40,7 @@ export async function isPersonKnown(
 }
 
 /**
- * Writes a person together with their events and the links to the existing ones.
+ * Writes a person with their birth, their death and the links to the events that exist.
  *
  * @returns The id they were given.
  */
@@ -72,27 +57,10 @@ export async function createPerson(
   await saveLifeEvent(transaction, personRow.id, "birth", null, person.birth)
   await saveLifeEvent(transaction, personRow.id, "death", null, person.death)
 
-  const typeIds = await saveEventTypes(
-    transaction,
-    person.eventsToCreate.map(({ type }) => type)
-  )
-  const links = [...person.eventsToConnect]
-  for (const { date, name, note, place, role, type } of person.eventsToCreate) {
-    const eventRow = newRow()
-    await transaction.create(events, {
-      ...eventRow,
-      name,
-      type_id: typeIds.get(type)!,
-      ...toSpanColumns(date),
-      place,
-      note,
-    })
-    links.push({ id: eventRow.id, role })
-  }
-  if (links.length > 0) {
+  if (person.eventsToConnect.length > 0) {
     await transaction.createMany(
       personEvents,
-      links.map(({ id, role }) => ({
+      person.eventsToConnect.map(({ id, role }) => ({
         person_id: personRow.id,
         event_id: id,
         role,

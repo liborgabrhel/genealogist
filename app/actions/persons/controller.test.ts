@@ -12,16 +12,13 @@ describe("adding a person", () => {
 
   afterEach(() => app.close())
 
-  it("saves the person with a new event, which others can be linked to", async () => {
+  it("saves the person with a birth, which others can be linked to", async () => {
     const response = await app.post(
       "/persons/add-person",
       new URLSearchParams({
         firstName: "Marie",
         lastName: "Nováková",
-        // The type stands in for the missing name.
-        "eventsToCreate[0].name": "",
-        "eventsToCreate[0].type": "narozeni ",
-        "eventsToCreate[0].date": "okolo 1950",
+        "birth.date": "okolo 1950",
       })
     )
 
@@ -56,31 +53,7 @@ describe("adding a person", () => {
     )
   })
 
-  it("offers the types there are, with those written since", async () => {
-    const readTypes = async () => {
-      const form = await (await app.get("/persons/add-person")).text()
-      const [, list = ""] = /<datalist[^>]*>(.*?)<\/datalist>/s.exec(form) ?? []
-      return [...list.matchAll(/value="([^"]*)"/g)].map(([, name]) => name)
-    }
-    const builtIn = ["Narození", "Rozvod", "Sňatek", "Stěhování", "Úmrtí"]
-    assert.deepEqual(await readTypes(), builtIn)
-
-    const response = await app.post(
-      "/persons/add-person",
-      new URLSearchParams({
-        firstName: "Marie",
-        lastName: "Nováková",
-        "eventsToCreate[0].name": "",
-        "eventsToCreate[0].type": "Křest",
-        "eventsToCreate[1].name": "Druhý křest",
-        "eventsToCreate[1].type": " křest",
-      })
-    )
-    assert.equal(response.status, 303)
-    assert.deepEqual(await readTypes(), ["Křest", ...builtIn])
-  })
-
-  it("keeps one birth and one death of the person's own", async () => {
+  it("keeps one birth of the person's own", async () => {
     const add = async (fields: [string, string][]) => {
       const response = await app.post(
         "/persons/add-person",
@@ -92,51 +65,20 @@ describe("adding a person", () => {
       )
       return { page: await response.text(), status: response.status }
     }
-    const newEvent = (index: number, type: string, isRelated = false) => {
-      const fields: [string, string][] = [
-        [`eventsToCreate[${index}].name`, ""],
-        [`eventsToCreate[${index}].type`, type],
-      ]
-      if (isRelated) fields.push([`eventsToCreate[${index}].isRelated`, "on"])
-      return fields
-    }
-
-    const twice = await add([
-      ...newEvent(0, "Narození"),
-      ...newEvent(1, "narození"),
-      ...newEvent(2, "Úmrtí", true),
-      ...newEvent(3, "Úmrtí"),
-    ])
-    assert.equal(twice.status, 400)
-    assert.equal(
-      twice.page.match(/<div>Jako vlastní nech jen jedno narození\.<\/div>/g)
-        ?.length,
-      1
-    )
-    assert.doesNotMatch(twice.page, /jen jedno úmrtí\.<\/div>/)
-    // What was ticked stays ticked.
-    assert.match(
-      twice.page,
-      /<input[^>]*(name="eventsToCreate\[2\]\.isRelated"[^>]* checked|checked[^>]*name="eventsToCreate\[2\]\.isRelated")/
-    )
-
-    const once = await add([
-      ...newEvent(0, "Narození"),
-      ...newEvent(1, "Narození", true),
-      ...newEvent(2, "Sňatek"),
-      ...newEvent(3, "Sňatek"),
-    ])
-    assert.equal(once.status, 303)
+    assert.equal((await add([["birth.date", "1950"]])).status, 303)
 
     const form = await (await app.get("/persons/add-person")).text()
     const birthId =
       /<option value="([^"]+)">Narození: Jan/.exec(form)?.[1] ?? ""
     const connected = await add([
       ["ownEventsToConnect", birthId],
-      ...newEvent(0, "Narození"),
+      ["birth.date", "1950"],
     ])
     assert.equal(connected.status, 400)
-    assert.match(connected.page, /jen jedno narození\.<\/div>/)
+    assert.match(
+      connected.page,
+      /<div>Jako vlastní nech jen jedno narození\.<\/div>/
+    )
 
     const both = await add([
       ["ownEventsToConnect", birthId],
@@ -152,8 +94,7 @@ describe("adding a person", () => {
       new URLSearchParams({
         firstName: "Marie",
         lastName: " ",
-        "eventsToCreate[0].name": "Narození",
-        "eventsToCreate[0].date": "31. 2. 1950",
+        "birth.date": "31. 2. 1950",
       })
     )
     const page = await response.text()
@@ -161,7 +102,6 @@ describe("adding a person", () => {
     assert.equal(response.status, 400)
     assert.match(page, /value="Marie"/)
     assert.match(page, /<div>Vyplň příjmení, bez něj osobu nejde uložit\./)
-    assert.match(page, /<div>Vyplň toto pole<\/div>/)
     assert.match(page, /value="31\. 2\. 1950"/)
     assert.match(page, /<div>Den 31\.\s2\.\s1950 neexistuje\./)
     assert.match(await (await app.get("/persons")).text(), /žádné osoby/)

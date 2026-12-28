@@ -14,11 +14,15 @@ import { writeAgeInLife } from "../../utils/partial-date.ts"
 import { writeCount } from "../../utils/public/count-text.ts"
 import { type DateSpan } from "../../utils/public/date-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { NewRecordLink } from "./new-record-link.tsx"
 import { hrefToPerson } from "./persons-view.ts"
 
 type Props = {
   events: PersonEvent[]
+  /** The form of a new event of the person. */
+  formHref: string
   life: PersonLife
+  personName: string
   view: PersonListView
 }
 
@@ -141,16 +145,22 @@ const titleStyle = css({
 /** What happened in the life of a person and around it, in the order it happened (13e). */
 export function PersonTimeline(handle: Handle<Props>) {
   return () => {
-    const { events, life, view } = handle.props
+    const { events, formHref, life, personName, view } = handle.props
+    const newEventLink = (
+      <NewRecordLink href={formHref}>
+        Přidat událost<span mix={hiddenTextStyle}> k osobě {personName}</span>
+      </NewRecordLink>
+    )
     if (events.length === 0) {
       return (
-        <RecordCard title="Časová osa">
+        <RecordCard action={newEventLink} title="Časová osa">
           <p>Zatím tu nejsou žádné události.</p>
         </RecordCard>
       )
     }
     return (
       <RecordCard
+        action={newEventLink}
         count={writeCount(events.length, ["událost", "události", "událostí"])}
         title="Časová osa"
       >
