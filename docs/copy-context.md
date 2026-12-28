@@ -227,9 +227,9 @@ nevrátí ani připojení k události, ze které se mezitím opravou stalo její
 se vrátit nedá.
 
 Událost se smaže všem připojeným osobám najednou a osoby v archivu zůstanou. Kdo tím přijde o vlastní úmrtí,
-toho archiv sám za žijícího neoznačí. Vrátí se všem ve stejném zařazení, jen bez těch, kdo už v archivu nejsou.
-Narození ani úmrtí se nevrátí nikomu, když má někdo z nich mezitím jiné vlastní. U úmrtí to platí, i když má teď
-někdo z nich zapnuté `Žijící`. Po opravě to jde zkusit znovu.
+toho archiv sám za žijícího neoznačí. Vrátí se všem ve stejném zařazení, jen bez těch, kdo už v archivu
+nejsou. Narození ani úmrtí se nevrátí nikomu, když má někdo z těch, čí událost je, mezitím jiné vlastní. Úmrtí
+se nevrátí ani tehdy, když má někdo z nich teď zapnuté `Žijící`. Po opravě to jde zkusit znovu.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.
 

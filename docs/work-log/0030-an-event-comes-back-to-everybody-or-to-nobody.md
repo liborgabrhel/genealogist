@@ -38,8 +38,9 @@ roles, since a new person and a deleted one change the links and leave the event
 - `deleteEvent()` and `restoreEvent()` need no page of a person, so the page of all events (#48) can use them.
 - An own birth or death that the form of a person deletes still has no way back (#103). It could go through the
   same change, with the same refusal.
-- A death can come back to somebody whose birth was corrected to a later one meanwhile. It is shown as it is and their
-  form refuses to save until one of the dates is corrected. Refused here, the death would be gone after an hour.
+- A birth or a death can come back so that the death is before the birth, when the other one was written or corrected
+  meanwhile. Both are shown as they are and the form of the person refuses to save until one of them is corrected.
+  Refused here, the event would be gone after an hour.
 - Whoever loses their death stays without the mark of the living, as after a correction (log 0029).
 - A type that nobody uses any more stays after its last event is deleted (#76).
 
