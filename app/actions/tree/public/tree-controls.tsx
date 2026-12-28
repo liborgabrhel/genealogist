@@ -258,8 +258,12 @@ export const TreeControls = clientEntry(
         "focusin",
         ({ target }) => {
           if (isLeading) return
-          // A press does not move what is under the pointer.
-          if (target instanceof Element && target.matches(":focus-visible")) {
+          // A press does not move what is under the pointer. Any other focus is to be seen, also the one a
+          // dialog that was closed by a press gives back.
+          if (
+            target instanceof Element &&
+            target.matches(":focus-visible, :not(:hover)")
+          ) {
             revealNode(target, canvas, treeMover)
           }
         },

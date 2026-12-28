@@ -58,7 +58,8 @@ paths:
   server draws the tree in its size. It holds for every tree until the browser is closed.
 - **A new anchor is a new canvas**, by its `data-rmx-key`, with the same scale. Under a dialog and after it
   the canvas stays, and `keepView()` in `tree-mover.ts` keeps its scale and the person in their place, also
-  when the dialog has added somebody and the tree is laid out anew.
+  when the dialog has added somebody and the tree is laid out anew. Under a new generation it scrolls the page,
+  as far as there is a page to scroll.
 - **It opens with the anchor in the middle**, by `scroll-initial-target` and by the island where the browser
   does not have that. On the way from another tree the anchor has the focus.
 - **`TreeControls` in `public/` moves the tree** (11p–11s): the row over the canvas, the keys `+`, `−` and

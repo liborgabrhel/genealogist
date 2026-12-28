@@ -3,6 +3,7 @@ import { describe, it } from "remix/test"
 
 import { MARRIED_PAIR } from "../../fake/married-pair.ts"
 import {
+  assertNear,
   drag,
   findMiddle,
   openTree,
@@ -109,6 +110,39 @@ describe("an empty place in a tree", () => {
     await waitForForm(page)
     await saveNewParent(page, "Bořivoj")
     await waitForFocus(page, "#tree-anchor")
+  })
+
+  it("leaves the person in the middle there when a generation comes over them", async (testContext) => {
+    const page = await openTree(testContext, { id: "b-dvorak", width: 600 })
+    await page.setViewportSize({ width: 600, height: 700 })
+    await page.evaluate(() => scrollTo(0, 150))
+    const measureTop = async () =>
+      (await page.locator("#tree-anchor").boundingBox())!.y
+    const top = await measureTop()
+
+    await findPlace(page, FIRST).click()
+    await waitForForm(page)
+    await saveNewParent(page, "Ludmila")
+    await waitForFocus(page, "[data-is-missing]")
+    assertNear(await measureTop(), top)
+  })
+
+  it("brings the node that gets the focus into sight after a press too", async (testContext) => {
+    const page = await openTree(testContext, { width: 400 })
+    const place = findPlace(page, BESIDE_VACLAV)
+    await page.locator("[data-tree]").evaluate((canvas) => {
+      canvas.scrollLeft = canvas.scrollWidth
+    })
+    await place.click()
+    await waitForForm(page)
+    await saveNewParent(page, "Ludmila")
+    await waitForFocus(page, "#tree-parent-marie-novotna")
+    const node = (await page
+      .locator("#tree-parent-marie-novotna")
+      .boundingBox())!
+    const canvas = (await page.locator("[data-tree]").boundingBox())!
+    assert.ok(node.x >= canvas.x, `${node.x}`)
+    assert.ok(node.x + node.width <= canvas.x + canvas.width)
   })
 
   it("does not open when the tree is dragged by it", async (testContext) => {

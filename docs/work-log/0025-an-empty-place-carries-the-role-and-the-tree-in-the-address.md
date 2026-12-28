@@ -30,8 +30,13 @@ switch away, and their fields are there at once when nobody else is in the archi
 **The focus stays in the place where somebody works** (11w): after a save it goes to the other empty place of the
 same person, and once there is none, to that person's node.
 
+**An island reads the form once the island in it is ready.** With a role in the address the other person's island
+leaves somebody out at once. A microtask (log 0017) comes before the picker in it has taken over what the server
+drew, and the `<select>` then ends with some persons twice, so the picker says when it is ready.
+
 ## What follows
 
+- An island with another one in it waits for an event of that one before it draws something else than the server.
 - A place for another relative, such as a partner or a child, needs only its own role in the address.
 - `tree` is read by the form of a relationship alone. Another dialog that is opened from the tree about somebody
   else than the anchor has to read it too.
