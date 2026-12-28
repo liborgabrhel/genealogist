@@ -169,7 +169,10 @@ describe("deleting an event", () => {
     assert.equal(corrected.response.status, 303)
     const { page, response } = await pages.post(FALL, question)
     assert.equal(response.status, 409)
-    assert.match(readText(readDialog(page)), /Zapsaná událost\|Úmrtí: Alois Malý\|1917/)
+    assert.match(
+      readText(readDialog(page)),
+      /Zapsaná událost\|Úmrtí: Alois Malý\|1917/
+    )
   })
 
   it("does not come back beside another death, until it is corrected", async () => {
