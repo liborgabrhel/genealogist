@@ -268,14 +268,23 @@ describe("one finger", () => {
     )
     const client = await context.newCDPSession(phone)
     const box = (await canvas.boundingBox())!
-    const swipe = (distance: number) =>
-      client.send("Input.synthesizeScrollGesture", {
-        gestureSourceType: "touch",
-        speed: 3000,
-        x: Math.round(box.x + box.width / 2),
-        y: 500,
-        yDistance: distance,
+    const left = Math.round(box.x + box.width / 2)
+    // Step by step, because a gesture the browser times itself loses a part of its way on a busy computer.
+    const swipe = async (distance: number) => {
+      const touch = (type: "touchMove" | "touchStart", top: number) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: [{ x: left, y: top }],
+        })
+      await touch("touchStart", 500)
+      for (let step = 1; step <= 10; step += 1) {
+        await touch("touchMove", 500 + (distance / 10) * step)
+      }
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
       })
+    }
     const read = async () => ({
       page: await phone.evaluate(() => scrollY),
       tree: (await readTree(phone)).top,
@@ -283,14 +292,18 @@ describe("one finger", () => {
 
     const before = await read()
     await swipe(-150)
-    const after = await read()
-    assert.ok(after.tree > before.tree + 50)
-    assert.equal(after.page, before.page)
+    await phone.waitForFunction(
+      (top) => document.querySelector("[data-tree]")!.scrollTop > top + 50,
+      before.tree
+    )
+    assert.equal((await read()).page, before.page)
 
     // A gesture that starts before the edge ends at it, and only the next one scrolls the page.
     for (let count = 0; count < 6; count += 1) await swipe(250)
-    const atEnd = await read()
-    assert.equal(atEnd.tree, 0)
-    assert.ok(atEnd.page < before.page)
+    await phone.waitForFunction(
+      (top) =>
+        document.querySelector("[data-tree]")!.scrollTop === 0 && scrollY < top,
+      before.page
+    )
   })
 })
