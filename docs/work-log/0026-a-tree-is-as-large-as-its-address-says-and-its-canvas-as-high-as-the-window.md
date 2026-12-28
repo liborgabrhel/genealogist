@@ -28,6 +28,10 @@ the legend, and never lower than the default tree. A zoomed out tree is seen who
 down by all that moved it to the sides, and the wheel stays with the page. Without a script nothing would scroll
 it down, so there the canvas is as high as the tree.
 
+**One finger scrolls a higher tree up and down, and past its edge the page.** Until now it always moved the page,
+which had nothing to take from it: a tree that fits still leaves it there. The scrollbar at the edge is drawn by
+the app, because one of the browser would take the wheel as well.
+
 **The number of persons is of persons**, each counted once wherever they stand. The siblings who are only a number
 and the empty places are not in it.
 
@@ -40,6 +44,8 @@ and the empty places are not in it.
 
 ## Turned down
 
+- **The buttons − and + for the generations**, as the scale has them. Two steps to a known number, and at the ends a
+  button that does nothing; the numbers show the whole choice and are plain links.
 - **A place for each ancestor above their own child, as in a chart.** The parents would move apart with every
   generation, 800 px from the anchor at four, and most of it would be empty.
 - **A canvas as high as any tree.** Zoomed out, the tree would stand in the middle of it, under the edge of the window.

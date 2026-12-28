@@ -24,6 +24,14 @@ paths:
 - **The address says how many generations**: `ancestors` from 1 to 4 and `descendants` from 1 to 3, left out
   where they are the default, 2 and 1 (`log 0026`). `tree-view.ts` reads and writes them. A link to another tree
   is `hrefToTree()`, and a dialog over the tree carries them too, or closing it would lead to the default.
+- **They are chosen by links in `generation-choice.tsx`** (02k, 11x), the chosen number one too, so that nobody
+  loses the focus. From 640 px of the canvas it lies in the row with the scale, in a narrower one it is a row
+  over it that leaves with the page. After a choice the page and the anchor stand still, `followDrawing()` in
+  `tree-controls.tsx` glides to a new generation at the edge and says the range and the number of persons.
+- **The header says how many persons of the archive are in the tree** (`PageCount`).
+- **A short arrow says that the archive goes on** (11x): over whoever in the farthest generation has recorded
+  parents and under whoever has children. `beyond` of `FamilyTree` has them and `find-continuations.ts` their
+  places. Nobody else has one, because the tree has their parents or an empty place for them.
 - **`/tree` opens the tree this browser showed last**, kept in the cookie `genealogist-tree-person`, or
   else the one of whoever was edited last (`log 0022`).
 - **Reading**: `findFamilyTree()` in `app/data/family-tree.server.ts` asks for a whole generation at once,
@@ -46,7 +54,8 @@ paths:
   has the focus once nobody is missing over it (11w).
 - **Stepsiblings are not in it**, nor in the number, because the step-parents who join them are not drawn.
 - **For a screen reader** each generation is a list under its title and a node is one sentence, written in
-  `person-node.tsx`. What is drawn in it is hidden from the reader, and so are the lines.
+  `person-node.tsx`. What is drawn in it is hidden from the reader, and so are the lines and the arrows, which
+  the sentence says in words.
 - **The panel beside it** is about the anchor (11k–11o): `tree-panel.tsx` from `findPersonProfile()`, made of
   the parts of the page of a person. It names everybody the archive has around them, whom the tree does not
   draw too, and every name leads to a tree. Its dialogs carry `from=tree`, lie over the tree and lead back to
@@ -54,12 +63,15 @@ paths:
   the anchor in `tree` as well (`log 0025`). A further part of it is a `RecordCard` with `level={3}`, which loses its outline there.
 - **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
   panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
-  into it, the row of the controls too. In a narrower one the panel is under the legend.
+  into it, the rows of the controls and each line of the legend too. In a narrower one the panel is under the
+  legend.
 - **The canvas has the height of the tree at 100 %**, whatever the scale, but it is not higher than the window with
   what stands over and under it (`--highest-canvas`), nor lower for that than the default tree. A higher tree is
   moved up and down in it. Without a script nothing would move it, so the canvas has no such limit. The tree in it is zoomed by the CSS
   `zoom` and the property `--tree-scale`, so it stays text and links, and a smaller one stands in the middle.
   What must not shrink or grow with it, a line or the title of a row, divides by that property (`log 0024`).
+- **A tree higher than its canvas has a scrollbar of its own** (02k, 11z), `TreeRail`, because the browser hides
+  one or gives it the wheel. A finger scrolls such a tree up and down, and past its edge the page.
 - **The scale** is in the cookie `genealogist-tree-scale`, which `app/utils/tree-scale.ts` reads, so the
   server draws the tree in its size. It holds for every tree until the browser is closed.
 - **A new anchor is a new canvas**, by its `data-rmx-key`, with the same scale. Under a dialog and after it
@@ -84,4 +96,5 @@ paths:
   CSS alone shows it. The order over the canvas is lines, way, nodes, frames of the way, title of a row.
 - **The state of the island is on its row**, as `data-can-move` and others, and the styles of the canvas read
   it from there. The canvas is the server's, and a navigation writes its attributes anew.
-- **Without a script** the row is hidden and the tree scrolls sideways.
+- **Without a script** the generations can be chosen, the buttons beside them are hidden and the tree scrolls
+  sideways.
