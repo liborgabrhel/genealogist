@@ -251,6 +251,31 @@ describe("a deleted event", () => {
     )
   })
 
+  it("does not give up the death of somebody who was marked as living before it was deleted again", async () => {
+    await write(DEATH)
+    const first = await remove()
+    await database.update(persons, "eva", {
+      is_alive: true,
+      updated_at: new Date().toISOString(),
+    })
+    const eva = await removePerson("eva")
+    assert.equal((await restore(first.changeId))!.outcome, "returned")
+    const second = await remove()
+    await bringBack(eva)
+
+    const refused = await restore(second.changeId)
+    assert.deepEqual(refused!.outcome === "refused" && refused!.living, [
+      "Eva Zkušební",
+    ])
+    await database.update(persons, "eva", { is_alive: false })
+    assert.equal((await restore(second.changeId))!.outcome, "returned")
+    assert.deepEqual(await readLinks(), [
+      ["adam", "own"],
+      ["eva", "own"],
+      ["jan", "related"],
+    ])
+  })
+
   it("does not come to somebody who had another birth when they were deleted", async () => {
     await write(BIRTH)
     const { changeId } = await remove()

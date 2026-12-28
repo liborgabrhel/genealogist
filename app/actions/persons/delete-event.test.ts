@@ -155,6 +155,23 @@ describe("deleting an event", () => {
     assert.equal((await confirm(WEDDING)).response.status, 303)
   })
 
+  it("asks again when somebody has corrected the event itself", async () => {
+    const question = await readQuestion(FALL)
+    const corrected = await pages.post(
+      FALL.replace("delete-event", "edit-event"),
+      {
+        type: "Úmrtí",
+        date: "1917",
+        owners: "alois-maly",
+        related: "terezie-novotna",
+      }
+    )
+    assert.equal(corrected.response.status, 303)
+    const { page, response } = await pages.post(FALL, question)
+    assert.equal(response.status, 409)
+    assert.match(readText(readDialog(page)), /Zapsaná událost\|Úmrtí: Alois Malý\|1917/)
+  })
+
   it("does not come back beside another death, until it is corrected", async () => {
     const wayBack = await remove(FALL)
     const fields = {

@@ -158,14 +158,14 @@ async function restore(
 
   const deleted = await readDeleted(transaction, changeId)
   const { id: eventId, type } = deleted
-  const links = [
-    ...deleted.links,
-    ...(await listWaitingLinks(transaction, eventId)),
-  ]
-  const linked = await findLinked(transaction, links)
+  const waiting = await listWaitingLinks(transaction, eventId)
+  const linked = await findLinked(transaction, [...deleted.links, ...waiting])
   const answer = { eventId, linkedIds: linked.map(({ id }) => id) }
   if (change.undone_at === null) {
-    const clashes = await findClashes(transaction, change, type.key, links)
+    const clashes = await findClashes(transaction, change, type.key, {
+      deleted: deleted.links,
+      waiting,
+    })
     if (clashes !== null) return { ...answer, ...clashes, outcome: "refused" }
   }
 
@@ -213,7 +213,7 @@ async function findClashes(
   transaction: Database,
   { created_at }: KeptChangeRow,
   key: EventTypeKey | null,
-  links: PersonEventRow[]
+  { deleted, waiting }: Record<"deleted" | "waiting", PersonEventRow[]>
 ): Promise<{
   key: LifeEventKey
   living: string[]
@@ -222,7 +222,9 @@ async function findClashes(
   if (key !== "birth" && key !== "death") return null
   const owners = await findPeople(
     transaction,
-    links.filter(({ role }) => role === "own").map(({ person_id }) => person_id)
+    [...deleted, ...waiting]
+      .filter(({ role }) => role === "own")
+      .map(({ person_id }) => person_id)
   )
   const lives = await findLives(
     transaction,
@@ -234,8 +236,10 @@ async function findClashes(
       key === "death" &&
       !repeated.includes(person) &&
       person.is_alive &&
-      // The mark may have stood beside the death before, and then it is not what is in the way.
-      person.updated_at >= created_at
+      // The mark may have stood beside the death before, and then it is not what is in the way. A link
+      // that waits is given up for good beside any mark, so whoever it is about is always asked for.
+      (person.updated_at >= created_at ||
+        waiting.some(({ person_id }) => person_id === person.id))
   )
   if (repeated.length + living.length === 0) return null
   return { key, living: living.map(nameOf), repeated: repeated.map(nameOf) }

@@ -110,7 +110,7 @@ export const MESSAGES = [
   },
   {
     key: "event-deleted",
-    label: "Deleted, an event that was somebody's death",
+    label: "An event that was somebody's death, with a way back",
     message: {
       action: {
         label: "Vrátit",
