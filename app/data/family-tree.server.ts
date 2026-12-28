@@ -32,7 +32,7 @@ export type FamilyTree = {
 /**
  * Reads the tree around a person, or `null` when there is nobody with the id.
  *
- * It asks once for each generation of the range, for all of it at once, and never follows whom it finds, so
+ * It asks once for each generation of the range, for all of it at once, and ends with the range, so
  * relationships that lead in a circle cannot make it go on.
  */
 export async function findFamilyTree(

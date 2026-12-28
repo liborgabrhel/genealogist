@@ -20,8 +20,9 @@ link from the page of a person open the default.
 asked about once and followed from both. A stored circle ends with the range.
 
 **The tree is laid out from the anchor outwards.** The rows are stacked over and under the ones that were there, so a
-further generation moves nobody to the side. Two rows stand farther from each other only where the lines between
-them would not fit.
+further generation moves nobody to the side. A tree narrower than the canvas has the anchor as near the middle as
+its edges let it, because centred by its own middle it would jump whenever one side grows. Two rows stand farther
+from each other only where the lines between them would not fit.
 
 **The canvas is as high as the tree at 100 %, but not higher than the window** with the header, the row over it and
 the legend, and never lower than the default tree. A zoomed out tree is seen whole. A higher one is moved up and
@@ -39,7 +40,7 @@ and the empty places are not in it.
 
 - A further choice of what a tree shows goes into `TreeView` in `tree-view.ts`, and every link has it at once.
 - A default for every tree (#74) has one place, `DEFAULT_TREE_VIEW`, and `/tree` has to send people there.
-- The widest tree of the archive of 248 persons is 69 persons and some 10,000 px wide. A fourth generation down would
+- The widest tree of the archive of 248 persons is 70 persons and some 10,000 px wide. A fourth generation down would
   be about twice that, and is a task for rows that break (#56) or a list (#58).
 
 ## Turned down

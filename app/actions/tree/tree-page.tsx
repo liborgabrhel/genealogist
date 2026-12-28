@@ -60,11 +60,16 @@ const partsStyle = css({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   "& > div": { minWidth: 0 },
-  // The choice of generations has a row of its own, which stands there with the others, and the legend
-  // breaks into two lines.
+  // The legend breaks into two lines.
+  [`@container (width < ${WIDE_CANVAS}px)`]: {
+    "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
+  },
+  // Beside the panel the canvas is as narrow again, and there the choice of generations, a row of its own,
+  // stands with the others. Without a script it is alone.
   [`@container (880px <= width < ${WIDE_CANVAS + PANEL_WIDTH}px)`]: {
     "--controls-height": `${CONTROLS_HEIGHT + CHOICE_HEIGHT}px`,
     "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
+    "@media (scripting: none)": { "--controls-height": `${CHOICE_HEIGHT}px` },
   },
   "@container (width >= 880px)": {
     gridTemplateColumns: `minmax(0, 1fr) ${PANEL_WIDTH}px`,

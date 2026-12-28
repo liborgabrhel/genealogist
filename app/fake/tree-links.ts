@@ -18,7 +18,7 @@ export const drawTreeLinks = () => html`
     >with a circle, in the tangled family only</a
   >, and in the archive of 248 persons only
   <a href="${hrefToTree("person-0-0", LARGEST_RANGE)}"
-    >with 69 persons in four generations</a
+    >with 70 persons in four generations</a
   >
   or
   <a href="${hrefToTree("person-4-0", LARGEST_RANGE)}"

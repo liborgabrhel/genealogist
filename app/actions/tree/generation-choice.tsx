@@ -1,7 +1,7 @@
 import { css, type Handle } from "remix/component"
 
 import { nameSide, writeRangeLimit } from "./public/range-text.ts"
-import { WIDE_CANVAS } from "./tree-measures.ts"
+import { CONTROLS_HEIGHT, WIDE_CANVAS } from "./tree-measures.ts"
 import { hrefToTree, LARGEST_RANGE, type TreeView } from "./tree-view.ts"
 
 type Props = { treePersonId: string; view: TreeView }
@@ -17,15 +17,15 @@ const choiceStyle = css({
   padding: "var(--space-2) var(--space-4) var(--space-1)",
   "@media (width >= 48rem)": {
     padding: "var(--space-2) var(--space-6) 0",
-  },
-  [`@container tree-column (width >= ${WIDE_CANVAS}px)`]: {
-    position: "sticky",
-    top: "65px",
-    zIndex: 2,
-    width: "max-content",
-    height: "48px",
-    paddingBlock: "var(--space-2)",
-    marginBottom: "-48px",
+    [`@container tree-column (width >= ${WIDE_CANVAS}px)`]: {
+      position: "sticky",
+      top: "65px",
+      zIndex: 2,
+      width: "max-content",
+      // As high as the row, which goes up over it, so the end of the tree takes both away at once.
+      height: `${CONTROLS_HEIGHT}px`,
+      paddingBlock: "var(--space-2)",
+    },
   },
 })
 

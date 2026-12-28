@@ -119,9 +119,9 @@ export function TreeCanvas(handle: Handle<Props>) {
       continuations.map(({ place, type }) => [placeKey(place), type])
     )
 
-    /** From the middle of the canvas, which is wider than the tree in a wide window. */
+    const anchorLeft = middle.anchor.left + HALF_NODE
     const placeAt = ({ left, top }: Place, rowTop: number) => ({
-      left: `calc(50% + ${left - width / 2}px)`,
+      left: `calc(var(--tree-left) + ${left}px)`,
       top: `${top - rowTop}px`,
     })
     /** @param next Whose parent or child the person is, the anchor unless said otherwise. */
@@ -197,7 +197,7 @@ export function TreeCanvas(handle: Handle<Props>) {
         <GenerationChoice treePersonId={anchorId} view={view} />
         <TreeControls
           anchor={{
-            left: middle.anchor.left + HALF_NODE,
+            left: anchorLeft,
             top: middle.anchor.top + NODE_HEIGHT / 2,
           }}
           count={count}
@@ -214,7 +214,16 @@ export function TreeCanvas(handle: Handle<Props>) {
             gridTemplateRows: `min(${height}px, var(--highest-canvas))`,
           }}
         >
-          <div style={{ width: `${width}px`, height: `${height}px` }}>
+          <div
+            style={{
+              // In a canvas wider than the tree the anchor is as near its middle as the edges of the tree let
+              // it, so that another generation moves nobody to the side (11p, 11z). `measureMargin()` counts
+              // the same.
+              "--tree-left": `clamp(0px, 50% - ${anchorLeft}px, 100% - ${width}px)`,
+              width: `${width}px`,
+              height: `${height}px`,
+            }}
+          >
             {/* The oldest are read first. */}
             {ancestors
               .map((row, index) => (

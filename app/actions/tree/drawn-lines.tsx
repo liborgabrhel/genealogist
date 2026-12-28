@@ -44,7 +44,7 @@ function fadeBeside(resting: string, canvas = "") {
 const linesStyle = css({
   position: "absolute",
   top: 0,
-  left: "50%",
+  left: "var(--tree-left)",
   pointerEvents: "none",
   "& > path": {
     fill: "none",
@@ -99,7 +99,6 @@ export function DrawnLines(handle: Handle<Props>) {
         aria-hidden="true"
         height={height}
         mix={linesStyle}
-        style={{ marginLeft: `${-width / 2}px` }}
         viewBox={`0 0 ${width} ${height}`}
         width={width}
       >

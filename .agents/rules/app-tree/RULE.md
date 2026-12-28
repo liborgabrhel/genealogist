@@ -68,8 +68,9 @@ paths:
 - **The canvas has the height of the tree at 100 %**, whatever the scale, but it is not higher than the window with
   what stands over and under it (`--highest-canvas`), nor lower for that than the default tree. A higher tree is
   moved up and down in it. Without a script nothing would move it, so the canvas has no such limit. The tree in it is zoomed by the CSS
-  `zoom` and the property `--tree-scale`, so it stays text and links, and a smaller one stands in the middle.
-  What must not shrink or grow with it, a line or the title of a row, divides by that property (`log 0024`).
+  `zoom` and the property `--tree-scale`, so it stays text and links. A smaller one stands in the middle by
+  its height, and sideways with the anchor as near the middle as its edges let it, by `--tree-left` and
+  `measureMargin()` alike, so that another generation moves nobody to the side. What must not shrink or grow with it, a line or the title of a row, divides by that property (`log 0024`).
 - **A tree higher than its canvas has a scrollbar of its own** (02k, 11z), `TreeRail`, because the browser hides
   one or gives it the wheel. A finger scrolls such a tree up and down, and past its edge the page.
 - **The scale** is in the cookie `genealogist-tree-scale`, which `app/utils/tree-scale.ts` reads, so the

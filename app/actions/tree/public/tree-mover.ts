@@ -6,6 +6,7 @@ import {
   findPoint,
   isLargerThan,
   limitView,
+  measureMargin,
   type Point,
   type TreeSize,
   type View,
@@ -44,6 +45,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
   let height = canvas.clientHeight
 
   const measure = (): Canvas => ({
+    anchor: tree.anchor,
     height,
     size: tree.size,
     width: canvas.clientWidth,
@@ -222,7 +224,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       const { height, middle, width } = measureNode(
         node,
         canvas,
-        tree.size,
+        measure(),
         view.scale
       )
       return {
@@ -258,21 +260,22 @@ const mix = (start: View, end: View, progress: number): View => ({
 function measureNode(
   node: Element,
   canvas: Element,
-  { height, width }: TreeSize,
+  measures: Canvas,
   scale: number
 ) {
+  const { size } = measures
   const surface = canvas.firstElementChild!.getBoundingClientRect()
   const box = node.getBoundingClientRect()
   // The surface fills the canvas where the tree does not.
-  const surfaceWidth = Math.max(width, canvas.clientWidth / scale)
+  const surfaceWidth = Math.max(size.width, measures.width / scale)
   const across = surfaceWidth / surface.width
-  const down = height / surface.height
+  const down = size.height / surface.height
   return {
     height: box.height * down,
     middle: {
       left:
         (box.left + box.width / 2 - surface.left) * across -
-        (surfaceWidth - width) / 2,
+        measureMargin(measures, scale).left / scale,
       top: (box.top + box.height / 2 - surface.top) * down,
     },
     width: box.width * across,

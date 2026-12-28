@@ -2,7 +2,7 @@ import { type Handle } from "remix/component"
 
 import { type IconProps } from "../public/icon-props.ts"
 
-/** An arrow up, for a list sorted from the first (02g), as decoration in the colour of its surroundings. */
+/** An arrow up, as decoration in the colour of its surroundings. */
 export function IconArrowUp(handle: Handle<IconProps>) {
   return () => {
     const { mix, size = 16, ...attributes } = handle.props

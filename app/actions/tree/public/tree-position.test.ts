@@ -10,6 +10,7 @@ import {
 } from "./tree-position.ts"
 
 const CANVAS = {
+  anchor: { left: 600, top: 300 },
   height: 600,
   size: { width: 1200, height: 600 },
   width: 800,
@@ -48,6 +49,18 @@ describe("the place of a tree in its canvas", () => {
     const view = viewPoint(CANVAS, 0.5, { left: 0, top: 0 }, MIDDLE)
     assert.deepEqual(view, { left: 0, top: 0, scale: 0.5 })
     assert.deepEqual(findPlace(CANVAS, view, { left: 600, top: 300 }), MIDDLE)
+  })
+
+  it("has the person of a smaller tree as near the middle as its edges let it", () => {
+    const findAnchor = (left: number) => {
+      const anchor = { left, top: 300 }
+      const view = { left: 0, top: 0, scale: 0.5 }
+      return findPlace({ ...CANVAS, anchor }, view, anchor).left
+    }
+    // Half of the tree is 600 wide, so there are 200 to spare.
+    assert.equal(findAnchor(500), 400)
+    assert.equal(findAnchor(200), 300)
+    assert.equal(findAnchor(1100), 550)
   })
 
   it("moves up and down where the tree is higher than the canvas", () => {

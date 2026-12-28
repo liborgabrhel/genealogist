@@ -9,7 +9,7 @@ import {
 const GENERATION_SIZES = [8, 16, 32, 48, 64, 80]
 /**
  * How far from her husband a wife was born, as a part of her generation. With these a tree of the widest
- * range has nobody twice but the first generation, which is too small for that.
+ * range has nobody twice but the first two generations, which are too small for that.
  */
 const WIFE_DISTANCES = [0, 1 / 4, 1 / 2, 1 / 4, 1 / 3, 1 / 3]
 const FIRST_BIRTH_YEAR = 1820

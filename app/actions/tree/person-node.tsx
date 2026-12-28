@@ -27,7 +27,7 @@ type Props = {
   kinship?: string
   /** Where the arrow keys lead from here (11t). */
   neighbors: Neighbors
-  /** The id of the element, for those over whom a parent may be missing. */
+  /** The id of the element, for the anchor, their ancestors and descendants. */
   nodeId?: string
   person: PersonInFamily
   /** The key of the place, which the neighbors of others name. */

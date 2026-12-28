@@ -104,6 +104,15 @@ describe("the choice of generations", () => {
     assertNear(await top(), before)
   })
 
+  it("moves nobody to the side in a tree narrower than the canvas", async (testContext) => {
+    // With one recorded parent the older generation makes the tree wider on the left only.
+    const page = await openTree(testContext, { id: "vaclav-dvorak" })
+    const findLeft = async () => (await readTree(page)).anchor.left
+    assertNear(await findLeft(), 0)
+    await choose(page, "Předci, nejvýš 1 generace")
+    assertNear(await findLeft(), 0)
+  })
+
   it("comes back with the history", async (testContext) => {
     const page = await openLargeTree(testContext)
     await choose(page, "Předci, nejvýš 3 generace")
@@ -114,7 +123,7 @@ describe("the choice of generations", () => {
   })
 
   it("has a row of its own in a narrow canvas and leaves with the page", async (testContext) => {
-    for (const width of [768, 390, 320]) {
+    for (const width of [768, 700, 390, 320]) {
       const page = await openLargeTree(testContext, { width })
       const isWider = await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth
@@ -129,6 +138,42 @@ describe("the choice of generations", () => {
       assert.ok((await choice.boundingBox())!.y < 0, `${width}`)
       assert.ok((await controls.boundingBox())!.y >= 0, `${width}`)
     }
+  })
+
+  it("leaves the edge together with the row it lies over", async (testContext) => {
+    // The panel is under the tree.
+    const page = await openLargeTree(testContext, { width: 1024 })
+    const choice = page.getByRole("group", { name: "Potomci" })
+    const controls = page.locator("[data-tree-controls]")
+    const readTops = async () => [
+      (await controls.boundingBox())!.y,
+      (await choice.boundingBox())!.y - 8,
+    ]
+    const [top, choiceTop] = await readTops()
+    assertNear(choiceTop!, top!)
+
+    // The end of the tree is in the middle of the row.
+    await page.evaluate(() => {
+      const { bottom } = document
+        .querySelector("[data-tree]")!
+        .getBoundingClientRect()
+      scrollTo({ behavior: "instant", top: bottom - 65 - 25 })
+    })
+    const [left, choiceLeft] = await readTops()
+    assertNear(left!, 65 - 24)
+    assertNear(choiceLeft!, left!)
+  })
+
+  it("says both sides when a link changes them", async (testContext) => {
+    const page = await openLargeTree(testContext, {
+      query: "?ancestors=3&descendants=2",
+    })
+    await page.getByRole("link", { name: /^Rodokmen/ }).click()
+    await findStatus(page).filter({ hasText: "Předci" }).waitFor()
+    assert.match(
+      (await findStatus(page).textContent())!,
+      /^Předci, nejvýš 2 generace\. Potomci, nejvýš 1 generace\. V rodokmenu /
+    )
   })
 })
 
@@ -162,6 +207,32 @@ describe("the scrollbar of a tree", () => {
     await page.mouse.click(left, rail.y + rail.height - 4)
     assert.ok((await readTree(page)).top > 200)
     assert.equal(await page.evaluate(() => scrollY), 0)
+  })
+
+  it("ends a glide that would take its move back", async (testContext) => {
+    const page = await openLargeTree(testContext, { query: RANGE })
+    const top = await page.evaluate(async () => {
+      const canvas = document.querySelector("[data-tree]")!
+      const rail = document.querySelector("[data-tree-rail] > div")!
+      canvas.scrollTop = 0
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const centre = [
+        ...document.querySelectorAll<HTMLElement>(
+          "[data-tree-controls] button"
+        ),
+      ].at(-1)!
+      centre.click()
+      await new Promise((resolve) => setTimeout(resolve, 60))
+      const { bottom } = rail.getBoundingClientRect()
+      rail.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, clientY: bottom - 2 })
+      )
+      const pressed = canvas.scrollTop
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      return { pressed, rested: canvas.scrollTop }
+    })
+    assert.ok(top.pressed > 0)
+    assert.equal(top.rested, top.pressed)
   })
 
   it("leaves the wheel to the page", async (testContext) => {
