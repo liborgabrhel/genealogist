@@ -187,6 +187,18 @@ describe("adding an event", () => {
       ["owners", "karel-hajek"],
     ])
     assert.doesNotMatch(christening.page, /Přidat manželství/)
+
+    // From the page of a witness it starts at the first of the two.
+    const witnessed = await addAndFollow([
+      ["type", "Sňatek"],
+      ["owners", "eva-novakova"],
+      ["owners", "karel-hajek"],
+      ["related", "anna-novakova"],
+    ])
+    assert.match(
+      witnessed.page,
+      /href="\/persons\/add-relationship\/karel-hajek\?[^"]*with=eva-novakova"/
+    )
   })
 
   it("does not offer a marriage to former partners", async () => {

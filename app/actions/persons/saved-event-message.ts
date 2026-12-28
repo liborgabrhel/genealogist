@@ -103,7 +103,7 @@ async function offerMarriage(
             },
           }
         ),
-        spokenLabel: `Přidat manželství: ${writeNames(owners)}`,
+        spokenLabel: `Přidat manželství: ${writeNames([person, relative])}`,
       },
     },
   ]

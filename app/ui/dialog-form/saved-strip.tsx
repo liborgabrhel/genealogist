@@ -33,7 +33,11 @@ const stripStyle = css({
     textUnderlineOffset: "3px",
     whiteSpace: "nowrap",
     // As high as a finger needs.
-    "&::before": { content: '""', position: "absolute", inset: "-12px -8px" },
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "-12px calc(-1 * var(--space-2))",
+    },
   },
 })
 
