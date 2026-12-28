@@ -2,10 +2,23 @@ import { type TreeRange } from "../../data/family-tree.server.ts"
 import { routes } from "../../routes.ts"
 
 /** What somebody has chosen to see in a tree, whoever it is around. */
-export type TreeView = TreeRange
+export type TreeView = TreeRange & {
+  /** The lines of the ancestors and the descendants are thick and green (11ab). */
+  areLinesThick: boolean
+  /** Whoever misses a first name or a year has a mark (11aa). */
+  isIncompleteMarked: boolean
+  /** Whoever has no recorded parent has a mark (11aa). */
+  isParentlessMarked: boolean
+}
 
 /** The tree as it is opened. */
-export const DEFAULT_TREE_VIEW: TreeView = { ancestors: 2, descendants: 1 }
+export const DEFAULT_TREE_VIEW: TreeView = {
+  ancestors: 2,
+  descendants: 1,
+  areLinesThick: true,
+  isIncompleteMarked: false,
+  isParentlessMarked: false,
+}
 
 /** With one more generation down the widest row of a large archive would be a hundred nodes. */
 export const LARGEST_RANGE: TreeRange = { ancestors: 4, descendants: 3 }
@@ -23,6 +36,9 @@ export function readTreeView({ searchParams }: URL): TreeView {
   return {
     ancestors: readGenerations("ancestors"),
     descendants: readGenerations("descendants"),
+    areLinesThick: searchParams.get("lines") !== "thin",
+    isIncompleteMarked: searchParams.get("incomplete") === "marked",
+    isParentlessMarked: searchParams.get("parentless") === "marked",
   }
 }
 
@@ -37,6 +53,9 @@ export function toTreeViewParams(view: TreeView): Record<string, string> {
     ...(view.descendants !== descendants && {
       descendants: String(view.descendants),
     }),
+    ...(!view.areLinesThick && { lines: "thin" }),
+    ...(view.isParentlessMarked && { parentless: "marked" }),
+    ...(view.isIncompleteMarked && { incomplete: "marked" }),
   }
 }
 

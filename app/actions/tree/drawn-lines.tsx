@@ -6,11 +6,13 @@ import { type LineKind, toPath } from "./tree-lines.ts"
 import { HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
 
 type Props = {
+  /** The lines of the ancestors and the descendants are. Otherwise they look as those of the siblings. */
+  areThick: boolean
   continuations: Continuation[]
   layout: Pick<TreeLayout, "crossings" | "height" | "lines" | "width">
 }
 
-/** The kinds that lie over the thin lines, the later over the one before. */
+/** The kinds that lie over the thin lines, the later over the one before. A thick line has a thin one under it. */
 const OVER_THIN: LineKind[] = ["missing", "direct"]
 
 /*
@@ -92,8 +94,11 @@ const ARROW_DOWN = "M0 2v14m-4 -4l4 4l4 -4"
 /** The lines between the nodes, for the eye alone: a node says in words who it is to whom (11e). */
 export function DrawnLines(handle: Handle<Props>) {
   return () => {
-    const { continuations, layout } = handle.props
+    const { areThick, continuations, layout } = handle.props
     const { crossings, height, lines, width } = layout
+    const overThin = areThick
+      ? OVER_THIN
+      : OVER_THIN.filter((kind) => kind !== "direct")
     return (
       <svg
         aria-hidden="true"
@@ -107,7 +112,7 @@ export function DrawnLines(handle: Handle<Props>) {
           .map(({ points }) => (
             <path d={toPath(points)} />
           ))}
-        {OVER_THIN.flatMap((kind) =>
+        {overThin.flatMap((kind) =>
           lines
             .filter((line) => line.kind === kind)
             .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
@@ -125,7 +130,9 @@ export function DrawnLines(handle: Handle<Props>) {
           <g style={{ translate: `${left}px ${top}px` }}>
             <path d="M-5 0H5" />
             <path d={THIN_PIECE} />
-            {kind === "direct" && <path d={THICK_PIECE} data-kind="direct" />}
+            {areThick && kind === "direct" && (
+              <path d={THICK_PIECE} data-kind="direct" />
+            )}
           </g>
         ))}
       </svg>

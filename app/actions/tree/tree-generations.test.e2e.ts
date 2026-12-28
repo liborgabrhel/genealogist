@@ -24,7 +24,7 @@ const openLargeTree = (testContext: TestContext) =>
 const measureLegend = (page: Page) =>
   page.evaluate(() => ({
     bottom: document
-      .querySelector("[data-tree] + ul, [data-tree-column] > ul")!
+      .querySelector("[data-tree-legend]")!
       .getBoundingClientRect().bottom,
     window: innerHeight,
   }))

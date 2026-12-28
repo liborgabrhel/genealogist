@@ -10,13 +10,17 @@ const tree = plant(
   { father: [father("Antonín")], mother: [] }
 )
 
-const find = (beyond: { children?: string[]; parents?: string[] }) =>
+const find = ({
+  children,
+  parents,
+}: {
+  children?: string[]
+  parents?: string[]
+}) =>
   findContinuations(layOutTree(tree), {
-    beyond: {
-      children: new Set(beyond.children),
-      parents: new Set(beyond.parents),
-    },
     range: tree.range,
+    withChildren: new Set(children),
+    withParents: new Set(parents),
   }).map(({ place, type }) => [type, place.person.id])
 
 describe("where the archive goes on past the tree", () => {
@@ -34,11 +38,11 @@ describe("where the archive goes on past the tree", () => {
   it("is nowhere when a generation is missing", () => {
     const short = plant({ parents: [father()] }, { father: [] })
     const layout = layOutTree(short)
-    const beyond = {
-      children: new Set(["father"]),
-      parents: new Set(["father"]),
+    const recorded = {
+      withChildren: new Set(["father"]),
+      withParents: new Set(["father"]),
     }
-    assert.deepEqual(findContinuations(layout, { ...short, beyond }), [])
+    assert.deepEqual(findContinuations(layout, { ...short, ...recorded }), [])
   })
 
   it("is at every place of whoever stands there twice", () => {
@@ -47,8 +51,9 @@ describe("where the archive goes on past the tree", () => {
       { father: [father("Antonín")], mother: [father("Antonín")] }
     )
     const found = findContinuations(layOutTree(twice), {
-      beyond: { children: new Set(), parents: new Set(["Antonín"]) },
       range: twice.range,
+      withChildren: new Set(),
+      withParents: new Set(["Antonín"]),
     })
     assert.equal(new Set(found.map(({ place }) => placeKey(place))).size, 2)
   })

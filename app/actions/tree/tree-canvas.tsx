@@ -11,6 +11,7 @@ import {
 import { countSiblings } from "../persons/sibling-counts.ts"
 import { DrawnLines } from "./drawn-lines.tsx"
 import { findContinuations } from "./find-continuations.ts"
+import { findShownMarks, type Marks } from "./find-marks.ts"
 import { findNeighbors } from "./find-neighbors.ts"
 import { findWays } from "./find-ways.ts"
 import { GenerationChoice } from "./generation-choice.tsx"
@@ -39,6 +40,7 @@ type Props = {
   /** The anchor gets the focus when the page opens. */
   isAnchorFocused: boolean
   layout: TreeLayout
+  marks: Marks
   /** 1 for 100 %. */
   scale: number
   tree: FamilyTree
@@ -108,7 +110,8 @@ const nobodyStyle = css({
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
-    const { count, isAnchorFocused, layout, scale, tree, view } = handle.props
+    const { count, isAnchorFocused, layout, marks } = handle.props
+    const { scale, tree, view } = handle.props
     const { ancestors, descendants, height, isAlone, middle, width } = layout
     const anchorId = tree.anchor.id
     const neighbors = findNeighbors(layout)
@@ -146,6 +149,7 @@ export function TreeCanvas(handle: Handle<Props>) {
             continuation={continuationOf.get(key)}
             isFar={isFar}
             kinship={hasKinship ? kinship : undefined}
+            marks={findShownMarks(person.id, marks, view)}
             neighbors={neighbors.get(key) ?? {}}
             nodeId={nodeId}
             person={person}
@@ -264,6 +268,7 @@ export function TreeCanvas(handle: Handle<Props>) {
                 anchorId={anchorId}
                 isAnchor
                 isFocused={isAnchorFocused}
+                marks={findShownMarks(anchorId, marks, view)}
                 neighbors={neighbors.get(placeKey(middle.anchor)) ?? {}}
                 nodeId={nodeIds.get(placeKey(middle.anchor))}
                 person={tree.anchor}
@@ -293,7 +298,11 @@ export function TreeCanvas(handle: Handle<Props>) {
                 )}
               </TreeRow>
             ))}
-            <DrawnLines continuations={continuations} layout={layout} />
+            <DrawnLines
+              areThick={view.areLinesThick}
+              continuations={continuations}
+              layout={layout}
+            />
           </div>
         </div>
         <TreeRail />

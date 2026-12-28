@@ -12,7 +12,8 @@ import { Page } from "../../ui/page/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { readTreeScale } from "../../utils/tree-scale.ts"
 import { Document } from "../document.tsx"
-import { countPeople } from "./count-people.ts"
+import { findMarks } from "./find-marks.ts"
+import { listPeople } from "./list-people.ts"
 import { TreeCanvas } from "./tree-canvas.tsx"
 import { layOutTree } from "./tree-layout.ts"
 import { TreeLegend } from "./tree-legend.tsx"
@@ -22,7 +23,9 @@ import {
   LEGEND_HEIGHT,
   LEGEND_LINE,
   LOWEST_CANVAS,
+  ONE_LINE_LEGEND,
   PANEL_WIDTH,
+  TWO_LINE_LEGEND,
   WIDE_CANVAS,
 } from "./tree-measures.ts"
 import { TreePanel } from "./tree-panel.tsx"
@@ -45,6 +48,11 @@ type Props = {
 
 const containerStyle = css({ containerType: "inline-size" })
 
+const TWO_LINES = { "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px` }
+const THREE_LINES = {
+  "--legend-height": `${LEGEND_HEIGHT + 2 * LEGEND_LINE}px`,
+}
+
 /*
  * Only the page scrolls down (11l). The tree stands under the header while a longer panel goes by, and in a
  * window lower than the tree it stops with its last row in sight. A scrollbar that takes up space is not
@@ -60,15 +68,20 @@ const partsStyle = css({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   "& > div": { minWidth: 0 },
-  // The legend breaks into two lines.
-  [`@container (width < ${WIDE_CANVAS}px)`]: {
-    "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
+  // The switches of the legend go to a second line and then to a third. On a phone, where each has a line of
+  // its own, only the samples over them are counted.
+  [`@container (width < ${ONE_LINE_LEGEND}px)`]: TWO_LINES,
+  "@media (width >= 48rem)": {
+    [`@container (width < ${TWO_LINE_LEGEND}px)`]: THREE_LINES,
   },
-  // Beside the panel the canvas is as narrow again, and there the choice of generations, a row of its own,
-  // stands with the others. Without a script it is alone.
+  // Beside the panel the canvas is as narrow again.
+  [`@container (880px <= width < ${ONE_LINE_LEGEND + PANEL_WIDTH}px)`]:
+    TWO_LINES,
+  [`@container (880px <= width < ${TWO_LINE_LEGEND + PANEL_WIDTH}px)`]:
+    THREE_LINES,
+  // There the choice of generations, a row of its own, stands with the others. Without a script it is alone.
   [`@container (880px <= width < ${WIDE_CANVAS + PANEL_WIDTH}px)`]: {
     "--controls-height": `${CONTROLS_HEIGHT + CHOICE_HEIGHT}px`,
-    "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
     "@media (scripting: none)": { "--controls-height": `${CHOICE_HEIGHT}px` },
   },
   "@container (width >= 880px)": {
@@ -97,7 +110,9 @@ export function TreePage(handle: Handle<Props>) {
     const layout = layOutTree(tree)
     const { anchor, role } = tree
     const { first_name, last_name } = anchor
-    const shown = countPeople(layout, anchor.id)
+    const people = listPeople(layout, anchor)
+    const marks = findMarks(people, tree)
+    const shown = people.length
     const count = writePeopleCount(shown, getRecordCounts()?.persons ?? shown)
     const description =
       first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
@@ -129,11 +144,16 @@ export function TreePage(handle: Handle<Props>) {
                   count={count}
                   isAnchorFocused={isAnchorFocused}
                   layout={layout}
+                  marks={marks}
                   scale={readTreeScale(getContext().request)}
                   tree={tree}
                   view={view}
                 />
-                <TreeLegend />
+                <TreeLegend
+                  marks={marks}
+                  treePersonId={anchor.id}
+                  view={view}
+                />
               </div>
               <TreePanel profile={profile} view={view} />
             </div>
