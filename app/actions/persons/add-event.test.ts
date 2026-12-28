@@ -147,7 +147,7 @@ describe("adding an event", () => {
   })
 
   it("leads from the wedding of two to their marriage", async () => {
-    const path = "/persons/add-event/karel-hajek?search=hajek"
+    const path = "/persons/add-event/eva-novakova?search=novak"
     const wed = (...owners: string[]) =>
       addAndFollow(
         [
@@ -166,10 +166,10 @@ describe("adding an event", () => {
       /<a aria-label="([^"]*)"[^>]* href="([^"]*)"[^>]*>Přidat manželství</.exec(
         page
       ) ?? []
-    assert.equal(label, "Přidat manželství: Karel Hájek, Eva Nováková")
+    assert.equal(label, "Přidat manželství: Eva Nováková, Karel Hájek")
     assert.equal(
       href.replaceAll("&amp;", "&"),
-      "/persons/add-relationship/karel-hajek?search=hajek&role=partner&partnership=spouse&with=eva-novakova"
+      "/persons/add-relationship/eva-novakova?search=novak&role=partner&partnership=spouse&with=karel-hajek"
     )
 
     // Nobody but two can marry, partners of any kind are ones already, and only a wedding makes them.
