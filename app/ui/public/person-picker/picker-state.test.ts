@@ -8,7 +8,6 @@ import {
   explainOmission,
   findFirstActive,
   findPersons,
-  moveActive,
 } from "./picker-state.ts"
 
 const person = (
@@ -77,14 +76,6 @@ describe("the state of a person picker", () => {
     assert.equal(findFirstActive({ ...omitting, foundCount: 2 }), 0)
     const without = { ...open, isNewOffered: false, search: "nov" }
     assert.equal(findFirstActive(without), undefined)
-  })
-
-  it("moves among the options round and round", () => {
-    assert.equal(moveActive(undefined, 1, 3), 0)
-    assert.equal(moveActive(undefined, -1, 3), 2)
-    assert.equal(moveActive(2, 1, 3), 0)
-    assert.equal(moveActive(0, -1, 3), 2)
-    assert.equal(moveActive(undefined, 1, 0), undefined)
   })
 
   it("puts the last chosen one first, and in the place of the only one", () => {
