@@ -1,5 +1,7 @@
 import { type EventRecord } from "../../data/event-record.server.ts"
+import { type EventSummary } from "../../data/event-summary.server.ts"
 import { type PersonEvent } from "../../data/person-events.server.ts"
+import { chooseWording } from "../../utils/message.ts"
 import { writeCount } from "../../utils/public/count-text.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
@@ -28,7 +30,21 @@ export function writeEventTitle(
   return `${type.name}: ${names.slice(0, MAX_NAMES).join(", ")}${rest}`
 }
 
-/** The same on the timeline of a person, who is left out there. */
+/**
+ * What a message says happened to an event: by its own name, however long it is, or by its type and
+ * whose it is.
+ */
+export function tellEvent(
+  start: string,
+  { name, owners, typeName }: Pick<EventSummary, "name" | "owners" | "typeName">
+): string {
+  if (name !== null) return `${start} ${name}`
+  const short = `${start} ${typeName}`
+  const names = owners.map((owner) => owner.name).join(", ")
+  return names === "" ? short : chooseWording([`${short}: ${names}`, short])
+}
+
+/** The same as in the form on the timeline of a person, who is left out there. */
 export function writeTimelineTitle(event: PersonEvent): string {
   const { name, owners, type } = event
   if (name !== null) return name

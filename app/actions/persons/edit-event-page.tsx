@@ -4,6 +4,7 @@ import { type EventRecord } from "../../data/event-record.server.ts"
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
+import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
 import { DialogForm } from "../../ui/dialog-form/component.tsx"
@@ -89,6 +90,18 @@ export function EditEventPage(handle: Handle<Props>) {
                   persons={persons}
                   values={values}
                 />
+                <div>
+                  <ButtonLink
+                    data-rmx-reset-scroll="manual"
+                    href={routes.persons.askToDeleteEvent.href(
+                      { eventId: id, personId },
+                      { searchParams: toSearchParams(view) }
+                    )}
+                    variant="danger"
+                  >
+                    Smazat událost
+                  </ButtonLink>
+                </div>
               </DialogBody>
               <DialogFooter>
                 <SubmitButton waitingLabel="Ukládání…">Uložit</SubmitButton>

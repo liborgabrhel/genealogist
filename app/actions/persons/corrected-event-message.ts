@@ -10,13 +10,10 @@ import {
   type MessageNote,
 } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { tellEvent } from "./event-title.ts"
 import { describeLostDeaths } from "./lost-death-notes.ts"
 import { hrefToPerson } from "./persons-view.ts"
-import {
-  type EventForm,
-  offerMarriage,
-  writeSavedEvent,
-} from "./saved-event-message.ts"
+import { type EventForm, offerMarriage } from "./saved-event-message.ts"
 
 /** With more of them the message would leave the last ones out. */
 const LINE_COUNT = 3
@@ -68,7 +65,7 @@ export async function describeCorrectedEvent(
   }
   return {
     ...(notes.length > 0 && { notes: notes.slice(0, LINE_COUNT) }),
-    text: writeSavedEvent(summary),
+    text: tellEvent("Uloženo —", summary),
     tone: "info",
   }
 }

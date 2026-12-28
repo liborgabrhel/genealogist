@@ -50,6 +50,18 @@ export function hrefToPerson(personId: string, view: PersonListView): string {
   )
 }
 
+/** The address of the form of an event over the page of a person, on the way to the same list. */
+export function hrefToEvent(
+  eventId: string,
+  personId: string,
+  view: PersonListView
+): string {
+  return routes.persons.editEvent.href(
+    { eventId, personId },
+    { searchParams: toSearchParams(view) }
+  )
+}
+
 /** The address of the overview of a person's relationships, on the way to the same list. */
 export function hrefToRelationships(
   personId: string,

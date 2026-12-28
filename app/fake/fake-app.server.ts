@@ -2,16 +2,9 @@ import { setTimeout as wait } from "node:timers/promises"
 
 import { html } from "remix/html-template"
 
-import {
-  DEFAULT_VIEW,
-  hrefToRestoration,
-} from "../actions/persons/persons-view.ts"
-import { writeRelationshipRestoration } from "../actions/persons/relationship-deletion-sentences.ts"
-import { writeRestoration } from "../actions/persons/restoration-sentences.ts"
-import { type Restoration } from "../data/person-deletion.server.ts"
 import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
-import { type Message, redirectWithMessage } from "../utils/message.ts"
+import { redirectWithMessage } from "../utils/message.ts"
 import { drawControlsPage } from "./controls-page.ts"
 import { drawEventLinks } from "./event-links.ts"
 import { EMPTY_ARCHIVE, type FakeArchive } from "./fake-archive.ts"
@@ -19,6 +12,7 @@ import {
   createFakeGenealogist,
   type DatabaseTrouble,
 } from "./fake-genealogist.server.ts"
+import { MESSAGES, MISSING_ID } from "./fake-messages.ts"
 import { createLargeArchive } from "./large-archive.ts"
 import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
@@ -34,19 +28,6 @@ import { drawTreeLinks } from "./tree-links.ts"
 export const CONTROLS_PATH = "/_fake"
 
 const DEFAULT_SLOW_ANSWER = 3000
-
-/** Shaped as an id of the app, and nobody's. */
-const MISSING_ID = "cm5xq2v8k0000356oh1zt904"
-
-const WHOLE_JOSEF: Restoration = {
-  person: { id: "josef-novotny", first_name: "Josef", last_name: "Novotný" },
-  missingRelationships: 0,
-  missingRelatives: [],
-  unnamedRelatives: 0,
-  clashingRelatives: [],
-  missingLinks: 0,
-  hasClashingLinks: false,
-}
 
 const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
@@ -67,97 +48,6 @@ const TROUBLES = [
   { key: "unreadable", label: "Cannot read the database either" },
   { key: "broken", label: "Fails on every page, a table is missing" },
 ] as const
-
-const MESSAGES = [
-  {
-    key: "saved",
-    label: "Saved",
-    message: {
-      text: "Uloženo — 3 změny v osobě Anna Nováková",
-      tone: "info",
-    },
-  },
-  {
-    key: "deleted",
-    label: "Deleted, with a way back",
-    message: {
-      action: {
-        label: "Vrátit",
-        path: routes.persons.restore.href({ changeId: MISSING_ID }),
-      },
-      text: "Smazáno — osoba Josef Novotný",
-      tone: "success",
-    },
-  },
-  {
-    key: "restored",
-    label: "Brought back, but not whole",
-    message: writeRestoration(
-      {
-        ...WHOLE_JOSEF,
-        missingRelationships: 2,
-        missingRelatives: [
-          { first_name: "Marie", last_name: "Novotná" },
-          { first_name: "Karel", last_name: "Novotný" },
-        ],
-        missingLinks: 1,
-      },
-      DEFAULT_VIEW
-    ),
-  },
-  {
-    key: "clashed",
-    label: "Brought back, without a relationship that would close a circle",
-    message: writeRestoration(
-      {
-        ...WHOLE_JOSEF,
-        clashingRelatives: [
-          {
-            id: "petr-novak",
-            first_name: "Petr",
-            last_name: "Novák",
-            type: "child",
-          },
-        ],
-      },
-      DEFAULT_VIEW
-    ),
-  },
-  {
-    key: "refused",
-    label: "A relationship that does not come back",
-    message: writeRelationshipRestoration(
-      {
-        id: MISSING_ID,
-        missingIds: [],
-        note: null,
-        outcome: "circle",
-        people: new Map([
-          [
-            "josef-novotny",
-            { first_name: "Josef", gender: "male", last_name: "Novotný" },
-          ],
-          [
-            "anna-novakova",
-            { first_name: "Anna", gender: "female", last_name: "Nováková" },
-          ],
-        ]),
-        personId: "anna-novakova",
-        relativeId: "josef-novotny",
-        type: "parent",
-      },
-      hrefToRestoration(MISSING_ID, "anna-novakova", DEFAULT_VIEW)
-    ),
-  },
-  {
-    key: "failed",
-    label: "Failed",
-    message: {
-      text: "Nahrání selhalo — soubor je větší než 50 MB",
-      tone: "danger",
-    },
-  },
-] as const satisfies readonly { key: string; label: string; message: Message }[]
 
 type ArchiveKey = (typeof ARCHIVES)[number]["key"]
 type Trouble = (typeof TROUBLES)[number]["key"]

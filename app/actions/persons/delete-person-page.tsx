@@ -25,6 +25,7 @@ import {
 import { PersonParents } from "./person-parents.tsx"
 import { PersonYears } from "./person-years.tsx"
 import { toSearchParams } from "./persons-view.ts"
+import { noteStyle, tallyStyle } from "./question-styles.ts"
 
 type Props = {
   /** The question was opened from the form of the person, which it then goes back to. */
@@ -55,35 +56,6 @@ const factsStyle = css({
   gap: "var(--space-1) var(--space-3)",
   marginBottom: "var(--space-1)",
   "& > code": { color: "var(--text-muted)", font: "var(--type-signature)" },
-})
-
-const tallyStyle = css({
-  "& > section + section": {
-    marginTop: "10px",
-    paddingTop: "10px",
-    borderTop: "1px solid var(--border-default)",
-  },
-  "& h3": {
-    marginBottom: "2px",
-    color: "var(--text-muted)",
-    font: "var(--type-label)",
-  },
-  "& p, & ul": {
-    margin: 0,
-    padding: 0,
-    color: "var(--text-secondary)",
-    listStyle: "none",
-    overflowWrap: "anywhere",
-  },
-  "& > section > p": { marginBottom: "2px" },
-  "& li + li": { marginTop: "2px" },
-  "& b": { color: "var(--text-primary)", fontWeight: 600 },
-})
-
-const noteStyle = css({
-  margin: 0,
-  color: "var(--text-muted)",
-  font: "var(--type-hint)",
 })
 
 /** The question whether to delete a person, over their page or over the tree around them (12d). */

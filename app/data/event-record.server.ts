@@ -21,6 +21,8 @@ export type EventRecord = {
   relatedIds: string[]
   /** Those nobody has said it of either: a link from before the roles (log 0008). */
   unplacedIds: string[]
+  /** When the event itself was last changed, which the links to it do not tell. */
+  updatedAt: string
 }
 
 /** The whole event, as the form that corrects it needs it; `undefined` when there is none with the id. */
@@ -40,6 +42,7 @@ export async function findEvent(
       place: events.place,
       description: events.description,
       note: events.note,
+      updatedAt: events.updated_at,
       date: events.date,
       date_precision: events.date_precision,
       end_date: events.end_date,
@@ -74,5 +77,6 @@ export async function findEvent(
     ownerIds: pick("own"),
     relatedIds: pick("related"),
     unplacedIds: pick(null),
+    updatedAt: row.updatedAt,
   }
 }

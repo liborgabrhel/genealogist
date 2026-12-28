@@ -27,6 +27,9 @@ export const routes = route({
     // An event belongs to several persons. The first id is whose page lies under the dialog.
     editEvent: get("/persons/edit-event/:personId/:eventId"),
     updateEvent: post("/persons/edit-event/:personId/:eventId"),
+    askToDeleteEvent: get("/persons/delete-event/:personId/:eventId"),
+    deleteEvent: post("/persons/delete-event/:personId/:eventId"),
+    restoreEvent: post("/persons/restore-event/:personId/:changeId"),
     addRelationship: get("/persons/add-relationship/:personId"),
     createRelationship: post("/persons/add-relationship/:personId"),
     relationships: get("/persons/relationships/:personId"),
