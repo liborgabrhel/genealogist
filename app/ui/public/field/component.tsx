@@ -13,6 +13,8 @@ type Props = {
   hint?: string
   /** The hint starts with _Povinné_ and the control is `required`. */
   isRequired?: boolean
+  /** What there is to say of the value as it stands, in place of the hint but not of an error (02m). */
+  note?: { content: RemixNode; isDoubt?: boolean }
 }
 
 export type FieldContext = {
@@ -36,6 +38,7 @@ const noteStyle = css({
   color: "var(--text-muted)",
   font: "var(--type-hint)",
   '&[data-tone="danger"]': { color: "var(--danger-text)" },
+  '&[data-tone="warning"]': { color: "var(--warning-text)" },
 })
 
 /** A label, its control and the hint or the error under it (02b), tied together by their ids. */
@@ -50,12 +53,14 @@ export function Field(handle: Handle<Props, FieldContext>) {
       errors = [],
       hint,
       isRequired = false,
+      note,
     } = handle.props
     const isInvalid = errors.length > 0
     const hints = [isRequired ? "Povinné." : undefined, hint].filter(
       (sentence) => sentence !== undefined
     )
-    const hasNote = isInvalid || hints.length > 0
+    const hasNote = isInvalid || note !== undefined || hints.length > 0
+    const tone = isInvalid ? "danger" : note?.isDoubt ? "warning" : undefined
 
     handle.context.set({
       controlId,
@@ -71,14 +76,10 @@ export function Field(handle: Handle<Props, FieldContext>) {
       <div mix={fieldStyle}>
         {children}
         {hasNote && (
-          <div
-            data-tone={isInvalid ? "danger" : undefined}
-            id={noteId}
-            mix={noteStyle}
-          >
+          <div data-tone={tone} id={noteId} mix={noteStyle}>
             {isInvalid
               ? errors.map((error) => <div key={error}>{error}</div>)
-              : hints.join(" ")}
+              : (note?.content ?? hints.join(" "))}
           </div>
         )}
       </div>

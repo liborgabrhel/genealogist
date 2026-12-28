@@ -13,8 +13,10 @@ import { FieldLabel } from "../../ui/public/field-label/component.tsx"
 import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
 import { Field } from "../../ui/public/field/component.tsx"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
+import { SuggestionField } from "../../ui/public/suggestion-field/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
+import { type Suggestion } from "../../utils/public/suggestions.ts"
 import { type EventValues } from "./event-form.ts"
 import { type EventPreset, toEventPresetParams } from "./event-preset.ts"
 import {
@@ -31,8 +33,8 @@ type Props = {
   /** The database refused the event, not the form. */
   canRetry?: boolean
   errors?: FieldErrors
-  /** The names a type is offered from. */
-  eventTypes: string[]
+  /** What is offered as the type. */
+  eventTypes: Suggestion[]
   /** The form comes back with what was written in it. */
   isUnsaved?: boolean
   /** The page of the person the form was opened from, which lies under it. */
@@ -41,6 +43,12 @@ type Props = {
   persons: PersonChoice[]
   preset: EventPreset
   values: EventValues
+}
+
+const TYPE_WORDS = {
+  menuLabel: "Nabídka typů událostí",
+  newNote: "Nový typ se uloží spolu s událostí.",
+  notFound: "Takový typ v archivu není.",
 }
 
 const personsStyle = css({
@@ -68,7 +76,6 @@ const personsHeadStyle = css({
  * register can be copied one entry after another (15f).
  */
 export function AddEventPage(handle: Handle<Props>) {
-  const typesId = `event-types-${handle.id}`
   const personsId = `event-persons-${handle.id}`
 
   return () => {
@@ -105,21 +112,16 @@ export function AddEventPage(handle: Handle<Props>) {
             >
               <DialogBody entryKey={preset.after ?? "first"}>
                 <FieldColumns>
-                  <Field errors={errors["type"]} isRequired>
-                    <FieldLabel>Typ události</FieldLabel>
-                    <FieldInput
-                      autoComplete="off"
-                      autofocus={!isUnsaved && !isTypeKept}
-                      defaultValue={values.type}
-                      list={typesId}
-                      name="type"
-                    />
-                    <datalist id={typesId}>
-                      {eventTypes.map((name) => (
-                        <option key={name} value={name} />
-                      ))}
-                    </datalist>
-                  </Field>
+                  <SuggestionField
+                    defaultValue={values.type}
+                    errors={errors["type"]}
+                    isFocused={!isUnsaved && !isTypeKept}
+                    isRequired
+                    label="Typ události"
+                    name="type"
+                    values={eventTypes}
+                    words={TYPE_WORDS}
+                  />
                   <Field
                     errors={errors["name"]}
                     hint="Když název nevyplníš, archiv místo něj zobrazí typ události."

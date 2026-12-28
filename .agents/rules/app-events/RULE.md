@@ -36,6 +36,7 @@ paths:
   `app/data/new-event.server.ts`, which also takes _Žijící_ from everybody whose death it is. Two fields of
   the form say whose it is and who is only related to it, and nobody is in both. `checkNewEvent()` in
   `app/actions/persons/` asks the same of everybody whose event it is, in the transaction that saves it: no
-  second own birth or death, and no death certain to come before the birth.
+  second own birth or death, and no death certain to come before the birth. Its type is a `SuggestionField`
+  (`app-forms`) of what `listEventTypeSuggestions()` in `app/data/event-types.server.ts` reads.
 - **What the form of an event opens with** is in its address, which only `event-preset.ts` reads and writes.
   After a save it names the saved event, and the type and the place are read from that one (`log 0027`).
