@@ -58,17 +58,6 @@ export function findFirstActive({
   return foundCount > 0 || (isNewOffered && !isOmitting) ? 0 : undefined
 }
 
-/** The option an arrow leads to. After the last one comes the first again. */
-export function moveActive(
-  active: number | undefined,
-  step: 1 | -1,
-  count: number
-): number | undefined {
-  if (count === 0) return undefined
-  if (active === undefined) return step === 1 ? 0 : count - 1
-  return (active + step + count) % count
-}
-
 /** The chosen ones with one more, who comes first. Where only one can be, they replace the other. */
 export function choose(
   chosen: string[],

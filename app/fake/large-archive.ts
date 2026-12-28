@@ -14,6 +14,8 @@ const GENERATION_SIZES = [8, 16, 32, 48, 64, 80]
 const WIFE_DISTANCES = [0, 1 / 4, 1 / 2, 1 / 4, 1 / 3, 1 / 3]
 const FIRST_BIRTH_YEAR = 1820
 const YEARS_BETWEEN_GENERATIONS = 28
+/** Everybody in it has a job, and the last one under a type with a letter left out. */
+const EMPLOYED_GENERATION = 1
 /** The first generation somebody could have photographed. */
 const FIRST_PHOTOGRAPHED_GENERATION = 2
 /** Whoever would have died after it is alive, whatever day the archive is made. */
@@ -101,6 +103,13 @@ export function createLargeArchive(): FakeArchive {
         place: pick(PLACES, index),
         type: "birth",
       })
+      if (generation === EMPLOYED_GENERATION) {
+        events.push({
+          date: String(birthYear + 20),
+          persons: [key],
+          type: index === size - 1 ? "Zaměstání" : "Zaměstnání",
+        })
+      }
       if (!isAlive) {
         events.push({
           date: calendarDay(deathYear, index * 5),

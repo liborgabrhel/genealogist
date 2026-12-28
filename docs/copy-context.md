@@ -149,6 +149,12 @@ ale všude najednou.
 - **typ**: druh události, fotky nebo dokumentu. Ne _kategorie_. U události archiv sám zná `Narození`,
   `Úmrtí`, `Sňatek`, `Rozvod` a `Stěhování`, ostatní typy si správce píše sám. `Neurčený typ` má událost,
   u které žádný zapsaný nebyl.
+- **pole s nápovědou**: textové pole, ke kterému archiv nabízí, co už v něm je, zatím jen typ události. U každé
+  hodnoty stojí, kolikrát je použitá: `184×`, nebo `zatím nepoužito`. Hodnotou je sám text, takže nová vznikne
+  tím, že ji správce napíše: `Nový typ se uloží spolu s událostí.` Poslední řádek nabídky `Ponechat „Biřmování“`
+  text jen nechá, jak je, nic nezaloží. Když ho archiv nemá: `Takový typ v archivu není.`
+  - **možný překlep**: text se od mnohem častější hodnoty liší jedním nebo dvěma písmeny. Archiv to jen tuší, proto
+    _možný_, a nic nezastaví. Tlačítko `Použít „Zaměstnání“` text vymění, v nabídce stojí `Podobný zápis`.
 - **místo**: kde se událost stala nebo kde někdo žil.
 - **fotka** a **dokument**: fotka je obrázek, dokument je doklad, třeba sken matriky. Ne _médium_,
   _příloha_ ani _soubor_. Soubor je jen to, co se při nahrání vybírá.

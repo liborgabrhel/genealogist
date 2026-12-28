@@ -55,3 +55,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0025](0025-an-empty-place-carries-the-role-and-the-tree-in-the-address.md) | An empty place in a tree carries the role and the tree in the address | 2026-12-28 | |
 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) | A tree is as large as its address says, and its canvas is not higher than the window | 2026-12-28 | |
 | [0027](0027-the-form-of-an-event-stays-open-and-its-address-names-the-last-one.md) | The form of an event stays open, and its address names the last one | 2026-12-28 | |
+| [0028](0028-a-suggested-value-is-the-text-itself-and-a-typo-is-only-doubted.md) | A suggested value is the text itself, and a typo is only doubted | 2026-12-28 | |

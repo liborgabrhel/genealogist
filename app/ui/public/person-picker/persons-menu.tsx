@@ -2,6 +2,15 @@ import { css, type Handle, on, ref } from "remix/component"
 
 import { writeCount, writeNumber } from "../../../utils/public/count-text.ts"
 import { type PersonChoice } from "../../../utils/public/person-choice.ts"
+import {
+  chosenStyle,
+  listboxStyle,
+  listStyle,
+  menuStyle,
+  noticeStyle,
+  offerStyle,
+  OPTION,
+} from "../field-menu-style.ts"
 import { IconCheck } from "../icon-check/component.tsx"
 import { IconPlus } from "../icon-plus/component.tsx"
 import { PersonDetails } from "./person-details.tsx"
@@ -27,108 +36,12 @@ type Props = {
   search: string
 }
 
-/*
- * In the top layer, because the surface of a dialog would cut it off (12u). It hangs from the field, whose
- * name `component.tsx` keeps inside one picker, and ends short of the edge of the window or of what
- * covers it, `--covered` high.
- */
-const menuStyle = css({
-  "&:popover-open": { display: "flex" },
-  flexDirection: "column",
-  maxHeight: "328px",
-  padding: 0,
-  border: "1px solid var(--border-strong)",
-  borderRadius: "var(--radius-row)",
-  backgroundColor: "var(--bg-surface-raised)",
-  boxShadow: "var(--elev-3)",
-  color: "var(--text-primary)",
-  overflow: "hidden",
-  // Without it the menu would lie in the corner of the window.
-  "@supports (position-area: bottom)": {
-    inset: "auto",
-    positionAnchor: "--person-picker-field",
-    positionArea: "bottom",
-    width: "anchor-size(width)",
-    maxHeight: "min(328px, 100% - 16px - var(--covered, 0px))",
-    margin: "4px 0 0",
-    '&[data-side="above"]': {
-      positionArea: "top",
-      maxHeight: "min(328px, 100% - 16px)",
-      margin: "0 0 4px",
-    },
-  },
-})
-
-const listboxStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  minHeight: 0,
-})
-
-/* Only the persons scroll, so the offer of a new one under them stays in sight. */
-const listStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  minHeight: 0,
-  padding: "5px",
-  overflowY: "auto",
-  overscrollBehavior: "contain",
-  "&:empty": { display: "none" },
-})
-
 const optionStyle = css({
-  display: "flex",
-  flex: "none",
+  ...OPTION,
   alignItems: "flex-start",
   gap: "10px",
-  minHeight: "44px",
   padding: "6px var(--space-2)",
-  borderRadius: "var(--radius-field)",
-  cursor: "pointer",
   "@media (width < 48rem)": { minHeight: "56px" },
-  "&:hover": { backgroundColor: "var(--bg-inset)" },
-  "&[data-is-active]": {
-    outline: "2px solid var(--accent-solid)",
-    outlineOffset: "-2px",
-    backgroundColor: "var(--accent-subtle)",
-  },
-})
-
-const chosenStyle = css({
-  display: "inline-flex",
-  flex: "none",
-  alignItems: "center",
-  gap: "var(--space-1)",
-  minHeight: "24px",
-  color: "var(--accent-text)",
-  font: "var(--type-button-small)",
-})
-
-const newPersonStyle = css({
-  flex: "none",
-  padding: "5px",
-  borderTop: "1px solid var(--border-default)",
-  "& > [role=option]": {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    minHeight: "44px",
-    padding: "6px var(--space-2)",
-    borderRadius: "var(--radius-field)",
-    color: "var(--accent-hover)",
-    cursor: "pointer",
-    font: "var(--type-button)",
-    overflowWrap: "anywhere",
-    "& > svg": { flex: "none" },
-    "& > span": { minWidth: 0 },
-    "&:hover": { backgroundColor: "var(--bg-inset)" },
-    "&[data-is-active]": {
-      outline: "2px solid var(--accent-solid)",
-      outlineOffset: "-2px",
-      backgroundColor: "var(--accent-subtle)",
-      color: "var(--accent-text)",
-    },
-  },
 })
 
 const footerStyle = css({
@@ -138,19 +51,6 @@ const footerStyle = css({
   backgroundColor: "var(--bg-canvas)",
   color: "var(--text-secondary)",
   font: "var(--type-hint)",
-})
-
-const noticeStyle = css({
-  display: "grid",
-  gap: "2px",
-  padding: "var(--space-3) 13px",
-  color: "var(--text-secondary)",
-  font: "var(--type-hint)",
-  overflowWrap: "anywhere",
-  "& > strong": {
-    color: "var(--text-primary)",
-    font: "var(--type-button)",
-  },
 })
 
 /** Who can be chosen, in a layer under the field (12c). It keeps the focus where it is. */
@@ -216,7 +116,7 @@ export function PersonsMenu(handle: Handle<Props>) {
             })}
           </div>
           {isNewOffered && (
-            <div mix={newPersonStyle} role="presentation">
+            <div mix={offerStyle} role="presentation">
               <div
                 aria-selected={false}
                 data-is-active={shown.length === active ? "" : undefined}

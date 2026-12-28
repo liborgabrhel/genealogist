@@ -5,6 +5,8 @@ import { writePersonName } from "../../../utils/public/person-name.ts"
 import { FieldLabel } from "../field-label/component.tsx"
 import { Field } from "../field/component.tsx"
 import { hiddenTextStyle } from "../hidden-text-style.ts"
+import { moveActive } from "../move-active.ts"
+import { placeMenu } from "../place-menu.ts"
 import { ChosenPersons } from "./chosen-persons.tsx"
 import { speakPerson } from "./describe-person.ts"
 import { PersonSelect } from "./person-select.tsx"
@@ -16,10 +18,8 @@ import {
   findFirstActive,
   findPersons,
   MENU_LENGTH,
-  moveActive,
   type Omission,
 } from "./picker-state.ts"
-import { placeMenu } from "./place-menu.ts"
 import { ReleasedPerson } from "./released-person.tsx"
 import { SearchBox } from "./search-box.tsx"
 
@@ -76,7 +76,7 @@ export const PICKER_READY_EVENT = "person-picker:ready"
 
 const pickerStyle = css({
   // Each menu hangs from the field of its own picker.
-  anchorScope: "--person-picker-field",
+  anchorScope: "--menu-field",
   position: "relative",
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",

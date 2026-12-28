@@ -15,8 +15,10 @@ paths:
   - "app/actions/refuse-save.ts"
   - "app/middleware/**/*"
   - "app/ui/{button-link,dialog*,field*,form*,question-dialog*}/**/*"
-  - "app/ui/public/{button,dialog-guard,field*,submit-button}/**/*"
+  - "app/ui/public/{button,dialog-guard,field*,submit-button,suggestion-field}/**/*"
+  - "app/ui/public/{field-*,move-active,place-menu}.ts"
   - "app/utils/{form-*,message}.ts"
+  - "app/utils/public/suggestions.ts"
 ---
 
 # Forms and dialogs
@@ -37,6 +39,13 @@ paths:
   sends it with the redirect, in a cookie that the next page shows and clears. What follows from the
   action are its `notes`. How long it stays, and that it waits under the pointer or the focus, is CSS
   (`log 0004`).
+- **A text the archive has some values for** is a `SuggestionField`, `app/ui/public/suggestion-field/`. It takes
+  the values with how many times each is used, the most used first, and its `words`, which say what they are.
+  The text is the value, so the action turns one that differs only in case and accents into the value there
+  is, and makes a new one of any other. `app/utils/public/suggestions.ts` finds them and tells a likely typo,
+  which is only offered to be put right and never stops a save (`log 0028`).
+- **A menu under a field**, that one and the choice of a person, is in the top layer. Its look is in
+  `field-menu-style.ts` and `field-box-style.ts` in `app/ui/public/`, its place in `place-menu.ts`.
 
 ## A dialog with an address
 

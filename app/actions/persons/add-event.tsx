@@ -2,7 +2,10 @@ import { type Database } from "remix/data-table"
 import { createAction } from "remix/router"
 
 import { findEventSummary } from "../../data/event-summary.server.ts"
-import { listEventTypes } from "../../data/event-types.server.ts"
+import {
+  listEventTypes,
+  listEventTypeSuggestions,
+} from "../../data/event-types.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { followFormMessage } from "../../middleware/take-message.ts"
 import { routes } from "../../routes.ts"
@@ -117,9 +120,8 @@ export const submitEventForm = createAction(
 async function readPage(database: Database, personId: string, url: URL) {
   const origin = await readPersonOrigin(database, personId, url)
   if (origin === undefined) return undefined
-  const types = await listEventTypes(database)
   return {
-    eventTypes: types.map(({ name }) => name),
+    eventTypes: await listEventTypeSuggestions(database),
     origin,
     persons: await findPersonChoices(database),
     preset: readEventPreset(url),
