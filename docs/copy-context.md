@@ -174,6 +174,12 @@ ale všude najednou.
     ani _otec_.
   - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
   - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `předci a potomci`.
+  - V legendě jsou tři přepínače a vedle dvou z nich počet: `předci a potomci`, `rodiče neuvedeni 4` a `chybí jméno
+    či rok 1`. Čtečka řekne `předci a potomci, zvýraznit čáry`, `rodiče neuvedeni, zobrazit značky, 4 osoby` a
+    `chybí jméno či rok, zobrazit značky, 1 osoba`. U posledního popisek vysvětlí: `Chybí křestní jméno, rok
+    narození nebo rok úmrtí. U žijících se rok úmrtí nepočítá. Samotný odhad pro řazení rok nenahrazuje.`
+  - **značka**: kolečko na rohu kartičky. Čtečka i popisek u osoby se značkou řeknou `rodiče neuvedeni`,
+    a když chybí jméno, `křestní jméno neuvedeno`. Neznámé roky říkají i bez značky.
   - Jak velký je, říká **měřítko**, `100 %`. Tlačítka nad ním jsou `Oddálit`, `Přiblížit` a `Vycentrovat`, které
     vrátí doprostřed osobu, čí rodokmen to je. Čtečka u něj řekne `Vycentrovat osobu Anna Nováková`, po změně
     `Měřítko 67 %` nebo `Vycentrováno`. Ne _zoom_ ani _zvětšení_.
