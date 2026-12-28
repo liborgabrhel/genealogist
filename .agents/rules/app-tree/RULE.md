@@ -18,24 +18,28 @@ paths:
 
 # The tree
 
-- **It is drawn around one person, the anchor**, at `/tree/:treePersonId`: two generations up, one down,
+- **It is drawn around one person, the anchor**, at `/tree/:treePersonId`: their ancestors and descendants,
   the partners, and the first three siblings by age. Every node leads to the tree of its person, the
   anchor to the page of theirs. Any other siblings are a number (11e–11j).
+- **The address says how many generations**: `ancestors` from 1 to 4 and `descendants` from 1 to 3, left out
+  where they are the default, 2 and 1 (`log 0026`). `tree-view.ts` reads and writes them. A link to another tree
+  is `hrefToTree()`, and a dialog over the tree carries them too, or closing it would lead to the default.
 - **`/tree` opens the tree this browser showed last**, kept in the cookie `genealogist-tree-person`, or
   else the one of whoever was edited last (`log 0022`).
-- **Reading**: `findFamilyTree()` in `app/data/family-tree.server.ts` asks for a whole generation at once
-  and never follows whom it finds, so a circle in the data cannot hang it. A deeper tree adds one more
-  question, not a loop.
+- **Reading**: `findFamilyTree()` in `app/data/family-tree.server.ts` asks for a whole generation at once,
+  and as many times as the range says, so a circle in the data cannot hang it. Whoever stands in two generations
+  is asked about once.
 - **A node is a place, not a person.** Whoever is an ancestor from both sides, or in a circle, stands in
-  the tree more than once.
+  the tree more than once. The id of a node (`node-ids.ts`) is therefore the way to it from the anchor, and
+  `countPeople()` counts persons, not nodes.
 - **Laying out**: `layOutTree()` in `tree-layout.ts` knows no database and no HTML. It gives every node,
-  line and crossing its coordinates. The sizes are in `tree-measures.ts`, who stands where in
+  line and crossing its coordinates, from the anchor outwards, so a further generation moves nobody to the side. The sizes are in `tree-measures.ts`, who stands where in
   `place-people.ts`, what is joined in `join-nodes.ts`. A new shape of a family gets a sample in `TREES` in
   `tree-samples.ts`: the tests check on each that no two nodes meet, that no line runs through a node or into
   the line of somebody else, and that the way to the anchor runs from node to node.
 - **A line claims only what is written down.** A sibling hangs from the parents they share with the anchor,
   and one who shares none has no line. A child hangs from the anchor and the partner who is their other
-  parent, or from the anchor alone. The thick lines join the anchor's grandparents, parents and children.
+  parent, or from the anchor alone. The thick lines join the anchor with all their ancestors and descendants.
 - **An empty place is a link** (11v): one beside a recorded parent, two where there is none. It opens the form
   of a relationship over the tree with the role of a parent, and never says _matka_ or _otec_, because the sex
   of one parent does not tell that of the other. Its `data-next-focus` is the id of the node under it, which
@@ -51,7 +55,9 @@ paths:
 - **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
   panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
   into it, the row of the controls too. In a narrower one the panel is under the legend.
-- **The canvas has the height of the tree at 100 %**, whatever the scale. The tree in it is zoomed by the CSS
+- **The canvas has the height of the tree at 100 %**, whatever the scale, but it is not higher than the window with
+  what stands over and under it (`--highest-canvas`), nor lower for that than the default tree. A higher tree is
+  moved up and down in it. Without a script nothing would move it, so the canvas has no such limit. The tree in it is zoomed by the CSS
   `zoom` and the property `--tree-scale`, so it stays text and links, and a smaller one stands in the middle.
   What must not shrink or grow with it, a line or the title of a row, divides by that property (`log 0024`).
 - **The scale** is in the cookie `genealogist-tree-scale`, which `app/utils/tree-scale.ts` reads, so the
