@@ -33,6 +33,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 02 Záznam          | `02-Zaznam.dc.html`       | 02h–02i | a record: its card, a missing fact, a relative, an event; the panel about one beside what is gone through |
 | 02 Seznam          | `02-Seznam.dc.html`       | 02g     | a search with sorting and pages                                            |
 | 02 Měřítko         | `02-Meritko.dc.html`      | 02j–02l | the buttons that zoom, the scale between them; the numbers of generations and a scrollbar; marks and their switches |
+| 02 Nápověda        | `02-Napoveda.dc.html`     | 02m–02o | a field that suggests what the archive has, a likely typo, a value it does not have |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
@@ -60,6 +61,9 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 14 Sourozenci      | `14-Sourozenci.dc.html`   | 14s, 14aa–14ac | the kinds of siblings from the parents, a written one who may be only a stepsibling, what to write instead, on a phone |
 | 14 Úprava vztahu   | `14-Uprava-vztahu.dc.html` | 14v–14z | change a relationship, what cannot be chosen and why, the question before it is deleted, the messages and the focus after it, on a phone |
 | 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
+| 15 Přidat událost  | `15-Pridat-udalost.dc.html` | 15d–15f | add an event over the page of a person, whose it is, what stays after a save |
+| 15 Kontroly události | `15-Kontroly-udalosti.dc.html` | 15h–15i | what is refused; the warnings before an event that is unlikely |
+| 15 Událost na telefonu | `15-Udalost-na-telefonu.dc.html` | 15g | the form on a phone and without a script |
 | 16 Místa           | `16-Mista.dc.html`        | 16a     | a residence, who lived there, the map                                      |
 | 17 Fotky           | `17-Fotky.dc.html`        | 17a–17b | the grid with bulk upload, one photo                                       |
 | 18 Dokumenty       | `18-Dokumenty.dc.html`    | 18a     | the list with a preview                                                    |

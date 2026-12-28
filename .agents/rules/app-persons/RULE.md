@@ -55,5 +55,8 @@ paths:
 - **A new person from the picker**: with `isNewOffered` the menu ends with the offer of one under the
   typed name. The picker writes nobody down: it sends `NEW_PERSON_EVENT`, and the form around has the
   fields, the `CorePersonFields` (`log 0017`).
+- **Two pickers that share the persons** each get `elsewhere`, whom the other one has and its label. The
+  island around them keeps both choices. Whoever is chosen in one leaves the other, which happens only with a
+  script, so the action refuses somebody who is in both.
 - **A search among names**, in the picker and in the list, is `app/utils/public/search-words.ts`
   (`log 0014`).
