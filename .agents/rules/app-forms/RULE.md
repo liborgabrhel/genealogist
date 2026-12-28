@@ -74,5 +74,7 @@ and makes the rest `inert`.
   message has `isInForm`, so `DialogForm` says it above the fields and not the page under the dialog, and
   `closeLabel` is _Zavřít_. The action that draws the form begins with `followFormMessage()`: a change of the
   theme may draw the older address first, whose filled in form would be sent again (`log 0027`).
+- **Two dialogs of one record**, where one leads straight to the other, have each a `recordId` of their own, or
+  the second would keep what was typed in the first.
 - **A question about a record** is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the
   answer does and the `QuestionDialogActions`.

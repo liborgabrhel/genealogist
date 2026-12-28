@@ -229,6 +229,80 @@ describe("the form of an event in a browser", () => {
     await page.locator("#page-dialog").waitFor({ state: "detached" })
   })
 
+  it("leads from a wedding to the marriage, which nobody has to fill in", async (testContext) => {
+    const page = await openApp(testContext, {
+      path: "/persons/add-event/eva-novakova",
+    })
+    await getInput(page, "type").fill("Sňatek")
+    await choose(page, getOwners(page), "Karel Hájek")
+    await save(page)
+    await waitForFocus(page, "date")
+
+    // What is written for the next event is asked about, and does not go over to the other form.
+    const note = page.getByRole("textbox", { name: "Poznámka" })
+    await note.fill("Podle matriky")
+    await page.getByRole("link", { name: /^Přidat manželství/ }).click()
+    await page.getByRole("button", { name: "Zahodit změny" }).click()
+    await waitForFocus(page, "role")
+    // The browser loads this form as a whole page, and Escape closes it once the script runs.
+    await page.locator("#page-dialog:modal").waitFor()
+    const form = await page
+      .locator("#page-dialog form")
+      .first()
+      .evaluate((node: HTMLFormElement) => {
+        const data = new FormData(node)
+        return ["role", "partnership", "relative", "note"].map((name) =>
+          data.get(name)
+        )
+      })
+    assert.deepEqual(form, ["partner", "spouse", "karel-hajek", ""])
+
+    // Nobody has changed anything, so nothing is asked, and nothing has been saved.
+    await page.keyboard.press("Escape")
+    await page.locator("#page-dialog").waitFor({ state: "detached" })
+    assert.equal(new URL(page.url()).pathname, "/persons/eva-novakova")
+    await page.waitForFunction(() =>
+      document.activeElement?.textContent?.startsWith("Přidat vztah")
+    )
+    await page.goto("/persons/relationships/eva-novakova")
+    assert.equal(
+      await page.getByRole("link", { name: /^Upravit vztah: Karel/ }).count(),
+      0
+    )
+  })
+
+  it("leads from a marriage without a wedding to the wedding", async (testContext) => {
+    const page = await openApp(testContext, {
+      path: "/persons/add-relationship/eva-novakova?role=partner&partnership=spouse&with=karel-hajek",
+    })
+    await save(page)
+    await page.getByRole("link", { name: /^Přidat sňatek/ }).click()
+    await page.locator("#page-dialog:modal").waitFor()
+    await waitForFocus(page, "date")
+    const { owners, type } = await readForm(page)
+    assert.deepEqual(
+      [type, ...owners],
+      ["Sňatek", "eva-novakova", "karel-hajek"]
+    )
+
+    await page.keyboard.press("Escape")
+    await page.locator("#page-dialog").waitFor({ state: "detached" })
+    await page.waitForFunction(() =>
+      document.activeElement?.textContent?.startsWith("Přidat událost")
+    )
+
+    // The two are married already, so their wedding has nothing to offer.
+    await page.goBack()
+    await waitForFocus(page, "date")
+    await save(page)
+    await page.getByText(/^Uloženo — Sňatek/).waitFor()
+    assert.equal(
+      await page.getByRole("link", { name: /^Přidat manželství/ }).count(),
+      0
+    )
+    assert.deepEqual((await readForm(page)).owners, ["eva-novakova"])
+  })
+
   it("is emptied when the theme changes once it is saved, before the next form comes", async (testContext) => {
     let isLate = true
     const isNextForm = (url: string) => new URL(url).searchParams.has("after")

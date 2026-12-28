@@ -96,7 +96,8 @@ export function AddEventPage(handle: Handle<Props>) {
             closeHref={hrefToPersonOrigin(origin, id)}
             isUnsaved={isUnsaved}
             lossNotice="Rozepsaná událost se neuloží."
-            recordId={id}
+            // The form of a relationship of the same person may come right after this one (15f).
+            recordId={`event-of-${id}`}
           >
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>

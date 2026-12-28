@@ -1,34 +1,49 @@
 import { type Database } from "remix/data-table"
 
-import { findEventSummary } from "../../data/event-summary.server.ts"
+import {
+  type EventSummary,
+  findEventSummary,
+} from "../../data/event-summary.server.ts"
+import { type NewEvent } from "../../data/new-event.server.ts"
+import { type PersonListView } from "../../data/person-list.server.ts"
+import { findRefusal } from "../../data/relationship-refusal.server.ts"
 import { persons } from "../../data/tables.ts"
-import { chooseWording, type Message } from "../../utils/message.ts"
+import { routes } from "../../routes.ts"
+import {
+  chooseWording,
+  type Message,
+  type MessageNote,
+} from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { toSearchParams } from "./persons-view.ts"
+import { toRelationshipPresetParams } from "./relationship-preset.ts"
 
-/**
- * What the form that stays open says of the event it has saved, and what of it is still filled in (15f).
- *
- * @param keptPersonId The person of the page, when they stay chosen.
- */
+/** The form the event was written in. */
+export type EventForm = {
+  /** The person of the page, who stays in the form when the event has them. */
+  personId: string
+  /** The list the page of the person leads back to. */
+  view: PersonListView
+}
+
+/** What the form that stays open says of the event it has saved, and what of it is still filled in (15f). */
 export async function describeSavedEvent(
   transaction: Database,
   eventId: string,
-  keptPersonId: string | undefined
+  { ownerIds, relatedIds }: Pick<NewEvent, "ownerIds" | "relatedIds">,
+  { personId, view }: EventForm
 ): Promise<Message> {
-  const { name, ownerNames, place, typeName } = (await findEventSummary(
-    transaction,
-    eventId
-  ))!
+  const summary = (await findEventSummary(transaction, eventId))!
+  const { name, owners, place, typeName } = summary
   const wordings = [`Uloženo — ${typeName}`]
   if (name !== null) wordings.unshift(`Uloženo — ${name}`)
-  else if (ownerNames.length > 0) {
-    wordings.unshift(`Uloženo — ${typeName}: ${ownerNames.join(", ")}`)
+  else if (owners.length > 0) {
+    wordings.unshift(`Uloženo — ${typeName}: ${writeNames(owners)}`)
   }
 
-  const person =
-    keptPersonId === undefined
-      ? null
-      : await transaction.find(persons, keptPersonId)
+  const person = [...ownerIds, ...relatedIds].includes(personId)
+    ? await transaction.find(persons, personId)
+    : null
   return {
     isInForm: true,
     notes: [
@@ -38,10 +53,60 @@ export async function describeSavedEvent(
           person && writePersonName(person.first_name, person.last_name)
         ),
       },
+      ...(await offerMarriage(transaction, summary, { personId, view })),
     ],
     text: chooseWording(wordings),
     tone: "info",
   }
+}
+
+const writeNames = (people: { name: string }[]) =>
+  people.map((person) => person.name).join(", ")
+
+/**
+ * Leads from the wedding of two to their marriage, when the archive does not have them as partners, nor as
+ * former ones. The form lies over the page of the person this one is about, when the wedding is theirs.
+ */
+async function offerMarriage(
+  transaction: Database,
+  { owners, typeKey }: EventSummary,
+  { personId, view }: EventForm
+): Promise<MessageNote[]> {
+  const [first, second] = owners
+  if (typeKey !== "marriage" || first === undefined || second === undefined) {
+    return []
+  }
+  if (owners.length > 2) return []
+  const [person, relative] =
+    second.id === personId ? [second, first] : [first, second]
+  const refusal = await findRefusal(transaction, {
+    personId: person.id,
+    relativeId: relative.id,
+    type: "spouse",
+  })
+  if (refusal !== undefined) return []
+  return [
+    {
+      text: "V archivu spolu zatím nemají zapsané manželství.",
+      link: {
+        label: "Přidat manželství",
+        path: routes.persons.addRelationship.href(
+          { personId: person.id },
+          {
+            searchParams: {
+              ...toSearchParams(view),
+              ...toRelationshipPresetParams({
+                partnership: "spouse",
+                relativeId: relative.id,
+                role: "partner",
+              }),
+            },
+          }
+        ),
+        spokenLabel: `Přidat manželství: ${writeNames([person, relative])}`,
+      },
+    },
+  ]
 }
 
 function writeKept(isPlaceKept: boolean, personName: string | null): string {

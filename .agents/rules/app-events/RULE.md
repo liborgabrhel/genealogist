@@ -40,3 +40,7 @@ paths:
   (`app-forms`) of what `listEventTypeSuggestions()` in `app/data/event-types.server.ts` reads.
 - **What the form of an event opens with** is in its address, which only `event-preset.ts` reads and writes.
   After a save it names the saved event, and the type and the place are read from that one (`log 0027`).
+  Before the first one it may name a type by its `key` and another person whose event it is.
+- **A wedding and a marriage** lead to each other and never save one another. `describeSavedEvent()` offers
+  the marriage of the two whose wedding was saved, unless they are partners of any kind already, former ones
+  too, and `describeSaved()` the wedding of a marriage that has none (15f, 14m).

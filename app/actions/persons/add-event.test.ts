@@ -146,6 +146,114 @@ describe("adding an event", () => {
     )
   })
 
+  it("leads from the wedding of two to their marriage", async () => {
+    const path = "/persons/add-event/eva-novakova?search=novak"
+    const wed = (...owners: string[]) =>
+      addAndFollow(
+        [
+          ["type", "snatek"],
+          ...owners.map((owner): [string, string] => ["owners", owner]),
+        ],
+        path
+      )
+    const { page } = await wed("eva-novakova", "karel-hajek")
+
+    assert.match(
+      readStrip(page),
+      /\|V archivu spolu zatím nemají zapsané manželství\..*Přidat manželství/
+    )
+    const [, label, href = ""] =
+      /<a aria-label="([^"]*)"[^>]* href="([^"]*)"[^>]*>Přidat manželství</.exec(
+        page
+      ) ?? []
+    assert.equal(label, "Přidat manželství: Eva Nováková, Karel Hájek")
+    assert.equal(
+      href.replaceAll("&amp;", "&"),
+      "/persons/add-relationship/eva-novakova?search=novak&role=partner&partnership=spouse&with=karel-hajek"
+    )
+
+    // Nobody but two can marry, partners of any kind are ones already, and only a wedding makes them.
+    for (const owners of [
+      ["karel-hajek"],
+      ["karel-hajek", "eva-novakova", "josef-z-prahy"],
+      ["anna-novakova", "jiri-novak"],
+    ]) {
+      const next = await wed(...owners)
+      assert.doesNotMatch(next.page, /Přidat manželství/, owners.join())
+    }
+    const christening = await addAndFollow([
+      ["type", "Křest"],
+      ["owners", "eva-novakova"],
+      ["owners", "karel-hajek"],
+    ])
+    assert.doesNotMatch(christening.page, /Přidat manželství/)
+
+    // From the page of a witness it starts at the first of the two.
+    const witnessed = await addAndFollow([
+      ["type", "Sňatek"],
+      ["owners", "eva-novakova"],
+      ["owners", "karel-hajek"],
+      ["related", "anna-novakova"],
+    ])
+    assert.match(
+      witnessed.page,
+      /href="\/persons\/add-relationship\/karel-hajek\?[^"]*with=eva-novakova"/
+    )
+  })
+
+  it("does not offer a marriage to former partners", async () => {
+    const saved = await add("/persons/add-relationship/eva-novakova", [
+      ["role", "partner"],
+      ["partnership", "ex-spouse"],
+      ["relative", "karel-hajek"],
+    ])
+    assert.equal(saved.status, 303)
+
+    const { page } = await addAndFollow([
+      ["type", "Sňatek"],
+      ["owners", "eva-novakova"],
+      ["owners", "karel-hajek"],
+    ])
+    assert.match(readStrip(page), /^Uloženo — Sňatek/)
+    assert.doesNotMatch(page, /Přidat manželství/)
+  })
+
+  it("opens with the type and the other person its address names", async () => {
+    const read = async (search: string) => {
+      const { page } = await request(ANNA + search)
+      assert.match(page, /"isUnsaved":false/)
+      return [readValue(page, "type"), ...readChosen(page, "owners").sort()]
+    }
+
+    assert.deepEqual(await read("?type=marriage&with=karel-hajek"), [
+      "Sňatek",
+      "anna-novakova",
+      "karel-hajek",
+    ])
+    for (const search of [
+      "?type=neighbour&with=nikdo",
+      "?with=anna-novakova",
+    ]) {
+      assert.deepEqual(await read(search), ["", "anna-novakova"])
+    }
+
+    // An error keeps the address, and a save leaves only what stays.
+    const path = `${ANNA}?type=marriage&with=karel-hajek`
+    const refused = await add(path, [["type", ""]])
+    assert.match(
+      refused.page,
+      /action="[^"]*\?type=marriage&(?:amp;)?with=karel-hajek"/
+    )
+    const { location } = await addAndFollow(
+      [
+        ["type", "Sňatek"],
+        ["owners", "anna-novakova"],
+      ],
+      path
+    )
+    assert.match(location, /\?after=[a-z0-9]{24}&kept=own$/)
+  })
+
   it("leaves the form empty once the event it follows is gone", async () => {
     const { page, status } = await request(`${ANNA}?after=missing&kept=own`)
 

@@ -1,7 +1,7 @@
 import { type Handle } from "remix/component"
 
 import { MissingFact } from "./missing-fact.tsx"
-import { presetRole } from "./preset-role.ts"
+import { presetRole } from "./relationship-preset.ts"
 
 type Props = {
   /** How many parents the archive knows, fewer than two. */

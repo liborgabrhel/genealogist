@@ -9,6 +9,7 @@ import {
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { writeRelationship } from "../../utils/public/relationship-words.ts"
 import { type RelationshipNote } from "../../utils/relationship-notes.ts"
+import { toEventPresetParams } from "./event-preset.ts"
 import { type SavedRelationship } from "./judge-relationship.ts"
 import { hrefToRelationships, toSearchParams } from "./persons-view.ts"
 import { writeNote } from "./relationship-sentences.ts"
@@ -40,18 +41,37 @@ export function describeSaved(
     text,
     notes: notes.map((note) => ({
       text: writeNote(note, nameOf),
-      link: toNoteLink(note, nameOf, view),
+      link: toNoteLink(note, relationship, nameOf, view),
     })),
     tone: "info",
   }
 }
 
-/** Where what the note says can be corrected. */
+/** Where what the note says can be corrected or added. */
 function toNoteLink(
   note: RelationshipNote,
+  { personId, relativeId }: Saved["relationship"],
   nameOf: (personId: string) => string,
   view: PersonListView
 ): MessageNote["link"] {
+  if (note.kind === "missing-wedding") {
+    return {
+      label: "Přidat sňatek",
+      path: routes.persons.addEvent.href(
+        { personId },
+        {
+          searchParams: {
+            ...toSearchParams(view),
+            ...toEventPresetParams({
+              otherOwnerId: relativeId,
+              typeKey: "marriage",
+            }),
+          },
+        }
+      ),
+      spokenLabel: `Přidat sňatek: ${nameOf(relativeId)}, ${nameOf(personId)}`,
+    }
+  }
   if (note.kind === "long-life") {
     // The form has the birth and the death, and whether they are marked as living.
     return {

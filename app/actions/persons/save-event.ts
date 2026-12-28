@@ -6,7 +6,7 @@ import { type FieldErrors } from "../../utils/form-values.ts"
 import { type Message } from "../../utils/message.ts"
 import { refuseSave } from "../refuse-save.ts"
 import { checkNewEvent } from "./check-new-event.ts"
-import { describeSavedEvent } from "./saved-event-message.ts"
+import { describeSavedEvent, type EventForm } from "./saved-event-message.ts"
 
 type Outcome =
   | { kind: "saved"; id: string; message: Message }
@@ -19,13 +19,11 @@ type Outcome =
 /**
  * Checks an event against the archive and saves it, in one transaction, so that nothing another window
  * saves comes between the two, nor before what is said of it.
- *
- * @param personId The person of the page, who stays in the form when the event has them.
  */
 export async function saveEvent(
   database: Database,
   event: NewEvent,
-  personId: string
+  form: EventForm
 ): Promise<Outcome> {
   let outcome: Outcome | undefined
   const reason = await refuseSave(() =>
@@ -36,14 +34,7 @@ export async function saveEvent(
         outcome = { errors, kind: "invalid" }
       } else {
         const id = await createEvent(transaction, event)
-        const isKept = [...event.ownerIds, ...event.relatedIds].includes(
-          personId
-        )
-        const message = await describeSavedEvent(
-          transaction,
-          id,
-          isKept ? personId : undefined
-        )
+        const message = await describeSavedEvent(transaction, id, event, form)
         outcome = { id, kind: "saved", message }
       }
     })

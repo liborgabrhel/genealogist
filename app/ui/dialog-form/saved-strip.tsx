@@ -21,6 +21,24 @@ const stripStyle = css({
   },
   "& p": { margin: 0 },
   "& strong": { font: "var(--type-button)" },
+  "& ul": { margin: 0, padding: 0, listStyle: "none" },
+  "& li": {
+    paddingTop: "10px",
+    borderTop: "1px solid var(--info-line)",
+  },
+  "& a": {
+    position: "relative",
+    color: "inherit",
+    fontWeight: 600,
+    textUnderlineOffset: "3px",
+    whiteSpace: "nowrap",
+    // As high as a finger needs.
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "-12px calc(-1 * var(--space-2))",
+    },
+  },
 })
 
 /** What a form that stays open has just saved, over the fields for the next record (15f). */
@@ -30,14 +48,34 @@ export function SavedStrip(handle: Handle<{ message: Message }>) {
 
   return () => {
     const { notes = [], text } = handle.props.message
+    const offers = notes.filter(({ link }) => link !== undefined)
     return (
       <div data-rmx-key={key} data-saved-strip="" mix={stripStyle}>
         <ToneMark tone="info" />
         <div>
           <strong>{text}</strong>
-          {notes.map((note) => (
-            <p key={note.text}>{note.text}</p>
-          ))}
+          {notes
+            .filter(({ link }) => link === undefined)
+            .map((note) => (
+              <p key={note.text}>{note.text}</p>
+            ))}
+          {offers.length > 0 && (
+            // Safari takes a list without marks for no list.
+            <ul role="list">
+              {offers.map(({ link, text: note }) => (
+                <li key={note}>
+                  {note}{" "}
+                  <a
+                    aria-label={link!.spokenLabel}
+                    data-rmx-reset-scroll="manual"
+                    href={link!.path}
+                  >
+                    {link!.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     )

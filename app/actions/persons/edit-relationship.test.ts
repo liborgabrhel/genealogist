@@ -77,6 +77,24 @@ describe("changing a relationship", () => {
     )
   })
 
+  it("leads from a marriage without a wedding to the wedding", async () => {
+    const path = await findForm("helena-novotna", "Zdeněk Hájek, partner", VIEW)
+    const { response } = await pages.post(path, {
+      role: "partner",
+      partnership: "spouse",
+    })
+    assert.equal(response.status, 303)
+    const overview = await pages.follow(response)
+    assert.match(
+      overview,
+      /aria-label="Přidat sňatek: Zdeněk Hájek, Helena Novotná"/
+    )
+    assert.equal(
+      findLink(overview, "Přidat sňatek"),
+      `/persons/add-event/helena-novotna${VIEW}&type=marriage&with=zdenek-hajek`
+    )
+  })
+
   it("saves a note alone without asking again what was confirmed once", async () => {
     // Zdeněk has three parents, which would be asked about.
     const path = await findForm("zdenek-hajek", "Antonín Hájek, otec")

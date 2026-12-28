@@ -32,8 +32,10 @@ paths:
 - **The id in an address** is that of the row whose target is the person whose overview it is over.
 - **A form asks for a role**, in which a partner of any kind is one, and `toRelationshipType()` makes the
   type of it (`log 0015`). A link that knows the role, as every gap for a parent does, puts it in the address
-  with `app/actions/persons/preset-role.ts`. The form comes with it chosen, starts at who it is (14e) and
-  closes without a question, because nobody has changed anything (`log 0025`).
+  with `app/actions/persons/relationship-preset.ts`. The form comes with it chosen, starts at who it is (14e)
+  and closes without a question, because nobody has changed anything (`log 0025`). The address may say the
+  kind of a partner and the other person too. With the person chosen as well it starts at the role; one who
+  cannot be chosen is left out, and it starts at who it is.
 - **It is checked in the transaction that saves it**, as `saveRelationship()` in `app/actions/persons/`
   does. `findRefusal()` in `app/data/relationship-refusal.server.ts` says why it cannot be, and
   `checkRelationship()` in `app/data/relationship-checks.server.ts` what is unlikely about it and what is
