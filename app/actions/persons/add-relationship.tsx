@@ -26,7 +26,6 @@ import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
 import { readPersonOrigin, readPersonOriginAddress } from "./person-origin.tsx"
 import { readPersonsView } from "./persons-view.ts"
-import { readPresetRole } from "./preset-role.ts"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
@@ -40,6 +39,7 @@ import {
   type RelationshipValues,
   readRelationshipValues,
 } from "./relationship-form.ts"
+import { readRelationshipPreset } from "./relationship-preset.ts"
 import { writeRefusal } from "./relationship-sentences.ts"
 import {
   type AskedRelationship,
@@ -61,7 +61,7 @@ export const openRelationshipForm = createAction(
       <AddRelationshipPage
         {...choices}
         origin={origin}
-        presetRole={readPresetRole(url)}
+        preset={readRelationshipPreset(url)}
       />
     )
   }
@@ -86,7 +86,7 @@ export const submitRelationshipForm = createAction(
           {...choices}
           isNamesake
           origin={origin}
-          presetRole={readPresetRole(url)}
+          preset={readRelationshipPreset(url)}
           values={nameNewRelative(values, namesake)}
         />
       )
@@ -152,7 +152,7 @@ export const submitRelationshipForm = createAction(
             : undefined
         }
         origin={origin}
-        presetRole={readPresetRole(url)}
+        preset={readRelationshipPreset(url)}
         warnings={outcome?.kind === "unconfirmed" ? outcome.warnings : []}
         values={isRelativeKept ? values : { ...values, relative: "" }}
       />,

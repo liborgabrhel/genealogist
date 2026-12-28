@@ -1,7 +1,6 @@
 import * as schema from "remix/data-schema"
 import * as formSchema from "remix/data-schema/form-data"
 
-import { type EventSummary } from "../../data/event-summary.server.ts"
 import {
   type EventTypeListItem,
   findEventType,
@@ -32,19 +31,24 @@ export type EventValues = {
   related: string[]
 }
 
-/** The form nobody has written in yet: the type and the place of the last event, and the person. */
+/**
+ * The form nobody has written in yet.
+ *
+ * @param known The type and the place it opens with, of the last event or of what led to it.
+ */
 export function toPresetValues(
-  { personRole }: EventPreset,
-  last: EventSummary | undefined,
+  { otherOwnerId, personRole }: EventPreset,
+  known: { place?: string | null; typeName?: string },
   personId: string
 ): EventValues {
+  const others = otherOwnerId === undefined ? [] : [otherOwnerId]
   return {
-    type: last?.typeName ?? "",
+    type: known.typeName ?? "",
     name: "",
     date: "",
-    place: last?.place ?? "",
+    place: known.place ?? "",
     note: "",
-    owners: personRole === "own" ? [personId] : [],
+    owners: personRole === "own" ? [personId, ...others] : others,
     related: personRole === "related" ? [personId] : [],
   }
 }

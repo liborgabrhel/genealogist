@@ -6,7 +6,7 @@ import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { toTreeOriginParams } from "../persons/dialog-origin.ts"
-import { toPresetRoleParams } from "../persons/preset-role.ts"
+import { toRelationshipPresetParams } from "../persons/relationship-preset.ts"
 import { type Neighbors } from "./find-neighbors.ts"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
 import { type TreeView } from "./tree-view.ts"
@@ -82,7 +82,7 @@ export function MissingNode(handle: Handle<Props>) {
           {
             searchParams: {
               ...toTreeOriginParams(anchorId, child.id, view),
-              ...toPresetRoleParams("parent"),
+              ...toRelationshipPresetParams({ role: "parent" }),
             },
           }
         )}

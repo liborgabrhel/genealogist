@@ -44,14 +44,25 @@ export const openEventForm = createAction(
     if (page === undefined) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
-    const { after } = page.preset
-    const last =
-      after === undefined ? undefined : await findEventSummary(database, after)
+    const known = await readKnown(database, page.preset)
     return render(
-      <AddEventPage {...page} values={toPresetValues(page.preset, last, id)} />
+      <AddEventPage {...page} values={toPresetValues(page.preset, known, id)} />
     )
   }
 )
+
+/** What is known of the next event: the type and the place of the last one, or the type the address names. */
+async function readKnown(
+  database: Database,
+  { after, typeKey }: EventPreset
+): Promise<{ place?: string | null; typeName?: string }> {
+  if (after !== undefined) {
+    return (await findEventSummary(database, after)) ?? {}
+  }
+  if (typeKey === undefined) return {}
+  const types = await listEventTypes(database)
+  return { typeName: types.find(({ key }) => key === typeKey)?.name }
+}
 
 /** Saves the event and opens the form for the next one, or returns it with what is wrong with it. */
 export const submitEventForm = createAction(
@@ -62,8 +73,14 @@ export const submitEventForm = createAction(
       formData,
       await listEventTypes(database)
     )
+    const origin = readPersonOriginAddress(url)
     const outcome =
-      event === undefined ? undefined : await saveEvent(database, event, id)
+      event === undefined
+        ? undefined
+        : await saveEvent(database, event, {
+            personId: id,
+            view: origin.view,
+          })
 
     if (outcome?.kind === "saved") {
       const { ownerIds, relatedIds } = event!
@@ -75,7 +92,6 @@ export const submitEventForm = createAction(
             ? "related"
             : undefined,
       }
-      const origin = readPersonOriginAddress(url)
       return redirectWithMessage(
         routes.persons.addEvent.href(
           { personId: id },
@@ -120,11 +136,16 @@ export const submitEventForm = createAction(
 async function readPage(database: Database, personId: string, url: URL) {
   const origin = await readPersonOrigin(database, personId, url)
   if (origin === undefined) return undefined
+  const persons = await findPersonChoices(database)
+  const { otherOwnerId, ...preset } = readEventPreset(url)
+  // Somebody may have deleted them since, and the person of the page is in the form already.
+  const isOtherKnown =
+    otherOwnerId !== personId && persons.some(({ id }) => id === otherOwnerId)
   return {
     eventTypes: await listEventTypeSuggestions(database),
     origin,
-    persons: await findPersonChoices(database),
-    preset: readEventPreset(url),
+    persons,
+    preset: isOtherKnown ? { ...preset, otherOwnerId } : preset,
   }
 }
 

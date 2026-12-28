@@ -24,7 +24,7 @@ Texty čte na pěti místech:
 | nápověda u pole    | věta pod polem, vidět je pořád                | co napsat, když to není jasné z popisku    |
 | chyba              | věta místo nápovědy, nebo celá stránka        | co se stalo a co s tím                     |
 | hláška po akci     | proužek dole, po čtyřech vteřinách sám zmizí, s tlačítkem po deseti | přečíst jedním pohledem |
-| pruh ve formuláři  | nad poli okna, které po uložení zůstane otevřené, sám nezmizí | co se uložilo a co zůstalo vyplněné |
+| pruh ve formuláři  | nad poli okna, které po uložení zůstane otevřené, sám nezmizí | co se uložilo, co zůstalo vyplněné a co jde přidat dál |
 
 Hláška s chybou sama nezmizí. Do hlášky se vejde 200 znaků. Pod ní můžou být až tři **informace**, co z akce
 plyne, každá na svém řádku a nejvýš 200 znaků; za každou je hláška vidět deset vteřin. Otázka vždycky řekne, o které místo jde.
@@ -135,6 +135,10 @@ ale všude najednou.
   - Po uložení okno zůstane otevřené pro další zápis. Pruh nahoře řekne `Uloženo — Křest: Anna Nováková`
     a `Vyplněné zůstaly typ, místo a osoba Anna Nováková.`, ostatní pole jsou prázdná a `Zrušit` se jmenuje
     `Zavřít`.
+  - **sňatek** je událost, **manželství** je vztah. Archiv jedno z druhého sám nezaloží, jen k němu vede: po
+    sňatku dvou osob, které v archivu partnery nejsou ani nebyly, řekne pruh `V archivu spolu zatím nemají
+    zapsané manželství.` a nabídne `Přidat manželství`. Hláška po uložení manželství bez společného sňatku
+    nabídne `Přidat sňatek`.
 - **časová osa**: oddíl na stránce osoby s jejími vlastními, souvisejícími i nezařazenými událostmi, jak
   šly za sebou, a s jejím věkem u nich. Po smrti osoby se věk nepíše.
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne

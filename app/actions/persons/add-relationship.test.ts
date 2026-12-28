@@ -170,9 +170,14 @@ describe("adding a relationship", () => {
         headers: { Accept: "text/html", Cookie: cookie },
       })
     )
+    const page = (await list.text()).replaceAll("&amp;", "&")
     assert.match(
-      await list.text(),
+      page,
       /<a aria-label="Upravit osobu: Karel Hájek"[^>]* href="\/persons\/edit-person\/karel-hajek\?search=novak"/
+    )
+    assert.match(
+      page,
+      /<a aria-label="Přidat sňatek: Karel Hájek, Eva Nováková"[^>]* href="\/persons\/add-event\/eva-novakova\?search=novak&type=marriage&with=karel-hajek"/
     )
   })
 

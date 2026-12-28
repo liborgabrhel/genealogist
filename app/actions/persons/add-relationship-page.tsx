@@ -34,13 +34,9 @@ import {
   hrefToRelationships,
   toSearchParams,
 } from "./persons-view.ts"
-import { toPresetRoleParams } from "./preset-role.ts"
 import { type OmittedIds } from "./public/find-omitted.ts"
 import { RelationshipPreview } from "./public/relationship-preview.tsx"
-import {
-  RELATIONSHIP_ROLES,
-  type RelationshipRole,
-} from "./public/relationship-role.ts"
+import { RELATIONSHIP_ROLES } from "./public/relationship-role.ts"
 import { type TypedPerson, toPreviewed } from "./public/typed-person.ts"
 import { RelationshipCircle } from "./relationship-circle.tsx"
 import { RelationshipDialogHeader } from "./relationship-dialog-header.tsx"
@@ -49,6 +45,10 @@ import {
   EMPTY_RELATIONSHIP,
   type RelationshipValues,
 } from "./relationship-form.ts"
+import {
+  type RelationshipPreset,
+  toRelationshipPresetParams,
+} from "./relationship-preset.ts"
 import { RelationshipRoleFields } from "./relationship-role-fields.tsx"
 import { RelationshipWarnings } from "./relationship-warnings.tsx"
 import { RelationshipsLink } from "./relationships-link.tsx"
@@ -91,8 +91,8 @@ type Props = {
   origin: RelationshipOrigin
   /** Whom the relationship is added to. */
   person: PersonChoice
-  /** What the form opens with chosen, because the address says who is missing. Nobody has written it. */
-  presetRole?: RelationshipRole
+  /** What the form opens with chosen, because the address says it. Nobody has written it. */
+  preset?: RelationshipPreset
   /** Everybody else in the archive. */
   relatives: PersonChoice[]
   /** What the form was sent with, when it comes back with errors. */
@@ -107,6 +107,25 @@ const partStyle = css({
   gap: "var(--space-4)",
 })
 
+/** The form nobody has written in yet. Whoever cannot be chosen any more is not in it. */
+function toPresetValues({
+  omittedIds,
+  preset,
+  relatives,
+}: Props): RelationshipValues {
+  if (preset === undefined) return EMPTY_RELATIONSHIP
+  const { partnership = "", relativeId = "", role } = preset
+  const canBeChosen =
+    relatives.some(({ id }) => id === relativeId) &&
+    !omittedIds[role].includes(relativeId)
+  return {
+    ...EMPTY_RELATIONSHIP,
+    partnership,
+    relative: canBeChosen ? relativeId : "",
+    role,
+  }
+}
+
 /** The form of a relationship to a person, over the page it was opened from (14a). */
 export function AddRelationshipPage(handle: Handle<Props>) {
   const previewId = `relationship-${handle.id}`
@@ -115,18 +134,15 @@ export function AddRelationshipPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, omittedIds, person } = handle.props
     const { confirmedWarnings = [], isNamesake = false } = handle.props
-    const { origin, presetRole, relatives } = handle.props
+    const { origin, preset, relatives } = handle.props
     const isUnsaved = handle.props.values !== undefined
-    const values = handle.props.values ?? {
-      ...EMPTY_RELATIONSHIP,
-      role: presetRole ?? "",
-    }
+    const values = handle.props.values ?? toPresetValues(handle.props)
     const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
     const { view } = origin
     const searchParams = {
       ...toSearchParams(view),
       ...writeOrigin(origin, person.id),
-      ...(presetRole !== undefined && toPresetRoleParams(presetRole)),
+      ...(preset !== undefined && toRelationshipPresetParams(preset)),
     }
     const name = writePersonName(person.firstName, person.lastName)
 
@@ -163,7 +179,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
             <RelationshipRoleFields
               errors={errors}
               focusedRole={
-                isUnsaved ? undefined : (presetRole ?? RELATIONSHIP_ROLES[0])
+                isUnsaved ? undefined : (preset?.role ?? RELATIONSHIP_ROLES[0])
               }
               isRequired
               question={`Kým je druhá osoba pro osobu ${name}?`}
@@ -179,7 +195,10 @@ export function AddRelationshipPage(handle: Handle<Props>) {
                 isNamesake={isNamesake}
                 omittedIds={omittedIds}
                 person={person}
-                presetRole={isUnsaved ? undefined : presetRole}
+                // With the person chosen too, no question is left to go on to.
+                presetRole={
+                  isUnsaved || values.relative !== "" ? undefined : preset?.role
+                }
                 relationshipId={relationshipId}
                 relatives={relatives}
                 values={values}
