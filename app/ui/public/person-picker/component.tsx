@@ -26,12 +26,12 @@ import { SearchBox } from "./search-box.tsx"
 type Props = {
   /** Who is chosen when the page comes. */
   defaultIds?: string[]
-  /** Why the server refused the choice, shown until it is another. */
   /**
    * Who is chosen in another picker of the form, where nobody can be in both, and the label of its
    * field. The menu says so of them. Whoever comes to it leaves this one.
    */
   elsewhere?: { ids: string[]; label: string }
+  /** Why the server refused the choice, shown until it is another. */
   errors?: string[]
   hint?: string
   /** All before it in the dialog is answered, so `DialogGuard` gives it the focus. */
