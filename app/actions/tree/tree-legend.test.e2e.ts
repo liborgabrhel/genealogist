@@ -66,8 +66,8 @@ describe("a switch in the legend of a tree", () => {
     {
       id: "ruzena-hajkova",
       kind: "with one",
-      // Its samples take another line under 842 px, and under 1186 px beside the panel.
-      widths: [768, 840, 842, 1050, 1112, 1184, 1186, 1280, 1660, 1788, 1789],
+      // Its samples take another line under 846 px, and under 1190 px beside the panel.
+      widths: [768, 845, 846, 1050, 1112, 1189, 1190, 1280, 1660, 1793, 1794],
     },
   ]) {
     it(`makes the legend as high as the page counts with, ${kind}`, async (testContext) => {

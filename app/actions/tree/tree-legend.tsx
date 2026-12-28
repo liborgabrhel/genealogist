@@ -4,7 +4,11 @@ import { IconArrowUp } from "../../ui/icon-arrow-up/component.tsx"
 import { type Marks } from "./find-marks.ts"
 import { LegendSwitch } from "./legend-switch.tsx"
 import { NodeMark } from "./node-mark.tsx"
-import { ONE_LINE_FORMER_LEGEND, ONE_LINE_LEGEND } from "./tree-measures.ts"
+import {
+  FORMER_SAMPLES,
+  ONE_LINE_FORMER_LEGEND,
+  ONE_LINE_LEGEND,
+} from "./tree-measures.ts"
 import { type TreeView } from "./tree-view.ts"
 
 type Props = {
@@ -50,6 +54,12 @@ const legendStyle = css({
     },
     "@media (width < 48rem)": {
       "& > li:has(button)": { flexBasis: "100%", "& > form": { flex: 1 } },
+    },
+    // It breaks at the width the page counts with, not where the letters of a system happen to end.
+    "@media (width >= 48rem)": {
+      [`@container tree-column (width < ${FORMER_SAMPLES}px)`]: {
+        '& > li:has([data-sample="former"])': { flexBasis: "100%" },
+      },
     },
   },
 })
