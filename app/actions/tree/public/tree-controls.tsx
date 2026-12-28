@@ -254,10 +254,21 @@ export const TreeControls = clientEntry(
       })
       pinchTree({ canvas, mover: treeMover, onZoom: followZoom, signal })
       canvas.addEventListener("scroll", refresh, { signal })
+      /** The node the focus comes back to with the window, which nobody has moved it to. */
+      let waiting: EventTarget | null = null
+      canvas.addEventListener(
+        "focusout",
+        ({ target }) => {
+          waiting = document.activeElement === target ? target : null
+        },
+        { signal }
+      )
       canvas.addEventListener(
         "focusin",
         ({ target }) => {
-          if (isLeading) return
+          const isBack = target === waiting
+          waiting = null
+          if (isLeading || isBack) return
           // A press does not move what is under the pointer. Any other focus is to be seen, also the one a
           // dialog that was closed by a press gives back.
           if (

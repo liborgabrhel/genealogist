@@ -145,6 +145,27 @@ describe("an empty place in a tree", () => {
     assert.ok(node.x + node.width <= canvas.x + canvas.width)
   })
 
+  it("leaves the page where it is when the window gets the focus back", async (testContext) => {
+    const page = await openTree(testContext, { id: "b-dvorak", width: 600 })
+    await findPlace(page, FIRST).click()
+    await waitForForm(page)
+    await page.locator("a[data-dialog-close]").first().click()
+    await waitForFocus(page, "[data-is-missing]")
+    await page.setViewportSize({ width: 600, height: 400 })
+    const { by, nodeBottom } = await page.evaluate(() => {
+      scrollTo(0, document.documentElement.scrollHeight)
+      const start = scrollY
+      const node = document.activeElement!
+      const { bottom } = node.getBoundingClientRect()
+      // What the browser sends when somebody goes to another window and comes back.
+      node.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))
+      node.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+      return { by: scrollY - start, nodeBottom: bottom }
+    })
+    assert.ok(nodeBottom < 0, "The place is still in the window")
+    assert.equal(by, 0)
+  })
+
   it("does not open when the tree is dragged by it", async (testContext) => {
     const page = await openTree(testContext, { width: 1680 })
     const place = await findMiddle(page, new RegExp(BESIDE_VACLAV))
