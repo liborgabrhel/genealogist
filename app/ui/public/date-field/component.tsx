@@ -19,6 +19,8 @@ type Props = {
   describedBy?: string
   /** Why the server refused the date, shown until the text can be read again. */
   errors?: string[]
+  /** It gets the focus when the form opens. */
+  isFocused?: boolean
   /** Takes one date and no span, for what happened at one moment. */
   isSingle?: boolean
   /** Of a single date, the text the archive has: one from before may be a span. */
@@ -184,7 +186,7 @@ export function DateField(handle: Handle<Props>) {
   }
 
   return () => {
-    const { children, describedBy, isSingle, name } = handle.props
+    const { children, describedBy, isFocused, isSingle, name } = handle.props
     if (handle.props.defaultValue !== defaultValue) {
       // The runtime keeps the field when a link leads to the same form of another record.
       defaultValue = handle.props.defaultValue
@@ -204,6 +206,7 @@ export function DateField(handle: Handle<Props>) {
           {children}
           <FieldInput
             autoComplete="off"
+            autofocus={isFocused}
             defaultValue={defaultValue}
             mix={[
               ref((node) => {

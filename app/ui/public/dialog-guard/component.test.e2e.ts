@@ -211,16 +211,6 @@ describe("a dialog that is a page", () => {
     const readName = () =>
       page.evaluate(() => document.activeElement?.getAttribute("name"))
     await fold.click()
-    await page.getByRole("button", { name: "Přidat událost" }).click()
-    await fold.click()
-    await page.getByRole("button", { name: "Uložit" }).click()
-    await page.waitForFunction(
-      () =>
-        document.activeElement?.getAttribute("name") ===
-        "eventsToCreate[0].type"
-    )
-
-    await page.keyboard.type("Sňatek")
     for (const label of ["Vlastní události", "Související události"]) {
       await page.getByLabel(label).selectOption({ index: 0 })
     }

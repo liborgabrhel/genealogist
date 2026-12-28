@@ -31,7 +31,7 @@ describe("the key of a form", () => {
   }
 
   it("stays when the page is drawn again, but not on the page a save leads to", async () => {
-    const path = "/photos/add-photo"
+    const path = "/photos/add-photo?after=1"
     const readAfterSave = (page: string) => {
       const answer = redirectWithMessage(page, {
         text: "Uloženo",
@@ -42,10 +42,13 @@ describe("the key of a form", () => {
     }
 
     const [redrawn = ""] = await readKeys(path)
-    const [stopped = ""] = await readAfterSave("/photos")
-    const [reached = ""] = await readAfterSave(`${path}?type=1`)
     assert.match(redrawn, / data-rmx-preserve-attrs="value"/)
-    assert.match(stopped, / data-rmx-preserve-attrs="value"/)
+    // The same form can be drawn at an older address before the page a save leads to.
+    for (const page of ["/photos", "/photos/add-photo?after=2"]) {
+      const [stopped = ""] = await readAfterSave(page)
+      assert.match(stopped, / data-rmx-preserve-attrs="value"/)
+    }
+    const [reached = ""] = await readAfterSave(path)
     assert.doesNotMatch(reached, /preserve/)
   })
 })

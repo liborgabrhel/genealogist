@@ -1,6 +1,6 @@
 import { css } from "remix/component"
 
-import { getMessage } from "../../middleware/take-message.ts"
+import { getFormMessage, getMessage } from "../../middleware/take-message.ts"
 import { AppMessage } from "./app-message.tsx"
 
 const messagesStyle = css({
@@ -23,7 +23,8 @@ const messagesStyle = css({
  */
 export function AppMessages() {
   return () => {
-    const message = getMessage()
+    // A form that stays open says it by itself, over the page this would lie on.
+    const message = getFormMessage() === undefined ? getMessage() : undefined
     const isFailure = message?.tone === "danger"
     return (
       <div mix={messagesStyle}>

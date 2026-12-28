@@ -1,8 +1,14 @@
 import { getContext } from "remix/middleware/async-context"
 import { Renderer, type RenderFunction } from "remix/middleware/render"
+import { redirect } from "remix/response/redirect"
 import { createContextKey, type Middleware } from "remix/router"
 
-import { type Message, readMessage, toMessageCookie } from "../utils/message.ts"
+import {
+  type Message,
+  readMessage,
+  toAddress,
+  toMessageCookie,
+} from "../utils/message.ts"
 
 const messageKey = createContextKey<Message | undefined>(undefined)
 
@@ -31,4 +37,29 @@ export function takeMessage(): Middleware {
 /** The message for the page that is being drawn. */
 export function getMessage(): Message | undefined {
   return getContext().get(messageKey)
+}
+
+/** The message for the form that is being drawn, which stays open after a save. */
+export function getFormMessage(): Message | undefined {
+  const message = getMessage()
+  return message?.isInForm && message.page === toAddress(getContext().url)
+    ? message
+    : undefined
+}
+
+/**
+ * Leads to the form a save was going to open when this older address of the same form is drawn before
+ * it, by a change of the theme for example. The message stays for that one.
+ */
+export function followFormMessage(): Response | undefined {
+  const message = getMessage()
+  if (!message?.isInForm || message.page === undefined) return undefined
+  const { url } = getContext()
+  const next = URL.parse(message.page, url)
+  if (next?.origin !== url.origin || next.pathname !== url.pathname) {
+    return undefined
+  }
+  return next.search === url.search
+    ? undefined
+    : redirect(toAddress(next), { status: 303 })
 }

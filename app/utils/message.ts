@@ -10,7 +10,9 @@ export type Message = {
   action?: { focusId?: string; label: string; path: string }
   /** What follows from it, each on a line of its own (14m). */
   notes?: MessageNote[]
-  /** The path it was left for. Another page can be drawn before that one and take it. */
+  /** The form it leads to says it, not the app: a dialog that stays open for the next record (15f). */
+  isInForm?: boolean
+  /** The address it was left for. Another page can be drawn before that one and take it. */
   page?: string
   text: string
   /** A `danger` one stays until somebody closes it, the others leave by themselves. */
@@ -48,12 +50,16 @@ const ANY_ORIGIN = "http://app.invalid"
 
 /** Leads to the page that shows what was done, and leaves the message for it. */
 export function redirectWithMessage(path: string, message: Message): Response {
-  const page = new URL(path, ANY_ORIGIN).pathname
+  const page = toAddress(new URL(path, ANY_ORIGIN))
   return redirect(path, {
     headers: { "Set-Cookie": toMessageCookie({ ...message, page }) },
     status: 303,
   })
 }
+
+/** The address of a page inside the app, as a message names the one it was left for. */
+export const toAddress = ({ pathname, search }: URL): string =>
+  pathname + search
 
 /** The message left for the page this request asks for. */
 export function readMessage(request: Request): Message | undefined {
@@ -116,7 +122,10 @@ function shorten(text: string): string {
 /** Another program on this computer can write the cookie too, so its shape is not taken for granted. */
 function toMessage(value: unknown): Message | undefined {
   if (typeof value !== "object" || value === null) return undefined
-  const { action, notes, page, text, tone } = value as Record<string, unknown>
+  const { action, isInForm, notes, page, text, tone } = value as Record<
+    string,
+    unknown
+  >
   if (typeof text !== "string" || text === "") return undefined
   if (tone !== "success" && tone !== "info" && tone !== "danger") {
     return undefined
@@ -126,6 +135,7 @@ function toMessage(value: unknown): Message | undefined {
     : []
   return {
     action: toAction(action),
+    ...(isInForm === true && { isInForm }),
     ...(knownNotes.length > 0 && { notes: knownNotes }),
     page: typeof page === "string" ? page : undefined,
     text,
