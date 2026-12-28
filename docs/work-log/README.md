@@ -36,7 +36,6 @@ Code comments cite an entry by its number (`log 0001`).
 | [0006](0006-a-date-is-one-text-with-its-precision-in-a-column.md) | A date is one text in the form, with its precision in a column | 2026-12-24 | |
 | [0007](0007-one-fade-for-pages-and-themes-started-in-two-ways.md) | One fade for pages and themes, started in two ways | 2026-12-24 | |
 | [0008](0008-a-birth-is-known-by-a-key-and-whose-it-is-by-a-role.md) | A birth is known by the key of its type, and whose it is by a role | 2026-12-25 | [0029](0029-a-correction-of-an-event-decides-nothing-nobody-has-said.md) |
-| [0030](0030-an-event-comes-back-to-everybody-or-to-nobody.md) | An event is deleted for everybody and comes back to everybody or to nobody | 2026-12-28 | |
 | [0009](0009-a-dialog-is-a-page-and-a-birth-a-field.md) | A dialog is a page, and a birth is a field that writes an event | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md), [0029](0029-a-correction-of-an-event-decides-nothing-nobody-has-said.md) |
 | [0010](0010-the-state-of-a-list-is-in-its-address.md) | The state of a list is in its address, and JavaScript finds and sorts | 2026-12-25 | [0018](0018-a-person-has-one-page-and-a-dialog-goes-back-where-it-was-opened.md) |
 | [0011](0011-a-relationship-is-two-rows-the-database-keeps-together.md) | A relationship is two rows the database keeps together, and its type is a column | 2026-12-25 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) |
@@ -58,3 +57,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0027](0027-the-form-of-an-event-stays-open-and-its-address-names-the-last-one.md) | The form of an event stays open, and its address names the last one | 2026-12-28 | |
 | [0028](0028-a-suggested-value-is-the-text-itself-and-a-typo-is-only-doubted.md) | A suggested value is the text itself, and a typo is only doubted | 2026-12-28 | |
 | [0029](0029-a-correction-of-an-event-decides-nothing-nobody-has-said.md) | A correction of an event decides nothing that nobody has said | 2026-12-28 | |
+| [0030](0030-an-event-comes-back-to-everybody-or-to-nobody.md) | An event is deleted for everybody and comes back to everybody or to nobody | 2026-12-28 | |

@@ -228,8 +228,8 @@ se vrátit nedá.
 
 Událost se smaže všem připojeným osobám najednou a osoby v archivu zůstanou. Kdo tím přijde o vlastní úmrtí,
 toho archiv sám za žijícího neoznačí. Vrátí se všem ve stejném zařazení, jen bez těch, kdo už v archivu nejsou.
-Když má někdo z nich mezitím jiné vlastní narození nebo úmrtí, nebo má teď zapnuté `Žijící`, nevrátí se nikomu
-a jde to po opravě zkusit znovu.
+Narození ani úmrtí se nevrátí nikomu, když má někdo z nich mezitím jiné vlastní. U úmrtí to platí, i když má teď
+někdo z nich zapnuté `Žijící`. Po opravě to jde zkusit znovu.
 
 Všechno ostatní je volné: pořádek slov, spojky, jestli věta začne slovesem. Tam je tvoje práce.
 

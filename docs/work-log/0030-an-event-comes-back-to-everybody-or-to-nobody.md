@@ -24,6 +24,9 @@ the message.
 beside a recorded death before, and then the event comes back to what was there. It is told by `updated_at` of the
 person, so another correction of theirs after the deletion counts as well.
 
+A link that waited for the event since an earlier deletion would be given up beside any mark, so there every mark is
+in the way.
+
 **The only thing left out is a link of somebody who is not in the archive.** It waits and comes back with them, as
 their relationships do. When nobody is left the event does not come back, because no page would lead to it.
 
@@ -35,6 +38,8 @@ roles, since a new person and a deleted one change the links and leave the event
 - `deleteEvent()` and `restoreEvent()` need no page of a person, so the page of all events (#48) can use them.
 - An own birth or death that the form of a person deletes still has no way back (#103). It could go through the
   same change, with the same refusal.
+- A death can come back to somebody whose birth was corrected to a later one meanwhile. It is shown as it is and their
+  form refuses to save until one of the dates is corrected. Refused here, the death would be gone after an hour.
 - Whoever loses their death stays without the mark of the living, as after a correction (log 0029).
 - A type that nobody uses any more stays after its last event is deleted (#76).
 
