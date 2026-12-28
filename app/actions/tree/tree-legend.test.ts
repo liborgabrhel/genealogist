@@ -123,6 +123,20 @@ describe("the legend of a tree", () => {
     assert.equal(count(thin, "missing"), count(thick, "missing"))
   })
 
+  it("explains the line to a former partner only where there is one", async () => {
+    const read = async (path: string) => {
+      const page = await open(path)
+      return [
+        page.includes("bývalí partneři"),
+        page.split(/<path [^>]*data-kind="former"/).length - 1,
+      ]
+    }
+
+    assert.deepEqual(await read("ruzena-hajkova"), [true, 1])
+    assert.deepEqual(await read("ruzena-hajkova?lines=thin"), [true, 1])
+    assert.deepEqual(await read("anna-novakova"), [false, 0])
+  })
+
   it("has what is on go on to other trees and over a dialog", async () => {
     const query = "lines=thin&parentless=marked"
     const page = await open(`josef-novotny?${query}`)
