@@ -32,7 +32,7 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f | buttons, fields, pickers, person and feedback, the app panel, a dialog |
 | 02 Záznam          | `02-Zaznam.dc.html`       | 02h–02i | a record: its card, a missing fact, a relative, an event; the panel about one beside what is gone through |
 | 02 Seznam          | `02-Seznam.dc.html`       | 02g     | a search with sorting and pages                                            |
-| 02 Měřítko         | `02-Meritko.dc.html`      | 02j     | the buttons that zoom, the scale between them                              |
+| 02 Měřítko         | `02-Meritko.dc.html`      | 02j–02l | the buttons that zoom, the scale between them; the numbers of generations and a scrollbar; marks and their switches |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
 | 10 Přehled         | `10-Prehled.dc.html`      | 10a–10d | the overview, an empty archive, loading and messages, one page into another |
 | 11 Rodokmen        | `11-Rodokmen.dc.html`     | 11a–11d | the tree, a node and its states, a wide generation, two marriages          |
@@ -43,6 +43,9 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 11 Pohyb po stromu | `11-Pohyb-po-stromu.dc.html` | 11p–11s | the row over the tree, its scales, what the mouse, a touchpad and fingers do, in a narrow window |
 | 11 Cesta ve stromu | `11-Cesta-ve-stromu.dc.html` | 11t–11u | the arrow keys, the way to the person in the middle |
 | 11 Prázdné místo   | `11-Prazdne-misto.dc.html` | 11v–11w | the place of a parent who is missing and its states, to the form and back |
+| 11 Generace ve stromu | `11-Generace-ve-stromu.dc.html` | 11x–11y | the choice of generations, the number of persons, where the archive goes on, in a narrow window |
+| 11 Vyšší strom     | `11-Vyssi-strom.dc.html`  | 11z     | a tree higher than the window, one finger, what a new generation moves |
+| 11 Značky ve stromu | `11-Znacky-ve-stromu.dc.html` | 11aa–11ab | the marks of a person without parents and of an incomplete record, their switches, the lines switched off |
 | 12 Osoby           | `12-Osoby.dc.html`        | 12a, 12e, 12k, 12m–12n | the list, checks; the list in detail, its search, on a phone |
 | 12 Výběr osoby     | `12-Vyber-osoby.dc.html`  | 12c, 12t–12v | choosing one person or several: the keys, without a script, the side of the menu, on a phone |
 | 12 Řádek osoby     | `12-Radek-osoby.dc.html`  | 12l, 12o–12p | a row of the list: its years and states, the parents, a person without a first name |

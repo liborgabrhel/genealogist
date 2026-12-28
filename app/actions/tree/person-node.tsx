@@ -11,18 +11,23 @@ import { writePersonName } from "../../utils/public/person-name.ts"
 import { type Neighbors } from "./find-neighbors.ts"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
 import { writeNodeYears } from "./node-years.ts"
+import { hrefToTree, type TreeView } from "./tree-view.ts"
 
 type Props = {
   anchorId: string
+  /** The archive has a parent or a child of theirs whom the tree leaves out (11x). */
+  continuation?: "child" | "parent"
   /** It gets the focus when the page opens. */
   isFocused?: boolean
   /** The one the tree is around, in the middle of it. */
   isAnchor?: boolean
+  /** The relation is not to the anchor. Their line may go far, so the title says it too (11z). */
+  isFar?: boolean
   /** The kinship written under the node, for those beside the anchor. */
   kinship?: string
   /** Where the arrow keys lead from here (11t). */
   neighbors: Neighbors
-  /** The id of the element, for those over whom a parent may be missing. */
+  /** The id of the element, for the anchor, their ancestors and descendants. */
   nodeId?: string
   person: PersonInFamily
   /** The key of the place, which the neighbors of others name. */
@@ -30,12 +35,19 @@ type Props = {
   /** Who the person is, for a screen reader, which sees no lines: _otec osoby Marie Novotná_. */
   relation?: string
   style: { left: string; top: string }
+  /** What the tree shows, for the one it leads to. */
+  view: TreeView
 }
 
 const SEXES = {
   male: { Icon: IconMan, text: "muž" },
   female: { Icon: IconWoman, text: "žena" },
   unstated: { Icon: IconQuestion, text: "pohlaví neuvedeno" },
+}
+
+const CONTINUATIONS = {
+  child: "v archivu má aspoň jedno dítě",
+  parent: "v archivu má aspoň jednoho rodiče",
 }
 
 const wordsStyle = css({
@@ -91,7 +103,9 @@ export function PersonNode(handle: Handle<Props>) {
   return () => {
     const {
       anchorId,
+      continuation,
       isAnchor,
+      isFar,
       isFocused,
       kinship,
       neighbors,
@@ -100,6 +114,7 @@ export function PersonNode(handle: Handle<Props>) {
       place,
       relation,
       style,
+      view,
     } = handle.props
     const { first_name, gender, id, last_name, life } = person
     const { isIncomplete, isLong, spoken, text } = writeNodeYears(life)
@@ -122,7 +137,7 @@ export function PersonNode(handle: Handle<Props>) {
         href={
           id === anchorId
             ? routes.persons.show.href({ personId: id })
-            : routes.tree.index.href({ treePersonId: id })
+            : hrefToTree(id, view)
         }
         mix={nodeStyle}
         style={style}
@@ -130,7 +145,7 @@ export function PersonNode(handle: Handle<Props>) {
         <span
           aria-hidden="true"
           mix={nodeFaceStyle}
-          title={join([name, destination, text])}
+          title={join([name, isFar ? relation : undefined, destination, text])}
         >
           <PersonAvatar
             firstName={first_name}
@@ -150,7 +165,14 @@ export function PersonNode(handle: Handle<Props>) {
           {kinship !== undefined && <span mix={kinshipStyle}>{kinship}</span>}
         </span>
         <span mix={hiddenTextStyle}>
-          {join([name, relation, destination, spoken, sex.text])}
+          {join([
+            name,
+            relation,
+            destination,
+            spoken,
+            sex.text,
+            continuation && CONTINUATIONS[continuation],
+          ])}
         </span>
       </a>
     )

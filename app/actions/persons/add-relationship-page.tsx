@@ -25,6 +25,7 @@ import { type PersonValues } from "./person-form.ts"
 import {
   hrefToPersonOrigin,
   type PersonOrigin,
+  type PersonOriginAddress,
   PersonOriginPage,
 } from "./person-origin.tsx"
 import { PersonsPage } from "./persons-page.tsx"
@@ -61,9 +62,15 @@ import { selectAnswers } from "./warned-answers.ts"
  * their page, or the tree around them.
  */
 export type RelationshipOrigin =
-  | { kind: "list"; persons: PersonList }
+  | { kind: "list"; persons: PersonList; view: PersonListView }
   | { kind: "relationships"; profile: PersonProfile; view: PersonListView }
   | PersonOrigin
+
+/** What the address of the form says about that page. */
+export type RelationshipOriginAddress =
+  | { kind: "list"; view: PersonListView }
+  | { kind: "relationships"; view: PersonListView }
+  | PersonOriginAddress
 
 type Props = {
   /** The database refused the relationship, not the form. */
@@ -115,7 +122,7 @@ export function AddRelationshipPage(handle: Handle<Props>) {
       role: presetRole ?? "",
     }
     const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
-    const view = viewOf(origin)
+    const { view } = origin
     const searchParams = {
       ...toSearchParams(view),
       ...writeOrigin(origin, person.id),
@@ -224,13 +231,9 @@ const isWarned = ({ warnings = [] }: Props) => warnings.length > 0
 function writeOrigin(origin: RelationshipOrigin, personId: string) {
   if (origin.kind === "person") return {}
   return origin.kind === "tree"
-    ? toTreeOriginParams(origin.tree.anchor.id, personId)
+    ? toTreeOriginParams(origin.tree.anchor.id, personId, origin.treeView)
     : toOriginParams(origin.kind)
 }
-
-/** The list the page under the form belongs to. */
-const viewOf = (origin: RelationshipOrigin): PersonListView =>
-  origin.kind === "list" ? origin.persons.view : origin.view
 
 const toTypedPerson = (values: PersonValues): TypedPerson => ({
   birth: { date: values.birth.date },
@@ -258,7 +261,7 @@ function renderNotice(props: Props, validFor: string | undefined) {
         <RelationshipsLink
           personId={person.id}
           personName={writePersonName(person.firstName, person.lastName)}
-          view={viewOf(props.origin)}
+          view={props.origin.view}
         />
       </RelationshipCircle>
     )
@@ -282,7 +285,7 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
   const pagePersonId = origin.kind === "tree" ? origin.tree.anchor.id : id
   const dialog = (
     <Dialog
-      closeHref={hrefToOrigin(origin.kind, pagePersonId, viewOf(origin))}
+      closeHref={hrefToOrigin(origin, pagePersonId)}
       isUnsaved={values !== undefined}
       lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
       recordId={id}
@@ -316,12 +319,11 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
  * @param personId Whose page or tree it is, which may be another person than the form is about.
  */
 export function hrefToOrigin(
-  kind: RelationshipOrigin["kind"],
-  personId: string,
-  view: PersonListView
+  origin: RelationshipOriginAddress,
+  personId: string
 ): string {
-  if (kind === "list") return hrefToList(view)
-  return kind === "relationships"
-    ? hrefToRelationships(personId, view)
-    : hrefToPersonOrigin(kind, personId, view)
+  if (origin.kind === "list") return hrefToList(origin.view)
+  return origin.kind === "relationships"
+    ? hrefToRelationships(personId, origin.view)
+    : hrefToPersonOrigin(origin, personId)
 }

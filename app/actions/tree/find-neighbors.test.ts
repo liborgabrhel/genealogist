@@ -16,16 +16,17 @@ function walk(tree: Parameters<typeof layOutTree>[0]) {
           placeKey(place),
           place.kind === "person"
             ? place.person.id
-            : `missing ${index} of ${child.id}`,
+            : `missing ${index} of ${child.person.id}`,
         ] as const
     )
   const ids = new Map([
     [placeKey(anchor), "anchor"],
-    ...(layout.grandparents?.couples ?? []).flatMap(nameParents),
-    ...nameParents(layout.parents),
-    ...[...siblings, ...partners, ...(layout.children?.places ?? [])].map(
-      (place) => [placeKey(place), place.person.id] as const
-    ),
+    ...layout.ancestors.flatMap(({ couples }) => couples.flatMap(nameParents)),
+    ...[
+      ...siblings,
+      ...partners,
+      ...layout.descendants.flatMap(({ places }) => places),
+    ].map((place) => [placeKey(place), place.person.id] as const),
   ])
   const neighbors = findNeighbors(layout)
   return (from: string, direction: Direction) => {
@@ -99,6 +100,24 @@ describe("the arrow keys", () => {
     assert.equal(go("first", "down"), "elder")
     assert.equal(go("second", "down"), "younger")
     assert.equal(go("third", "down"), undefined)
+  })
+
+  it("lead through every generation", () => {
+    const up = walk(TREES["four generations up through one side, with gaps"]!)
+    assert.equal(up("a", "up"), "over a")
+    assert.equal(up("over a", "up"), "first")
+    assert.equal(up("first", "down"), "over a")
+    assert.equal(up("first", "up"), undefined)
+    assert.equal(up("b", "up"), "missing 0 of b")
+    assert.equal(up("beside him", "up"), "missing 0 of beside him")
+
+    const down = walk(TREES["three generations down, unlike in number"]!)
+    assert.equal(down("child 0", "down"), "grandchild 0 0")
+    assert.equal(down("child 1", "down"), undefined)
+    assert.equal(down("grandchild 3 1", "down"), "great 3 0")
+    assert.equal(down("great 3 5", "up"), "grandchild 3 1")
+    assert.equal(down("grandchild 0 4", "right"), "grandchild 2")
+    assert.equal(down("great 4", "down"), undefined)
   })
 
   it("lead to an empty place along the row and from it to the child", () => {

@@ -6,6 +6,7 @@ import {
   findPoint,
   isLargerThan,
   limitView,
+  measureMargin,
   type Point,
   type TreeSize,
   type View,
@@ -40,7 +41,12 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
   let goal: View | undefined
   let stop: (() => void) | undefined
 
+  /** How high the canvas is with the tree that is known, which the server may have drawn anew since. */
+  let height = canvas.clientHeight
+
   const measure = (): Canvas => ({
+    anchor: tree.anchor,
+    height,
     size: tree.size,
     width: canvas.clientWidth,
   })
@@ -95,7 +101,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
   const findMiddle = (): Point => ({
     left: canvas.clientWidth / 2,
-    top: tree.size.height / 2,
+    top: height / 2,
   })
   const findCentre = () =>
     viewPoint(measure(), view.scale, tree.anchor, findMiddle())
@@ -109,6 +115,12 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
     getView: () => goal ?? readView(),
     getScale: () => goal?.scale ?? view.scale,
     canMove: () => isLargerThan(measure(), view.scale),
+    isMoving: () => goal !== undefined,
+
+    /** The window is another one, and the canvas with it. */
+    resize() {
+      height = canvas.clientHeight
+    },
 
     /** The person is in the middle, or as near to it as the edges of the tree let them. */
     isCentred() {
@@ -164,9 +176,12 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
     /**
      * Leaves what is seen as it was when the server has drawn the same tree again, under a dialog or after
      * it: in its scale, which may be the one of another tab, and with somebody new or gone. A new generation
-     * over the person moves them down in the canvas, which is as high as the tree, so the page goes along.
+     * over the person moves them down, and where the canvas does not scroll that far, the page goes along.
+     *
+     * @param isOtherRange Somebody has chosen the generations in the row over the canvas. The page stands
+     * still then, and so does the person, also where the middle of the canvas is elsewhere now (11z).
      */
-    keepView() {
+    keepView(isOtherRange = false) {
       const { anchor } = tree
       const next = getTree()
       const isSame =
@@ -180,14 +195,16 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       const isInMiddle = isAt(findCentre())
       const place = findPlace(measure(), view, anchor)
       tree = next
+      height = canvas.clientHeight
       show(
         viewPoint(
           measure(),
           view.scale,
           next.anchor,
-          isInMiddle ? findMiddle() : place
+          isInMiddle && !isOtherRange ? findMiddle() : place
         )
       )
+      if (isOtherRange) return
       const { top } = findPlace(measure(), view, next.anchor)
       scrollPageWith(canvas, top - place.top)
     },
@@ -207,7 +224,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       const { height, middle, width } = measureNode(
         node,
         canvas,
-        tree.size,
+        measure(),
         view.scale
       )
       return {
@@ -243,21 +260,22 @@ const mix = (start: View, end: View, progress: number): View => ({
 function measureNode(
   node: Element,
   canvas: Element,
-  { height, width }: TreeSize,
+  measures: Canvas,
   scale: number
 ) {
+  const { size } = measures
   const surface = canvas.firstElementChild!.getBoundingClientRect()
   const box = node.getBoundingClientRect()
   // The surface fills the canvas where the tree does not.
-  const surfaceWidth = Math.max(width, canvas.clientWidth / scale)
+  const surfaceWidth = Math.max(size.width, measures.width / scale)
   const across = surfaceWidth / surface.width
-  const down = height / surface.height
+  const down = size.height / surface.height
   return {
     height: box.height * down,
     middle: {
       left:
         (box.left + box.width / 2 - surface.left) * across -
-        (surfaceWidth - width) / 2,
+        measureMargin(measures, scale).left / scale,
       top: (box.top + box.height / 2 - surface.top) * down,
     },
     width: box.width * across,

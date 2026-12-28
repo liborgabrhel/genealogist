@@ -7,6 +7,11 @@ import {
 
 /** How many persons each generation has, 248 in all, as in the design canvas. */
 const GENERATION_SIZES = [8, 16, 32, 48, 64, 80]
+/**
+ * How far from her husband a wife was born, as a part of her generation. With these a tree of the widest
+ * range has nobody twice but the first two generations, which are too small for that.
+ */
+const WIFE_DISTANCES = [0, 1 / 4, 1 / 2, 1 / 4, 1 / 3, 1 / 3]
 const FIRST_BIRTH_YEAR = 1820
 const YEARS_BETWEEN_GENERATIONS = 28
 /** The first generation somebody could have photographed. */
@@ -47,10 +52,16 @@ export function createLargeArchive(): FakeArchive {
 
   for (const [generation, size] of GENERATION_SIZES.entries()) {
     const couplesAbove = surnamesAbove.length
-    const bornInto = (index: number): Surname => {
-      if (couplesAbove === 0) return pick(SURNAMES, index)
-      return surnamesAbove[Math.floor((index * couplesAbove) / size)] as Surname
+    /** The couple of the generation before whose child it is. */
+    const findParents = (index: number) => {
+      const distance = index % 2 === 0 ? 0 : pick(WIFE_DISTANCES, generation)
+      const place = (index + Math.floor(distance * size)) % size
+      return Math.floor((place * couplesAbove) / size)
     }
+    const bornInto = (index: number): Surname =>
+      couplesAbove === 0
+        ? pick(SURNAMES, index)
+        : (surnamesAbove[findParents(index)] as Surname)
     const surnames: Surname[] = []
 
     for (let index = 0; index < size; index += 1) {
@@ -64,7 +75,7 @@ export function createLargeArchive(): FakeArchive {
         FIRST_BIRTH_YEAR + generation * YEARS_BETWEEN_GENERATIONS + (index % 12)
       const deathYear = birthYear + 45 + ((index * 7) % 40)
       const isAlive = deathYear > LAST_YEAR
-      const couple = Math.floor((index * couplesAbove) / size)
+      const couple = findParents(index)
 
       persons.push({
         key,

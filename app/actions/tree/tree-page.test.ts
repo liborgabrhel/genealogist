@@ -67,7 +67,7 @@ describe("the page of a tree", () => {
         "/tree/terezie-novotna",
       ],
       [
-        "Václav Dvořák, otec osoby Marie Novotná, narození okolo 1868, úmrtí 1931, muž",
+        "Václav Dvořák, otec osoby Marie Novotná, narození okolo 1868, úmrtí 1931, muž, v archivu má aspoň jednoho rodiče",
         "/tree/vaclav-dvorak",
       ],
       [
@@ -208,11 +208,12 @@ describe("the tree of a tangled family", () => {
       const { page } = await circle.get("/tree/gustav-vrana")
 
       assert.deepEqual(readItems(readList(page, "Prarodiče"))[0], [
-        "Gustav Vrána, otec osoby Viktor Vrána, stránka osoby, rok narození neznámý, rok úmrtí neznámý, muž",
+        "Gustav Vrána, otec osoby Viktor Vrána, stránka osoby, rok narození neznámý, rok úmrtí neznámý, muž, v archivu má aspoň jednoho rodiče",
         "/persons/gustav-vrana",
       ])
       assert.equal(page.match(/<a [^>]*data-is-anchor/g)?.length, 1)
-      assert.doesNotMatch(page, /href="\/tree\/gustav-vrana"/)
+      // Only the two chosen numbers of generations lead to the same tree.
+      assert.equal(page.match(/href="\/tree\/gustav-vrana"/g)?.length, 2)
     } finally {
       circle.close()
     }

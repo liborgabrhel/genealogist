@@ -5,15 +5,19 @@ import {
   type Sibling,
 } from "../../data/relationships.server.ts"
 import {
-  joinChildren,
-  joinGrandparents,
+  joinAncestors,
+  joinDescendants,
   joinParents,
   joinPartners,
   joinSiblings,
 } from "./join-nodes.ts"
 import {
+  type ChildGroup,
+  type Couple,
+  type PersonSpot,
   placeChildren,
-  placeGrandparents,
+  placeCouples,
+  placeGrandchildren,
   placeParents,
   type Spot,
 } from "./place-people.ts"
@@ -22,10 +26,8 @@ import {
   ANCHOR_ROW_HEIGHT,
   BLOCK_GAP,
   BOTTOM_PADDING,
-  CHILDREN_TOP,
   COUNT_WIDTH,
   GAP,
-  GRANDPARENTS_TOP,
   HALF_NODE,
   NODE_TOP,
   NODE_WIDTH,
@@ -38,24 +40,26 @@ import {
   STEP,
 } from "./tree-measures.ts"
 
-export type PersonPlace<Person extends Relative = Relative> = {
+export type Place = { left: number; top: number }
+
+export type PersonPlace<Person extends Relative = Relative> = Place & {
   kind: "person"
   person: Person
-  left: number
-  top: number
 }
 
-type ChildPlace = PersonPlace & {
+export type ChildPlace = PersonPlace & {
+  /** Under whom they hang, the anchor or one of the row before. */
+  parent: Place & { person: PersonInFamily }
   /** Their other parent, when they hang from the line between the two. */
   partnerId: string | undefined
 }
 
 /** A parent the archive does not have. */
-export type MissingPlace = { kind: "missing"; left: number; top: number }
+export type MissingPlace = Place & { kind: "missing" }
 
 export type ParentPlaces = {
-  /** Whose parents they are. */
-  child: PersonInFamily
+  /** Whose parents they are, the anchor or one of the row before. */
+  child: Place & { person: PersonInFamily }
   places: (MissingPlace | PersonPlace)[]
 }
 
@@ -64,16 +68,17 @@ export type TreeRow = { height: number; top: number }
 export type TreeLayout = {
   width: number
   height: number
-  grandparents: (TreeRow & { couples: ParentPlaces[] }) | null
-  parents: TreeRow & ParentPlaces
+  /** The parents are first. Everybody in a row has two places over them at least, but in the last one. */
+  ancestors: (TreeRow & { couples: ParentPlaces[] })[]
   middle: TreeRow & {
-    anchor: { left: number; top: number }
+    anchor: Place
     /** The oldest is first, on the left. */
     siblings: PersonPlace<Sibling>[]
-    others: { left: number; siblings: Sibling[]; top: number } | null
+    others: (Place & { siblings: Sibling[] }) | null
     partners: PersonPlace[]
   }
-  children: (TreeRow & { places: ChildPlace[] }) | null
+  /** The children are first. */
+  descendants: (TreeRow & { places: ChildPlace[] })[]
   /** Nobody is in the tree with the anchor. */
   isAlone: boolean
   lines: TreeLine[]
@@ -85,8 +90,7 @@ export const isPerson = (
 ): place is PersonPlace => place.kind === "person"
 
 /** What a place is known by in the page, where the same person may have several. */
-export const placeKey = ({ left, top }: { left: number; top: number }) =>
-  `${left} ${top}`
+export const placeKey = ({ left, top }: Place) => `${left} ${top}`
 
 /** The parents a sibling hangs from (11h). */
 export const findSharedParents = (
@@ -101,13 +105,15 @@ export const findSharedParents = (
  * Says where everybody in the tree stands and which lines join them (11e, 11h, 11i, 11j). It knows nothing
  * of HTML: the page only draws what comes out. A node is a place, not a person, because in tangled
  * relationships the same person has several (log 0022).
+ *
+ * The rows are laid out from the anchor outwards, so a further generation moves nobody to the side.
  */
 export function layOutTree(tree: FamilyTree): TreeLayout {
   const { anchor, parentsOf, relatives } = tree
   const { children, parents, partners, siblings } = relatives
 
   const parentSpots = placeParents(parents, 0)
-  const grandparents = placeGrandparents(parentSpots, parentsOf)
+  const ancestors = layOutAncestors(tree, parentSpots)
   const siblingSpots = siblings
     .slice(0, SHOWN_SIBLINGS)
     .map((sibling, index, shown) => ({
@@ -118,34 +124,27 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
     person,
     middle: STEP + index * (NODE_WIDTH + BLOCK_GAP),
   }))
-  const groups = placeChildren(children, partnerSpots, parentsOf)
-  const childSpots = groups.flatMap(({ partnerId, spots }) =>
-    spots.map((spot) => ({ ...spot, partnerId }))
+  const descendants = layOutDescendants(
+    tree,
+    placeChildren(children, partnerSpots, parentsOf)
   )
   const others = siblings.slice(SHOWN_SIBLINGS)
 
   const lines = [
     ...joinSiblings(siblingSpots, parentSpots),
     ...joinPartners(partnerSpots),
-    ...joinGrandparents(grandparents),
-    ...joinParents(parentSpots, 0, {
-      top: PARENTS_TOP,
-      line: SHARED_SIBLINGS_LINE,
-      end: NODE_TOP,
-      stem: 0,
-    }),
-    ...joinChildren(groups),
+    ...ancestors.flatMap(({ lines }) => lines),
+    ...descendants.flatMap(({ lines }) => lines),
   ]
 
   const middles = [
     0,
     ...[
-      ...parentSpots,
-      ...grandparents.flatMap(({ spots }) => spots),
-      ...siblingSpots,
-      ...partnerSpots,
-      ...childSpots,
-    ].map(({ middle }) => middle),
+      ...ancestors.flatMap(({ couples }) => couples),
+      ...descendants.flatMap(({ groups }) => groups),
+      { spots: siblingSpots },
+      { spots: partnerSpots },
+    ].flatMap(({ spots }) => spots.map(({ middle }) => middle)),
   ]
   const countLeft = -SHOWN_SIBLINGS * STEP - HALF_NODE - GAP - COUNT_WIDTH
   const nodesLeft = Math.min(...middles) - HALF_NODE
@@ -155,13 +154,14 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
 
   const isAlone =
     parents.length + partners.length + children.length + siblings.length === 0
-  const above = grandparents.length > 0 ? GRANDPARENTS_TOP : PARENTS_TOP
+  const above = ancestors.at(-1)!.top
+  const lastRow = descendants.at(-1)
   const below =
-    childSpots.length > 0
-      ? CHILDREN_TOP + ROW_HEIGHT + BOTTOM_PADDING
+    lastRow !== undefined
+      ? lastRow.top + ROW_HEIGHT + BOTTOM_PADDING
       : ANCHOR_ROW_HEIGHT + (isAlone ? SENTENCE_HEIGHT : BOTTOM_PADDING)
 
-  const toPlace = (rowTop: number, middle: number) => ({
+  const toPlace = (rowTop: number, middle: number): Place => ({
     left: middle - HALF_NODE - from,
     top: rowTop + NODE_TOP - above,
   })
@@ -192,23 +192,14 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
   return {
     width: to - from,
     height: below - above,
-    grandparents:
-      grandparents.length > 0
-        ? {
-            top: GRANDPARENTS_TOP - above,
-            height: ROW_HEIGHT,
-            couples: grandparents.map(({ child, spots }) => ({
-              child,
-              places: spots.map(toParentPlace(GRANDPARENTS_TOP)),
-            })),
-          }
-        : null,
-    parents: {
-      top: PARENTS_TOP - above,
+    ancestors: ancestors.map(({ couples, top }, index) => ({
+      top: top - above,
       height: ROW_HEIGHT,
-      child: anchor,
-      places: parentSpots.map(toParentPlace(PARENTS_TOP)),
-    },
+      couples: couples.map(({ child: { middle, person }, spots }) => ({
+        child: { person, ...toPlace(ancestors[index - 1]?.top ?? 0, middle) },
+        places: spots.map(toParentPlace(top)),
+      })),
+    })),
     middle: {
       top: -above,
       height: ANCHOR_ROW_HEIGHT,
@@ -220,19 +211,74 @@ export function layOutTree(tree: FamilyTree): TreeLayout {
           : null,
       partners: partnerSpots.map(toPersonPlace(0)),
     },
-    children:
-      childSpots.length > 0
-        ? {
-            top: CHILDREN_TOP - above,
-            height: ROW_HEIGHT,
-            places: childSpots.map(({ partnerId, ...spot }) => ({
-              ...toPersonPlace(CHILDREN_TOP)(spot),
-              partnerId,
-            })),
-          }
-        : null,
+    descendants: descendants.map(({ groups, top }, index) => ({
+      top: top - above,
+      height: ROW_HEIGHT,
+      places: groups.flatMap(({ parent, partnerId, spots }) => {
+        const { middle, person } = parent ?? { middle: 0, person: anchor }
+        const parentTop = descendants[index - 1]?.top ?? 0
+        return spots.map((spot) => ({
+          ...toPersonPlace(top)(spot),
+          parent: { person, ...toPlace(parentTop, middle) },
+          partnerId,
+        }))
+      }),
+    })),
     isAlone,
     lines: shiftedLines,
     crossings: findCrossings(shiftedLines),
   }
+}
+
+type AncestorRow = { couples: Couple[]; lines: TreeLine[]; top: number }
+
+/** The parents, and over them as many generations as the range has and somebody is in. */
+function layOutAncestors(
+  { anchor, parentsOf, range }: FamilyTree,
+  parentSpots: Spot[]
+): AncestorRow[] {
+  const joint = { line: SHARED_SIBLINGS_LINE, end: NODE_TOP, stem: 0 }
+  const rows: AncestorRow[] = [
+    {
+      couples: [
+        { child: { person: anchor, middle: 0 }, middle: 0, spots: parentSpots },
+      ],
+      lines: joinParents(parentSpots, 0, { ...joint, top: PARENTS_TOP }),
+      top: PARENTS_TOP,
+    },
+  ]
+  while (rows.length < range.ancestors) {
+    const { couples, top } = rows.at(-1)!
+    const next = placeCouples(
+      couples.flatMap(({ spots }) => spots.filter(isTaken)),
+      parentsOf
+    )
+    if (next.length === 0) break
+    rows.push({ couples: next, ...joinAncestors(next, top) })
+  }
+  return rows
+}
+
+const isTaken = (spot: Spot): spot is PersonSpot => spot.person !== null
+
+type DescendantRow = { groups: ChildGroup[]; lines: TreeLine[]; top: number }
+
+/** The children, and under them as many generations as the range has and somebody is in. */
+function layOutDescendants(
+  { childrenOf, range }: FamilyTree,
+  children: ChildGroup[]
+): DescendantRow[] {
+  const rows: DescendantRow[] = []
+  let groups = children
+  while (groups.length > 0) {
+    const row = { groups, ...joinDescendants(groups, rows.at(-1)?.top) }
+    rows.push(row)
+    if (rows.length >= range.descendants) break
+    groups = placeGrandchildren(
+      groups.flatMap(({ spots }) => spots),
+      row.top,
+      childrenOf
+    )
+  }
+  return rows
 }

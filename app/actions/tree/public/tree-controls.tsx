@@ -7,6 +7,7 @@ import { IconPlus } from "../../../ui/public/icon-plus/component.tsx"
 import { toTreeScaleCookie } from "../../../utils/public/tree-scale.ts"
 import { dragTree } from "./drag-tree.ts"
 import { pinchTree } from "./pinch-tree.ts"
+import { writeRangeLimit } from "./range-text.ts"
 import { revealNode } from "./reveal-node.ts"
 import { findNextScale, isWhole, writeScale } from "./scale-steps.ts"
 import { createTreeMover, type TreeMover } from "./tree-mover.ts"
@@ -15,7 +16,11 @@ import { type Point, type TreeSize } from "./tree-position.ts"
 type Props = {
   /** The middle of the person the tree is around, in the tree at 100 %. */
   anchor: Point
+  /** How many persons are in the tree, _18 z 248 osob_. */
+  count: string
   name: string
+  /** How many generations somebody has chosen to see. */
+  range: { ancestors: number; descendants: number }
   /** What the canvas beside it is drawn in. */
   scale: number
   size: TreeSize
@@ -25,6 +30,8 @@ type Props = {
 const STILL = 500
 
 const CENTRED = "Vycentrováno"
+
+const SIDES = ["ancestors", "descendants"] as const
 
 /** The attribute of a node with the place each key leads to. */
 const ARROWS: Record<string, string> = {
@@ -46,13 +53,22 @@ const rowStyle = css({
   padding: "var(--space-1) var(--space-4)",
   borderBottom: "1px solid var(--border-default)",
   backgroundColor: "var(--bg-canvas)",
+  // Nothing in it would work.
+  "@media (scripting: none)": { display: "none" },
   // Under the header.
   "@media (width >= 48rem)": {
     top: "65px",
     padding: "var(--space-2) var(--space-6)",
+    // The choice of generations, which stands before it, lies over it (11x).
+    "@container tree-column (width >= 640px)": {
+      marginTop: "-49px",
+      "@media (scripting: none)": {
+        display: "flex",
+        minHeight: "49px",
+        "& > *": { visibility: "hidden" },
+      },
+    },
   },
-  // Nothing in it would work.
-  "@media (scripting: none)": { display: "none" },
 })
 
 const scaleStyle = css({
@@ -110,6 +126,8 @@ export const TreeControls = clientEntry(
   import.meta.url,
   function TreeControls(handle: Handle<Props>) {
     let { scale } = handle.props
+    /** The tree that is in the canvas, as far as the island has followed it. */
+    let known: Pick<Props, "anchor" | "range" | "size"> = handle.props
     let mover: TreeMover | undefined
     let canMove = false
     // So the page opens, wherever the edges of the tree let it.
@@ -172,6 +190,27 @@ export const TreeControls = clientEntry(
       }
       mover.centre("--motion-long", onEnd)
       announce(CENTRED)
+    }
+
+    /** The server has drawn the tree again, with other people in it or with other generations. */
+    function followDrawing() {
+      if (mover === undefined) return
+      const { anchor, count, range, size } = handle.props
+      const sides = SIDES.filter((side) => range[side] !== known.range[side])
+      const isHigherOver = anchor.top > known.anchor.top
+      const isHigherUnder =
+        size.height - anchor.top > known.size.height - known.anchor.top
+      known = { anchor, range, size }
+      mover.keepView(sides.length > 0)
+      if (sides.length === 0) return
+      // A link to the default range and the history may add on both sides. Then neither goes first.
+      if (isHigherOver !== isHigherUnder) {
+        // To the edge, because the new generation is the last one there. When it is seen, nothing moves.
+        const top = isHigherOver ? -size.height : size.height
+        mover.scrollBy({ left: 0, top: top * scale }, "--motion-long")
+      }
+      const limits = sides.map((side) => writeRangeLimit(side, range[side]))
+      announce(`${limits.join(". ")}. V rodokmenu ${count}.`)
     }
 
     /** Gives the focus to a node without a scroll, because the tree glides to it. */
@@ -253,6 +292,11 @@ export const TreeControls = clientEntry(
         signal,
       })
       pinchTree({ canvas, mover: treeMover, onZoom: followZoom, signal })
+      // A glide would take back what a finger or the scrollbar scrolls.
+      view.addEventListener("pointerdown", () => treeMover.finish(), {
+        capture: true,
+        signal,
+      })
       canvas.addEventListener("scroll", refresh, { signal })
       /** The node the focus comes back to with the window, which nobody has moved it to. */
       let waiting: EventTarget | null = null
@@ -287,11 +331,12 @@ export const TreeControls = clientEntry(
       refresh()
       // Whoever was in the middle stays there when the window changes.
       const sizeObserver = new ResizeObserver(() => {
-        if (isCentred) treeMover.centre()
+        treeMover.resize()
+        if (isCentred && !treeMover.isMoving()) treeMover.centre()
         refresh()
       })
       sizeObserver.observe(canvas)
-      const drawingObserver = new MutationObserver(() => treeMover.keepView())
+      const drawingObserver = new MutationObserver(followDrawing)
       drawingObserver.observe(canvas, { attributeFilter: ["style"] })
       signal.addEventListener("abort", () => {
         sizeObserver.disconnect()
@@ -302,7 +347,7 @@ export const TreeControls = clientEntry(
 
     return () => {
       // Another tree may be as large as the one before, so its canvas would not tell.
-      handle.queueTask(() => mover?.keepView())
+      handle.queueTask(followDrawing)
       const isSmallest = findNextScale(scale, "smaller") === undefined
       const isLargest = findNextScale(scale, "larger") === undefined
       const value = writeScale(scale)

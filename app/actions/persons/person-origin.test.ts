@@ -84,6 +84,44 @@ describe("a dialog opened from a tree", () => {
     assert.equal(readAction(page), `${DELETE}?from=tree-form`)
   })
 
+  describe("of more generations", () => {
+    const RANGE = "ancestors=4&descendants=2"
+    const FROM = `from=tree&${RANGE}`
+
+    for (const path of [EDIT, ADD]) {
+      it(`leads back to as many, ${path}`, async () => {
+        for (const { page } of [
+          await pages.get(`${path}?${FROM}`),
+          await pages.post(`${path}?${FROM}`),
+        ]) {
+          assert.equal(readWayOut(page), `${TREE}?${RANGE}`)
+          assert.equal(readAction(page), `${path}?${FROM}`)
+          assert.ok(page.includes(">Praprarodiče<"))
+        }
+      })
+    }
+
+    it("leads back to as many once it is saved", async () => {
+      const relationship = await pages.post(
+        `/persons/add-relationship/maly?${FROM}&tree=anna-novakova`,
+        { relative: "zdenek-hajek", role: "sibling" }
+      )
+      assert.equal(relationship.location, `${TREE}?${RANGE}`)
+
+      const person = await pages.post(`${EDIT}?${FROM}`, {
+        lastName: "Nováková",
+      })
+      assert.equal(person.location, `${TREE}?${RANGE}`)
+    })
+
+    it("asks about a deletion on the way through the form", async () => {
+      const form = await pages.get(`${EDIT}?${FROM}`)
+      const question = findLink(readDialog(form.page), "Smazat osobu")
+      const { page } = await pages.get(question!)
+      assert.equal(readWayOut(page), `${EDIT}?${FROM}`)
+    })
+  })
+
   describe("of somebody else", () => {
     const PARENT = "/persons/add-relationship/b-dvorak"
     const isOverAnna = (page: string) =>

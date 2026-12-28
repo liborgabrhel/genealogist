@@ -12,10 +12,21 @@ const headerStyle = css({
   backgroundColor: "var(--bg-surface)",
   borderBottom: "1px solid var(--border-default)",
   "@media (width >= 48rem)": { position: "sticky", top: 0, zIndex: 2 },
-  "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
+  // Beside a count a long name breaks into two lines, for which the bar has room as it is (11x).
+  "&:has(> [data-page-count])": { paddingBlock: "var(--space-2)" },
+  "@media (width < 48rem)": {
+    paddingInline: "var(--space-4)",
+    "&:has(> [data-page-count])": {
+      rowGap: 0,
+      paddingBlock: "var(--space-3)",
+    },
+  },
 })
 
-/** The bar over a page: its `PageTitle`, then its `PageSearch` and `PageActions` when it has them (12a). */
+/**
+ * The bar over a page: its `PageTitle`, then its `PageSearch`, `PageActions` and `PageCount` when it has
+ * them (11x, 12a).
+ */
 export function PageHeader(handle: Handle<{ children: RemixNode }>) {
   return () => <header mix={headerStyle}>{handle.props.children}</header>
 }

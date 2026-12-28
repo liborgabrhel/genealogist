@@ -3,19 +3,32 @@ import { getContext } from "remix/middleware/async-context"
 
 import { type FamilyTree } from "../../data/family-tree.server.ts"
 import { type PersonProfile } from "../../data/person-profile.server.ts"
+import { getRecordCounts } from "../../middleware/count-for-panel.ts"
 import { routes } from "../../routes.ts"
+import { PageCount } from "../../ui/page-count/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { readTreeScale } from "../../utils/tree-scale.ts"
 import { Document } from "../document.tsx"
+import { countPeople } from "./count-people.ts"
 import { TreeCanvas } from "./tree-canvas.tsx"
 import { layOutTree } from "./tree-layout.ts"
 import { TreeLegend } from "./tree-legend.tsx"
-import { CONTROLS_HEIGHT, LEGEND_HEIGHT } from "./tree-measures.ts"
+import {
+  CHOICE_HEIGHT,
+  CONTROLS_HEIGHT,
+  LEGEND_HEIGHT,
+  LEGEND_LINE,
+  LOWEST_CANVAS,
+  PANEL_WIDTH,
+  WIDE_CANVAS,
+} from "./tree-measures.ts"
 import { TreePanel } from "./tree-panel.tsx"
 import { TreeTitle } from "./tree-title.tsx"
+import { type TreeView } from "./tree-view.ts"
+import { writePeopleCount } from "./write-people-count.ts"
 
 type Props = {
   /** A `Dialog` over the page. */
@@ -27,6 +40,7 @@ type Props = {
   /** The name of the dialog, which is the page then. */
   title?: string
   tree: FamilyTree
+  view: TreeView
 }
 
 const containerStyle = css({ containerType: "inline-size" })
@@ -38,12 +52,27 @@ const containerStyle = css({ containerType: "inline-size" })
  */
 const partsStyle = css({
   "--controls-height": `${CONTROLS_HEIGHT}px`,
-  "@media (scripting: none)": { "--controls-height": "0px" },
+  "--legend-height": `${LEGEND_HEIGHT}px`,
+  // With the header, the row over the canvas and the legend it fills the window.
+  "--highest-canvas": `max(${LOWEST_CANVAS}px, 100svh - 65px - var(--controls-height) - var(--legend-height))`,
+  // Only the script scrolls a tree that is higher.
+  "@media (scripting: none)": { "--highest-canvas": "9999px" },
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   "& > div": { minWidth: 0 },
+  // The legend breaks into two lines.
+  [`@container (width < ${WIDE_CANVAS}px)`]: {
+    "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
+  },
+  // Beside the panel the canvas is as narrow again, and there the choice of generations, a row of its own,
+  // stands with the others. Without a script it is alone.
+  [`@container (880px <= width < ${WIDE_CANVAS + PANEL_WIDTH}px)`]: {
+    "--controls-height": `${CONTROLS_HEIGHT + CHOICE_HEIGHT}px`,
+    "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px`,
+    "@media (scripting: none)": { "--controls-height": `${CHOICE_HEIGHT}px` },
+  },
   "@container (width >= 880px)": {
-    gridTemplateColumns: "minmax(0, 1fr) 344px",
+    gridTemplateColumns: `minmax(0, 1fr) ${PANEL_WIDTH}px`,
     // Under the header.
     minHeight: "calc(100dvh - 65px)",
     "& > div": {
@@ -54,13 +83,22 @@ const partsStyle = css({
   },
 })
 
+/* The rows over the canvas ask how wide it is. */
+const columnStyle = css({
+  containerName: "tree-column",
+  containerType: "inline-size",
+})
+
 /** The tree around one person, its anchor, with the panel about them (11e, 11k). */
 export function TreePage(handle: Handle<Props>) {
   return () => {
-    const { dialog, isAnchorFocused = false, profile, tree } = handle.props
+    const { dialog, isAnchorFocused = false, profile } = handle.props
+    const { tree, view } = handle.props
     const layout = layOutTree(tree)
     const { anchor, role } = tree
     const { first_name, last_name } = anchor
+    const shown = countPeople(layout, anchor.id)
+    const count = writePeopleCount(shown, getRecordCounts()?.persons ?? shown)
     const description =
       first_name === null ? (role ?? "křestní jméno neuvedeno") : undefined
     const title = `Rodokmen osoby ${writePersonName(first_name, last_name, description)}`
@@ -74,24 +112,30 @@ export function TreePage(handle: Handle<Props>) {
           <PageHeader>
             <PageTitle>Rodokmen</PageTitle>
             <TreeTitle anchor={anchor} description={description} />
+            <PageCount description={`V rodokmenu ${count} v archivu`}>
+              {count}
+            </PageCount>
           </PageHeader>
           <div mix={containerStyle}>
             <div
               mix={partsStyle}
               style={{
-                "--tree-height": `calc(${layout.height + LEGEND_HEIGHT}px + var(--controls-height))`,
+                "--canvas-height": `min(${layout.height}px, var(--highest-canvas))`,
+                "--tree-height": `calc(var(--canvas-height) + var(--legend-height) + var(--controls-height))`,
               }}
             >
-              <div data-tree-column="">
+              <div data-tree-column="" mix={columnStyle}>
                 <TreeCanvas
+                  count={count}
                   isAnchorFocused={isAnchorFocused}
                   layout={layout}
                   scale={readTreeScale(getContext().request)}
                   tree={tree}
+                  view={view}
                 />
                 <TreeLegend />
               </div>
-              <TreePanel profile={profile} />
+              <TreePanel profile={profile} view={view} />
             </div>
           </div>
         </Page>

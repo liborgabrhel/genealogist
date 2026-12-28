@@ -4,6 +4,10 @@ export type Motion = "--motion-short" | "--motion-long"
 export const wantsLessMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches
 
+/** In milliseconds. A minified style has _.3s_ where `motion.css` says _300ms_. */
+export const readDuration = (text: string): number =>
+  Number.parseFloat(text) * (text.endsWith("ms") ? 1 : 1000)
+
 /**
  * Calls back in each frame with how far the motion is, the last time with 1. CSS cannot do it, because what
  * is scrolled has no style. It ends early when the element leaves the page.
@@ -18,7 +22,7 @@ export function glide(
 ): () => void {
   const style = getComputedStyle(element)
   const animation = element.animate([], {
-    duration: Number.parseFloat(style.getPropertyValue(motion)),
+    duration: readDuration(style.getPropertyValue(motion)),
     easing: style.getPropertyValue("--ease-change"),
   })
   let isStopped = false

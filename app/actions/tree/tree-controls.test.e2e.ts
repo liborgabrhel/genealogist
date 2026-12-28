@@ -349,7 +349,7 @@ describe("a tree for whoever wants less", () => {
     assert.equal(scale, "0.8")
   })
 
-  it("has no row and its whole size without a script", async (testContext) => {
+  it("has only the generations over it and its whole size without a script", async (testContext) => {
     const page = await openTree(testContext)
     const { origin } = new URL(page.url())
     const context = await page
@@ -363,9 +363,17 @@ describe("a tree for whoever wants less", () => {
     const plain = await context.newPage()
     await plain.goto(`${origin}/tree/anna-novakova`)
 
-    assert.ok(!(await plain.locator("[data-tree-controls]").isVisible()))
+    assert.equal(
+      await plain.locator("[data-tree-controls] button:visible").count(),
+      0
+    )
     const box = await plain.locator("[data-is-anchor]").boundingBox()
     assert.equal(box!.width, 176)
-    assert.equal((await plain.locator("[data-tree]").boundingBox())!.y, 65)
+    // The row is as high as with a script.
+    const { y: top } = (await page.locator("[data-tree]").boundingBox())!
+    assert.equal((await plain.locator("[data-tree]").boundingBox())!.y, top)
+    await plain.getByRole("link", { name: "Předci, nejvýš 1 generace" }).click()
+    await plain.waitForURL(/\?ancestors=1$/)
+    assert.equal(await plain.getByText("Prarodiče").count(), 0)
   })
 })

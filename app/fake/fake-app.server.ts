@@ -22,6 +22,7 @@ import { createLargeArchive } from "./large-archive.ts"
 import { MARRIED_PAIR } from "./married-pair.ts"
 import { NOVOTNY_FAMILY } from "./novotny-family.ts"
 import { TANGLED_FAMILY } from "./tangled-family.ts"
+import { drawTreeLinks } from "./tree-links.ts"
 
 /*
  * The app on made-up data in memory, for trying the pages in a browser (`pnpm app:fake`), with a
@@ -339,27 +340,7 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             href="${routes.persons.relationships.href({ personId: "b-dvorak" })}"
             >without any</a
           >
-          ·
-          <a href="${routes.tree.open.href()}">The tree shown last</a>,
-          <a href="${routes.tree.index.href({ treePersonId: "anna-novakova" })}"
-            >with eight siblings</a
-          >,
-          <a href="${routes.tree.index.href({ treePersonId: "zdenek-hajek" })}"
-            >with three parents and a half-sibling</a
-          >,
-          <a href="${routes.tree.index.href({ treePersonId: "josef-novotny" })}"
-            >wider than the window</a
-          >,
-          <a href="${routes.tree.index.href({ treePersonId: "maly" })}"
-            >of somebody without a first name</a
-          >,
-          <a href="${routes.tree.index.href({ treePersonId: "b-dvorak" })}"
-            >with nobody else</a
-          >,
-          <a href="${routes.tree.index.href({ treePersonId: "viktor-vrana" })}"
-            >with a circle, in the tangled family only</a
-          >
-          ·
+          · ${drawTreeLinks()} ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>

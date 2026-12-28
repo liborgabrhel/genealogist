@@ -18,6 +18,8 @@ const titleStyle = css({
   margin: "3px 0 0",
   color: "var(--text-secondary)",
   overflowWrap: "anywhere",
+  // Under the title and the count, with a line of its own for a long name (11y).
+  "@media (width < 48rem)": { order: 1, flexBasis: "100%" },
   "& > a": {
     position: "relative",
     color: "var(--text-primary)",

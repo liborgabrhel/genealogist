@@ -9,6 +9,7 @@ import { toTreeOriginParams } from "../persons/dialog-origin.ts"
 import { toPresetRoleParams } from "../persons/preset-role.ts"
 import { type Neighbors } from "./find-neighbors.ts"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
+import { type TreeView } from "./tree-view.ts"
 
 type Props = {
   anchorId: string
@@ -23,6 +24,8 @@ type Props = {
   /** The key of the place, which the neighbors of others name. */
   place: string
   style: { left: string; top: string }
+  /** What the tree shows, for the way back from the form. */
+  view: TreeView
 }
 
 const signStyle = css({
@@ -53,7 +56,7 @@ const ORDERS = {
 export function MissingNode(handle: Handle<Props>) {
   return () => {
     const { anchorId, child, childNodeId, neighbors } = handle.props
-    const { order, place, style } = handle.props
+    const { order, place, style, view } = handle.props
     const name = writePersonName(child.first_name, child.last_name)
     // The space that does not break keeps the last two words on one line.
     const text =
@@ -78,7 +81,7 @@ export function MissingNode(handle: Handle<Props>) {
           { personId: child.id },
           {
             searchParams: {
-              ...toTreeOriginParams(anchorId, child.id),
+              ...toTreeOriginParams(anchorId, child.id, view),
               ...toPresetRoleParams("parent"),
             },
           }

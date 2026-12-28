@@ -148,7 +148,16 @@ ale všude najednou.
 - **rodokmen**: strom nakreslený z osob a vztahů. Tlačítko na stránce osoby je jen `Rodokmen`, čtečka řekne
   `Rodokmen osoby Anna Nováková`.
   - Kreslí se kolem jedné osoby a nad ním stojí `Rodokmen` a `osoby Anna Nováková · 1934–2019`. Řady jsou
-    `Prarodiče`, `Rodiče` a `Děti`, řada té osoby nadpis nemá. Čtečka v ní čte `Sourozenci` a `Partneři`.
+    `Prapraprarodiče`, `Praprarodiče`, `Prarodiče`, `Rodiče`, `Děti`, `Vnoučata` a `Pravnoučata`, řada té osoby
+    nadpis nemá. Čtečka v ní čte `Sourozenci` a `Partneři`.
+  - Kolik generací je vidět, volí čísla vedle slov `Předci` a `Potomci`. Je to horní mez, archiv tak daleko sahat
+    nemusí: čtečka i popisek řeknou `Předci, nejvýš 3 generace`, po změně čtečka přečte `Předci, nejvýš 3
+    generace. V rodokmenu 18 z 248 osob.`
+  - Vpravo nahoře je počet, `18 z 248 osob`, `1 z 1 osoby` nebo `2 ze 4 osob`. Čtečka i popisek řeknou
+    `V rodokmenu 18 z 248 osob v archivu`. Sourozenci, kteří jsou jen číslem, v něm nejsou. Slovo _strom_
+    uživatel nevidí.
+  - Šipka u osoby na kraji znamená `pokračuje v archivu`. Čtečka u ní řekne `v archivu má aspoň jednoho rodiče`
+    nebo `v archivu má aspoň jedno dítě`.
   - Klepnutí na kohokoli otevře jeho rodokmen. Jen osoba, čí rodokmen to je, vede na svou stránku a čtečka
     u ní řekne `Anna Nováková, stránka osoby`.
   - Vedle něj je panel o té osobě: jméno, stav, narození, úmrtí, profese a všichni příbuzní jménem, i ti, které
@@ -164,7 +173,7 @@ ale všude najednou.
     rodičů `Přidat rodiče k osobě B. Dvořák, první ze dvou odkazů` a `druhý ze dvou odkazů`. Neříká _matka_
     ani _otec_.
   - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
-  - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `prarodiče, rodiče a děti`.
+  - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `předci a potomci`.
   - Jak velký je, říká **měřítko**, `100 %`. Tlačítka nad ním jsou `Oddálit`, `Přiblížit` a `Vycentrovat`, které
     vrátí doprostřed osobu, čí rodokmen to je. Čtečka u něj řekne `Vycentrovat osobu Anna Nováková`, po změně
     `Měřítko 67 %` nebo `Vycentrováno`. Ne _zoom_ ani _zvětšení_.

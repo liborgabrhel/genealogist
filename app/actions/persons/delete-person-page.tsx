@@ -95,7 +95,7 @@ export function DeletePersonPage(handle: Handle<Props>) {
     const { first_name, gender, id } = person
     const searchParams = {
       ...toSearchParams(view),
-      ...toPersonOriginParams(kind),
+      ...toPersonOriginParams(origin),
     }
     const formOrigin = kind === "tree" ? "tree-form" : "form"
     const deleted = writeDeleted(summary)
@@ -117,7 +117,7 @@ export function DeletePersonPage(handle: Handle<Props>) {
             closeHref={
               isFromForm
                 ? routes.persons.edit.href({ personId: id }, { searchParams })
-                : hrefToPersonOrigin(kind, id, view)
+                : hrefToPersonOrigin(origin, id)
             }
             recordId={id}
           >

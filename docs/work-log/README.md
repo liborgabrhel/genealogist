@@ -49,7 +49,8 @@ Code comments cite an entry by its number (`log 0001`).
 | [0019](0019-a-relationship-is-corrected-in-an-overview-and-comes-back-only-where-it-fits.md) | A relationship is corrected in an overview of its own, and comes back only where it still fits | 2026-12-26 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) |
 | [0020](0020-the-kind-of-a-sibling-is-told-from-the-parents-and-never-stored.md) | The kind of a sibling is told from the parents, and never stored | 2026-12-26 | |
 | [0021](0021-a-rule-loads-with-the-files-it-is-about.md) | A rule loads with the files it is about, and how a part of the app works is such a rule | 2026-12-26 | |
-| [0022](0022-a-tree-is-read-in-two-steps-and-a-node-is-a-place.md) | A tree is read in two steps, and a node is a place in it, not a person | 2026-12-26 | |
+| [0022](0022-a-tree-is-read-in-two-steps-and-a-node-is-a-place.md) | A tree is read in two steps, and a node is a place in it, not a person | 2026-12-26 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) |
 | [0023](0023-the-panel-changes-with-the-anchor-and-its-dialogs-lead-back-to-the-tree.md) | The panel beside a tree changes with the anchor, and its dialogs lead back to the tree | 2026-12-26 | [0025](0025-an-empty-place-carries-the-role-and-the-tree-in-the-address.md) |
-| [0024](0024-a-tree-is-zoomed-in-a-canvas-that-keeps-its-height.md) | A tree is zoomed in a canvas that keeps its height, and the wheel stays with the page | 2026-12-26 | |
+| [0024](0024-a-tree-is-zoomed-in-a-canvas-that-keeps-its-height.md) | A tree is zoomed in a canvas that keeps its height, and the wheel stays with the page | 2026-12-26 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) |
 | [0025](0025-an-empty-place-carries-the-role-and-the-tree-in-the-address.md) | An empty place in a tree carries the role and the tree in the address | 2026-12-28 | |
+| [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) | A tree is as large as its address says, and its canvas is not higher than the window | 2026-12-28 | |

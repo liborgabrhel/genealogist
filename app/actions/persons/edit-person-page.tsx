@@ -44,12 +44,16 @@ export function EditPersonPage(handle: Handle<Props>) {
     const { first_name, last_name } = person
     // What stands for a missing first name tells that the right person is open (12p).
     const role = profile.roles.get(person.id)
+    const searchParams = {
+      ...toSearchParams(view),
+      ...toPersonOriginParams(origin),
+    }
 
     return (
       <PersonOriginPage
         dialog={
           <Dialog
-            closeHref={hrefToPersonOrigin(kind, person.id, view)}
+            closeHref={hrefToPersonOrigin(origin, person.id)}
             isUnsaved={isUnsaved}
             lossNotice={`Změny u osoby ${writePersonName(first_name, last_name)} se neuloží.`}
             recordId={person.id}
@@ -64,12 +68,7 @@ export function EditPersonPage(handle: Handle<Props>) {
             <DialogForm
               action={routes.persons.update.href(
                 { personId: person.id },
-                {
-                  searchParams: {
-                    ...toSearchParams(view),
-                    ...toPersonOriginParams(kind),
-                  },
-                }
+                { searchParams }
               )}
               canRetry={canRetry}
               errors={errors[""]}
@@ -87,7 +86,7 @@ export function EditPersonPage(handle: Handle<Props>) {
                       { personId: person.id },
                       {
                         searchParams: {
-                          ...toSearchParams(view),
+                          ...searchParams,
                           ...toOriginParams(
                             kind === "tree" ? "tree-form" : "form"
                           ),

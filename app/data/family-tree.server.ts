@@ -1,6 +1,8 @@
 import { type Database } from "remix/data-table"
 
 import { writePersonRole } from "../utils/person-role.ts"
+import { findNextGeneration } from "./next-generation.server.ts"
+import { findWhoHas } from "./recorded-relatives.server.ts"
 import {
   findPeople,
   findRelatives,
@@ -9,12 +11,20 @@ import {
   type Relatives,
 } from "./relationships.server.ts"
 
-/** Everybody around one person, who is the anchor of the tree: two generations up and one down. */
+/** How many generations the tree has over the anchor and under them, one at least. */
+export type TreeRange = { ancestors: number; descendants: number }
+
+/** Everybody around one person, who is the anchor of the tree. */
 export type FamilyTree = {
   anchor: PersonInFamily
+  range: TreeRange
   relatives: Relatives
-  /** The parents of each parent and of each child of the anchor, by the id of that parent or child. */
+  /** The parents of each ancestor but the farthest, and of each child of the anchor, by the id of that one. */
   parentsOf: Map<string, Relative[]>
+  /** The children of each descendant but the farthest, by the id of that one. */
+  childrenOf: Map<string, Relative[]>
+  /** Who in the farthest generation has parents, or children, that the range leaves out. */
+  beyond: { children: Set<string>; parents: Set<string> }
   /** What stands for the first name of the anchor when nobody knows it (12p). */
   role: string | null
 }
@@ -22,31 +32,63 @@ export type FamilyTree = {
 /**
  * Reads the tree around a person, or `null` when there is nobody with the id.
  *
- * It asks twice, each time for a whole generation, and never follows whom it finds, so relationships that
- * lead in a circle cannot make it go on.
+ * It asks once for each generation of the range, for all of it at once, and ends with the range, so
+ * relationships that lead in a circle cannot make it go on.
  */
 export async function findFamilyTree(
   database: Database,
-  anchorId: string
+  anchorId: string,
+  range: TreeRange
 ): Promise<FamilyTree | null> {
   const anchor = (await findPeople(database, [anchorId])).get(anchorId)
   if (anchor === undefined) return null
 
   const relatives = (await findRelatives(database, [anchorId])).get(anchorId)!
   const { children, parents } = relatives
-  const around = await findRelatives(database, [
-    ...new Set([...parents, ...children].map(({ id }) => id)),
-  ])
-  const parentsOf = new Map(
-    [...around].map(([id, { parents }]) => [id, parents])
+  const ofChildren = await findNextGeneration(
+    database,
+    children.map(({ id }) => id),
+    "parent"
+  )
+  const over = await findFurther(database, parents, "parent", range.ancestors)
+  const under = await findFurther(
+    database,
+    children,
+    "child",
+    range.descendants
   )
   return {
     anchor,
+    range,
     relatives,
-    parentsOf,
+    parentsOf: new Map([...ofChildren, ...over.found]),
+    childrenOf: under.found,
+    beyond: {
+      children: await findWhoHas(database, "child", under.farthestIds),
+      parents: await findWhoHas(database, "parent", over.farthestIds),
+    },
     role:
       anchor.first_name === null
         ? writePersonRole(anchor.gender, relatives)
         : null,
   }
+}
+
+/** Reads the generations after the first, whose people are known already. */
+async function findFurther(
+  database: Database,
+  first: Relative[],
+  type: "child" | "parent",
+  generations: number
+): Promise<{ farthestIds: string[]; found: Map<string, Relative[]> }> {
+  const found = new Map<string, Relative[]>()
+  let ids = new Set(first.map(({ id }) => id))
+  for (let generation = 1; generation < generations; generation += 1) {
+    // Whoever stands in two generations is asked about once, and followed from both.
+    const unasked = [...ids].filter((id) => !found.has(id))
+    const next = await findNextGeneration(database, unasked, type)
+    for (const [id, relatives] of next) found.set(id, relatives)
+    ids = new Set([...ids].flatMap((id) => found.get(id)!.map(({ id }) => id)))
+  }
+  return { farthestIds: [...ids], found }
 }

@@ -10,18 +10,19 @@ import {
   CHILDREN_LINE,
   CHILDREN_LINES_MIDDLE,
   CHILDREN_TOP,
+  FREE_LINE_STEPS,
   GAP,
-  GRANDPARENTS_LINE,
-  GRANDPARENTS_TOP,
   HALF_NODE,
   HALF_SIBLING_LINES,
   HALF_STEP,
   LINE_STEP,
+  LINES_MIDDLE,
   NODE_BOTTOM,
   NODE_MIDDLE,
   NODE_TOP,
   PARENTS_TOP,
   PARTNERS_LINE,
+  ROW_STEP,
   SHARED_SIBLINGS_LINE,
   STRAIGHT,
 } from "./tree-measures.ts"
@@ -90,24 +91,36 @@ export function joinParents(
   ]
 }
 
-export function joinGrandparents(couples: Couple[]): TreeLine[] {
+/** The top of a row, with the lines that join it to the row before. */
+type JoinedRow = { top: number; lines: TreeLine[] }
+
+/** @param childTop The top of the row the children of the couples stand in. */
+export function joinAncestors(couples: Couple[], childTop: number): JoinedRow {
   const ranks = rankBundles(
-    couples.map(({ childMiddle, middle, spots }) => ({
-      stem: childMiddle,
+    couples.map(({ child, middle, spots }) => ({
+      stem: child.middle,
       ends: spots.length > 2 ? spots.map(({ middle }) => middle) : [middle],
     }))
   )
   const highest = Math.max(0, ...ranks)
-  return couples.flatMap(({ childMiddle, middle, spots }, index) =>
+  const spread = measureSpread(highest)
+  const top = childTop - ROW_STEP - spread
+  const linesMiddle = childTop + LINES_MIDDLE - spread / 2
+  const lines = couples.flatMap(({ child, middle, spots }, index) =>
     joinParents(spots, middle, {
-      top: GRANDPARENTS_TOP,
+      top,
       // The line nearest to the child is the lowest.
-      line: GRANDPARENTS_LINE - (ranks[index]! - highest / 2) * LINE_STEP,
-      stem: childMiddle,
-      end: PARENTS_TOP + NODE_TOP,
+      line: linesMiddle - (ranks[index]! - highest / 2) * LINE_STEP,
+      stem: child.middle,
+      end: childTop + NODE_TOP,
     })
   )
+  return { top, lines }
 }
+
+/** How much farther from each other two rows stand, when more lines are between them than fit. */
+const measureSpread = (highest: number) =>
+  Math.max(0, highest - FREE_LINE_STEPS) * LINE_STEP
 
 /**
  * The lines of the siblings lead only from the parents they share with the anchor (11h). Whoever has them
@@ -244,7 +257,11 @@ export function joinPartners(spots: { middle: number }[]): TreeLine[] {
   })
 }
 
-export function joinChildren(groups: ChildGroup[]): TreeLine[] {
+/** @param parentTop The top of the row the parents stand in, unless it is the one of the anchor. */
+export function joinDescendants(
+  groups: ChildGroup[],
+  parentTop?: number
+): JoinedRow {
   const bundles = groups.map(({ spots, stem }): Bundle => ({
     stem: stem.middle,
     ends: spots.map(({ middle }) =>
@@ -253,12 +270,17 @@ export function joinChildren(groups: ChildGroup[]): TreeLine[] {
   }))
   const ranks = rankBundles(bundles)
   const lowest = Math.max(0, ...ranks)
-  return groups.flatMap(({ stem }, index) => {
+  const spread = measureSpread(lowest)
+  const isUnderAnchor = parentTop === undefined
+  const top = (isUnderAnchor ? CHILDREN_TOP : parentTop + ROW_STEP) + spread
+  const linesMiddle = !isUnderAnchor
+    ? top + LINES_MIDDLE - spread / 2
+    : lowest === 0
+      ? CHILDREN_LINE
+      : CHILDREN_LINES_MIDDLE + spread / 2
+  const lines = groups.flatMap(({ stem }, index) => {
     const { ends } = bundles[index]!
-    const line =
-      lowest === 0
-        ? CHILDREN_LINE
-        : CHILDREN_LINES_MIDDLE + (ranks[index]! - lowest / 2) * LINE_STEP
+    const line = linesMiddle + (ranks[index]! - lowest / 2) * LINE_STEP
     const toLine = (points: TreeLine["points"]): TreeLine[] => {
       const kept = toPoints(points)
       return kept.length > 1 ? [{ kind: "direct", points: kept }] : []
@@ -275,11 +297,12 @@ export function joinChildren(groups: ChildGroup[]): TreeLine[] {
       ...ends.flatMap((middle) =>
         toLine([
           [middle, line],
-          [middle, CHILDREN_TOP + NODE_TOP],
+          [middle, top + NODE_TOP],
         ])
       ),
     ]
   })
+  return { top, lines }
 }
 
 /** Leaves out a point that repeats the one before. */

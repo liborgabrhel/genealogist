@@ -5,6 +5,7 @@ import {
   type Sibling,
 } from "../../data/relationships.server.ts"
 import { type Kinship } from "../../utils/public/relationship-types.ts"
+import { DEFAULT_TREE_VIEW, LARGEST_RANGE } from "./tree-view.ts"
 
 /* Families for the tests of the tree. A new shape of a family gets its sample in `TREES`. */
 
@@ -45,9 +46,12 @@ const times = <T>(count: number, create: (index: number) => T): T[] =>
 
 export const plant = (
   relatives: Partial<FamilyTree["relatives"]> = {},
-  parentsOf: Record<string, Relative[]> = {}
+  parentsOf: Record<string, Relative[]> = {},
+  childrenOf: Record<string, Relative[]> = {},
+  range: FamilyTree["range"] = DEFAULT_TREE_VIEW
 ): FamilyTree => ({
   anchor: person("anchor"),
+  range,
   relatives: {
     parents: [],
     partners: [],
@@ -59,8 +63,23 @@ export const plant = (
     ...relatives,
   },
   parentsOf: new Map(Object.entries(parentsOf)),
+  childrenOf: new Map(Object.entries(childrenOf)),
+  beyond: { children: new Set(), parents: new Set() },
   role: null,
 })
+
+/** Two parents for everybody in so many generations over the one with the id. */
+function plantAncestors(
+  id: string,
+  generations: number
+): Record<string, Relative[]> {
+  if (generations === 0) return {}
+  const parents = [father(`${id}, father`), mother(`${id}, mother`)]
+  return Object.assign(
+    { [id]: parents },
+    ...parents.map((parent) => plantAncestors(parent.id, generations - 1))
+  )
+}
 
 export const TREES: Record<string, FamilyTree> = {
   "the tree of 11a": plant(
@@ -156,5 +175,70 @@ export const TREES: Record<string, FamilyTree> = {
         index < 3 ? [father("anchor")] : [father("anchor"), mother("wife")],
       ])
     )
+  ),
+  "everybody in four generations up": plant(
+    { parents: [father(), mother()] },
+    { ...plantAncestors("father", 3), ...plantAncestors("mother", 3) },
+    {},
+    LARGEST_RANGE
+  ),
+  "four generations up through one side, with gaps": plant(
+    { parents: [mother()], siblings: [sibling("sister", "mother")] },
+    {
+      mother: [father("a"), father("b"), mother("c")],
+      a: [mother("over a")],
+      b: [],
+      c: [father("over c"), mother("beside him")],
+      "over a": [father("first"), mother("second")],
+      "over c": times(4, (index) => father(`one of four ${index}`)),
+    },
+    {},
+    LARGEST_RANGE
+  ),
+  "three generations down, unlike in number": plant(
+    {
+      partners: [partner("wife")],
+      children: times(4, (index) => child(`child ${index}`)),
+    },
+    Object.fromEntries(
+      times(4, (index) => [
+        `child ${index}`,
+        index < 1 ? [father("anchor")] : [father("anchor"), mother("wife")],
+      ])
+    ),
+    {
+      "child 0": times(5, (index) => child(`grandchild 0 ${index}`)),
+      "child 1": [],
+      "child 2": [child("grandchild 2")],
+      "child 3": times(3, (index) => child(`grandchild 3 ${index}`)),
+      "grandchild 0 0": times(4, (index) => child(`great 0 ${index}`)),
+      "grandchild 0 4": [child("great 4")],
+      "grandchild 3 1": times(6, (index) => child(`great 3 ${index}`)),
+    },
+    LARGEST_RANGE
+  ),
+  "ten children with four each": plant(
+    { children: times(10, (index) => child(`child ${index}`)) },
+    {},
+    Object.fromEntries(
+      times(10, (index) => [
+        `child ${index}`,
+        times(4, (place) => child(`${index} ${place}`)),
+      ])
+    ),
+    LARGEST_RANGE
+  ),
+  "somebody who is their own ancestor": plant(
+    { parents: [father()], children: [child("grandfather")] },
+    {
+      father: [father("grandfather")],
+      grandfather: [father("anchor")],
+      anchor: [father()],
+    },
+    {
+      grandfather: [child("father")],
+      father: [child("anchor")],
+    },
+    LARGEST_RANGE
   ),
 }

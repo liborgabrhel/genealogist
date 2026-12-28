@@ -45,25 +45,85 @@ describe("the family tree", () => {
       relationships,
     })
 
-  const find = async (id: string) =>
-    (await findFamilyTree(connection.database, id))!
+  const find = async (id: string, ancestors = 2, descendants = 1) =>
+    (await findFamilyTree(connection.database, id, { ancestors, descendants }))!
 
-  it("has two generations up and one down", async () => {
+  describe("of one line", () => {
+    beforeEach(() =>
+      write([
+        person("4 up"),
+        person("3 up", "4 up"),
+        person("2 up", "3 up"),
+        person("1 up", "2 up"),
+        person("anchor", "1 up"),
+        person("1 down", "anchor"),
+        person("2 down", "1 down"),
+        person("3 down", "2 down"),
+      ])
+    )
+
+    for (const [ancestors, descendants] of [
+      [1, 1],
+      [2, 1],
+      [4, 3],
+    ] as const) {
+      it(`has ${ancestors} generations up and ${descendants} down`, async () => {
+        const tree = await find("anchor", ancestors, descendants)
+        const { anchor, childrenOf, parentsOf, relatives } = tree
+
+        assert.equal(anchor.first_name, "anchor")
+        assert.deepEqual(idsOf(relatives.parents), ["1 up"])
+        assert.deepEqual(idsOf(relatives.children), ["1 down"])
+        for (let generation = 1; generation <= 4; generation += 1) {
+          assert.deepEqual(
+            idsOf(parentsOf.get(`${generation} up`)),
+            generation < ancestors ? [`${generation + 1} up`] : []
+          )
+          assert.deepEqual(
+            idsOf(childrenOf.get(`${generation} down`)),
+            generation < descendants ? [`${generation + 1} down`] : []
+          )
+        }
+      })
+    }
+  })
+
+  it("knows who has parents or children past its range", async () => {
     await write([
-      person("great"),
-      person("grandmother", "great"),
-      person("father", "grandmother"),
+      person("great-grandfather"),
+      person("grandfather", "great-grandfather"),
+      person("grandmother"),
+      person("father", "grandfather", "grandmother"),
       person("anchor", "father"),
-      person("child", "anchor"),
-      person("grandchild", "child"),
+      person("elder", "anchor"),
+      person("younger", "anchor"),
+      person("grandson", "elder"),
     ])
-    const { anchor, parentsOf, relatives } = await find("anchor")
 
-    assert.equal(anchor.first_name, "anchor")
-    assert.deepEqual(idsOf(relatives.parents), ["father"])
-    assert.deepEqual(idsOf(parentsOf.get("father")), ["grandmother"])
-    assert.deepEqual(idsOf(relatives.children), ["child"])
-    assert.deepEqual([...parentsOf.keys()].toSorted(), ["child", "father"])
+    assert.deepEqual((await find("anchor")).beyond, {
+      children: new Set(["elder"]),
+      parents: new Set(["grandfather"]),
+    })
+    assert.deepEqual((await find("anchor", 3, 2)).beyond, {
+      children: new Set(),
+      parents: new Set(),
+    })
+  })
+
+  it("follows whoever stands in two generations from both", async () => {
+    await write([
+      person("oldest"),
+      person("elder", "oldest"),
+      person("grandfather", "elder"),
+      person("mother", "elder"),
+      person("father", "grandfather"),
+      person("anchor", "father", "mother"),
+    ])
+    const { parentsOf } = await find("anchor", 4)
+
+    assert.deepEqual(idsOf(parentsOf.get("elder")), ["oldest"])
+    assert.deepEqual(idsOf(parentsOf.get("oldest")), [])
+    assert.ok(parentsOf.has("oldest"))
   })
 
   it("knows both parents of each child", async () => {
@@ -86,11 +146,14 @@ describe("the family tree", () => {
       person("father", "grandfather"),
       person("grandfather", "anchor"),
     ])
-    const { parentsOf, relatives } = await find("anchor")
+    const { childrenOf, parentsOf, relatives } = await find("anchor", 4, 3)
 
     assert.deepEqual(idsOf(relatives.parents), ["father"])
     assert.deepEqual(idsOf(relatives.children), ["grandfather"])
     assert.deepEqual(idsOf(parentsOf.get("father")), ["grandfather"])
+    assert.deepEqual(idsOf(parentsOf.get("grandfather")), ["anchor"])
+    assert.deepEqual(idsOf(parentsOf.get("anchor")), ["father"])
+    assert.deepEqual([...childrenOf.keys()], ["grandfather", "father"])
   })
 
   it("describes an anchor who has no first name", async () => {
@@ -106,6 +169,6 @@ describe("the family tree", () => {
   })
 
   it("is missing when nobody has the id", async () => {
-    assert.equal(await findFamilyTree(connection.database, "any"), null)
+    assert.equal(await find("any"), null)
   })
 })
