@@ -9,7 +9,13 @@ import {
   viewPoint,
 } from "./tree-position.ts"
 
-const CANVAS = { size: { width: 1200, height: 600 }, width: 800 }
+const CANVAS = {
+  height: 600,
+  size: { width: 1200, height: 600 },
+  width: 800,
+}
+/** In a window lower than the tree. */
+const LOW_CANVAS = { ...CANVAS, size: { width: 1200, height: 1000 } }
 const MIDDLE = { left: 400, top: 300 }
 
 describe("the place of a tree in its canvas", () => {
@@ -42,6 +48,21 @@ describe("the place of a tree in its canvas", () => {
     const view = viewPoint(CANVAS, 0.5, { left: 0, top: 0 }, MIDDLE)
     assert.deepEqual(view, { left: 0, top: 0, scale: 0.5 })
     assert.deepEqual(findPlace(CANVAS, view, { left: 600, top: 300 }), MIDDLE)
+  })
+
+  it("moves up and down where the tree is higher than the canvas", () => {
+    const bottom = limitView(LOW_CANVAS, { left: 0, top: 9999, scale: 1 })
+    assert.equal(bottom.top, 400)
+    assert.ok(isLargerThan({ ...LOW_CANVAS, width: 1300 }, 1))
+
+    // At 60 % the whole of it is seen, and under it there is as much space as over it.
+    const whole = viewPoint(LOW_CANVAS, 0.5, { left: 600, top: 500 }, MIDDLE)
+    assert.deepEqual(whole, { left: 0, top: 0, scale: 0.5 })
+    assert.ok(!isLargerThan({ ...LOW_CANVAS, width: 1300 }, 0.6))
+    assert.deepEqual(
+      findPlace(LOW_CANVAS, whole, { left: 600, top: 500 }),
+      MIDDLE
+    )
   })
 
   it("knows whether there is anywhere to move", () => {

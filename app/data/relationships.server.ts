@@ -245,9 +245,7 @@ export async function findRelatives(
             note,
           }))
           .toSorted(compareRelatives)
-      const parents = pick("parent").toSorted(
-        (first, second) => rankGender(first) - rankGender(second)
-      )
+      const parents = sortParents(pick("parent"))
 
       const derived = siblingsOf.get(personId)!
       const written = new Map(
@@ -332,10 +330,17 @@ export async function findPeople(
 }
 
 /** Who has no year of birth is last. */
-function compareRelatives(first: Relative, second: Relative): number {
+export function compareRelatives(first: Relative, second: Relative): number {
   return (
     compareDateSpans(birthOf(first), birthOf(second)) ||
     compareFirstNames(first, second)
+  )
+}
+
+/** The men first, then the women and whose sex is not stated (12o); otherwise in the order they come. */
+export function sortParents(parents: Relative[]): Relative[] {
+  return parents.toSorted(
+    (first, second) => rankGender(first) - rankGender(second)
   )
 }
 

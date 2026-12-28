@@ -287,6 +287,7 @@ export const TreeControls = clientEntry(
       refresh()
       // Whoever was in the middle stays there when the window changes.
       const sizeObserver = new ResizeObserver(() => {
+        treeMover.resize()
         if (isCentred) treeMover.centre()
         refresh()
       })

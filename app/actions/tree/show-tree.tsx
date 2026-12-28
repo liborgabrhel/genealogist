@@ -6,30 +6,40 @@ import { routes } from "../../routes.ts"
 import { toTreePersonCookie } from "../../utils/tree-person.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { TreePage } from "./tree-page.tsx"
+import { readTreeView } from "./tree-view.ts"
 
 /** Shows the tree around a person (11a) and keeps whose it was, for the way back from the panel. */
 export const showTree = createAction(
   routes.tree.index,
-  async ({ database, params, render, request }) => {
+  async ({ database, params, render, request, url }) => {
     const { treePersonId: id } = params
-    const tree = await findFamilyTree(database, id)
+    const view = readTreeView(url)
+    const tree = await findFamilyTree(database, id, view)
     const profile = await findPersonProfile(database, id)
     if (tree === null || profile === null) {
       return renderMissingRecord({ render }, { id, kind: "person" })
     }
     return render(
       <TreePage
-        isAnchorFocused={isFromTree(request)}
+        isAnchorFocused={isFromAnotherTree(request)}
         profile={profile}
         tree={tree}
+        view={view}
       />,
       { headers: { "Set-Cookie": toTreePersonCookie(id) } }
     )
   }
 )
 
-/** From anywhere else the page is new, and is read from its title. */
-function isFromTree(request: Request): boolean {
-  const path = URL.parse(request.headers.get("Referer") ?? "")?.pathname
-  return path?.startsWith(`${routes.tree.open.href()}/`) ?? false
+/**
+ * From anywhere else the page is new, and is read from its title. In the same tree somebody has changed what
+ * it shows, and the focus stays on what they did it with.
+ */
+function isFromAnotherTree({ headers, url }: Request): boolean {
+  const path = URL.parse(headers.get("Referer") ?? "")?.pathname
+  return (
+    path !== undefined &&
+    path !== new URL(url).pathname &&
+    path.startsWith(`${routes.tree.open.href()}/`)
+  )
 }

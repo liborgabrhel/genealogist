@@ -2,6 +2,7 @@ import {
   findSharedParents,
   isPerson,
   type ParentPlaces,
+  type Place,
   placeKey,
   type TreeLayout,
 } from "./tree-layout.ts"
@@ -11,8 +12,6 @@ export type Direction = "down" | "left" | "right" | "up"
 /** Where each arrow key leads from a node, as keys of places. */
 export type Neighbors = Partial<Record<Direction, string>>
 
-/** Only what an arrow needs to know about somebody: the anchor has no more. */
-type Place = { left: number; top: number }
 type Stop = { place: Place; down?: Place | undefined; up?: Place | undefined }
 
 /**
@@ -23,35 +22,37 @@ type Stop = { place: Place; down?: Place | undefined; up?: Place | undefined }
  */
 export function findNeighbors(layout: TreeLayout): Map<string, Neighbors> {
   const { anchor, partners, siblings } = layout.middle
-  const parents = layout.parents.places.filter(isPerson)
-  const couples = layout.grandparents?.couples ?? []
-  const children = layout.children?.places ?? []
+  const parentsOf = new Map(
+    layout.ancestors.flatMap(({ couples }) =>
+      couples.map(({ child, places }) => [placeKey(child), places])
+    )
+  )
+  const childrenOf = Map.groupBy(
+    layout.descendants.flatMap(({ places }) => places),
+    ({ parent }) => placeKey(parent)
+  )
+  const parents = parentsOf.get(placeKey(anchor))!
+  const children = childrenOf.get(placeKey(anchor)) ?? []
 
   const rows: Stop[][] = [
-    couples.flatMap(({ child, places }) =>
-      places.map((place) => ({
-        place,
-        down: parents.find(({ person }) => person.id === child.id),
-      }))
+    ...layout.ancestors.map(({ couples }) =>
+      couples.flatMap(({ child, places }) =>
+        places.map((place) => ({
+          place,
+          down: child,
+          up: findFirstParent(parentsOf.get(placeKey(place))),
+        }))
+      )
     ),
-    layout.parents.places.map((place) => ({
-      place,
-      down: anchor,
-      up: isPerson(place)
-        ? findFirstParent(
-            couples.find(({ child }) => child.id === place.person.id)?.places
-          )
-        : undefined,
-    })),
     [
       ...siblings.map((place) => ({
         place,
-        up: findFirst(findSharedParents(place, parents)),
+        up: findFirst(findSharedParents(place, parents.filter(isPerson))),
       })),
       {
         place: anchor,
         down: findFirst(children),
-        up: findFirstParent(layout.parents.places),
+        up: findFirstParent(parents),
       },
       ...partners.map((place) => ({
         place,
@@ -60,7 +61,13 @@ export function findNeighbors(layout: TreeLayout): Map<string, Neighbors> {
         ),
       })),
     ],
-    children.map((place) => ({ place, up: anchor })),
+    ...layout.descendants.map(({ places }) =>
+      places.map((place) => ({
+        place,
+        down: findFirst(childrenOf.get(placeKey(place))),
+        up: place.parent,
+      }))
+    ),
   ]
   return new Map(
     rows.flatMap((row) => {

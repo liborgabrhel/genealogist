@@ -40,7 +40,11 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
   let goal: View | undefined
   let stop: (() => void) | undefined
 
+  /** How high the canvas is with the tree that is known, which the server may have drawn anew since. */
+  let height = canvas.clientHeight
+
   const measure = (): Canvas => ({
+    height,
     size: tree.size,
     width: canvas.clientWidth,
   })
@@ -95,7 +99,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
   const findMiddle = (): Point => ({
     left: canvas.clientWidth / 2,
-    top: tree.size.height / 2,
+    top: height / 2,
   })
   const findCentre = () =>
     viewPoint(measure(), view.scale, tree.anchor, findMiddle())
@@ -109,6 +113,11 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
     getView: () => goal ?? readView(),
     getScale: () => goal?.scale ?? view.scale,
     canMove: () => isLargerThan(measure(), view.scale),
+
+    /** The window is another one, and the canvas with it. */
+    resize() {
+      height = canvas.clientHeight
+    },
 
     /** The person is in the middle, or as near to it as the edges of the tree let them. */
     isCentred() {
@@ -163,8 +172,9 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
 
     /**
      * Leaves what is seen as it was when the server has drawn the same tree again, under a dialog or after
-     * it: in its scale, which may be the one of another tab, and with somebody new or gone. A new generation
-     * over the person moves them down in the canvas, which is as high as the tree, so the page goes along.
+     * it: in its scale, which may be the one of another tab, and with somebody new or gone, or in another
+     * range. A new generation over the person moves them down, and where the canvas does not scroll that far,
+     * the page goes along.
      */
     keepView() {
       const { anchor } = tree
@@ -180,6 +190,7 @@ export function createTreeMover({ canvas, getTree, onMove, scale }: Options) {
       const isInMiddle = isAt(findCentre())
       const place = findPlace(measure(), view, anchor)
       tree = next
+      height = canvas.clientHeight
       show(
         viewPoint(
           measure(),

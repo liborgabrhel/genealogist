@@ -12,17 +12,17 @@ import { NODE_HEIGHT, NODE_WIDTH } from "./tree-measures.ts"
 import { father, plant, sibling, TREES } from "./tree-samples.ts"
 
 const listPeople = ({
-  children,
-  grandparents,
+  ancestors,
+  descendants,
   middle,
-  parents,
 }: TreeLayout): PersonPlace[] =>
   [
-    ...(grandparents?.couples.flatMap(({ places }) => places) ?? []),
-    ...parents.places,
+    ...ancestors.flatMap(({ couples }) =>
+      couples.flatMap(({ places }) => places)
+    ),
     ...middle.siblings,
     ...middle.partners,
-    ...(children?.places ?? []),
+    ...descendants.flatMap(({ places }) => places),
   ].filter((place) => place.kind === "person")
 
 /** Through whom each way goes, by the id of whoever it is of. */
@@ -56,6 +56,16 @@ describe("the way to the anchor", () => {
     assert.deepEqual(ways.get("of the second"), ["second"])
     assert.deepEqual(ways.get("of two"), ["first", "mother"])
     assert.equal(ways.get("written down"), undefined)
+  })
+
+  it("leads through every generation between the two", () => {
+    assert.deepEqual(
+      readWays("four generations up through one side, with gaps").get("first"),
+      ["over a", "a", "mother"]
+    )
+    const ways = readWays("three generations down, unlike in number")
+    assert.deepEqual(ways.get("great 4"), ["grandchild 0 4", "child 0"])
+    assert.deepEqual(ways.get("grandchild 2"), ["child 2"])
   })
 
   it("is of a place, so an ancestor from both sides has two", () => {
@@ -98,7 +108,7 @@ describe("the way to the anchor", () => {
         const way = ways.get(placeKey(place))
         const hasLine =
           !("sharedParentIds" in person) ||
-          layout.parents.places.some(
+          layout.ancestors[0]!.couples[0]!.places.some(
             (parent) =>
               parent.kind === "person" &&
               (person.sharedParentIds as string[]).includes(parent.person.id)

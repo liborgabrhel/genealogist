@@ -4,7 +4,6 @@ import {
   type Relative,
   type Relatives,
 } from "../../data/relationships.server.ts"
-import { routes } from "../../routes.ts"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { MissingParents } from "../persons/missing-parents.tsx"
 import { NewRelationshipLink } from "../persons/new-relationship-link.tsx"
@@ -13,6 +12,7 @@ import { RelationshipsLink } from "../persons/relationships-link.tsx"
 import { RelativeGroup } from "../persons/relative-group.tsx"
 import { RelativeGroups } from "../persons/relative-groups.tsx"
 import { RelativeRow } from "../persons/relative-row.tsx"
+import { hrefToTree, type TreeView } from "./tree-view.ts"
 
 type Props = {
   /** The form of a new relationship to the person. */
@@ -20,6 +20,8 @@ type Props = {
   personId: string
   personName: string
   relatives: Relatives
+  /** What the tree shows, for the tree each of them leads to. */
+  view: TreeView
 }
 
 /**
@@ -28,8 +30,16 @@ type Props = {
  */
 export function PanelRelationships(handle: Handle<Props>) {
   return () => {
-    const { formHref, personId, personName, relatives } = handle.props
+    const { formHref, personId, personName, relatives, view } = handle.props
     const { parents } = relatives
+    const renderRelative = (relative: Relative) => (
+      <RelativeRow
+        key={relative.id}
+        destination="rodokmen"
+        href={hrefToTree(relative.id, view)}
+        relative={relative}
+      />
+    )
     const everybody: Relative[] = Object.values(relatives).flat()
     const groups = [
       { title: "Partneři", people: relatives.partners },
@@ -81,12 +91,3 @@ export function PanelRelationships(handle: Handle<Props>) {
     )
   }
 }
-
-const renderRelative = (relative: Relative) => (
-  <RelativeRow
-    key={relative.id}
-    destination="rodokmen"
-    href={routes.tree.index.href({ treePersonId: relative.id })}
-    relative={relative}
-  />
-)

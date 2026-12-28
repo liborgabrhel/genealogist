@@ -13,9 +13,8 @@ import {
 import {
   hrefToPersonOrigin,
   readPersonOrigin,
-  readPersonOriginKind,
+  readPersonOriginAddress,
 } from "./person-origin.tsx"
-import { readPersonsView } from "./persons-view.ts"
 import { savePerson } from "./save-person.ts"
 
 /** Shows the form with what the archive has. */
@@ -49,7 +48,7 @@ export const submitPerson = createAction(
     if (change !== undefined && outcome?.kind === "saved") {
       const name = writePersonName(change.firstName, change.lastName)
       return redirectWithMessage(
-        hrefToPersonOrigin(readPersonOriginKind(url), id, readPersonsView(url)),
+        hrefToPersonOrigin(readPersonOriginAddress(url), id),
         { text: `Uloženo — osoba ${name}`, tone: "info" }
       )
     }

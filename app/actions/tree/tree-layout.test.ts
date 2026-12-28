@@ -14,28 +14,32 @@ import {
   sibling,
   TREES,
 } from "./tree-samples.ts"
+import { DEFAULT_TREE_VIEW, LARGEST_RANGE } from "./tree-view.ts"
 
 /** Every place with its middle as the drawings measure it, from the middle of the anchor. */
 function readPlaces(layout: TreeLayout) {
   const { anchor, partners, siblings } = layout.middle
-  const read = (
-    places: { left: number; person?: Relative; top: number }[] = []
-  ) =>
+  const read = (places: { left: number; person?: Relative; top: number }[]) =>
     places.map(({ left, person, top }) => ({
       id: person?.id ?? "?",
       left,
       top,
       middle: left - anchor.left,
     }))
+  const [parents = [], grandparents = [], ...fartherUp] = layout.ancestors.map(
+    ({ couples }) => read(couples.flatMap(({ places }) => places))
+  )
+  const [children = [], ...fartherDown] = layout.descendants.map(({ places }) =>
+    read(places)
+  )
   return {
     anchor: { ...anchor, id: "anchor", middle: 0 },
-    grandparents: read(
-      layout.grandparents?.couples.flatMap(({ places }) => places)
-    ),
-    parents: read(layout.parents.places),
+    farther: [...fartherUp, ...fartherDown].flat(),
+    grandparents,
+    parents,
     siblings: read(siblings),
     partners: read(partners),
-    children: read(layout.children?.places),
+    children,
   }
 }
 
@@ -98,8 +102,8 @@ describe("the layout of the tree", () => {
 
   it("leaves out the rows where nobody is", () => {
     const alone = layOutTree(TREES.nobody!)
-    assert.equal(alone.grandparents, null)
-    assert.equal(alone.children, null)
+    assert.equal(alone.ancestors.length, 1)
+    assert.equal(alone.descendants.length, 0)
     assert.equal(alone.isAlone, true)
     assert.equal(alone.height, 322)
 
@@ -171,12 +175,50 @@ describe("the layout of the tree", () => {
     const toMiddle = (left: number) => left - anchor.left - NODE_WIDTH / 2
     const starts = layout.lines
       .filter(({ kind, points }) => {
-        const bottom = layout.parents.top + 26 + NODE_HEIGHT
+        const bottom = layout.ancestors[0]!.top + 26 + NODE_HEIGHT
         return kind === "plain" && points[0]![1] === bottom
       })
       .map(({ points }) => toMiddle(points[0]![0]))
 
     assert.deepEqual(starts.toSorted(), [-100, 100])
+  })
+
+  it("has as many generations as the range", () => {
+    const { childrenOf, parentsOf } =
+      TREES["somebody who is their own ancestor"]!
+    for (const [ancestors, descendants] of [
+      [1, 1],
+      [3, 2],
+      [4, 3],
+    ] as const) {
+      const layout = layOutTree(
+        plant(
+          { parents: [father()], children: [child("grandfather")] },
+          Object.fromEntries(parentsOf),
+          Object.fromEntries(childrenOf),
+          { ancestors, descendants }
+        )
+      )
+      assert.equal(layout.ancestors.length, ancestors)
+      assert.equal(layout.descendants.length, descendants)
+    }
+  })
+
+  it("moves nobody to the side for a further generation", () => {
+    for (const tree of Object.values(TREES)) {
+      const small = layOutTree({ ...tree, range: DEFAULT_TREE_VIEW })
+      const large = layOutTree({ ...tree, range: LARGEST_RANGE })
+      const read = (layout: TreeLayout) => {
+        return Object.values({ ...readPlaces(layout), farther: [] })
+          .flat()
+          .map(({ id, middle, top }) => ({
+            id,
+            middle: middle.toFixed(2),
+            top: (top - layout.middle.top).toFixed(2),
+          }))
+      }
+      assert.deepEqual(read(large), read(small))
+    }
   })
 
   it("draws no line to a sibling who shares no parent", () => {
@@ -281,6 +323,22 @@ describe("the lines of different families", () => {
     )
 
     assert.equal(heights.size, 2)
+  })
+
+  it("run between the generations and not over them", () => {
+    for (const [name, tree] of Object.entries(TREES)) {
+      const layout = layOutTree(tree)
+      for (const row of [...layout.ancestors, ...layout.descendants]) {
+        const inside = listHorizontal(layout)
+          .map(([[, height]]) => height - row.top)
+          .filter((height) => height > 0 && height < row.height)
+        // The two parents of somebody are joined through the middle of their nodes.
+        assert.ok(
+          inside.every((height) => height === 26 + NODE_HEIGHT / 2),
+          `${name}: ${inside}`
+        )
+      }
+    }
   })
 
   it("keep one height when they are apart", () => {

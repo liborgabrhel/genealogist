@@ -13,9 +13,14 @@ import { Document } from "../document.tsx"
 import { TreeCanvas } from "./tree-canvas.tsx"
 import { layOutTree } from "./tree-layout.ts"
 import { TreeLegend } from "./tree-legend.tsx"
-import { CONTROLS_HEIGHT, LEGEND_HEIGHT } from "./tree-measures.ts"
+import {
+  CONTROLS_HEIGHT,
+  LEGEND_HEIGHT,
+  LOWEST_CANVAS,
+} from "./tree-measures.ts"
 import { TreePanel } from "./tree-panel.tsx"
 import { TreeTitle } from "./tree-title.tsx"
+import { type TreeView } from "./tree-view.ts"
 
 type Props = {
   /** A `Dialog` over the page. */
@@ -27,6 +32,7 @@ type Props = {
   /** The name of the dialog, which is the page then. */
   title?: string
   tree: FamilyTree
+  view: TreeView
 }
 
 const containerStyle = css({ containerType: "inline-size" })
@@ -38,7 +44,10 @@ const containerStyle = css({ containerType: "inline-size" })
  */
 const partsStyle = css({
   "--controls-height": `${CONTROLS_HEIGHT}px`,
-  "@media (scripting: none)": { "--controls-height": "0px" },
+  // With the header, the row over the canvas and the legend it fills the window.
+  "--highest-canvas": `max(${LOWEST_CANVAS}px, 100svh - 65px - var(--controls-height) - ${LEGEND_HEIGHT}px)`,
+  // Only the script scrolls a tree that is higher.
+  "@media (scripting: none)": { "--highest-canvas": "9999px" },
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   "& > div": { minWidth: 0 },
@@ -57,7 +66,8 @@ const partsStyle = css({
 /** The tree around one person, its anchor, with the panel about them (11e, 11k). */
 export function TreePage(handle: Handle<Props>) {
   return () => {
-    const { dialog, isAnchorFocused = false, profile, tree } = handle.props
+    const { dialog, isAnchorFocused = false, profile } = handle.props
+    const { tree, view } = handle.props
     const layout = layOutTree(tree)
     const { anchor, role } = tree
     const { first_name, last_name } = anchor
@@ -79,7 +89,8 @@ export function TreePage(handle: Handle<Props>) {
             <div
               mix={partsStyle}
               style={{
-                "--tree-height": `calc(${layout.height + LEGEND_HEIGHT}px + var(--controls-height))`,
+                "--canvas-height": `min(${layout.height}px, var(--highest-canvas))`,
+                "--tree-height": `calc(var(--canvas-height) + ${LEGEND_HEIGHT}px + var(--controls-height))`,
               }}
             >
               <div data-tree-column="">
@@ -88,10 +99,11 @@ export function TreePage(handle: Handle<Props>) {
                   layout={layout}
                   scale={readTreeScale(getContext().request)}
                   tree={tree}
+                  view={view}
                 />
                 <TreeLegend />
               </div>
-              <TreePanel profile={profile} />
+              <TreePanel profile={profile} view={view} />
             </div>
           </div>
         </Page>

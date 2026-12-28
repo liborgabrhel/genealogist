@@ -1,6 +1,7 @@
 import { css, type Handle } from "remix/component"
 
 import { type FamilyTree } from "../../data/family-tree.server.ts"
+import { type PersonInFamily } from "../../data/relationships.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import {
@@ -11,18 +12,23 @@ import { countSiblings } from "../persons/sibling-counts.ts"
 import { DrawnLines } from "./drawn-lines.tsx"
 import { findNeighbors } from "./find-neighbors.ts"
 import { findWays } from "./find-ways.ts"
+import { ANCESTOR_NAMES, DESCENDANT_NAMES } from "./generation-names.ts"
 import { MissingNode } from "./missing-node.tsx"
+import { findNodeIds } from "./node-ids.ts"
 import { NodeWay } from "./node-way.tsx"
 import { PersonNode } from "./person-node.tsx"
 import { TreeControls } from "./public/tree-controls.tsx"
 import {
+  isPerson,
   type ParentPlaces,
   type PersonPlace,
+  type Place,
   placeKey,
   type TreeLayout,
 } from "./tree-layout.ts"
 import { COUNT_WIDTH, HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
 import { TreeRow } from "./tree-row.tsx"
+import { type TreeView } from "./tree-view.ts"
 
 type Props = {
   /** The anchor gets the focus when the page opens. */
@@ -31,12 +37,14 @@ type Props = {
   /** 1 for 100 %. */
   scale: number
   tree: FamilyTree
+  view: TreeView
 }
 
 /*
  * Alone it scrolls, never the page: the header and the legend stay (11e). It is as high as the tree at
- * 100 %, whatever the scale, and the tree in it is `zoom`ed, so that it stays text and the canvas knows how
- * far it goes (11q, log 0024). Only the script scrolls it down, so a wheel and a finger get to the page.
+ * 100 %, whatever the scale, but not higher than the window (log 0026), and the tree in it is `zoom`ed, so
+ * that it stays text and the canvas knows how far it goes (11q, log 0024). Only the script scrolls it down,
+ * so a wheel and a finger get to the page.
  */
 const canvasStyle = css({
   display: "grid",
@@ -91,43 +99,37 @@ const nobodyStyle = css({
   textAlign: "center",
 })
 
-/* The same person may stand in the tree more than once, but as the anchor and as each parent only once. */
-const ANCHOR_NODE_ID = "tree-anchor"
-const toParentNodeId = (personId: string) => `tree-parent-${personId}`
-
 /** Everybody around the anchor, in rows by generation, with the lines between them (11e). */
 export function TreeCanvas(handle: Handle<Props>) {
   return () => {
-    const { isAnchorFocused, layout, scale, tree } = handle.props
-    const { children, grandparents, height, isAlone, middle, parents, width } =
-      layout
+    const { isAnchorFocused, layout, scale, tree, view } = handle.props
+    const { ancestors, descendants, height, isAlone, middle, width } = layout
     const anchorId = tree.anchor.id
     const neighbors = findNeighbors(layout)
+    const nodeIds = findNodeIds(layout)
     const ways = findWays(layout)
 
     /** From the middle of the canvas, which is wider than the tree in a wide window. */
-    const placeAt = (
-      { left, top }: { left: number; top: number },
-      rowTop: number
-    ) => ({
+    const placeAt = ({ left, top }: Place, rowTop: number) => ({
       left: `calc(50% + ${left - width / 2}px)`,
       top: `${top - rowTop}px`,
     })
+    /** @param next Whose parent or child the person is, the anchor unless said otherwise. */
     const renderPerson = (
       place: PersonPlace,
       rowTop: number,
       {
         hasKinship = false,
-        nodeId,
-        relation,
-      }: { hasKinship?: boolean; nodeId?: string; relation?: string } = {}
+        next,
+      }: { hasKinship?: boolean; next?: PersonInFamily } = {}
     ) => {
       const { person } = place
       const kinship = nameRelationship(person.type, person.gender)
       const key = placeKey(place)
+      const nodeId = nodeIds.get(key)
       const way = ways.get(key)
       return (
-        <li key={person.id}>
+        <li key={nodeId ?? person.id}>
           <PersonNode
             anchorId={anchorId}
             kinship={hasKinship ? kinship : undefined}
@@ -135,8 +137,17 @@ export function TreeCanvas(handle: Handle<Props>) {
             nodeId={nodeId}
             person={person}
             place={key}
-            relation={relation ?? kinship}
+            relation={
+              next === undefined || next.id === anchorId
+                ? kinship
+                : writeRelationship(
+                    person.type,
+                    person.gender,
+                    writePersonName(next.first_name, next.last_name)
+                  )
+            }
             style={placeAt(place, rowTop)}
+            view={view}
           />
           {way !== undefined && (
             <NodeWay style={placeAt({ left: 0, top: 0 }, rowTop)} way={way} />
@@ -144,36 +155,23 @@ export function TreeCanvas(handle: Handle<Props>) {
         </li>
       )
     }
-    const renderParents = (
-      { child, places }: ParentPlaces,
-      rowTop: number,
-      isOfAnchor: boolean
-    ) => {
-      const hasOther = places.some(({ kind }) => kind === "person")
+    const renderParents = ({ child, places }: ParentPlaces, rowTop: number) => {
+      const childNodeId = nodeIds.get(placeKey(child))!
+      const hasOther = places.some(isPerson)
       return places.map((place, index) =>
-        place.kind === "person" ? (
-          renderPerson(place, rowTop, {
-            nodeId: isOfAnchor ? toParentNodeId(place.person.id) : undefined,
-            relation: isOfAnchor
-              ? undefined
-              : writeRelationship(
-                  place.person.type,
-                  place.person.gender,
-                  writePersonName(child.first_name, child.last_name)
-                ),
-          })
+        isPerson(place) ? (
+          renderPerson(place, rowTop, { next: child.person })
         ) : (
-          <li data-is-empty="">
+          <li key={`${childNodeId} ${index}`} data-is-empty="">
             <MissingNode
               anchorId={anchorId}
-              child={child}
-              childNodeId={
-                isOfAnchor ? ANCHOR_NODE_ID : toParentNodeId(child.id)
-              }
+              child={child.person}
+              childNodeId={childNodeId}
               neighbors={neighbors.get(placeKey(place)) ?? {}}
               order={hasOther ? undefined : index === 0 ? "first" : "second"}
               place={placeKey(place)}
               style={placeAt(place, rowTop)}
+              view={view}
             />
           </li>
         )
@@ -195,19 +193,26 @@ export function TreeCanvas(handle: Handle<Props>) {
         <div
           data-tree=""
           mix={canvasStyle}
-          style={{ "--tree-scale": scale, gridTemplateRows: `${height}px` }}
+          style={{
+            "--tree-scale": scale,
+            gridTemplateRows: `min(${height}px, var(--highest-canvas))`,
+          }}
         >
           <div style={{ width: `${width}px`, height: `${height}px` }}>
-            {grandparents !== null && (
-              <TreeRow row={grandparents} title="Prarodiče">
-                {grandparents.couples.flatMap((couple) =>
-                  renderParents(couple, grandparents.top, false)
-                )}
-              </TreeRow>
-            )}
-            <TreeRow row={parents} title="Rodiče">
-              {renderParents(parents, parents.top, true)}
-            </TreeRow>
+            {/* The oldest are read first. */}
+            {ancestors
+              .map((row, index) => (
+                <TreeRow
+                  key={ANCESTOR_NAMES[index]}
+                  row={row}
+                  title={ANCESTOR_NAMES[index]}
+                >
+                  {row.couples.flatMap((couple) =>
+                    renderParents(couple, row.top)
+                  )}
+                </TreeRow>
+              ))
+              .toReversed()}
             <TreeRow row={middle}>
               {middle.siblings.length > 0 && (
                 <ul aria-label="Sourozenci" role="list">
@@ -235,10 +240,11 @@ export function TreeCanvas(handle: Handle<Props>) {
                 isAnchor
                 isFocused={isAnchorFocused}
                 neighbors={neighbors.get(placeKey(middle.anchor)) ?? {}}
-                nodeId={ANCHOR_NODE_ID}
+                nodeId={nodeIds.get(placeKey(middle.anchor))}
                 person={tree.anchor}
                 place={placeKey(middle.anchor)}
                 style={placeAt(middle.anchor, middle.top)}
+                view={view}
               />
               {middle.partners.length > 0 && (
                 <ul aria-label="Partneři" role="list">
@@ -251,13 +257,17 @@ export function TreeCanvas(handle: Handle<Props>) {
                 <p mix={nobodyStyle}>V tomhle rodokmenu není nikdo další.</p>
               )}
             </TreeRow>
-            {children !== null && (
-              <TreeRow row={children} title="Děti">
-                {children.places.map((place) =>
-                  renderPerson(place, children.top)
+            {descendants.map((row, index) => (
+              <TreeRow
+                key={DESCENDANT_NAMES[index]}
+                row={row}
+                title={DESCENDANT_NAMES[index]}
+              >
+                {row.places.map((place) =>
+                  renderPerson(place, row.top, { next: place.parent.person })
                 )}
               </TreeRow>
-            )}
+            ))}
             <DrawnLines layout={layout} />
           </div>
         </div>

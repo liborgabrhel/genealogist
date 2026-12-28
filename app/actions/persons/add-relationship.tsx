@@ -20,10 +20,11 @@ import {
   AddRelationshipPage,
   hrefToOrigin,
   type RelationshipOrigin,
+  type RelationshipOriginAddress,
 } from "./add-relationship-page.tsx"
 import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
 import { EMPTY_PERSON } from "./person-form.ts"
-import { readPersonOrigin, readPersonOriginKind } from "./person-origin.tsx"
+import { readPersonOrigin, readPersonOriginAddress } from "./person-origin.tsx"
 import { readPersonsView } from "./persons-view.ts"
 import { readPresetRole } from "./preset-role.ts"
 import {
@@ -107,7 +108,7 @@ export const submitRelationshipForm = createAction(
         treePersonId !== undefined &&
         (await database.find(persons, treePersonId)) !== null
       return redirectWithMessage(
-        hrefToOrigin(readOriginKind(url), isTreeKept ? treePersonId : id, view),
+        hrefToOrigin(readOriginAddress(url), isTreeKept ? treePersonId : id),
         describeSaved(
           {
             isNewRelative: "newRelative" in relationship!,
@@ -208,10 +209,11 @@ async function readOrigin(
   personId: string,
   url: URL
 ): Promise<RelationshipOrigin | undefined> {
-  const view = readPersonsView(url)
-  const kind = readOriginKind(url)
+  const { kind, view } = readOriginAddress(url)
   if (kind === "list") {
-    return { kind, persons: await findPersonList(database, view) }
+    const persons = await findPersonList(database, view)
+    // A page that is not there any more is the last one.
+    return { kind, persons, view: persons.view }
   }
   if (kind === "relationships") {
     const profile = await findPersonProfile(database, personId)
@@ -223,11 +225,12 @@ async function readOrigin(
   return tree || readPersonOrigin(database, personId, url)
 }
 
-function readOriginKind(url: URL): RelationshipOrigin["kind"] {
-  if (isOpenedFrom(url, "list")) return "list"
+function readOriginAddress(url: URL): RelationshipOriginAddress {
+  const view = readPersonsView(url)
+  if (isOpenedFrom(url, "list")) return { kind: "list", view }
   return isOpenedFrom(url, "relationships")
-    ? "relationships"
-    : readPersonOriginKind(url)
+    ? { kind: "relationships", view }
+    : readPersonOriginAddress(url)
 }
 
 const nameOf = ({ first_name, last_name }: PersonRow) =>

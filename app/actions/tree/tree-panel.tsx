@@ -6,12 +6,17 @@ import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { PersonState } from "../../ui/person-state/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
-import { toOriginParams } from "../persons/dialog-origin.ts"
+import { toTreeOriginParams } from "../persons/dialog-origin.ts"
 import { LifeEventFact } from "../persons/life-event-fact.tsx"
 import { PersonSubtitle } from "../persons/person-subtitle.tsx"
 import { PanelRelationships } from "./panel-relationships.tsx"
+import { type TreeView } from "./tree-view.ts"
 
-type Props = { profile: PersonProfile }
+type Props = {
+  profile: PersonProfile
+  /** What the tree shows, for the way back to it and to the tree of somebody else. */
+  view: TreeView
+}
 
 const panelStyle = css({
   "--side-padding": "var(--space-6)",
@@ -66,13 +71,13 @@ export function TreePanel(handle: Handle<Props>) {
   const titleId = `tree-panel-${handle.id}`
 
   return () => {
-    const { profile } = handle.props
+    const { profile, view } = handle.props
     const { life, person, professions, relatives } = profile
     const { first_name, gender, id, last_name } = person
     const name = writePersonName(first_name, last_name)
     const overTree = [
       { personId: id },
-      { searchParams: toOriginParams("tree") },
+      { searchParams: toTreeOriginParams(id, id, view) },
     ] as const
     const formHref = routes.persons.edit.href(...overTree)
     return (
@@ -131,6 +136,7 @@ export function TreePanel(handle: Handle<Props>) {
           personId={id}
           personName={name}
           relatives={relatives}
+          view={view}
         />
       </section>
     )

@@ -1,3 +1,5 @@
+import { toTreeViewParams, type TreeView } from "../tree/tree-view.ts"
+
 /**
  * What a dialog about a person was opened from, when it was not from their page: the list of persons,
  * the form of the person, the overview of their relationships, or the tree around them. `tree-form` is
@@ -26,16 +28,18 @@ export function toOriginParams(origin: DialogOrigin): Record<string, string> {
 const TREE_PARAMETER = "tree"
 
 /**
- * The tree the dialog lies over, as parameters of the address. It is named only when it is of somebody
- * else than the dialog is about: a parent of the anchor stands in the tree too.
+ * The tree the dialog lies over, as parameters of the address. Whose it is, is named only when it is of
+ * somebody else than the dialog is about: an ancestor of the anchor stands in the tree too.
  */
 export function toTreeOriginParams(
   treePersonId: string,
-  personId: string
+  personId: string,
+  treeView: TreeView
 ): Record<string, string> {
   return {
     ...toOriginParams("tree"),
     ...(treePersonId !== personId && { [TREE_PARAMETER]: treePersonId }),
+    ...toTreeViewParams(treeView),
   }
 }
 

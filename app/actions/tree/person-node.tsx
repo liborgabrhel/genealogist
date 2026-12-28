@@ -11,6 +11,7 @@ import { writePersonName } from "../../utils/public/person-name.ts"
 import { type Neighbors } from "./find-neighbors.ts"
 import { nodeFaceStyle, nodeStyle } from "./node-style.ts"
 import { writeNodeYears } from "./node-years.ts"
+import { hrefToTree, type TreeView } from "./tree-view.ts"
 
 type Props = {
   anchorId: string
@@ -30,6 +31,8 @@ type Props = {
   /** Who the person is, for a screen reader, which sees no lines: _otec osoby Marie Novotná_. */
   relation?: string
   style: { left: string; top: string }
+  /** What the tree shows, for the one it leads to. */
+  view: TreeView
 }
 
 const SEXES = {
@@ -100,6 +103,7 @@ export function PersonNode(handle: Handle<Props>) {
       place,
       relation,
       style,
+      view,
     } = handle.props
     const { first_name, gender, id, last_name, life } = person
     const { isIncomplete, isLong, spoken, text } = writeNodeYears(life)
@@ -122,7 +126,7 @@ export function PersonNode(handle: Handle<Props>) {
         href={
           id === anchorId
             ? routes.persons.show.href({ personId: id })
-            : routes.tree.index.href({ treePersonId: id })
+            : hrefToTree(id, view)
         }
         mix={nodeStyle}
         style={style}

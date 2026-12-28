@@ -2,6 +2,7 @@ import { type Point, type TreeLine } from "./tree-lines.ts"
 import {
   findSharedParents,
   isPerson,
+  type Place,
   placeKey,
   type PersonPlace,
   type TreeLayout,
@@ -15,49 +16,42 @@ export type Way = {
   people: PersonPlace[]
 }
 
-type Place = { left: number; top: number }
 /** The points where the lines turn, end or meet, each with the ones it is joined to. */
 type Net = Map<string, { joined: Set<string>; point: Point }>
 
 /**
- * Finds the way from everybody to the anchor, by the keys of places (11u): a grandparent goes through their
- * child, a sibling through each parent the two share. It is read from the lines that are drawn, so whoever
- * has no line has no way.
+ * Finds the way from everybody to the anchor, by the keys of places (11u): an ancestor goes through each
+ * child on the way down, a descendant through each parent on the way up, a sibling through each parent the
+ * two share. It is read from the lines that are drawn, so whoever has no line has no way.
  */
 export function findWays(layout: TreeLayout): Map<string, Way> {
   const { anchor, partners, siblings } = layout.middle
-  const parents = layout.parents.places.filter(isPerson)
   const net = joinLines(layout.lines)
   const ways = new Map<string, Way>()
 
-  /** @param through Everybody the way has to go through, each on a way of their own. */
-  function add(place: PersonPlace, through: PersonPlace[] = []) {
-    const legs: [Place, Place][] =
-      through.length === 0
-        ? [[place, anchor]]
-        : through.flatMap((other) => [
-            [place, other],
-            [other, anchor],
-          ])
-    const lines = legs.flatMap(([from, to]) => {
-      const line = findLine(net, from, to)
-      return line === undefined ? [] : [line]
+  /** @param through The next ones towards the anchor. Their own ways are found before. */
+  function add(place: PersonPlace, through: Place[]) {
+    const legs = through.flatMap((next) => {
+      const line = findLine(net, place, next)
+      const rest = ways.get(placeKey(next)) ?? { lines: [], people: [] }
+      return line === undefined ? [] : [{ line, rest }]
     })
-    if (lines.length < legs.length) return
-    ways.set(placeKey(place), { lines, people: [place, ...through] })
+    if (legs.length === 0 || legs.length < through.length) return
+    ways.set(placeKey(place), {
+      lines: legs.flatMap(({ line, rest }) => [line, ...rest.lines]),
+      people: [place, ...legs.flatMap(({ rest }) => rest.people)],
+    })
   }
 
-  for (const { child, places } of layout.grandparents?.couples ?? []) {
-    const through = parents.filter(({ person }) => person.id === child.id)
-    for (const place of places.filter(isPerson)) add(place, through)
+  const couples = layout.ancestors.flatMap(({ couples }) => couples)
+  for (const { child, places } of couples) {
+    for (const place of places.filter(isPerson)) add(place, [child])
   }
+  const parents = couples[0]!.places.filter(isPerson)
   for (const place of siblings) add(place, findSharedParents(place, parents))
-  for (const place of [
-    ...parents,
-    ...partners,
-    ...(layout.children?.places ?? []),
-  ]) {
-    add(place)
+  for (const place of partners) add(place, [anchor])
+  for (const place of layout.descendants.flatMap(({ places }) => places)) {
+    add(place, [place.parent])
   }
   return ways
 }

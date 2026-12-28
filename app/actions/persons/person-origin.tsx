@@ -10,17 +10,29 @@ import {
   findPersonProfile,
   type PersonProfile,
 } from "../../data/person-profile.server.ts"
-import { routes } from "../../routes.ts"
 import { TreePage } from "../tree/tree-page.tsx"
+import {
+  hrefToTree,
+  readTreeView,
+  toTreeViewParams,
+  type TreeView,
+} from "../tree/tree-view.ts"
 import { isOpenedFrom, toOriginParams } from "./dialog-origin.ts"
 import { PersonPage } from "./person-page.tsx"
 import { hrefToPerson, readPersonsView } from "./persons-view.ts"
 
-/** The page of one person a dialog lies over: their own, or the tree around them. */
-export type PersonOrigin = {
-  profile: PersonProfile
+/** What the address of a dialog says about the page of one person it lies over. */
+export type PersonOriginAddress = {
+  kind: "person" | "tree"
+  /** What the tree shows. */
+  treeView: TreeView
   /** The list the page of the person leads back to. */
   view: PersonListView
+}
+
+/** The page of one person a dialog lies over: their own, or the tree around them. */
+export type PersonOrigin = PersonOriginAddress & {
+  profile: PersonProfile
 } & ({ kind: "person" } | { kind: "tree"; tree: FamilyTree })
 
 /** Reads the page the address of a dialog names; `undefined` when the person is gone. */
@@ -31,34 +43,35 @@ export async function readPersonOrigin(
 ): Promise<PersonOrigin | undefined> {
   const profile = await findPersonProfile(database, personId)
   if (profile === null) return undefined
-  const view = readPersonsView(url)
-  if (readPersonOriginKind(url) === "person") {
-    return { kind: "person", profile, view }
-  }
-  const tree = await findFamilyTree(database, personId)
-  return tree === null ? undefined : { kind: "tree", profile, tree, view }
+  const { kind, treeView, view } = readPersonOriginAddress(url)
+  if (kind === "person") return { kind, profile, treeView, view }
+  const tree = await findFamilyTree(database, personId, treeView)
+  return tree === null ? undefined : { kind, profile, tree, treeView, view }
 }
 
-export function readPersonOriginKind(url: URL): PersonOrigin["kind"] {
-  return isOpenedFrom(url, "tree") || isOpenedFrom(url, "tree-form")
-    ? "tree"
-    : "person"
+export function readPersonOriginAddress(url: URL): PersonOriginAddress {
+  const isOverTree = isOpenedFrom(url, "tree") || isOpenedFrom(url, "tree-form")
+  return {
+    kind: isOverTree ? "tree" : "person",
+    treeView: readTreeView(url),
+    view: readPersonsView(url),
+  }
 }
 
 /** What the address of a dialog over that page carries. The page of the person is where every other goes. */
-export const toPersonOriginParams = (kind: PersonOrigin["kind"]) =>
-  kind === "tree" ? toOriginParams("tree") : {}
+export const toPersonOriginParams = ({ kind, treeView }: PersonOriginAddress) =>
+  kind === "tree"
+    ? { ...toOriginParams("tree"), ...toTreeViewParams(treeView) }
+    : {}
 
 /** Where a dialog over that page leads back to, whether it is closed or saved. */
-export function hrefToPersonOrigin(
-  kind: PersonOrigin["kind"],
-  personId: string,
-  view: PersonListView
-): string {
-  return kind === "tree"
-    ? routes.tree.index.href({ treePersonId: personId })
+export const hrefToPersonOrigin = (
+  { kind, treeView, view }: PersonOriginAddress,
+  personId: string
+): string =>
+  kind === "tree"
+    ? hrefToTree(personId, treeView)
     : hrefToPerson(personId, view)
-}
 
 type Props = {
   /** A `Dialog` over the page. */
@@ -79,6 +92,7 @@ export function PersonOriginPage(handle: Handle<Props>) {
         profile={profile}
         title={title}
         tree={origin.tree}
+        view={origin.treeView}
       />
     ) : (
       <PersonPage dialog={dialog} profile={profile} title={title} view={view} />
