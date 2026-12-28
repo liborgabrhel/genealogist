@@ -22,6 +22,7 @@ export const drawTreeLinks = () => html`
   <a href="${routes.tree.open.href()}">The tree shown last</a>,
   <a href="${hrefTo("anna-novakova")}">with eight siblings</a>,
   <a href="${hrefTo("zdenek-hajek")}">with three parents and a half-sibling</a>,
+  <a href="${hrefTo("ruzena-hajkova")}">with a present and a former husband</a>,
   <a href="${hrefTo("josef-novotny")}">wider than the window</a>,
   <a href="${hrefTo("maly")}">of somebody without a first name</a>,
   <a href="${hrefTo("b-dvorak")}">with nobody else</a>,

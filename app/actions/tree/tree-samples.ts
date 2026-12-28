@@ -165,6 +165,28 @@ export const TREES: Record<string, FamilyTree> = {
       ),
     }
   ),
+  "present and former partners, with children": plant(
+    {
+      partners: [
+        relative("wife", "spouse", "female"),
+        partner("partner"),
+        relative("former wife", "ex-spouse", "female"),
+        relative("former partner", "ex-partner", "female"),
+      ],
+      children: [child("son"), child("daughter")],
+    },
+    {
+      son: [father("anchor"), mother("wife")],
+      daughter: [father("anchor"), mother("former wife")],
+    }
+  ),
+  "a former partner alone, with a child": plant(
+    {
+      partners: [relative("former wife", "ex-spouse", "female")],
+      children: [child("son")],
+    },
+    { son: [father("anchor"), mother("former wife")] }
+  ),
   "ten children, three with nobody": plant(
     {
       partners: [partner("wife")],

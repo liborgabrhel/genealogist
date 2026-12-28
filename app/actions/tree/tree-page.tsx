@@ -20,9 +20,11 @@ import { TreeLegend } from "./tree-legend.tsx"
 import {
   CHOICE_HEIGHT,
   CONTROLS_HEIGHT,
+  FORMER_SAMPLES,
   LEGEND_HEIGHT,
   LEGEND_LINE,
   LOWEST_CANVAS,
+  ONE_LINE_FORMER_LEGEND,
   ONE_LINE_LEGEND,
   PANEL_WIDTH,
   TWO_LINE_LEGEND,
@@ -52,6 +54,9 @@ const TWO_LINES = { "--legend-height": `${LEGEND_HEIGHT + LEGEND_LINE}px` }
 const THREE_LINES = {
   "--legend-height": `${LEGEND_HEIGHT + 2 * LEGEND_LINE}px`,
 }
+const FOUR_LINES = {
+  "--legend-height": `${LEGEND_HEIGHT + 3 * LEGEND_LINE}px`,
+}
 
 /*
  * Only the page scrolls down (11l). The tree stands under the header while a longer panel goes by, and in a
@@ -79,6 +84,20 @@ const partsStyle = css({
     TWO_LINES,
   [`@container (880px <= width < ${TWO_LINE_LEGEND + PANEL_WIDTH}px)`]:
     THREE_LINES,
+  // The sample of a former partner makes it longer. On a phone it fits beside the one before it.
+  "&[data-has-former]": {
+    [`@container (width < ${ONE_LINE_FORMER_LEGEND}px)`]: TWO_LINES,
+    "@media (width >= 48rem)": {
+      [`@container (width < ${TWO_LINE_LEGEND}px)`]: THREE_LINES,
+      [`@container (width < ${FORMER_SAMPLES}px)`]: FOUR_LINES,
+    },
+    [`@container (880px <= width < ${ONE_LINE_FORMER_LEGEND + PANEL_WIDTH}px)`]:
+      TWO_LINES,
+    [`@container (880px <= width < ${TWO_LINE_LEGEND + PANEL_WIDTH}px)`]:
+      THREE_LINES,
+    [`@container (880px <= width < ${FORMER_SAMPLES + PANEL_WIDTH}px)`]:
+      FOUR_LINES,
+  },
   // There the choice of generations, a row of its own, stands with the others. Without a script it is alone.
   [`@container (880px <= width < ${WIDE_CANVAS + PANEL_WIDTH}px)`]: {
     "--controls-height": `${CONTROLS_HEIGHT + CHOICE_HEIGHT}px`,
@@ -108,6 +127,7 @@ export function TreePage(handle: Handle<Props>) {
     const { dialog, isAnchorFocused = false, profile } = handle.props
     const { tree, view } = handle.props
     const layout = layOutTree(tree)
+    const hasFormer = layout.lines.some(({ kind }) => kind === "former")
     const { anchor, role } = tree
     const { first_name, last_name } = anchor
     const people = listPeople(layout, anchor)
@@ -133,6 +153,7 @@ export function TreePage(handle: Handle<Props>) {
           </PageHeader>
           <div mix={containerStyle}>
             <div
+              data-has-former={hasFormer ? "" : undefined}
               mix={partsStyle}
               style={{
                 "--canvas-height": `min(${layout.height}px, var(--highest-canvas))`,
@@ -150,6 +171,7 @@ export function TreePage(handle: Handle<Props>) {
                   view={view}
                 />
                 <TreeLegend
+                  hasFormer={hasFormer}
                   marks={marks}
                   treePersonId={anchor.id}
                   view={view}

@@ -59,6 +59,12 @@ paths:
   and one who shares none has no line. A child hangs from the anchor and the partner who is their other
   parent, or from the anchor alone. The thick lines join the anchor with all their ancestors and descendants. Each
   has a thin one under it, which stays when they are turned off.
+- **The line to a former partner is dotted** (11i), the kind `former`, by `isFormerPartner()`. A widowed one is a
+  present one, with a plain line. Dashes lead to an empty place. The dots stay when the green lines are turned
+  off, and the way covers them. The line between two parents is never dotted: it says whose child somebody is, not
+  whether the two are together.
+- **A row of children is never broken, shortened or put behind a button** (11c), however wide it is: the tree can be
+  moved and zoomed.
 - **An empty place is a link** (11v): one beside a recorded parent, two where there is none. It opens the form
   of a relationship over the tree with the role of a parent, and never says _matka_ or _otec_, because the sex
   of one parent does not tell that of the other. Its `data-next-focus` is the id of the node under it, which
@@ -75,8 +81,9 @@ paths:
 - **The wheel scrolls the page, never the tree.** From 880 px of content the tree stands still beside the
   panel, by the `--tree-height` that `tree-page.tsx` writes: what is added over or under the canvas counts
   into it, the rows of the controls and each line of the legend too. How many lines it has at which width is in
-  `tree-measures.ts`, measured with the words of today, so a longer word or a further switch is measured anew. In
-  a narrower one the panel is under the legend.
+  `tree-measures.ts`, measured with the words of today, so a longer word or a further switch is measured anew. The
+  sample of a former partner is in the legend only when the tree has such a line, so there are two sets of widths.
+  In a narrower one the panel is under the legend.
 - **The canvas has the height of the tree at 100 %**, whatever the scale, but it is not higher than the window with
   what stands over and under it (`--highest-canvas`), nor lower for that than the default tree. A higher tree is
   moved up and down in it. Without a script nothing would move it, so the canvas has no such limit. The tree in it is zoomed by the CSS

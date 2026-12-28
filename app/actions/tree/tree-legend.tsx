@@ -4,10 +4,20 @@ import { IconArrowUp } from "../../ui/icon-arrow-up/component.tsx"
 import { type Marks } from "./find-marks.ts"
 import { LegendSwitch } from "./legend-switch.tsx"
 import { NodeMark } from "./node-mark.tsx"
-import { ONE_LINE_LEGEND } from "./tree-measures.ts"
+import {
+  FORMER_SAMPLES,
+  ONE_LINE_FORMER_LEGEND,
+  ONE_LINE_LEGEND,
+} from "./tree-measures.ts"
 import { type TreeView } from "./tree-view.ts"
 
-type Props = { marks: Marks; treePersonId: string; view: TreeView }
+type Props = {
+  /** A line leads to a former partner, so the legend says what it means. */
+  hasFormer: boolean
+  marks: Marks
+  treePersonId: string
+  view: TreeView
+}
 
 /*
  * As high as `LEGEND_HEIGHT` and `LEGEND_LINE` say. The switches are a list of their own, so that they go to
@@ -26,6 +36,9 @@ const legendStyle = css({
   [`@container tree-column (width >= ${ONE_LINE_LEGEND}px)`]: {
     flexDirection: "row",
   },
+  [`@container tree-column (width < ${ONE_LINE_FORMER_LEGEND}px)`]: {
+    "&[data-has-former]": { flexDirection: "column" },
+  },
   "& > ul": {
     display: "flex",
     flexWrap: "wrap",
@@ -41,6 +54,12 @@ const legendStyle = css({
     },
     "@media (width < 48rem)": {
       "& > li:has(button)": { flexBasis: "100%", "& > form": { flex: 1 } },
+    },
+    // It breaks at the width the page counts with, not where the letters of a system happen to end.
+    "@media (width >= 48rem)": {
+      [`@container tree-column (width < ${FORMER_SAMPLES}px)`]: {
+        '& > li:has([data-sample="former"])': { flexBasis: "100%" },
+      },
     },
   },
 })
@@ -60,6 +79,13 @@ const sampleStyle = css({
     border: 0,
     borderTop: "2.5px solid var(--g-lineage)",
   },
+  // The dots of the line at 100 %.
+  '&[data-sample="former"]': {
+    height: "2px",
+    border: 0,
+    background:
+      "radial-gradient(circle closest-side, var(--g-line-former) 90%, transparent) center / 5px 2px repeat-x",
+  },
 })
 
 const arrowStyle = css({ color: "var(--text-muted)" })
@@ -70,19 +96,27 @@ const SAMPLES = [
   { key: "unstated", text: "pohlaví neuvedeno" },
   { key: "continuation", text: "pokračuje v archivu" },
 ]
+/* The last one, so that the others stay in their places from tree to tree. */
+const FORMER_SAMPLE = { key: "former", text: "bývalí partneři" }
 
 /**
- * What the shapes, the arrow, the thick line and the marks of the tree mean (11e, 11x). The line and the
- * marks are turned on and off here, and their samples stay the same, because they say what comes back (11ab).
+ * What the shapes, the arrow, the lines and the marks of the tree mean (11e, 11i, 11x). The thick line and
+ * the marks are turned on and off here, and their samples stay the same, because they say what comes back
+ * (11ab).
  */
 export function TreeLegend(handle: Handle<Props>) {
   return () => {
-    const { marks, treePersonId, view } = handle.props
+    const { hasFormer, marks, treePersonId, view } = handle.props
     const { areLinesThick, isIncompleteMarked, isParentlessMarked } = view
+    const samples = hasFormer ? [...SAMPLES, FORMER_SAMPLE] : SAMPLES
     return (
-      <div data-tree-legend="" mix={legendStyle}>
+      <div
+        data-has-former={hasFormer ? "" : undefined}
+        data-tree-legend=""
+        mix={legendStyle}
+      >
         <ul role="list">
-          {SAMPLES.map(({ key, text }) => (
+          {samples.map(({ key, text }) => (
             <li key={key}>
               {key === "continuation" ? (
                 <IconArrowUp mix={arrowStyle} size={14} />

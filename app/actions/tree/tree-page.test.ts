@@ -98,6 +98,21 @@ describe("the page of a tree", () => {
     )
   })
 
+  it("says in words who is a former partner", async () => {
+    const listPartners = async (id: string) =>
+      readItems(readList(await open(id), "Partneři"))
+        .map(([sentence]) => sentence!.split(", "))
+        .map(([name, kinship]) => `${name}, ${kinship}`)
+
+    assert.deepEqual(await listPartners("ruzena-hajkova"), [
+      "Vilém Kučera, manžel",
+      "Antonín Hájek, bývalý manžel",
+    ])
+    assert.deepEqual(await listPartners("eva-novakova"), [
+      "Horák, dříve v partnerském vztahu",
+    ])
+  })
+
   it("has three siblings and the number of the others", async () => {
     const page = await open("anna-novakova")
     const siblings = readItems(readList(page, "Sourozenci"))

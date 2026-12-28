@@ -3,8 +3,11 @@
  * own for each that would run into another, and a gap where they have to cross (11h).
  */
 
-/** An ancestor or a descendant of the anchor, a parent nobody has written down, and everybody else. */
-export type LineKind = "direct" | "missing" | "plain"
+/**
+ * An ancestor or a descendant of the anchor, a former partner, a parent nobody has written down, and
+ * everybody else.
+ */
+export type LineKind = "direct" | "former" | "missing" | "plain"
 
 export type Point = [left: number, top: number]
 

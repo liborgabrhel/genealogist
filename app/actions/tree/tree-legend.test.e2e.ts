@@ -57,24 +57,38 @@ describe("a switch in the legend of a tree", () => {
     assertNear(await readMark(page), 14, 0.5)
   })
 
-  it("makes the legend as high as the page counts with", async (testContext) => {
-    const page = await openTree(testContext, {
-      id: "josef-novotny?parentless=marked",
-    })
-    for (const width of [768, 1050, 1111, 1112, 1280, 1660]) {
-      await page.setViewportSize({ width, height: 900 })
-      const { counted, height } = await page.evaluate(() => {
-        const legend = document.querySelector("[data-tree-legend]")!
-        const probe = document.createElement("div")
-        probe.style.height = "var(--legend-height)"
-        legend.after(probe)
-        const counted = probe.offsetHeight
-        probe.remove()
-        return { counted, height: legend.getBoundingClientRect().height }
+  for (const { id, kind, widths } of [
+    {
+      id: "josef-novotny",
+      kind: "without a former partner",
+      widths: [768, 1050, 1111, 1112, 1280, 1660],
+    },
+    {
+      id: "ruzena-hajkova",
+      kind: "with one",
+      // Its samples take another line under 846 px, and under 1190 px beside the panel.
+      widths: [768, 845, 846, 1050, 1112, 1189, 1190, 1280, 1660, 1793, 1794],
+    },
+  ]) {
+    it(`makes the legend as high as the page counts with, ${kind}`, async (testContext) => {
+      const page = await openTree(testContext, {
+        id: `${id}?parentless=marked`,
       })
-      assert.equal(height, counted, `at ${width} px`)
-    }
-  })
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 })
+        const { counted, height } = await page.evaluate(() => {
+          const legend = document.querySelector("[data-tree-legend]")!
+          const probe = document.createElement("div")
+          probe.style.height = "var(--legend-height)"
+          legend.after(probe)
+          const counted = probe.offsetHeight
+          probe.remove()
+          return { counted, height: legend.getBoundingClientRect().height }
+        })
+        assert.equal(height, counted, `at ${width} px`)
+      }
+    })
+  }
 
   it("works without a script", async (testContext) => {
     const page = await openTree(testContext, {

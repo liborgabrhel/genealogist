@@ -3,7 +3,7 @@ import { css, type Handle } from "remix/component"
 import { type Continuation } from "./find-continuations.ts"
 import { type TreeLayout } from "./tree-layout.ts"
 import { type LineKind, toPath } from "./tree-lines.ts"
-import { HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
+import { GAP, HALF_NODE, NODE_HEIGHT } from "./tree-measures.ts"
 
 type Props = {
   /** The lines of the ancestors and the descendants are. Otherwise they look as those of the siblings. */
@@ -13,7 +13,7 @@ type Props = {
 }
 
 /** The kinds that lie over the thin lines, the later over the one before. A thick line has a thin one under it. */
-const OVER_THIN: LineKind[] = ["missing", "direct"]
+const OVER_THIN: LineKind[] = ["missing", "former", "direct"]
 
 /*
  * A transition waits anew only for another value. So the lines fade by a value that differs, not to be seen,
@@ -61,7 +61,20 @@ const linesStyle = css({
   '& > path[data-kind="direct"]': {
     strokeWidth: "max(2.5px, 2.5px / var(--tree-scale))",
   },
-  '& > path[data-kind="missing"]': { strokeDasharray: "5 4" },
+  // Dashes and dots are as large and as far apart in a smaller tree, where shorter dashes would look like dots.
+  '& > path[data-kind="missing"]': {
+    strokeDasharray:
+      "max(5px, 5px / var(--tree-scale)) max(4px, 4px / var(--tree-scale))",
+  },
+  // Not dashes, or the legend would call an empty place a former partner (11i).
+  '& > path[data-kind="former"]': {
+    stroke: "var(--g-line-former)",
+    strokeWidth: "max(2px, 2px / var(--tree-scale))",
+    strokeLinecap: "round",
+    strokeDasharray: "0 max(5px, 5px / var(--tree-scale))",
+    // From the partner, one is in the middle of the gap before them, where the line to the children begins.
+    strokeDashoffset: `${-GAP / 2}px`,
+  },
   '& > path[data-kind="continuation"]': {
     stroke: "var(--text-muted)",
     strokeLinecap: "round",
@@ -108,14 +121,20 @@ export function DrawnLines(handle: Handle<Props>) {
         width={width}
       >
         {lines
-          .filter(({ kind }) => kind !== "missing")
+          .filter(({ kind }) => kind !== "missing" && kind !== "former")
           .map(({ points }) => (
             <path d={toPath(points)} />
           ))}
         {overThin.flatMap((kind) =>
           lines
             .filter((line) => line.kind === kind)
-            .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
+            .map(({ points }) => (
+              <path
+                // Dots are counted from the start of a path, and only the end at the partner is always as long.
+                d={toPath(kind === "former" ? points.toReversed() : points)}
+                data-kind={kind}
+              />
+            ))
         )}
         {continuations.map(({ place, type }) => (
           <path

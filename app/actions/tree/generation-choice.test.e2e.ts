@@ -118,7 +118,9 @@ describe("the choice of generations", () => {
     await choose(page, "Předci, nejvýš 3 generace")
     await page.goBack()
 
-    await page.locator('a[aria-current="true"]', { hasText: "2" }).waitFor()
+    await page
+      .locator('a[aria-current="true"][aria-label="Předci, nejvýš 2 generace"]')
+      .waitFor()
     assert.doesNotMatch(page.url(), /ancestors/)
   })
 

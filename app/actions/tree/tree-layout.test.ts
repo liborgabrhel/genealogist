@@ -153,6 +153,27 @@ describe("the layout of the tree", () => {
     assert.deepEqual(listMiddles(children), [100])
   })
 
+  it("tells the line to a former partner from the one to a present one", () => {
+    const { lines, middle } = layOutTree(
+      TREES["present and former partners, with children"]!
+    )
+    const kindOf = ({ left, top }: { left: number; top: number }) =>
+      lines.find(({ points }) => {
+        const [endLeft, endTop] = points.at(-1)!
+        return endLeft === left && endTop === top + NODE_HEIGHT / 2
+      })!.kind
+
+    assert.deepEqual(
+      middle.partners.map((place) => [place.person.type, kindOf(place)]),
+      [
+        ["spouse", "plain"],
+        ["partner", "plain"],
+        ["ex-spouse", "former"],
+        ["ex-partner", "former"],
+      ]
+    )
+  })
+
   it("has a place for each occurrence of the same person", () => {
     const { grandparents } = readPlaces(
       layOutTree(

@@ -173,7 +173,8 @@ ale všude najednou.
     rodičů `Přidat rodiče k osobě B. Dvořák, první ze dvou odkazů` a `druhý ze dvou odkazů`. Neříká _matka_
     ani _otec_.
   - Když archiv o příbuzných neví nic: `V tomhle rodokmenu není nikdo další.` Netvrdí, že osoba nikoho nemá.
-  - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `předci a potomci`.
+  - Slovo _linie_ se nepoužívá. Legenda u silné čáry říká `předci a potomci` a u tečkované `bývalí partneři`, tu ale
+    jen v rodokmenu, kde někdo takový je. Vede k partnerovi po rozvodu nebo rozchodu, ovdovělí mají čáru plnou.
   - V legendě jsou tři přepínače a vedle dvou z nich počet: `předci a potomci`, `rodiče neuvedeni 4` a `chybí jméno
     či rok 1`. Čtečka řekne `předci a potomci, zvýraznit čáry`, `rodiče neuvedeni, zobrazit značky, 4 osoby` a
     `chybí jméno či rok, zobrazit značky, 1 osoba`. U posledního popisek vysvětlí: `Chybí křestní jméno, rok

@@ -1,5 +1,11 @@
 import { type Sibling } from "../../data/relationships.server.ts"
-import { type ChildGroup, type Couple, type Spot } from "./place-people.ts"
+import { isFormerPartner } from "../../utils/public/relationship-types.ts"
+import {
+  type ChildGroup,
+  type Couple,
+  type PersonSpot,
+  type Spot,
+} from "./place-people.ts"
 import {
   type Bundle,
   type LineKind,
@@ -223,16 +229,17 @@ function toBundle(
  * The first partner is joined straight. The line to each of the others passes above those before them and
  * comes in from the left: through the first node it would make a couple of the two partners (11i).
  */
-export function joinPartners(spots: { middle: number }[]): TreeLine[] {
+export function joinPartners(spots: PersonSpot[]): TreeLine[] {
   const others = spots.length - 1
   /** Steps of `step`, smaller when there are too many of them for the room. */
   const shift = (index: number, step: number, room: number) =>
     index * Math.min(step, room / Math.max(others, 1))
-  return spots.map(({ middle }, index): TreeLine => {
+  return spots.map(({ middle, person }, index): TreeLine => {
+    const kind = isFormerPartner(person.type) ? "former" : "plain"
     const end = middle - HALF_NODE
     if (index === 0) {
       return {
-        kind: "plain",
+        kind,
         points: [
           [HALF_NODE, NODE_MIDDLE],
           [end, NODE_MIDDLE],
@@ -243,7 +250,7 @@ export function joinPartners(spots: { middle: number }[]): TreeLine[] {
     const turn = HALF_NODE + 8 - shift(index - 1, 4, 8)
     const line = PARTNERS_LINE - shift(index - 1, 8, 24)
     return {
-      kind: "plain",
+      kind,
       points: [
         // Inside of the node, whose corner may be round.
         [HALF_NODE - 6, start],

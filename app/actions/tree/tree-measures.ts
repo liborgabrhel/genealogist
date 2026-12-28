@@ -50,6 +50,13 @@ export const LEGEND_LINE = 32
 export const ONE_LINE_LEGEND = 1084
 /** From this one its switches do. */
 export const TWO_LINE_LEGEND = 634
+/** From this one the whole legend does with the sample of a former partner in it (11i). */
+export const ONE_LINE_FORMER_LEGEND = 1218
+/**
+ * From this one its samples do. Without the one of a former partner they fit in every canvas but on a phone.
+ * Both have a few pixels to spare, because a system draws the same letters up to a pixel or two wider.
+ */
+export const FORMER_SAMPLES = 614
 /** The canvas is never lower than the tree as it is opened, with two generations up and one down. */
 export const LOWEST_CANVAS = 596
 

@@ -26,6 +26,10 @@ export const INVERSE_TYPES: Record<RelationshipType, RelationshipType> = {
   sibling: "sibling",
 }
 
+/** A partner after a divorce or a break-up. Whoever was widowed is not one: that marriage has not ended so. */
+export const isFormerPartner = (kinship: Kinship) =>
+  kinship === "ex-spouse" || kinship === "ex-partner"
+
 /** The kinds of siblings the parents tell apart (14s). Whoever writes a sibling down writes no kind. */
 export const SIBLING_KINDS = [
   "sibling",
