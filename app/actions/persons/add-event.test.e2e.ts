@@ -244,6 +244,8 @@ describe("the form of an event in a browser", () => {
     await page.getByRole("link", { name: /^Přidat manželství/ }).click()
     await page.getByRole("button", { name: "Zahodit změny" }).click()
     await waitForFocus(page, "role")
+    // The browser loads this form as a whole page, and Escape closes it once the script runs.
+    await page.locator("#page-dialog:modal").waitFor()
     const form = await page
       .locator("#page-dialog form")
       .first()
