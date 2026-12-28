@@ -72,7 +72,7 @@ const linesStyle = css({
     strokeWidth: "max(2px, 2px / var(--tree-scale))",
     strokeLinecap: "round",
     strokeDasharray: "0 max(5px, 5px / var(--tree-scale))",
-    // One is in the middle of the gap between two nodes, where the line to the children begins.
+    // From the partner, one is in the middle of the gap before them, where the line to the children begins.
     strokeDashoffset: `${-GAP / 2}px`,
   },
   '& > path[data-kind="continuation"]': {
@@ -128,7 +128,13 @@ export function DrawnLines(handle: Handle<Props>) {
         {overThin.flatMap((kind) =>
           lines
             .filter((line) => line.kind === kind)
-            .map(({ points }) => <path d={toPath(points)} data-kind={kind} />)
+            .map(({ points }) => (
+              <path
+                // Dots are counted from the start of a path, and only the end at the partner is always as long.
+                d={toPath(kind === "former" ? points.toReversed() : points)}
+                data-kind={kind}
+              />
+            ))
         )}
         {continuations.map(({ place, type }) => (
           <path

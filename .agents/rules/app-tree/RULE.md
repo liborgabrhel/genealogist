@@ -61,7 +61,7 @@ paths:
   has a thin one under it, which stays when they are turned off.
 - **The line to a former partner is dotted** (11i), the kind `former`, by `isFormerPartner()`. A widowed one is a
   present one, with a plain line. Dashes lead to an empty place. The dots stay when the green lines are turned
-  off, and the way covers them. The line between two parents is always plain: it says whose child somebody is, not
+  off, and the way covers them. The line between two parents is never dotted: it says whose child somebody is, not
   whether the two are together.
 - **A row of children is never broken, shortened or put behind a button** (11c), however wide it is: the tree can be
   moved and zoomed.
