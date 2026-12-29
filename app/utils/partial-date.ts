@@ -27,6 +27,11 @@ export function isDeathBeforeBirth(birth: DateSpan, death: DateSpan): boolean {
   return isReversed({ start: birth.start, end: death.end ?? death.start })
 }
 
+/** Whether at least one side has a year, though it may be only an estimate. */
+export function hasYear({ end, start }: DateSpan): boolean {
+  return start.year !== undefined || end?.year !== undefined
+}
+
 /**
  * Sorts by the start: in one year the days and months first, a month at its beginning, then the year
  * alone, `okolo` and an estimate (15b). What has no year at all goes last.
