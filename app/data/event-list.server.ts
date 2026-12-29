@@ -106,7 +106,7 @@ export async function findEventList(
   }
 }
 
-/** Reads who is linked to the events. An event has them in the order in which its title names them. */
+/** Reads who is linked to the events, by the last name, as the form and the messages name them. */
 async function findEventPeople(
   database: Database,
   eventIds: string[]

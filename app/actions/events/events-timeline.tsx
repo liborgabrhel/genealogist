@@ -23,7 +23,7 @@ export function EventsTimeline(handle: Handle<{ events: EventList }>) {
           <Pagination
             hrefToPage={(page) => hrefToEvents({ ...view, page })}
             isFramed
-            label="Strany událostí"
+            label="Strany seznamu"
             page={view.page}
             pageCount={pageCount}
           >

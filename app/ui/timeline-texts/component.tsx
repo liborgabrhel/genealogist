@@ -23,7 +23,10 @@ const textsStyle = css({
     overflow: "hidden",
     whiteSpace: "normal",
   },
+  // Over the tap area of a `FoldedText`, which reaches into the lines of names around it.
+  "[data-has-cards] > * > & a": { position: "relative", zIndex: 1 },
   "[data-has-cards] > * > &": {
+    isolation: "isolate",
     marginTop: "var(--space-1)",
     padding: "10px 14px var(--space-3)",
     border: "1px solid var(--border-default)",
