@@ -1,7 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import { type EventListView } from "../../data/event-list.server.ts"
-import { hrefToChangedEvents } from "./events-view.ts"
+import { type EventsView, hrefToChangedEvents } from "./events-view.ts"
 
 const switchStyle = css({
   display: "inline-flex",
@@ -47,7 +46,7 @@ const switchStyle = css({
  * The timeline or the list of the same events (15p). The timeline has one order, so the page stays only
  * when the list is in that one too.
  */
-export function LayoutSwitch(handle: Handle<{ view: EventListView }>) {
+export function LayoutSwitch(handle: Handle<{ view: EventsView }>) {
   return () => {
     const { view } = handle.props
     const isInOrder = view.sort === "date" && !view.isDescending
@@ -64,7 +63,7 @@ export function LayoutSwitch(handle: Handle<{ view: EventListView }>) {
       { change: { layout: "list", page: view.page }, label: "Seznam" },
     ] as const
     return (
-      <nav aria-label="Zobrazení událostí" mix={switchStyle}>
+      <nav aria-label="Zobrazení událostí" data-page-views="" mix={switchStyle}>
         {options.map(({ change, label }) => (
           <a
             aria-current={view.layout === change.layout ? "page" : undefined}

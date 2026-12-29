@@ -1,10 +1,6 @@
 import { css, type Handle } from "remix/component"
 
-import {
-  type EventList,
-  type EventListView,
-  type ListedEvent,
-} from "../../data/event-list.server.ts"
+import { type ListedEvent } from "../../data/event-list.server.ts"
 import { IconPencil } from "../../ui/icon-pencil/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { SortLink } from "../../ui/sort-link/component.tsx"
@@ -15,6 +11,8 @@ import { writePersonName } from "../../utils/public/person-name.ts"
 import { toEventLinkId } from "../persons/event-link-id.ts"
 import { EventsPagination } from "./events-pagination.tsx"
 import {
+  type ShownEvents,
+  type EventsView,
   hrefToArchiveEvent,
   hrefToChangedEvents,
   hrefToDateField,
@@ -24,7 +22,7 @@ import { writeListedTitle } from "./listed-event-title.ts"
 type Column = {
   label: string
   /** Of a column the list can be sorted by, and what that does from the first and from the last. */
-  sort?: EventListView["sort"]
+  sort?: EventsView["sort"]
   outcomes?: [ascending: string, descending: string]
 }
 
@@ -117,6 +115,7 @@ const rowStyle = css({
   color: "var(--text-secondary)",
   font: "var(--type-body)",
   "&[data-is-date-missing]": { backgroundColor: "var(--warning-tint)" },
+  "&[data-is-new]": { boxShadow: "inset 0 0 0 2px var(--accent-solid)" },
   "&:has(a:hover)": { backgroundColor: "var(--bg-inset)" },
   "&:has(a:focus-visible)": {
     outline: "3px solid var(--focus-ring)",
@@ -134,7 +133,13 @@ const dateStyle = css({
   "&[data-is-doubtful], &[data-is-doubtful] > small": {
     color: "var(--warning-strong)",
   },
-  "@container (width >= 720px)": { "& > small": { display: "block" } },
+  "& > [data-is-new]": {
+    color: "var(--accent-text)",
+    font: "var(--type-button-small)",
+  },
+  "@container (width >= 720px)": {
+    "& > small, & > [data-is-new]": { display: "block" },
+  },
 })
 
 const subjectStyle = css({
@@ -183,7 +188,7 @@ const editStyle = css({
 })
 
 type Props = {
-  events: EventList
+  events: ShownEvents
   /** The event the address leads to. */
   focusedId?: string
 }
@@ -217,7 +222,7 @@ export function EventsTable(handle: Handle<Props>) {
   }
 }
 
-function renderColumn({ label, outcomes, sort }: Column, view: EventListView) {
+function renderColumn({ label, outcomes, sort }: Column, view: EventsView) {
   const isCurrent = view.sort === sort
   const isDescending = isCurrent && !view.isDescending
   const direction = view.isDescending ? "descending" : "ascending"
@@ -243,17 +248,14 @@ function renderColumn({ label, outcomes, sort }: Column, view: EventListView) {
   )
 }
 
-function renderEvent(
-  event: ListedEvent,
-  view: EventListView,
-  isFocused: boolean
-) {
+function renderEvent(event: ListedEvent, view: EventsView, isFocused: boolean) {
   const { date, id, isLeftUndated, place, type } = event
   const { doubt, spoken, text } = describeDate(date)
   const isMissing = isDateUnknown(date) && !isLeftUndated
   return (
     <tr
       data-is-date-missing={isMissing ? "" : undefined}
+      data-is-new={view.entry?.after === id ? "" : undefined}
       data-pressable=""
       data-rmx-key={id}
       key={id}
@@ -281,6 +283,9 @@ function renderEvent(
           <small>datum ponecháno neznámé</small>
         ) : (
           doubt !== undefined && <small aria-hidden="true">{doubt}</small>
+        )}{" "}
+        {view.entry?.after === id && (
+          <span data-is-new="">naposledy přidáno</span>
         )}
       </td>
       <td role="cell">{type.name}</td>

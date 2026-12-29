@@ -9,6 +9,7 @@ const columnsStyle = css({
   "@media (width >= 48rem)": {
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     '&[data-count="3"]': { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+    "[data-form-beside] &": { gridTemplateColumns: "minmax(0, 1fr)" },
   },
 })
 

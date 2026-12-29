@@ -50,6 +50,7 @@ const personsHeadStyle = css({
     font: "var(--type-hint)",
   },
   "@media (width < 48rem)": { "& > p": { marginLeft: 0 } },
+  "[data-form-beside] &": { "& > p": { marginLeft: 0 } },
 })
 
 const sharedStyle = css({

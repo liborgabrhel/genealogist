@@ -133,7 +133,7 @@ the user anything.
   (`.github/workflows/app.yml`); there is no Git hook.
 - **Seeing a change**: `pnpm app:fake` and the Browser pane. It is the app on made-up data in
   memory at `http://127.0.0.1:44510`, and `/_fake` has its controls: the archive (the Novotný family of
-  the design canvas, an empty one, a married pair, one of 248 persons, or a family with a circle and four
+  the design canvas, an empty one, a married pair, persons without events, one of 248 persons, or a family with a circle and four
   parents), a reset, the messages, the trees worth a look, the pages of persons about whom little or something unusual is known, those of missing records, and a trouble
   (slow answers, a database that cannot be saved to or read, a failure on every page). It never opens a
   database file and forgets everything when it stops or restarts, which it does after every edit of a

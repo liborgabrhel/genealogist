@@ -1,16 +1,17 @@
 import { type Handle, type RemixNode } from "remix/component"
 
-import {
-  type EventListView,
-  type ListedEvent,
-} from "../../data/event-list.server.ts"
+import { type ListedEvent } from "../../data/event-list.server.ts"
 import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { Button } from "../../ui/public/button/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { TimelineActions } from "../../ui/timeline-actions/component.tsx"
 import { toDateActionId } from "../persons/event-link-id.ts"
-import { hrefToDateField, toEventsParams } from "./events-view.ts"
+import {
+  type EventsView,
+  hrefToDateField,
+  toEventsOriginParams,
+} from "./events-view.ts"
 
 type Props = {
   event: ListedEvent
@@ -18,7 +19,7 @@ type Props = {
   isFocused: boolean
   /** What the event is called on its card. */
   title: string
-  view: EventListView
+  view: EventsView
 }
 
 /** What can be done about a date nobody knows: fill it in, leave it so, or look for it again (15r). */
@@ -30,7 +31,7 @@ export function DateActions(handle: Handle<Props>) {
     const spokenTitle = <span mix={hiddenTextStyle}>: {title}</span>
     const target = [
       { eventId: id },
-      { searchParams: toEventsParams(view) },
+      { searchParams: toEventsOriginParams(view) },
     ] as const
     if (isLeftUndated) {
       return (

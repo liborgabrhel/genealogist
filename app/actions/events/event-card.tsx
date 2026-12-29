@@ -1,9 +1,6 @@
 import { type Handle, type RemixNode } from "remix/component"
 
-import {
-  type EventListView,
-  type ListedEvent,
-} from "../../data/event-list.server.ts"
+import { type ListedEvent } from "../../data/event-list.server.ts"
 import { TimelineDate } from "../../ui/timeline-date/component.tsx"
 import { TimelineEditLink } from "../../ui/timeline-edit-link/component.tsx"
 import { TimelineEntry } from "../../ui/timeline-entry/component.tsx"
@@ -14,7 +11,7 @@ import { toEventLinkId } from "../persons/event-link-id.ts"
 import { NAMES_IN_TITLE, writeOtherNames } from "../persons/event-title.ts"
 import { DateActions } from "./date-actions.tsx"
 import { EventPeople, renderNames } from "./event-people.tsx"
-import { hrefToArchiveEvent } from "./events-view.ts"
+import { type EventsView, hrefToArchiveEvent } from "./events-view.ts"
 import { writeListedTitle } from "./listed-event-title.ts"
 
 type Props = {
@@ -22,7 +19,7 @@ type Props = {
   /** What on it the address leads to. The date of an event that has one is only in its form. */
   focused?: "form" | "date"
   /** The events it is one of, where its form leads back to. */
-  view: EventListView
+  view: EventsView
 }
 
 /** One event of the archive: when, what, where and whose it is (15q). */
@@ -31,6 +28,7 @@ export function EventCard(handle: Handle<Props>) {
     const { event, focused, view } = handle.props
     const { date, description, id, isLeftUndated, name, note } = event
     const isUnknown = isDateUnknown(date)
+    const isNew = view.entry?.after === id
     const { owners, related, unplaced } = event
     const areOwnersInTitle = name === null && owners.length <= NAMES_IN_TITLE
     return (
@@ -38,12 +36,14 @@ export function EventCard(handle: Handle<Props>) {
         date={date}
         entryId={id}
         isLeftUndated={isLeftUndated}
+        isNew={isNew}
         role={owners.length > 0 ? "own" : related.length > 0 ? "related" : null}
       >
         <TimelineDate date={date} />
         <TimelineTexts>
           <TimelineTitle>
             <h2>{renderTitle(event)}</h2>
+            {isNew && <span data-is-new="">naposledy přidáno</span>}
             {isLeftUndated && <span>datum ponecháno neznámé</span>}
           </TimelineTitle>
           <p data-is-detail="">{writeDetails(event)}</p>

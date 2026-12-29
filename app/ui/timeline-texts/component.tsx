@@ -37,6 +37,10 @@ const textsStyle = css({
     borderColor: "var(--warning-line)",
     backgroundColor: "var(--warning-tint)",
   },
+  "[data-has-cards] > [data-is-new] > &": {
+    borderColor: "var(--accent-solid)",
+    boxShadow: "0 0 0 1px var(--accent-solid)",
+  },
   "@container (width >= 480px)": {
     gridArea: "1 / 3",
     "[data-has-cards] > * > &": {

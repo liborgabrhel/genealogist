@@ -1,15 +1,18 @@
 import { type Handle } from "remix/component"
 
-import { EVENTS_ON_PAGE, type EventList } from "../../data/event-list.server.ts"
+import { EVENTS_ON_PAGE } from "../../data/event-list.server.ts"
 import { Pagination } from "../../ui/pagination/component.tsx"
 import { writeNumber } from "../../utils/public/count-text.ts"
-import { hrefToEvents } from "./events-view.ts"
+import { type ShownEvents, hrefToEvents } from "./events-view.ts"
 
 type Props = {
-  events: EventList
+  events: ShownEvents
   /** Whether it has a frame of its own. */
   isFramed?: boolean
 }
+
+/** Where the events start on the page, under a form that stands over them. */
+export const EVENTS_ID = "events"
 
 /** The way to the other events that were found, when they do not fit on one page. */
 export function EventsPagination(handle: Handle<Props>) {
@@ -20,7 +23,10 @@ export function EventsPagination(handle: Handle<Props>) {
     const first = (view.page - 1) * EVENTS_ON_PAGE + 1
     return (
       <Pagination
-        hrefToPage={(page) => hrefToEvents({ ...view, page })}
+        // A form over the events would be what the next page starts with.
+        hrefToPage={(page) =>
+          `${hrefToEvents({ ...view, page })}${view.entry ? `#${EVENTS_ID}` : ""}`
+        }
         isFramed={isFramed}
         label="Strany seznamu"
         page={view.page}

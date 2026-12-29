@@ -74,9 +74,10 @@ export function AddEventPage(handle: Handle<Props>) {
                 { searchParams }
               )}
               canRetry={canRetry}
+              entryKey={preset.after ?? "first"}
               errors={errors[""]}
             >
-              <DialogBody entryKey={preset.after ?? "first"}>
+              <DialogBody>
                 <EventFields
                   errors={errors}
                   eventTypes={eventTypes}

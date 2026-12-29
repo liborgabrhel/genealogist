@@ -6,7 +6,6 @@ import { type FieldErrors } from "../../utils/form-values.ts"
 import { type Message } from "../../utils/message.ts"
 import { refuseSave } from "../refuse-save.ts"
 import { checkEvent } from "./check-event.ts"
-import { describeSavedEvent, type EventForm } from "./saved-event-message.ts"
 
 type Outcome =
   | { kind: "saved"; id: string; message: Message }
@@ -19,11 +18,13 @@ type Outcome =
 /**
  * Checks an event against the archive and saves it, in one transaction, so that nothing another window
  * saves comes between the two, nor before what is said of it.
+ *
+ * @param describe Says what the form it was written in says of it.
  */
 export async function saveEvent(
   database: Database,
   event: NewEvent,
-  form: EventForm
+  describe: (transaction: Database, eventId: string) => Promise<Message>
 ): Promise<Outcome> {
   let outcome: Outcome | undefined
   const reason = await refuseSave(() =>
@@ -34,7 +35,7 @@ export async function saveEvent(
         outcome = { errors, kind: "invalid" }
       } else {
         const id = await createEvent(transaction, event)
-        const message = await describeSavedEvent(transaction, id, event, form)
+        const message = await describe(transaction, id)
         outcome = { id, kind: "saved", message }
       }
     })

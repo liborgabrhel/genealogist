@@ -1,6 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { Dialog } from "../dialog/component.tsx"
+import { FormSurface } from "../form-surface/component.tsx"
 import { IconX } from "../public/icon-x/component.tsx"
 
 const headerStyle = css({
@@ -18,6 +18,17 @@ const headerStyle = css({
   },
   "& code": { font: "var(--type-signature)" },
   "@media (width < 48rem)": { padding: "var(--space-3) var(--space-4)" },
+  "[data-form-beside] &": {
+    "@media (width >= 48rem)": { paddingBottom: "var(--space-3)" },
+    "@container (width >= 880px)": {
+      position: "sticky",
+      top: 0,
+      zIndex: 1,
+      paddingInline: "20px",
+      backgroundColor: "var(--bg-surface-raised)",
+      "@media (height < 480px)": { position: "static" },
+    },
+  },
 })
 
 const closeStyle = css({
@@ -48,7 +59,7 @@ export function DialogHeader(handle: Handle<{ children: RemixNode }>) {
         aria-label="Zavřít formulář"
         data-dialog-close=""
         data-rmx-reset-scroll="manual"
-        href={handle.context.get(Dialog).closeHref}
+        href={handle.context.get(FormSurface).closeHref}
         mix={closeStyle}
       >
         <IconX size={17} />

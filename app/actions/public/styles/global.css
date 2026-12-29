@@ -29,6 +29,17 @@
     scroll-padding-bottom: 96px;
   }
 
+  @media (width < 1112px) and (height >= 480px) {
+    /* Nor under the footer of a form that stands over the page, which is there up to this width. */
+    html:has([data-form-beside]) {
+      scroll-padding-bottom: 90px;
+    }
+
+    html:has([data-form-beside]):has([data-message]:not([hidden])) {
+      scroll-padding-bottom: 170px;
+    }
+  }
+
   /* Nor under the row over a tree, which stands at the top of the window or under the header. */
   html:has([data-tree-controls]) {
     scroll-padding-top: 69px;

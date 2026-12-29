@@ -14,9 +14,9 @@ paths:
   - "app/actions/{events,persons,photos}/**/*.{ts,tsx}"
   - "app/actions/refuse-save.ts"
   - "app/middleware/**/*"
-  - "app/ui/{button-link,dialog*,field*,form*,question-dialog*}/**/*"
-  - "app/ui/public/{button,dialog-guard,field*,submit-button,suggestion-field}/**/*"
-  - "app/ui/public/{field-*,move-active,place-menu}.ts"
+  - "app/ui/{button-link,dialog*,field*,form*,page-with-form,question-dialog*}/**/*"
+  - "app/ui/public/{button,dialog-guard,field*,loss-question,submit-button,suggestion-field}/**/*"
+  - "app/ui/public/{field-*,form-focus,guard-loss,has-changes,keep-selection,move-active,place-menu}.ts"
   - "app/utils/{form-*,message}.ts"
   - "app/utils/public/suggestions.ts"
 ---
@@ -71,7 +71,7 @@ and makes the rest `inert`.
 - **What has to be read before the form is sent again**, and takes more than a sentence, is a
   `FormNotice` with a `FormNoticeTitle`, given as `notice`.
 - **A dialog that stays open after a save** goes to an address that names what was saved. That name is the
-  `entryKey` of its `DialogBody`, under which the fields are new and hold only what the page gives them. Its
+  `entryKey` of its `DialogForm`, under which the fields are new and hold only what the page gives them. Its
   message has `isInForm`, so `DialogForm` says it above the fields and not the page under the dialog, and
   `closeLabel` is _Zavřít_. The action that draws the form begins with `followFormMessage()`: a change of the
   theme may draw the older address first, whose filled in form would be sent again (`log 0027`).
@@ -79,3 +79,17 @@ and makes the rest `inert`.
   the second would keep what was typed in the first.
 - **A question about a record** is a `QuestionDialog` instead, with a `QuestionDialogTitle`, what the
   answer does and the `QuestionDialogActions`.
+
+## A form beside a page
+
+It is a part of the page and no dialog, so the rest of the page can be used while it is open (15w, `log 0033`).
+
+- **`PageWithForm`** holds a `FormBeside` and the `PageBody`. The form stands beside it, or over it in a narrow
+  page. It has the parts of a dialog, and `Document` gets `hasForm`, by which a message stays clear of its footer.
+- **What is typed stays** while the page is drawn again: `draft="kept"` tells `DialogForm` to leave its fields
+  alone, and `draft="returned"` that this is the answer to the form, which it has to show.
+- **Its guard** is an island of its own, because which pages keep the form is a matter of the page
+  (`keeps-entry.ts` of the events). The question, the watch over the ways out and the focus are shared with
+  `DialogGuard`: `LossQuestion`, `guard-loss.ts` and `form-focus.ts` in `app/ui/public/`.
+- **It asks for the focus only when it has just been opened or saved**, never on another page of the list or
+  under a dialog.

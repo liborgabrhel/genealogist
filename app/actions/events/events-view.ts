@@ -1,10 +1,27 @@
 import { NO_FILTER } from "../../data/event-filter.ts"
-import { type EventListView } from "../../data/event-list.server.ts"
+import {
+  type EventList,
+  type EventListView,
+} from "../../data/event-list.server.ts"
 import { routes } from "../../routes.ts"
 import { readPageNumber } from "../../utils/list-page.ts"
+import { isOpenedFrom, toOriginParams } from "../persons/dialog-origin.ts"
+import {
+  readEventPreset,
+  toEventPresetParams,
+} from "../persons/event-preset.ts"
+
+/** What the page shows of the events, and whether the form of a new one is open beside them (15w). */
+export type EventsView = EventListView & {
+  /** The open form. `after` is the id of the event it has saved last, whose type and place it keeps. */
+  entry?: { after?: string }
+}
+
+/** The events the page shows. */
+export type ShownEvents = EventList<EventsView>
 
 /** The page as it is opened: every event along the timeline. */
-export const DEFAULT_EVENTS_VIEW: EventListView = {
+export const DEFAULT_EVENTS_VIEW: EventsView = {
   ...NO_FILTER,
   layout: "timeline",
   sort: "date",
@@ -13,7 +30,7 @@ export const DEFAULT_EVENTS_VIEW: EventListView = {
 }
 
 /** Reads from the address what of the events is shown. What makes no sense there is the default. */
-export function readEventsView(url: URL): EventListView {
+export function readEventsView(url: URL): EventsView {
   const { searchParams } = url
   const isList = searchParams.get("layout") === "list"
   const sort = searchParams.get("sort")
@@ -26,8 +43,14 @@ export function readEventsView(url: URL): EventListView {
     sort: isList && (sort === "type" || sort === "place") ? sort : "date",
     isDescending: isList && searchParams.get("order") === "descending",
     page: readPageNumber(searchParams),
+    ...(isEntryOpen(url) && { entry: { after: readEventPreset(url).after } }),
   }
 }
+
+/** On the page itself its path says so, and a dialog that lies over it says it in `from`. */
+const isEntryOpen = (url: URL): boolean =>
+  url.pathname === routes.events.addEvent.href() ||
+  isOpenedFrom(url, "events-form")
 
 /** The two years of a range as they were written, when one of them cannot be read. */
 export type UnreadYears = { fromYear: string; toYear: string }
@@ -63,21 +86,19 @@ export function dropEmptyParams(url: URL): string | undefined {
   const params = [...url.searchParams]
   const filled = params.filter(([, value]) => value.trim() !== "")
   if (filled.length === params.length) return undefined
-  return routes.events.index.href(null, {
-    searchParams: Object.fromEntries(filled),
-  })
+  const search = new URLSearchParams(filled).toString()
+  return search === "" ? url.pathname : `${url.pathname}?${search}`
 }
 
 const SHOWN_EVENT = "event"
 
 /**
- * The view as the parameters of an address, without what is the default. The dialogs over the page carry
- * them too, so that the way back leads to the same events.
+ * The view as the parameters of an address, without what is the default.
  *
  * @param eventId The event of that page that gets the focus (15z).
  */
 export function toEventsParams(
-  view: EventListView,
+  view: EventsView,
   eventId?: string
 ): Record<string, string> {
   const { fromYear, isDateMissing, isDescending, layout } = view
@@ -92,19 +113,45 @@ export function toEventsParams(
     ...(isDescending && { order: "descending" }),
     ...(page !== 1 && { page: String(page) }),
     ...(eventId !== undefined && { [SHOWN_EVENT]: eventId }),
+    ...toEventPresetParams({ after: view.entry?.after }),
   }
 }
 
+/**
+ * The same for the address of a dialog over the page, or of what is done from it, so that the way back leads
+ * to the same events, and to the form that is open beside them.
+ */
+export const toEventsOriginParams = (
+  view: EventsView
+): Record<string, string> => ({
+  ...(view.entry !== undefined && toOriginParams("events-form")),
+  ...toEventsParams(view),
+})
+
 /** The address of the events as the view has them, and of one of them. */
-export function hrefToEvents(view: EventListView, eventId?: string): string {
-  return routes.events.index.href(null, {
-    searchParams: toEventsParams(view, eventId),
-  })
-}
+export const hrefToEvents = (view: EventsView, eventId?: string): string =>
+  hrefToPage(view, toEventsParams(view, eventId))
+
+/** The path of the page says whether the form of a new event is open. */
+const hrefToPage = (
+  { entry }: EventsView,
+  searchParams: Record<string, string>
+): string =>
+  (entry === undefined ? routes.events.index : routes.events.addEvent).href(
+    null,
+    { searchParams }
+  )
+
+/** The address of the same events with the form of a new one, empty, or with it closed. */
+export const hrefToOpenedEntry = (view: EventsView): string =>
+  hrefToEvents({ ...view, entry: {} })
+
+export const hrefToClosedEntry = (view: EventsView): string =>
+  hrefToEvents({ ...view, entry: undefined })
 
 /** The address of the events with a part of the view changed, on its first page unless that is it. */
 export const hrefToChangedEvents = (
-  view: EventListView,
+  view: EventsView,
   change: Partial<EventListView>
 ): string => hrefToEvents({ ...view, page: 1, ...change })
 
@@ -119,31 +166,26 @@ const FOCUS = "focus"
  * its form (15r). Without an event it goes to the way out of a filter that finds none.
  */
 export const hrefToEventDate = (
-  view: EventListView,
+  view: EventsView,
   eventId: string | undefined
 ): string =>
-  routes.events.index.href(null, {
-    searchParams: { ...toEventsParams(view, eventId), [FOCUS]: "date" },
-  })
+  hrefToPage(view, { ...toEventsParams(view, eventId), [FOCUS]: "date" })
 
 /** Whether the address leads to the date of its event: to that of a card, or to the field of the form. */
 export const isAtDate = ({ searchParams }: URL): boolean =>
   searchParams.get(FOCUS) === "date"
 
 /** The address of the form of an event, opened to fill in the date. */
-export const hrefToDateField = (eventId: string, view: EventListView): string =>
+export const hrefToDateField = (eventId: string, view: EventsView): string =>
   routes.events.editEvent.href(
     { eventId },
-    { searchParams: { ...toEventsParams(view), [FOCUS]: "date" } }
+    { searchParams: { ...toEventsOriginParams(view), [FOCUS]: "date" } }
   )
 
 /** The address of the form of an event over those events. */
-export function hrefToArchiveEvent(
-  eventId: string,
-  view: EventListView
-): string {
+export function hrefToArchiveEvent(eventId: string, view: EventsView): string {
   return routes.events.editEvent.href(
     { eventId },
-    { searchParams: toEventsParams(view) }
+    { searchParams: toEventsOriginParams(view) }
   )
 }

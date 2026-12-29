@@ -57,18 +57,25 @@ paths:
 - **The form of a person** writes the birth and the death as fields, so it reads the whole events with
   `findLifeEvents()` and saves them with `saveLifeEvent()`, both in `app/data/life-events.server.ts`
   (`log 0009`). Any other event can only be chosen there from those that exist.
-- **A new event** is written in its own dialog, `/persons/add-event/:personId`, by `createEvent()` in
-  `app/data/new-event.server.ts`, which also takes _Žijící_ from everybody whose death it is. Two fields of
+- **A new event** is written in a dialog, `/persons/add-event/:personId`, or beside the events of the archive,
+  `/events/add-event`, by `createEvent()` in `app/data/new-event.server.ts`, which also takes _Žijící_ from everybody whose death it is. Two fields of
   the form say whose it is and who is only related to it, and nobody is in both. `checkEvent()` in
   `app/actions/persons/` asks the same of everybody whose event it is, in the transaction that saves it: no
   second own birth or death, and no death certain to come before the birth. Its type is a `SuggestionField`
   (`app-forms`) of what `listEventTypeSuggestions()` in `app/data/event-types.server.ts` reads.
 - **A dialog about an event** lies over the page of a person, `/persons/edit-event/:personId/:eventId`, or over
   that of all events, `/events/edit-event/:eventId`. Deleting and bringing back have a pair of addresses too.
-  `event-origin.tsx` reads which of the two it is and writes every way out, to the same page of the events. When
-  the event has moved to another page of them, `describeEventPage()` says to which (15z, `log 0031`).
-- **An event is corrected** in that form, from its `TimelineEditLink`. `EventFields` are the fields of both
-  forms. `findEvent()` in `app/data/event-record.server.ts` reads the whole event, `correctEvent()` in
+  `event-origin.tsx` reads which of the two it is, `from=events-form` when a new event is being written there,
+  and writes every way out, to the same page of the events. When the event has moved to another page of them,
+  `describeEventPage()` says to which (15z, `log 0031`).
+- **The form beside the events** stays open after a save, which the entry of `EventsView` says together with the
+  event saved last (15w, `log 0033`). Whatever leads from that page back to it or to a dialog over it takes its
+  address from `events-view.ts` or from the origin, so that it carries the form on and nothing typed is lost.
+  A dialog over it whose record is gone answers with `keepOpenEntry()`.
+  `event-entry.ts` reads what it says of the saved event anew on every page. The first event of an archive is
+  written there too.
+- **An event is corrected** in a dialog, from its `TimelineEditLink`. `EventFields` are the fields of every form
+  of an event. `findEvent()` in `app/data/event-record.server.ts` reads the whole event, `correctEvent()` in
   `app/data/event-correction.server.ts` writes it and touches only the links that differ, and `checkEvent()`
   leaves the event itself out. A date that nobody has touched is not judged again while the type stays
   (`log 0029`).

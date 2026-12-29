@@ -41,9 +41,10 @@ type EventPeople = {
 
 export type ListedEvent = ArchiveEvent & EventPeople
 
-export type EventList = {
+/** @template View What a page adds to the view it asks for comes back with it. */
+export type EventList<View extends EventListView = EventListView> = {
   /** What was asked for, with the page that is shown, and without a type the archive has not. */
-  view: EventListView
+  view: View
   /** The events of the page. */
   rows: ListedEvent[]
   pageCount: number
@@ -63,10 +64,10 @@ export type EventList = {
 export const EVENTS_ON_PAGE = 50
 
 /** Reads one page of the events. The persons are read only for the events of the page. */
-export async function findEventList(
+export async function findEventList<View extends EventListView>(
   database: Database,
-  wantedView: EventListView
-): Promise<EventList> {
+  wantedView: View
+): Promise<EventList<View>> {
   const { everything, found, types, view } = await findEvents(
     database,
     wantedView
@@ -116,7 +117,10 @@ export async function findEventPlace(
 }
 
 /** Finds the events of a view, on all its pages, in its order. */
-async function findEvents(database: Database, view: EventListView) {
+async function findEvents<View extends EventListView>(
+  database: Database,
+  view: View
+) {
   const everything = await listArchiveEvents(database)
   const types = await listEventTypes(database)
   const typeId = types.find(({ id }) => id === view.typeId)?.id ?? null

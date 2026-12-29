@@ -6,6 +6,7 @@ import { PageBody } from "../ui/page-body/component.tsx"
 import { PageHeader } from "../ui/page-header/component.tsx"
 import { PageTitle } from "../ui/page-title/component.tsx"
 import { Page } from "../ui/page/component.tsx"
+import { type Message } from "../utils/message.ts"
 import { shortenId } from "../utils/shorten-id.ts"
 import { Document } from "./document.tsx"
 
@@ -56,6 +57,20 @@ type MissingRecord = {
   id: string
   kind: keyof typeof RECORDS
 }
+
+/** The same said by a message, over a page that is there. */
+export const describeMissingRecord = (
+  kind: MissingRecord["kind"],
+  id: string
+): Message => ({
+  notes: [
+    {
+      text: `Záznam ${shortenId(id)} byl smazán, nebo odkaz míří jinam.`,
+    },
+  ],
+  text: RECORDS[kind].title,
+  tone: "info",
+})
 
 /** Answers an address of a record that is not in the archive, with a way back to its list (10c). */
 export function renderMissingRecord(

@@ -6,7 +6,11 @@ import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
 import { redirectWithMessage } from "../utils/message.ts"
 import { drawControlsPage } from "./controls-page.ts"
-import { drawEventLinks, drawEventViews } from "./event-links.ts"
+import {
+  drawEntryLinks,
+  drawEventLinks,
+  drawEventViews,
+} from "./event-links.ts"
 import { EMPTY_ARCHIVE, type FakeArchive } from "./fake-archive.ts"
 import {
   createFakeGenealogist,
@@ -33,6 +37,11 @@ const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
   { key: "empty", label: "An empty archive", create: () => EMPTY_ARCHIVE },
   { key: "pair", label: "A married pair", create: () => MARRIED_PAIR },
+  {
+    key: "unwritten",
+    label: "Persons without events",
+    create: () => ({ ...MARRIED_PAIR, events: [] }),
+  },
   { key: "tangled", label: "A tangled family", create: () => TANGLED_FAMILY },
   { key: "large", label: "A large archive", create: createLargeArchive },
 ] as const satisfies readonly {
@@ -248,7 +257,7 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           · ${drawTreeLinks()} ·
           <a href="${routes.events.index.href()}">Events</a>, on the most pages
           and with the fullest cards in the archive of 248 persons,
-          ${drawEventViews()} ·
+          ${drawEventViews()} · Add an event beside them, ${drawEntryLinks()} ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>

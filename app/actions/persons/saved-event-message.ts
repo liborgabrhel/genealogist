@@ -106,7 +106,11 @@ export async function offerMarriage(
   ]
 }
 
-function writeKept(isPlaceKept: boolean, personName: string | null): string {
+/** What of the event is still filled in, and which person when the form is over their page. */
+export function writeKept(
+  isPlaceKept: boolean,
+  personName: string | null = null
+): string {
   if (personName === null) {
     return isPlaceKept
       ? "Vyplněné zůstaly typ a místo."

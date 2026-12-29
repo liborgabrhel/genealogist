@@ -1,9 +1,8 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { type EventListView } from "../../data/event-list.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { IconX } from "../../ui/public/icon-x/component.tsx"
-import { hrefToChangedEvents, isYear } from "./events-view.ts"
+import { type EventsView, hrefToChangedEvents, isYear } from "./events-view.ts"
 
 type Props = {
   /** The button that uses the range. */
@@ -13,7 +12,7 @@ type Props = {
   /** The events are narrowed down by it. */
   isOn: boolean
   values: { fromYear: string; toYear: string }
-  view: EventListView
+  view: EventsView
 }
 
 const rangeStyle = css({

@@ -6,6 +6,7 @@ import { findPersonChoices } from "../../data/person-choices.server.ts"
 import { findPersonList } from "../../data/person-list.server.ts"
 import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { type PersonRow, persons } from "../../data/tables.ts"
+import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import {
   type FieldErrors,
@@ -25,6 +26,7 @@ import {
 import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
 import {
   getPersonsView,
+  keepOpenEntry,
   readArchiveOrigin,
   readEventsAddress,
 } from "./event-origin.tsx"
@@ -60,7 +62,7 @@ export const openRelationshipForm = createAction(
     const choices = await readChoices(database, id)
     const origin = await readOrigin(database, id, url)
     if (choices === undefined || origin === undefined) {
-      return renderMissingRecord({ render }, { id, kind: "person" })
+      return renderMissingPerson({ render }, url, id)
     }
     return render(
       <AddRelationshipPage
@@ -83,7 +85,7 @@ export const submitRelationshipForm = createAction(
       const choices = await readChoices(database, id)
       const origin = await readOrigin(database, id, url)
       if (choices === undefined || origin === undefined) {
-        return renderMissingRecord({ render }, { id, kind: "person" })
+        return renderMissingPerson({ render }, url, id)
       }
       const namesake = choices.relatives.find((each) => each.id === namesakeId)
       return render(
@@ -133,7 +135,7 @@ export const submitRelationshipForm = createAction(
     const choices = await readChoices(database, id)
     const origin = await readOrigin(database, id, url)
     if (choices === undefined || origin === undefined) {
-      return renderMissingRecord({ render }, { id, kind: "person" })
+      return renderMissingPerson({ render }, url, id)
     }
     const isRefused = outcome?.kind === "refused"
     // Whoever cannot be chosen is not left in the form.
@@ -234,7 +236,9 @@ async function readOrigin(
 
 function readOriginAddress(url: URL): RelationshipOriginAddress {
   // The page number in it is of the events, not of the persons.
-  if (isOpenedFrom(url, "events")) return readEventsAddress(url)
+  if (isOpenedFrom(url, "events") || isOpenedFrom(url, "events-form")) {
+    return readEventsAddress(url)
+  }
   const view = readPersonsView(url)
   if (isOpenedFrom(url, "list")) return { kind: "list", view }
   return isOpenedFrom(url, "relationships")
@@ -287,3 +291,12 @@ function describeRefusal(
   }
   return {}
 }
+
+/** The dialog may lie over the form of a new event, which stays open without it. */
+const renderMissingPerson = (
+  context: Pick<AppContext, "render">,
+  url: URL,
+  id: string
+) =>
+  keepOpenEntry(readEventsAddress(url), "person", id) ??
+  renderMissingRecord(context, { id, kind: "person" })
