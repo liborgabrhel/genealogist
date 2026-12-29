@@ -2,6 +2,7 @@ import {
   writeDeletedEvent,
   writeEventRestoration,
 } from "../actions/persons/event-deletion-sentences.ts"
+import { writeEventPage } from "../actions/persons/event-page-note.ts"
 import { describeLostDeaths } from "../actions/persons/lost-death-notes.ts"
 import {
   DEFAULT_VIEW,
@@ -130,6 +131,23 @@ export const MESSAGES = [
         typeName: "Úmrtí",
       }),
       tone: "success",
+    },
+  },
+  {
+    key: "event-moved",
+    label: "Corrected, an event that is on another page of the events now",
+    message: {
+      notes: [
+        writeEventPage(
+          "slavnost",
+          { name: "Slavnost", owners: [], typeName: "Sraz" },
+          { page: 7, pageCount: 13 },
+          { page: 1 },
+          "Teď je"
+        ),
+      ],
+      text: "Uloženo — Slavnost",
+      tone: "info",
     },
   },
   {

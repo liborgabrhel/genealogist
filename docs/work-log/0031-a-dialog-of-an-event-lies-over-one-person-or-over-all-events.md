@@ -24,7 +24,8 @@ is never taken for a page of the other list.
 
 **An event that moves to another page of the events is not looked for.** The way out leads to the page the dialog was
 opened from, the focus goes to the event that has its place now, and the message says where it is and leads there
-(15z). `event` in the address names the event that gets the focus.
+(15z). `event` in the address names the event that gets the focus, also once the marriage of a corrected
+wedding is saved.
 
 **An event that had nobody comes back.** The page of all events shows it. One whose persons are all gone is refused as
 before: with them it would come back as something it never was.

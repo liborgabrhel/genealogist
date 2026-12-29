@@ -154,6 +154,16 @@ describe("the dialogs about an event over all events", () => {
     assert.ok(back.includes('href="/events/edit-event/bez-osob"'))
   })
 
+  it("keep the page of the events after a deletion and a return", async () => {
+    const opened = await open(createLargeArchive())
+    const { page } = await opened.get("/events?page=2")
+    const [, id] = /\/events\/edit-event\/([^"?]+)\?page=2/.exec(page)!
+    const deletion = await confirm(opened, `/events/delete-event/${id}?page=2`)
+    assert.equal(deletion.location, "/events?page=2")
+    const wayBack = readWayBack(await opened.follow(deletion.response))
+    assert.equal((await opened.post(wayBack)).location, "/events?page=2")
+  })
+
   it("say on which page an event is that came back to another one", async () => {
     const opened = await open(createLargeArchive())
     const page = await opened.follow((await confirm(opened, NOBODYS)).response)
@@ -163,10 +173,15 @@ describe("the dialogs about an event over all events", () => {
     assert.equal(findLink(back, "Ukázat událost"), "/events?event=bez-osob")
   })
 
-  it("lead to the marriage of a corrected wedding and back to the events", async () => {
+  it("lead to the marriage of a corrected wedding and back to the same page", async () => {
     const { follow, get, post } = await open({
       ...MARRIED_PAIR,
       events: [
+        ...Array.from({ length: 50 }, () => ({
+          date: "1900",
+          persons: [],
+          type: "Setkání",
+        })),
         {
           date: "1920",
           key: "obrad",
@@ -177,19 +192,25 @@ describe("the dialogs about an event over all events", () => {
       relationships: [],
     })
     const [first, second] = MARRIED_PAIR.persons.map(({ key }) => key)
-    const saved = await post("/events/edit-event/obrad", {
+    const saved = await post("/events/edit-event/obrad?page=2", {
       date: "1920",
       owners: [first!, second!],
       type: "Sňatek",
     })
+    assert.equal(saved.location, "/events?page=2")
     const page = await follow(saved.response)
     const link = findLink(page, "Přidat manželství")!
     assert.match(link, /^\/persons\/add-relationship\/.+[?&]from=events(&|$)/)
 
-    const form = (await get(link)).page
+    // What belongs to the list of persons is not carried on.
+    const form = (await get(`${link}&search=novot&sort=birth`)).page
     assert.ok(isOverEvents(form))
-    assert.match(readDialog(form), /data-dialog-close[^>]*href="\/events"/)
+    assert.match(
+      readDialog(form),
+      /data-dialog-close[^>]*href="\/events\?page=2"/
+    )
     const [, action] = /<form[^>]* action="([^"]+)"/.exec(readDialog(form))!
+    assert.doesNotMatch(action!, /search|sort/)
     const { searchParams } = new URL(link, "http://localhost")
     const relationship = await post(action!, {
       partnership: "spouse",
@@ -199,7 +220,7 @@ describe("the dialogs about an event over all events", () => {
       relativeSource: "existing",
       role: "partner",
     })
-    assert.equal(relationship.location, "/events")
+    assert.equal(relationship.location, "/events?page=2")
   })
 
   it("lead back to the events from an event that is not there", async () => {

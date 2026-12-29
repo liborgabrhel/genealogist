@@ -76,6 +76,25 @@ describe("the focus after a dialog over all events", () => {
     await waitForFocus(page, FEAST)
   })
 
+  it("stays on the page when its last event has moved to an earlier one", async (testContext) => {
+    const page = await openEvents(testContext, "/events?page=2")
+    const ids = await listEventIds(page)
+    await openForm(page, ids.at(-1)!)
+    await page.getByRole("textbox", { name: "Datum" }).fill("1700")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await waitForFocus(page, ids.at(-2)!)
+  })
+
+  it("returns from a dialog about a person to the event that led there", async (testContext) => {
+    const page = await openEvents(
+      testContext,
+      `/persons/add-relationship/person-0-0?from=events&event=${FEAST}`
+    )
+    await waitForDialog(page, "Přidat vztah")
+    await page.keyboard.press("Escape")
+    await waitForFocus(page, FEAST)
+  })
+
   it("goes over the end of a page after a deletion, and back with the event", async (testContext) => {
     const page = await openEvents(testContext)
     const last = (await listEventIds(page)).at(-1)!

@@ -23,10 +23,14 @@ import {
   type RelationshipOriginAddress,
 } from "./add-relationship-page.tsx"
 import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
-import { readArchiveOrigin, readEventsAddress } from "./event-origin.tsx"
+import {
+  getPersonsView,
+  readArchiveOrigin,
+  readEventsAddress,
+} from "./event-origin.tsx"
 import { EMPTY_PERSON } from "./person-form.ts"
 import { readPersonOrigin, readPersonOriginAddress } from "./person-origin.tsx"
-import { DEFAULT_VIEW, readPersonsView } from "./persons-view.ts"
+import { readPersonsView } from "./persons-view.ts"
 import {
   PARTNERSHIPS,
   RELATIONSHIP_ROLES,
@@ -121,7 +125,7 @@ export const submitRelationshipForm = createAction(
               type: relationship!.type,
             },
           },
-          origin.kind === "events" ? DEFAULT_VIEW : origin.view
+          getPersonsView(origin)
         )
       )
     }

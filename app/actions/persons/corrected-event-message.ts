@@ -69,7 +69,9 @@ export async function describeCorrectedEvent(
     recorded.type.name !== corrected.type.name ||
     recorded.ownerIds.join() !== corrected.ownerIds.join()
   ) {
-    notes.push(...(await offerMarriage(transaction, summary, origin)))
+    const address =
+      origin.kind === "events" ? { ...origin, eventId: recorded.id } : origin
+    notes.push(...(await offerMarriage(transaction, summary, address)))
   }
   return {
     ...(notes.length > 0 && { notes: notes.slice(0, LINE_COUNT) }),

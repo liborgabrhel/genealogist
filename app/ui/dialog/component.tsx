@@ -14,8 +14,11 @@ type Props = {
   isUnsaved?: boolean
   /** What would not be saved, a whole sentence for the question before leaving. */
   lossNotice: string
-  /** What gets the focus when the link the dialog was opened by has gone with what was saved. */
-  nextFocusId?: string
+  /**
+   * What gets the focus when the link the dialog was opened by has gone with what was saved. Of several it is
+   * the first one that the page has.
+   */
+  nextFocusId?: string | string[]
   /** Keeps what was typed at one record from the form of another. */
   recordId?: string
 }

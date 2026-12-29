@@ -17,7 +17,7 @@ type Props = {
   /** What would not be saved, a whole sentence. Without it there is nothing to lose, and no question. */
   lossNotice?: string
   /** What gets the focus when the link the dialog was opened by is gone, before the title of the page. */
-  nextFocusId?: string
+  nextFocusId?: string | string[]
 }
 
 const questionStyle = css({

@@ -13,7 +13,7 @@ import { type Opener, readOpener } from "../pressed-link.ts"
 export function findOpener(
   pathname: string,
   pressed: Opener | undefined,
-  nextFocusId: string | undefined
+  nextFocusId: string | string[] | undefined
 ): HTMLElement | null {
   const path = CSS.escape(pathname)
   const links = [
@@ -33,11 +33,19 @@ export function findOpener(
   return (
     links.find(({ dataset }) => dataset.opener === undefined) ??
     links[0] ??
-    findById(nextFocusId)
+    findFirst([nextFocusId ?? []].flat())
   )
 }
 
-function findById(id: string | undefined): HTMLElement | null {
-  const element = id === undefined ? null : document.getElementById(id)
+function findFirst(ids: string[]): HTMLElement | null {
+  for (const id of ids) {
+    const element = findById(id)
+    if (element !== null) return element
+  }
+  return null
+}
+
+function findById(id: string): HTMLElement | null {
+  const element = document.getElementById(id)
   return element?.closest("[inert]") ? null : element
 }

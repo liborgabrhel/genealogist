@@ -21,10 +21,12 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
 import { toOriginParams, toTreeOriginParams } from "./dialog-origin.ts"
+import { toEventLinkId } from "./event-link-id.ts"
 import {
   type ArchiveEventOrigin,
   type ArchiveOriginAddress,
   EventOriginPage,
+  getPersonsView,
   hrefToEventOrigin,
   toEventOriginParams,
 } from "./event-origin.tsx"
@@ -37,7 +39,6 @@ import {
 } from "./person-origin.tsx"
 import { PersonsPage } from "./persons-page.tsx"
 import {
-  DEFAULT_VIEW,
   hrefToList,
   hrefToRelationships,
   toSearchParams,
@@ -268,10 +269,6 @@ function writeOrigin(origin: RelationshipOrigin, personId: string) {
     : { ...list, ...toOriginParams(origin.kind) }
 }
 
-/** The list of persons that the links of the form lead back to. */
-const getPersonsView = (origin: RelationshipOrigin): PersonListView =>
-  origin.kind === "events" ? DEFAULT_VIEW : origin.view
-
 const toTypedPerson = (values: PersonValues): TypedPerson => ({
   birth: { date: values.birth.date },
   death: { date: values.death.date },
@@ -325,6 +322,11 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
       closeHref={hrefToOrigin(origin, pagePersonId)}
       isUnsaved={values !== undefined}
       lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
+      nextFocusId={
+        origin.kind === "events" && origin.eventId !== undefined
+          ? toEventLinkId(origin.eventId)
+          : undefined
+      }
       recordId={id}
     >
       <RelationshipDialogHeader person={person} title={title} />

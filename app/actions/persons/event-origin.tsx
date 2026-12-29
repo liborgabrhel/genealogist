@@ -18,6 +18,7 @@ import {
   hrefToArchiveEvent,
   hrefToEvents,
   readEventsView,
+  readShownEventId,
   toEventsParams,
 } from "../events/events-view.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
@@ -41,7 +42,12 @@ export type EventOriginAddress =
   | { kind: "person"; personId: string; view: PersonListView }
   | ArchiveOriginAddress
 
-export type ArchiveOriginAddress = { kind: "events"; view: EventListView }
+export type ArchiveOriginAddress = {
+  /** The event that has led to a dialog about a person, and gets the focus after it. */
+  eventId?: string
+  kind: "events"
+  view: EventListView
+}
 
 /** The page a dialog about an event lies over. */
 export type EventOrigin = PersonEventOrigin | ArchiveEventOrigin
@@ -63,6 +69,7 @@ export const readPersonAddress = (
 })
 
 export const readEventsAddress = (url: URL): ArchiveOriginAddress => ({
+  eventId: readShownEventId(url),
   kind: "events",
   view: readEventsView(url),
 })
@@ -79,11 +86,11 @@ export async function readEventOrigin(
 
 export async function readArchiveOrigin(
   database: Database,
-  { kind, view }: ArchiveOriginAddress
+  { view, ...address }: ArchiveOriginAddress
 ): Promise<ArchiveEventOrigin> {
   const events = await findEventList(database, view)
   // A page that is not there any more is the last one.
-  return { events, kind, view: events.view }
+  return { ...address, events, view: events.view }
 }
 
 /**
@@ -156,29 +163,41 @@ export const toEventOriginParams = (
   origin: EventOriginAddress
 ): Record<string, string> =>
   origin.kind === "events"
-    ? { ...toOriginParams("events"), ...toEventsParams(origin.view) }
+    ? {
+        ...toOriginParams("events"),
+        ...toEventsParams(origin.view, origin.eventId),
+      }
     : toSearchParams(origin.view)
 
 /** The list of persons that a link to one of them leads back to. */
-export const getPersonsView = (origin: EventOriginAddress): PersonListView =>
-  origin.kind === "events" ? DEFAULT_VIEW : origin.view
+export const getPersonsView = (
+  origin:
+    | ArchiveOriginAddress
+    | {
+        kind: "list" | "person" | "relationships" | "tree"
+        view: PersonListView
+      }
+): PersonListView => (origin.kind === "events" ? DEFAULT_VIEW : origin.view)
 
 /**
  * What gets the focus once the event is gone from that page: the one after it, or the one before the last
- * (15n, 15z). The neighbour may be on the next page and come to this one with it.
+ * (15n, 15z). The one after the last of a page comes to it from the next one, unless the event has gone to
+ * an earlier page, and then the one before it is still there.
  */
 export function findNeighbourLinkId(
   origin: EventOrigin,
   eventId: string
-): string | undefined {
+): string | string[] | undefined {
   if (origin.kind === "person") {
     return findNextEventLinkId(origin.profile.events, eventId)
   }
   const { nextId, previousId, rows } = origin.events
   const ids = [previousId, ...rows.map(({ id }) => id), nextId]
   const index = ids.indexOf(eventId)
-  const neighbourId = index === -1 ? null : (ids[index + 1] ?? ids[index - 1])
-  return neighbourId ? toEventLinkId(neighbourId) : undefined
+  if (index === -1) return undefined
+  return [ids[index + 1], ids[index - 1]]
+    .filter((id) => typeof id === "string")
+    .map(toEventLinkId)
 }
 
 type Props = {
