@@ -9,7 +9,7 @@ type Page = Awaited<ReturnType<TestContext["serve"]>>
 
 const PATH = "/persons/add-event/person-0-0"
 
-/** The type of an event in the large archive, where one person has _Zaměstání_ and 15 _Zaměstnání_. */
+/** The type of an event in the large archive, where one person has _Zaměstání_ and 16 _Zaměstnání_. */
 async function openField(
   testContext: TestContext,
   {
@@ -97,17 +97,19 @@ describe("a field with suggestions", () => {
     assert.match(options[0]!, /^Narození použito 248krát$/)
     assert.match(options[1]!, /^Úmrtí použito \d+krát$/)
     assert.deepEqual(options.slice(2), [
-      "Zaměstnání použito 15krát",
+      "Zaměstnání použito 16krát",
+      "Neurčený typ použito jednou",
+      "Setkání použito jednou",
+      "Slavnostní shromáždění spolku vysloužilců použito jednou",
+      "Stěhování použito jednou",
       "Zaměstání použito jednou · možný překlep",
       "Sňatek zatím nepoužito",
       "Rozvod zatím nepoužito",
-      "Stěhování zatím nepoužito",
     ])
     await page.keyboard.press("Enter")
     assert.equal(await field.inputValue(), "")
     assert.equal(await getMenu(page).count(), 0)
 
-    await page.keyboard.press("ArrowUp")
     await page.keyboard.press("ArrowUp")
     await page.keyboard.press("ArrowUp")
     await page.keyboard.press("Enter")
@@ -117,7 +119,7 @@ describe("a field with suggestions", () => {
 
     await page.keyboard.press("ArrowDown")
     assert.equal(
-      (await readOptions(page)).at(-2),
+      (await readOptions(page)).at(-1),
       "*Rozvod vybráno zatím nepoužito*"
     )
   })
@@ -187,7 +189,7 @@ describe("a field with suggestions", () => {
       /^Takový typ v archivu není\.\s+Podobný zápis/
     )
     assert.deepEqual(await readOptions(page), [
-      "*Zaměstnání použito 15krát*",
+      "*Zaměstnání použito 16krát*",
       "Ponechat „Zamestnni“",
     ])
     assert.equal(
@@ -265,7 +267,7 @@ describe("a field with suggestions", () => {
     const { page, saves } = await openField(testContext, { hasScript: false })
     const field = page.getByLabel("Typ události")
     const list = page.locator(`#${await field.getAttribute("list")} option`)
-    assert.equal(await list.count(), 7)
+    assert.equal(await list.count(), 10)
     assert.equal(await page.getByLabel("Zobrazit nabídku").isVisible(), false)
     await field.fill("snatek")
     await page.getByRole("button", { name: "Uložit" }).click()
