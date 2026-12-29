@@ -112,15 +112,16 @@ describe("a field with suggestions", () => {
 
     await page.keyboard.press("ArrowUp")
     await page.keyboard.press("ArrowUp")
+    await page.keyboard.press("ArrowUp")
     await page.keyboard.press("Enter")
-    assert.equal(await field.inputValue(), "Rozvod")
+    assert.equal(await field.inputValue(), "Sňatek")
     await page.keyboard.press("Enter")
     assert.deepEqual(saves, [])
 
     await page.keyboard.press("ArrowDown")
     assert.equal(
-      (await readOptions(page)).at(-1),
-      "*Rozvod vybráno zatím nepoužito*"
+      (await readOptions(page)).at(-2),
+      "*Sňatek vybráno zatím nepoužito*"
     )
   })
 
