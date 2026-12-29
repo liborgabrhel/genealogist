@@ -45,6 +45,10 @@ export const routes = route({
     ),
   },
 
+  events: {
+    index: get("/events"),
+  },
+
   photos: {
     index: get("/photos"),
     add: get("/photos/add-photo"),

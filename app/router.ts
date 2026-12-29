@@ -12,6 +12,7 @@ import { createRouter, type MiddlewareContext } from "remix/router"
 
 import homeController from "./actions/controller.tsx"
 import { renderNotFound } from "./actions/error-page.tsx"
+import eventsController from "./actions/events/controller.tsx"
 import personsController from "./actions/persons/controller.tsx"
 import photosController from "./actions/photos/controller.tsx"
 import resourcesController from "./actions/resources/controller.ts"
@@ -90,6 +91,7 @@ export function createAppRouter(dependencies: Dependencies) {
   router.map(routes, homeController)
   router.map(routes.tree, treeController)
   router.map(routes.persons, personsController)
+  router.map(routes.events, eventsController)
   router.map(routes.photos, photosController)
   router.map(routes.resources, resourcesController)
 

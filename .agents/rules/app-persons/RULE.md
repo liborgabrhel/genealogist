@@ -27,8 +27,9 @@ paths:
   One file reads and writes that part of the address (`app/actions/persons/persons-view.ts`), the query
   returns one page (`app/data/person-list.server.ts`), and the screen puts `SearchField`, `SortLink`,
   `Pagination` and `EmptyNotice` together. A person in any list is a `PersonName` and a `PersonState`
-  (`log 0010`). The page of a record carries that part of the address on, so it leads back to the same
-  place of the list.
+  (`log 0010`). The events of the archive are a second such list (`app-events`), and
+  `app/utils/list-page.ts` cuts the page of both. The page of a record carries that part of the address
+  on, so it leads back to the same place of the list.
 - **The page of a person** is `/persons/:personId`, the only address of theirs: `hrefToPerson()` in
   `app/actions/persons/persons-view.ts` writes it. `findPersonProfile()` in
   `app/data/person-profile.server.ts` reads all it says, for the page itself and for the dialogs over it.

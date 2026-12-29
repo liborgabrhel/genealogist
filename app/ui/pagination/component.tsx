@@ -9,6 +9,8 @@ type Props = {
   /** What of the list is on the page, _51–100 z 248_. */
   children: RemixNode
   hrefToPage: (page: number) => string
+  /** Whether it has a frame of its own, where the list above it has none. */
+  isFramed?: boolean
   /** What the pages are of, for a screen reader. */
   label: string
   page: number
@@ -26,6 +28,10 @@ const footStyle = css({
   backgroundColor: "var(--bg-canvas)",
   color: "var(--text-muted)",
   font: "var(--type-hint)",
+  "&[data-is-framed]": {
+    border: "1px solid var(--border-default)",
+    borderRadius: "var(--radius-card)",
+  },
   "@container (width >= 960px)": { paddingInline: "18px" },
 })
 
@@ -77,9 +83,10 @@ const slotStyle = css({
  */
 export function Pagination(handle: Handle<Props>) {
   return () => {
-    const { children, hrefToPage, label, page, pageCount } = handle.props
+    const { children, hrefToPage, isFramed = false } = handle.props
+    const { label, page, pageCount } = handle.props
     return (
-      <div mix={footStyle}>
+      <div data-is-framed={isFramed ? "" : undefined} mix={footStyle}>
         <span>{children}</span>
         <nav aria-label={label} mix={pagesStyle}>
           {page > 1 ? (

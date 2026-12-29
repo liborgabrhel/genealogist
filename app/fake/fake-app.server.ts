@@ -241,6 +241,8 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             >without any</a
           >
           · ${drawTreeLinks()} ·
+          <a href="${routes.events.index.href()}">Events</a>, on the most pages
+          and with the fullest cards in the archive of 248 persons ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>

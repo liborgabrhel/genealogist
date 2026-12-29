@@ -50,6 +50,7 @@ describe("the panel", () => {
       ["/", undefined, undefined],
       ["/tree", undefined, undefined],
       ["/persons", "page", "1"],
+      ["/events", undefined, "0"],
       ["/photos", undefined, "0"],
     ])
     // The page of a form that came back with errors.
@@ -57,6 +58,7 @@ describe("the panel", () => {
       ["/", undefined, undefined],
       ["/tree", undefined, undefined],
       ["/persons", "true", "1"],
+      ["/events", undefined, "0"],
       ["/photos", undefined, "0"],
     ])
   })
@@ -64,7 +66,7 @@ describe("the panel", () => {
   it("marks nothing on a page outside of the sections", async () => {
     const sections = readSections(await (await app.get("/nope")).text())
 
-    assert.equal(sections.length, 4)
+    assert.equal(sections.length, 5)
     assert.ok(sections.every(([, current]) => current === undefined))
   })
 

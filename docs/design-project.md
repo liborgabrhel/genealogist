@@ -30,8 +30,8 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 00 Úvod a mapa     | `Main.dc.html`            | 00a–00e | what the app is for, who uses it, the states, the map, the legend          |
 | 01 Vzhled          | `01-Vzhled.dc.html`       | 01a–01h | palettes, roles in both themes, type, shapes, icons, contrast, the mark, motion    |
 | 02 Součástky       | `02-Soucastky.dc.html`    | 02a–02f | buttons, fields, pickers, person and feedback, the app panel, a dialog |
-| 02 Záznam          | `02-Zaznam.dc.html`       | 02h–02i | a record: its card, a missing fact, a relative, an event; the panel about one beside what is gone through |
-| 02 Seznam          | `02-Seznam.dc.html`       | 02g     | a search with sorting and pages                                            |
+| 02 Záznam          | `02-Zaznam.dc.html`       | 02h–02i, 02q | a record: its card, a missing fact, a relative, an event; the panel about one beside what is gone through; a form that stands there |
+| 02 Seznam          | `02-Seznam.dc.html`       | 02g, 02p | a search with sorting and pages; a filter |
 | 02 Měřítko         | `02-Meritko.dc.html`      | 02j–02l | the buttons that zoom, the scale between them; the numbers of generations and a scrollbar; marks and their switches |
 | 02 Nápověda        | `02-Napoveda.dc.html`     | 02m–02o | a field that suggests what the archive has, a likely typo, a value it does not have |
 | 03 K rozhodnutí    | `03-K-rozhodnuti.dc.html` | 03a–03b | where the design and the data model differ, what the conversion chose      |
@@ -61,6 +61,11 @@ Every screen has an anchor (`11a`) that is never renumbered. The map is on `00 �
 | 14 Sourozenci      | `14-Sourozenci.dc.html`   | 14s, 14aa–14ac | the kinds of siblings from the parents, a written one who may be only a stepsibling, what to write instead, on a phone |
 | 14 Úprava vztahu   | `14-Uprava-vztahu.dc.html` | 14v–14z | change a relationship, what cannot be chosen and why, the question before it is deleted, the messages and the focus after it, on a phone |
 | 15 Události        | `15-Udalosti.dc.html`     | 15a–15c | events, add an event with an incomplete date                               |
+| 15 Osa archivu     | `15-Osa-archivu.dc.html`  | 15p–15r, 15z | all events of the archive on a timeline: a card, a date to look for or left unknown, the focus and the messages |
+| 15 Filtr událostí  | `15-Filtr-udalosti.dc.html` | 15s–15u | the filter over the events, the counts, an empty page |
+| 15 Seznam událostí | `15-Seznam-udalosti.dc.html` | 15v | the same events as a list |
+| 15 Zápis vedle osy | `15-Zapis-vedle-osy.dc.html` | 15w–15x | a new event written beside the timeline, what stays after a save |
+| 15 Osa na telefonu | `15-Osa-na-telefonu.dc.html` | 15y | the timeline, the filter and the form on a phone |
 | 15 Přidat událost  | `15-Pridat-udalost.dc.html` | 15d–15f | add an event over the page of a person, whose it is, what stays after a save |
 | 15 Kontroly události | `15-Kontroly-udalosti.dc.html` | 15h–15i | what is refused; the warnings before an event that is unlikely |
 | 15 Událost na telefonu | `15-Udalost-na-telefonu.dc.html` | 15g | the form on a phone and without a script |

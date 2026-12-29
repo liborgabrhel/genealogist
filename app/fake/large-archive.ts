@@ -1,3 +1,4 @@
+import { CROWDED_EVENTS } from "./crowded-events.ts"
 import {
   EMPTY_ARCHIVE,
   type FakeArchive,
@@ -47,7 +48,7 @@ function pick<T>(items: readonly T[], index: number): T {
  */
 export function createLargeArchive(): FakeArchive {
   const persons: FakePerson[] = []
-  const events: FakeEvent[] = []
+  const events: FakeEvent[] = [...CROWDED_EVENTS]
   const photos: FakeArchive["photos"] = []
   const relationships: FakeArchive["relationships"] = []
   let surnamesAbove: Surname[] = []

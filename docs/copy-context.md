@@ -146,8 +146,13 @@ ale všude najednou.
     sňatku dvou osob, které v archivu partnery nejsou ani nebyly, řekne pruh `V archivu spolu zatím nemají
     zapsané manželství.` a nabídne `Přidat manželství`. Hláška po uložení manželství bez společného sňatku
     nabídne `Přidat sňatek`.
-- **časová osa**: oddíl na stránce osoby s jejími vlastními, souvisejícími i nezařazenými událostmi, jak
-  šly za sebou, a s jejím věkem u nich. Po smrti osoby se věk nepíše.
+- **časová osa**: události, jak šly za sebou. Na stránce osoby je to oddíl s jejími vlastními, souvisejícími i
+  nezařazenými událostmi a s jejím věkem u nich. Po smrti osoby se věk nepíše.
+- **Události**: stránka s časovou osou celého archivu, po padesáti událostech. Nad osou stojí jejich počet a první
+  a poslední rok: `612 událostí · 1849–2024`. Rok na kraji se píše s přesností, kterou má: `1849? – 2024`.
+  - Událost je tu karta. Kdo k ní patří, říkají řádky `Čí je to událost: …`, `S kým jen souvisí: …` a
+    `Bez zařazení: …`. Čtvrtá a další osoba se schová pod `a 5 dalších`.
+  - Událost bez jediné osoby má `bez připojených osob`. Pochází ze starších dat, nová se bez osoby neuloží.
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne
   `místo neuvedeno, doplnit místo úmrtí`. Drobné údaje, které chybí, stojí v jednom řádku `Neuvedeno`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:
