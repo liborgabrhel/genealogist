@@ -52,4 +52,13 @@ describe("the focus around an unknown date", () => {
     await page.keyboard.press("Escape")
     await waitForDate(page, "Doplnit datum")
   })
+
+  it("comes back to the way to the whole form when that was pressed", async (testContext) => {
+    const page = await openEvents(testContext)
+    await page.locator(`#event-link-${MOVING}`).click()
+    await page.locator('#page-dialog input[name="name"]').fill("Do Vídně")
+    await page.getByRole("button", { name: "Uložit" }).click()
+    await page.locator("#page-dialog").waitFor({ state: "detached" })
+    await page.locator(`#event-link-${MOVING}:focus`).waitFor()
+  })
 })

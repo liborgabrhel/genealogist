@@ -1,6 +1,7 @@
 import { redirect } from "remix/response/redirect"
 import { createAction } from "remix/router"
 
+import { findEventPage } from "../../data/event-list.server.ts"
 import {
   answerForDate,
   type UndatedOutcome,
@@ -58,9 +59,12 @@ async function submitAnswer(
   if (outcome === null || outcome.kind === "missing") {
     return renderMissingEvent(context, address, eventId, undefined)
   }
-  // The card shows the date it has got meanwhile.
-  if (outcome.kind === "dated")
-    return redirect(hrefToEvents(view, eventId), 303)
+  if (outcome.kind === "dated") {
+    // The card shows the date it has got meanwhile, by which it may be on another page.
+    const found = await findEventPage(database, eventId)
+    const page = found?.page ?? view.page
+    return redirect(hrefToEvents({ ...view, page }, eventId), 303)
+  }
   return redirectWithMessage(
     hrefToEventDate(view, eventId),
     isLeftUndated

@@ -12,7 +12,7 @@ description: |
 paths:
   - "app/actions/events/**/*.{ts,tsx}"
   - "app/actions/persons/**/*.{ts,tsx}"
-  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives}*.ts"
+  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives,undated-events}*.ts"
   - "app/ui/public/date-field/**/*"
   - "app/ui/timeline*/**/*"
   - "app/utils/{date-bounds,describe-date,form-date,partial-date,year-range}.ts"

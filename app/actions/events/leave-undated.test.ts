@@ -103,6 +103,18 @@ describe("an event whose date nobody knows", () => {
     assert.match(readText(await pages.follow(response)), /ponecháno neznámé — /)
   })
 
+  it("takes two answers at once, and another save beside them", async () => {
+    const answers = await Promise.all([
+      leave(MOVING),
+      leave(MOVING),
+      leave(DEATH),
+    ])
+    for (const { response } of answers) {
+      const text = readText(await pages.follow(response))
+      assert.match(text, /Datum ponecháno neznámé — /)
+    }
+  })
+
   it("opens its form at the date", async () => {
     const { page } = await pages.get(
       `/events/edit-event/${MOVING}?page=2&focus=date`
@@ -117,6 +129,13 @@ describe("an event whose date nobody knows", () => {
     assert.equal(location, `/events?page=2&event=${WEDDING}`)
     assert.equal(response.headers.get("Set-Cookie"), null)
     assert.ok(!readText(await readCard(WEDDING)).includes(TAG))
+  })
+
+  it("leads to the page its date has moved it to meanwhile", async () => {
+    const { location } = await pages.post(
+      `/events/leave-undated/${WEDDING}?page=1`
+    )
+    assert.equal(location, `/events?page=2&event=${WEDDING}`)
   })
 
   it("is said to be missing when it is deleted", async () => {

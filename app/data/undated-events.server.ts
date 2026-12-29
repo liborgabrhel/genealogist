@@ -1,6 +1,7 @@
 import { type Database } from "remix/data-table"
 
 import { isDateUnknown } from "../utils/partial-date.ts"
+import { runTransaction } from "./database.server.ts"
 import { fromSpanColumns } from "./date-columns.ts"
 import { type EventSummary, findEventSummary } from "./event-summary.server.ts"
 import { events } from "./tables.ts"
@@ -20,7 +21,7 @@ export async function answerForDate(
   eventId: string,
   isLeftUndated: boolean
 ): Promise<UndatedOutcome> {
-  return database.transaction(async (transaction) => {
+  return runTransaction(database, async (transaction) => {
     const event = await transaction.find(events, eventId)
     const summary = await findEventSummary(transaction, eventId)
     if (event === null || summary === undefined) return { kind: "missing" }

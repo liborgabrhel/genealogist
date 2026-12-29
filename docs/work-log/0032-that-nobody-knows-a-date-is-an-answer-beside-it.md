@@ -12,7 +12,8 @@ look the same, and a list of what is left to look for would never get shorter.
 ## Outcome
 
 **`events.is_left_undated` remembers the answer.** It is a yes or no beside the date, and the date stays as it is, an
-estimate included. An event with the answer is no warning anywhere, on the page of its person too (15r).
+estimate included. An event with the answer is no warning on a timeline, that of its person included (15r). A birth or a death at the
+head of that page still says _datum neznámé_, because there it is a fact about the person that is missing.
 
 **To be looked for is a date no side of which is known**, `isDateUnknown()`. A year, _okolo_ and a span known by one
 side are something the archive knows, so nobody is asked about them.
