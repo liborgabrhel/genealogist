@@ -188,6 +188,48 @@ describe("the form of a new event beside the others in a browser", () => {
     await page.waitForURL("**/persons")
   })
 
+  it("lets nothing on the page interrupt a save", async (testContext) => {
+    const page = await openEvents(testContext, "/events/add-event")
+    let sent = 0
+    await page.route("**/events/add-event*", async (route) => {
+      if (route.request().method() === "POST") {
+        sent += 1
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+      }
+      await route.continue()
+    })
+    await getField(page, "type").fill("Křest")
+    await getField(page, "date").fill("1931")
+    await choose(page, "Růžena Hájková")
+    await getForm(page).getByRole("button", { name: "Uložit" }).click()
+    const type = page.locator('select[name="eventType"]')
+    await type.selectOption({ index: 1 })
+
+    await page.getByText("Uloženo — Křest").waitFor()
+    await waitForFocus(page, 'input[name="date"]')
+    assert.equal(await getField(page, "date").inputValue(), "")
+    assert.equal(await type.inputValue(), "")
+    assert.equal(sent, 1)
+  })
+
+  it("keeps what is typed when Back leads to an event that is gone", async (testContext) => {
+    const page = await openEvents(testContext, "/events/add-event")
+    await getField(page, "date").fill("1931")
+    await page
+      .getByRole("link", { name: /^Upravit událost/ })
+      .first()
+      .click()
+    const dialog = page.locator("#page-dialog")
+    await dialog.getByRole("link", { name: "Smazat událost" }).click()
+    await dialog.getByRole("button", { name: "Smazat událost" }).click()
+    await dialog.waitFor({ state: "detached" })
+
+    await page.goBack()
+    await page.getByText("Událost neexistuje").waitFor()
+    assert.equal(await getField(page, "date").inputValue(), "1931")
+    assert.equal(new URL(page.url()).pathname, "/events/add-event")
+  })
+
   it("stands over the events in a narrow window and starts at its top after a save", async (testContext) => {
     const page = await openEvents(testContext, "/events/add-event")
     await page.setViewportSize({ width: 390, height: 844 })

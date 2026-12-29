@@ -71,6 +71,7 @@ paths:
 - **The form beside the events** stays open after a save, which the entry of `EventsView` says together with the
   event saved last (15w, `log 0033`). Whatever leads from that page back to it or to a dialog over it takes its
   address from `events-view.ts` or from the origin, so that it carries the form on and nothing typed is lost.
+  A dialog over it whose record is gone answers with `keepOpenEntry()`.
   `event-entry.ts` reads what it says of the saved event anew on every page. The first event of an archive is
   written there too.
 - **An event is corrected** in a dialog, from its `TimelineEditLink`. `EventFields` are the fields of every form

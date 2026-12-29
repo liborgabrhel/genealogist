@@ -9,6 +9,7 @@ import {
 } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { type AppContext } from "../../router.ts"
+import { FORM_BESIDE_ID } from "../../ui/form-beside/component.tsx"
 import { type EventEntry, readEventEntry } from "../events/event-entry.ts"
 import { EventsPage } from "../events/events-page.tsx"
 import { findNeighbourIds } from "../events/find-neighbour-ids.ts"
@@ -22,9 +23,14 @@ import {
   toEventsOriginParams,
   toEventsParams,
 } from "../events/events-view.ts"
-import { renderMissingRecord } from "../missing-record.tsx"
+import { redirectWithMessage } from "../../utils/message.ts"
+import {
+  describeMissingRecord,
+  renderMissingRecord,
+} from "../missing-record.tsx"
 import { toOriginParams } from "./dialog-origin.ts"
 import {
+  ADD_EVENT_LINK_ID,
   CLEAR_FILTER_LINK_ID,
   toDateActionId,
   toEventLinkId,
@@ -121,11 +127,29 @@ export function renderMissingEvent(
     const { personId: id } = address
     return renderMissingRecord(context, { id, kind: "person" })
   }
+  const answer = keepOpenEntry(address, "event", eventId)
+  if (answer !== undefined) return answer
   const label =
     address.kind === "person" ? "Zpět na stránku osoby" : "Zpět na události"
   const back = { href: hrefToEventOrigin(address), label }
   return renderMissingRecord(context, { back, id: eventId, kind: "event" })
 }
+
+/**
+ * Leads back to the form of a new event when it is open under a dialog that cannot be drawn: a page without it
+ * would lose what is typed there (log 0033). `undefined` when it is not.
+ */
+export const keepOpenEntry = (
+  address: EventOriginAddress,
+  kind: "event" | "person",
+  id: string
+): Response | undefined =>
+  address.kind === "events" && address.view.entry !== undefined
+    ? redirectWithMessage(
+        hrefToEventOrigin(address),
+        describeMissingRecord(kind, id)
+      )
+    : undefined
 
 /** Where every dialog about an event over that page leads back to. */
 export const hrefToEventOrigin = (origin: EventOriginAddress): string =>
@@ -195,7 +219,7 @@ export const getPersonsView = (
 
 /**
  * What gets the focus once the event is gone from that page: the one after it, or the one before the last
- * (15n, 15z), and the way out of the filter when it was the only one. The one after the last of a page comes to
+ * (15n, 15z), and when it was the only one the way out of the filter or to the first event. The one after the last of a page comes to
  * it from the next one, unless the event has gone to an earlier page, and then the one before it is still
  * there.
  */
@@ -213,6 +237,7 @@ export function findNeighbourLinkId(
       isAtDates ? toDateActionId : toEventLinkId
     ),
     CLEAR_FILTER_LINK_ID,
+    origin.view.entry === undefined ? ADD_EVENT_LINK_ID : FORM_BESIDE_ID,
   ]
 }
 

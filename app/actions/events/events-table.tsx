@@ -133,7 +133,13 @@ const dateStyle = css({
   "&[data-is-doubtful], &[data-is-doubtful] > small": {
     color: "var(--warning-strong)",
   },
-  "@container (width >= 720px)": { "& > small": { display: "block" } },
+  "& > [data-is-new]": {
+    color: "var(--accent-text)",
+    font: "var(--type-button-small)",
+  },
+  "@container (width >= 720px)": {
+    "& > small, & > [data-is-new]": { display: "block" },
+  },
 })
 
 const subjectStyle = css({
@@ -144,11 +150,6 @@ const subjectStyle = css({
     fontWeight: 600,
   },
   "& > [data-is-label]": { color: "var(--text-muted)" },
-  "& > [data-is-new]": {
-    display: "block",
-    color: "var(--accent-text)",
-    font: "var(--type-button-small)",
-  },
 })
 
 const placeStyle = css({
@@ -282,14 +283,14 @@ function renderEvent(event: ListedEvent, view: EventsView, isFocused: boolean) {
           <small>datum ponecháno neznámé</small>
         ) : (
           doubt !== undefined && <small aria-hidden="true">{doubt}</small>
+        )}{" "}
+        {view.entry?.after === id && (
+          <span data-is-new="">naposledy přidáno</span>
         )}
       </td>
       <td role="cell">{type.name}</td>
       <td mix={subjectStyle} role="cell">
         {renderSubject(event)}
-        {view.entry?.after === id && (
-          <span data-is-new="">naposledy přidáno</span>
-        )}
       </td>
       <td
         data-is-missing={place === null ? "" : undefined}

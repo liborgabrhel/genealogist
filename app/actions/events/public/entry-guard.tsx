@@ -82,10 +82,22 @@ export const EntryGuard = clientEntry(
           if (link === null) return
           // The page would come without what is said of the save.
           if (isSending) event.preventDefault()
-          else if (link.id === openerId) {
+          else if (link.id === openerId && !isForNewWindow(event)) {
             event.preventDefault()
             focusNextEntry(title, form, "type")
           }
+        },
+        { capture: true, signal }
+      )
+
+      // Nor by a form of the page, the filter or a button of a card: this one would stay filled in, and could
+      // be saved a second time.
+      document.addEventListener(
+        "submit",
+        (event) => {
+          if (!isSending || event.target === form) return
+          event.preventDefault()
+          event.stopImmediatePropagation()
         },
         { capture: true, signal }
       )
@@ -170,6 +182,9 @@ export const EntryGuard = clientEntry(
     )
   }
 )
+
+const isForNewWindow = ({ altKey, ctrlKey, metaKey, shiftKey }: MouseEvent) =>
+  altKey || ctrlKey || metaKey || shiftKey
 
 /** What was saved or refused is said at the top, in the form that scrolls by itself or on the page. */
 function showStart(section: HTMLElement) {

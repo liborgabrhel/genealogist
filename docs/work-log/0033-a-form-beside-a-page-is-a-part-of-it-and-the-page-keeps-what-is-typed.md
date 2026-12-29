@@ -20,7 +20,11 @@ the same form with the same `after`, so what the person has typed, chosen and be
 the answer to the form itself, and a form after another save, are drawn from what the server sends.
 
 **A question comes before a page that is drawn without that form**, and before no other. `keepsEntry()` tells them
-apart by the address alone.
+apart by the address alone, so an address that promises the form has to draw it: a dialog whose record is gone leads
+back to the form with a message, and not to the page of a missing record.
+
+**Nothing on the page interrupts a save.** A filter pressed in the meantime would take the answer away, and the form
+would stay filled in and ready to be saved again.
 
 **A dialog over the page says that the form is open**, `from=events-form` with the same `after`, so it is drawn under
 the dialog and the way out leads back to it. Before the first save there is no `after`, which is why `from` says it

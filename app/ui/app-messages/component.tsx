@@ -19,6 +19,10 @@ const messagesStyle = css({
   "@media (width < 1112px) and (height >= 480px)": {
     ":has([data-form-beside]) > &": { bottom: "calc(var(--space-3) + 65px)" },
   },
+  // Over what the page shows, not over the form beside it (15z).
+  "@media (width >= 1112px)": {
+    ":has([data-form-beside]) > &": { right: "344px" },
+  },
 })
 
 type Props = {

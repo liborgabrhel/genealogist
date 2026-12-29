@@ -276,6 +276,25 @@ describe("writing an event beside the others", () => {
     assert.equal(findLink(readForm(rest), "Zrušit"), "/events")
   })
 
+  it("stays open when the record of a dialog over it is gone", async () => {
+    const { get } = await open()
+    const { after } = await save()
+    for (const [path, title] of [
+      ["/events/edit-event/nobody", "Událost neexistuje"],
+      ["/events/delete-event/nobody", "Událost neexistuje"],
+      ["/persons/add-relationship/nobody", "Osoba neexistuje"],
+    ]) {
+      const search = `layout=list&after=${after}`
+      const { location, response } = await get(
+        `${path}?from=events-form&${search}`
+      )
+      assert.equal(location, `${FORM}?${search}`, path)
+      const page = await pages!.follow(response)
+      assert.match(readText(page), new RegExp(`${title}\\|Záznam nobody byl`))
+      assert.match(readForm(page), / data-rmx-preserve-dom=""/)
+    }
+  })
+
   it("comes back when the database refuses the event", async () => {
     const { post, trouble } = await open()
     trouble("locked")

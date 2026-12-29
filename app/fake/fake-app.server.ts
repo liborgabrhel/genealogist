@@ -37,6 +37,11 @@ const ARCHIVES = [
   { key: "novotny", label: "The Novotný family", create: () => NOVOTNY_FAMILY },
   { key: "empty", label: "An empty archive", create: () => EMPTY_ARCHIVE },
   { key: "pair", label: "A married pair", create: () => MARRIED_PAIR },
+  {
+    key: "unwritten",
+    label: "Persons without events",
+    create: () => ({ ...MARRIED_PAIR, events: [] }),
+  },
   { key: "tangled", label: "A tangled family", create: () => TANGLED_FAMILY },
   { key: "large", label: "A large archive", create: createLargeArchive },
 ] as const satisfies readonly {
