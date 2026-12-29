@@ -1,16 +1,17 @@
 import {
   clientEntry,
-  css,
   type Handle,
   type NavigationEvent,
-  on,
   ref,
 } from "remix/component"
 
-import { Button } from "../button/component.tsx"
+import { focusInvalid, focusNextEntry, unfold } from "../form-focus.ts"
+import { guardLoss } from "../guard-loss.ts"
+import { hasChanges } from "../has-changes.ts"
+import { keepSelection } from "../keep-selection.ts"
+import { LossQuestion } from "../loss-question/component.tsx"
 import { recallOpener } from "../pressed-link.ts"
 import { findOpener } from "./find-opener.ts"
-import { hasChanges } from "./has-changes.ts"
 
 type Props = {
   isUnsaved: boolean
@@ -20,51 +21,6 @@ type Props = {
   nextFocusId?: string | string[]
 }
 
-const questionStyle = css({
-  width: "min(460px, 100% - var(--space-8))",
-  maxWidth: "none",
-  padding: 0,
-  border: "1px solid var(--border-default)",
-  borderRadius: "var(--radius-dialog)",
-  backgroundColor: "var(--bg-surface-raised)",
-  boxShadow: "var(--elev-4)",
-  color: "var(--text-primary)",
-  overscrollBehavior: "contain",
-  "&::backdrop": { backgroundColor: "var(--overlay)" },
-  // It has no address, so it is not a page that fades (02f).
-  "@media (prefers-reduced-motion: no-preference)": {
-    "&, &::backdrop": {
-      opacity: 0,
-      transition:
-        "opacity var(--motion-short) var(--ease-change), display var(--motion-short) allow-discrete, overlay var(--motion-short) allow-discrete",
-    },
-    "&[open], &[open]::backdrop": { opacity: 1 },
-    "@starting-style": { "&[open], &[open]::backdrop": { opacity: 0 } },
-  },
-})
-
-/* The whole of the question, so that a press on the `<dialog>` itself is one beside it. */
-const contentStyle = css({
-  display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr)",
-  gap: "var(--space-3)",
-  padding: "var(--space-6)",
-  "& > h2": { font: "var(--type-question)" },
-  "& > p": {
-    margin: 0,
-    color: "var(--text-secondary)",
-    overflowWrap: "anywhere",
-  },
-})
-
-const actionsStyle = css({
-  display: "flex",
-  flexWrap: "wrap",
-  justifyContent: "space-between",
-  gap: "var(--space-2)",
-  paddingTop: "var(--space-1)",
-})
-
 /**
  * What a `Dialog` that is a page cannot do in HTML: it keeps the keyboard inside, takes Escape and a
  * press beside it for the way out, and asks before a change is lost (12h). Every way out is the link
@@ -73,8 +29,6 @@ const actionsStyle = css({
 export const DialogGuard = clientEntry(
   import.meta.url,
   function DialogGuard(handle: Handle<Props>) {
-    const titleId = `dialog-guard-${handle.id}`
-    const noticeId = `${titleId}-notice`
     let question: HTMLDialogElement | undefined
     /** What the person was about to do when the question came. */
     let leave = () => {}
@@ -91,9 +45,6 @@ export const DialogGuard = clientEntry(
       /** From the press on, because a browser may announce one save as two navigations. */
       let isSubmitted = false
       let isPressedInside = false
-      /** The last field with the focus, for a dialog the browser has closed by itself. */
-      let lastField: EventTarget | null = null
-      let lastSelection: [number, number] | null = null
 
       const isLosing = () =>
         !isSending &&
@@ -118,6 +69,9 @@ export const DialogGuard = clientEntry(
         form.querySelector<HTMLElement>("[data-first-question]")?.focus()
       }
 
+      // For a dialog the browser has closed by itself.
+      const readLastField = keepSelection(form, question, signal)
+
       dialog.addEventListener(
         "cancel",
         (event) => {
@@ -136,6 +90,7 @@ export const DialogGuard = clientEntry(
           if (event.target !== dialog || dialog.open) return
           if (!dialog.isConnected) return
           dialog.showModal()
+          const lastField = readLastField()
           if (lastField instanceof HTMLElement) lastField.focus()
           closeLink.click()
         },
@@ -163,31 +118,6 @@ export const DialogGuard = clientEntry(
         { signal }
       )
 
-      form.addEventListener(
-        "focusin",
-        ({ target }) => {
-          lastField = target
-        },
-        { signal }
-      )
-      form.addEventListener(
-        "focusout",
-        ({ target }) => {
-          lastSelection = readSelection(target)
-        },
-        { signal }
-      )
-      // Chrome gives the focus back to a field without its caret, and typing would do nothing.
-      question?.addEventListener(
-        "close",
-        () => {
-          const field = document.activeElement
-          if (field === lastField && isText(field) && lastSelection) {
-            field.setSelectionRange(...lastSelection)
-          }
-        },
-        { signal }
-      )
       form.addEventListener(
         "input",
         () => {
@@ -226,45 +156,26 @@ export const DialogGuard = clientEntry(
           dialog.scrollTop = 0
           if (form.querySelector("[data-saved-strip]") === null) {
             focusInvalid(form)
-          } else focusNextEntry(dialog, form)
+          } else focusNextEntry(dialog.querySelector("h2")!, form)
         },
         { signal }
       )
 
-      // Before the listener of the runtime, which leaves a navigation that was refused alone.
-      window.navigation?.addEventListener(
-        "navigate",
-        (event) => {
-          if (question === undefined || !isLosing()) return
-          if (!event.cancelable || event.formData !== null) return
-          // The browser asks about these by itself, in the words of `beforeunload`.
-          if (event.navigationType === "reload") return
-          if (event.hashChange || event.downloadRequest !== null) return
-          event.preventDefault()
-          const { key, url } = event.destination
-          leave = () => {
-            if (event.navigationType === "traverse") {
-              window.navigation.traverseTo(key)
-            } else if (url === closeLink.href) {
-              closeLink.click()
-            } else {
-              window.navigation.navigate(url)
-            }
-          }
-          question.close()
-          question.showModal()
-        },
-        { capture: true, signal }
-      )
-      window.addEventListener(
-        "beforeunload",
-        (event) => {
-          if (!isLosing()) return
-          event.preventDefault()
-          event.returnValue = ""
-        },
-        { signal }
-      )
+      if (question !== undefined) {
+        const asked = question
+        guardLoss(
+          {
+            ask(next) {
+              leave = next
+              asked.close()
+              asked.showModal()
+            },
+            findCloseLink: () => closeLink,
+            isLosing,
+          },
+          signal
+        )
+      }
 
       signal.addEventListener("abort", () => {
         setTimeout(() => {
@@ -286,46 +197,27 @@ export const DialogGuard = clientEntry(
     }
 
     /* Any element of the island will do, the dialog it stands in is what is guarded. */
-    const guardParent = ref((node, signal) => {
-      if (node instanceof HTMLDialogElement) question = node
+    const guardParent = (node: Element, signal: AbortSignal) =>
       guard(node.parentElement!.closest("dialog")!, signal)
-    })
 
     return () => {
       const { lossNotice } = handle.props
-      if (lossNotice === undefined) return <span hidden mix={guardParent} />
+      if (lossNotice === undefined) {
+        return <span hidden mix={ref(guardParent)} />
+      }
       return (
-        <dialog
-          aria-describedby={noticeId}
-          aria-labelledby={titleId}
-          mix={[
-            questionStyle,
-            guardParent,
-            on("click", (event) => {
-              if (event.target === question) question?.close()
-            }),
-          ]}
-        >
-          <div mix={contentStyle}>
-            <h2 id={titleId}>Zavřít bez uložení?</h2>
-            <p id={noticeId}>{lossNotice}</p>
-            <div mix={actionsStyle}>
-              <Button autofocus mix={on("click", () => question?.close())}>
-                Zpět do formuláře
-              </Button>
-              <Button
-                mix={on("click", () => {
-                  isDiscarded = true
-                  question?.close()
-                  leave()
-                })}
-                variant="failure"
-              >
-                Zahodit změny
-              </Button>
-            </div>
-          </div>
-        </dialog>
+        <LossQuestion
+          heading="Zavřít bez uložení?"
+          notice={lossNotice}
+          onDiscard={() => {
+            isDiscarded = true
+            leave()
+          }}
+          onNode={(node, signal) => {
+            question = node
+            guardParent(node, signal)
+          }}
+        />
       )
     }
   }
@@ -334,69 +226,4 @@ export const DialogGuard = clientEntry(
 function isInWindow(element: Element): boolean {
   const { bottom, top } = element.getBoundingClientRect()
   return top >= 0 && bottom <= innerHeight
-}
-
-/**
- * What to read before the form is sent again. Without it the field to correct first, or in a group the
- * option that holds, or the first one. When the form is refused as a whole, it is the field the browser
- * would stop at, which the server has emptied. One that is not in sight says so by its `invalid`, and
- * whoever has hidden it knows where to go instead.
- */
-function focusInvalid(form: HTMLFormElement) {
-  const notice = form.querySelector<HTMLElement>("[data-form-notice]")
-  if (notice !== null) {
-    notice.focus()
-    return
-  }
-  const invalid =
-    form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
-    form.querySelector<HTMLInputElement>("input:invalid")
-  if (invalid === null) {
-    // The form came back with something else to fill in. A question has only a title to start from, and
-    // when it is refused, the focus stays on the button that asks again.
-    form.querySelector<HTMLElement>("input[autofocus]")?.focus()
-    return
-  }
-  if (invalid instanceof HTMLInputElement && invalid.closest("[hidden]")) {
-    invalid.checkValidity()
-    return
-  }
-  unfold(invalid)
-  const option = invalid.matches('[role="radiogroup"]')
-    ? (invalid.querySelector<HTMLElement>("input:checked") ??
-      invalid.querySelector("input"))
-    : null
-  const field = option ?? invalid
-  field.focus()
-}
-
-/**
- * Where the next record starts in a form that stays open after a save (15f). By touch it is the title,
- * because a field would bring out the keyboard over what was saved.
- */
-function focusNextEntry(dialog: HTMLDialogElement, form: HTMLFormElement) {
-  if (!matchMedia("(pointer: coarse)").matches) {
-    form.querySelector<HTMLElement>("input[autofocus]")?.focus()
-    return
-  }
-  const title = dialog.querySelector<HTMLElement>("h2")!
-  title.tabIndex = -1
-  title.focus()
-}
-
-type TextField = HTMLInputElement | HTMLTextAreaElement
-
-const isText = (field: EventTarget | null): field is TextField =>
-  field instanceof HTMLTextAreaElement ||
-  (field instanceof HTMLInputElement && field.type === "text")
-
-function readSelection(field: EventTarget | null): [number, number] | null {
-  if (!isText(field)) return null
-  return [field.selectionStart ?? 0, field.selectionEnd ?? 0]
-}
-
-/** Opens the folded part of the form that a field is in. */
-function unfold(field: EventTarget | null) {
-  const details = field instanceof Element ? field.closest("details") : null
-  if (details !== null) details.open = true
 }

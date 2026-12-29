@@ -1,6 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { Dialog } from "../dialog/component.tsx"
+import { FormSurface } from "../form-surface/component.tsx"
 import { IconX } from "../public/icon-x/component.tsx"
 
 const headerStyle = css({
@@ -48,7 +48,7 @@ export function DialogHeader(handle: Handle<{ children: RemixNode }>) {
         aria-label="Zavřít formulář"
         data-dialog-close=""
         data-rmx-reset-scroll="manual"
-        href={handle.context.get(Dialog).closeHref}
+        href={handle.context.get(FormSurface).closeHref}
         mix={closeStyle}
       >
         <IconX size={17} />

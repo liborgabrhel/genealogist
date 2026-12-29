@@ -1,5 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
+import { FormSurface } from "../form-surface/component.tsx"
 import { DialogGuard } from "../public/dialog-guard/component.tsx"
 
 /** What the first paint of a page with a dialog waits for. A page has one. */
@@ -22,8 +23,6 @@ type Props = {
   /** Keeps what was typed at one record from the form of another. */
   recordId?: string
 }
-
-export type DialogContext = { closeHref: string; titleId: string }
 
 /*
  * The element is the whole window and its background the shade over the page, so the dialog looks the
@@ -86,13 +85,12 @@ const surfaceStyle = css({
  * A dialog that is a page of its own over another one (02f): the server draws it open, for
  * `Document` to put over the page. `DialogGuard` adds what HTML cannot do.
  */
-export function Dialog(handle: Handle<Props, DialogContext>) {
+export function Dialog(handle: Handle<Props>) {
   const titleId = `dialog-title-${handle.id}`
 
   return () => {
     const { children, closeHref, isUnsaved = false } = handle.props
     const { lossNotice, nextFocusId, recordId } = handle.props
-    handle.context.set({ closeHref, titleId })
     return (
       <dialog
         id={DIALOG_ID}
@@ -101,7 +99,11 @@ export function Dialog(handle: Handle<Props, DialogContext>) {
         data-rmx-key={recordId}
         mix={shadeStyle}
       >
-        <div mix={surfaceStyle}>{children}</div>
+        <div mix={surfaceStyle}>
+          <FormSurface closeHref={closeHref} titleId={titleId}>
+            {children}
+          </FormSurface>
+        </div>
         <DialogGuard
           isUnsaved={isUnsaved}
           lossNotice={lossNotice}

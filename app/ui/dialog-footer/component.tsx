@@ -1,7 +1,7 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
 import { ButtonLink } from "../button-link/component.tsx"
-import { Dialog } from "../dialog/component.tsx"
+import { FormSurface } from "../form-surface/component.tsx"
 
 type Props = {
   /** The main button. */
@@ -40,7 +40,7 @@ export function DialogFooter(handle: Handle<Props>) {
     <footer mix={footerStyle}>
       <ButtonLink
         data-rmx-reset-scroll="manual"
-        href={handle.context.get(Dialog).closeHref}
+        href={handle.context.get(FormSurface).closeHref}
       >
         {handle.props.closeLabel ?? "Zrušit"}
       </ButtonLink>

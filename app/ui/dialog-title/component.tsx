@@ -1,6 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-import { Dialog } from "../dialog/component.tsx"
+import { FormSurface } from "../form-surface/component.tsx"
 
 type Props = {
   children: RemixNode
@@ -21,7 +21,7 @@ export function DialogTitle(handle: Handle<Props>) {
     const { children, isFocused = false } = handle.props
     return (
       <h2
-        id={handle.context.get(Dialog).titleId}
+        id={handle.context.get(FormSurface).titleId}
         autofocus={isFocused}
         mix={titleStyle}
         tabIndex={isFocused ? -1 : undefined}
