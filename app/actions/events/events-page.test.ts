@@ -117,7 +117,7 @@ describe("the page of the events", () => {
 
     const reunion = readCard(first, "Rodinný sraz")
     assert.match(readText(reunion), /\|a 17 dalších\|osob\|/)
-    assert.equal(reunion.match(/<a /g)!.length, 20)
+    assert.equal(reunion.match(/<a [^>]*href="\/persons\//g)!.length, 20)
   })
 
   it("says that nobody is linked to an event", async () => {

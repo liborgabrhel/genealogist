@@ -10,10 +10,12 @@ import {
   type MessageNote,
 } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { type EventOriginAddress, getPersonsView } from "./event-origin.tsx"
+import { describeEventPage } from "./event-page-note.ts"
 import { tellEvent } from "./event-title.ts"
 import { describeLostDeaths } from "./lost-death-notes.ts"
 import { hrefToPerson } from "./persons-view.ts"
-import { type EventForm, offerMarriage } from "./saved-event-message.ts"
+import { offerMarriage } from "./saved-event-message.ts"
 
 /** With more of them the message would leave the last ones out. */
 const LINE_COUNT = 3
@@ -26,42 +28,50 @@ type Correction = {
 }
 
 /**
- * Says that a correction of an event is saved and what follows from it (15n): that the event has left the
- * timeline the form was opened from, who is left without a death, and the marriage of a wedding. The offer
- * is made only when the correction has to do with it, and gives way to the others.
+ * Says that a correction of an event is saved and what follows from it (15n, 15z): that the event has left
+ * the timeline or the page of events the form was opened from, who is left without a death, and the marriage
+ * of a wedding. The offer is made only when the correction has to do with it, and gives way to the others.
  */
 export async function describeCorrectedEvent(
   transaction: Database,
   { recorded, withoutDeathIds }: Correction,
-  form: EventForm
+  origin: EventOriginAddress
 ): Promise<Message> {
   const summary = (await findEventSummary(transaction, recorded.id))!
   const corrected = (await findEvent(transaction, recorded.id))!
   const linkedIds = getLinkedIds(corrected)
   const names = await findNames(transaction, [
-    form.personId,
+    ...(origin.kind === "person" ? [origin.personId] : []),
     ...linkedIds,
     ...withoutDeathIds,
   ])
   const notes: MessageNote[] = []
-  if (
-    getLinkedIds(recorded).includes(form.personId) &&
-    !linkedIds.includes(form.personId)
+  if (origin.kind === "events") {
+    const event = { id: recorded.id, summary }
+    notes.push(
+      ...(await describeEventPage(transaction, event, origin.view, "Teď je"))
+    )
+  } else if (
+    getLinkedIds(recorded).includes(origin.personId) &&
+    !linkedIds.includes(origin.personId)
   ) {
-    notes.push(describeLeaving(names, form.personId, linkedIds[0]!, form.view))
+    const { personId, view } = origin
+    notes.push(describeLeaving(names, personId, linkedIds[0]!, view))
   }
   notes.push(
     ...describeLostDeaths(
       withoutDeathIds.map((id) => ({ id, name: names.get(id)! })),
       LINE_COUNT - notes.length,
-      form.view
+      getPersonsView(origin)
     )
   )
   if (
     recorded.type.name !== corrected.type.name ||
     recorded.ownerIds.join() !== corrected.ownerIds.join()
   ) {
-    notes.push(...(await offerMarriage(transaction, summary, form)))
+    const address =
+      origin.kind === "events" ? { ...origin, eventId: recorded.id } : origin
+    notes.push(...(await offerMarriage(transaction, summary, address)))
   }
   return {
     ...(notes.length > 0 && { notes: notes.slice(0, LINE_COUNT) }),

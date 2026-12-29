@@ -23,6 +23,11 @@ import {
   type RelationshipOriginAddress,
 } from "./add-relationship-page.tsx"
 import { isOpenedFrom, readTreePersonId } from "./dialog-origin.ts"
+import {
+  getPersonsView,
+  readArchiveOrigin,
+  readEventsAddress,
+} from "./event-origin.tsx"
 import { EMPTY_PERSON } from "./person-form.ts"
 import { readPersonOrigin, readPersonOriginAddress } from "./person-origin.tsx"
 import { readPersonsView } from "./persons-view.ts"
@@ -100,7 +105,7 @@ export const submitRelationshipForm = createAction(
         : await saveRelationship(database, relationship, confirmedWarnings)
 
     if (outcome?.kind === "saved") {
-      const view = readPersonsView(url)
+      const origin = readOriginAddress(url)
       const { notes, people, relativeId } = outcome
       const treePersonId = readTreePersonId(url)
       // Somebody may have deleted the anchor since, and the person has a tree too.
@@ -108,7 +113,7 @@ export const submitRelationshipForm = createAction(
         treePersonId !== undefined &&
         (await database.find(persons, treePersonId)) !== null
       return redirectWithMessage(
-        hrefToOrigin(readOriginAddress(url), isTreeKept ? treePersonId : id),
+        hrefToOrigin(origin, isTreeKept ? treePersonId : id),
         describeSaved(
           {
             isNewRelative: "newRelative" in relationship!,
@@ -120,7 +125,7 @@ export const submitRelationshipForm = createAction(
               type: relationship!.type,
             },
           },
-          view
+          getPersonsView(origin)
         )
       )
     }
@@ -209,7 +214,9 @@ async function readOrigin(
   personId: string,
   url: URL
 ): Promise<RelationshipOrigin | undefined> {
-  const { kind, view } = readOriginAddress(url)
+  const address = readOriginAddress(url)
+  if (address.kind === "events") return readArchiveOrigin(database, address)
+  const { kind, view } = address
   if (kind === "list") {
     const persons = await findPersonList(database, view)
     // A page that is not there any more is the last one.
@@ -226,6 +233,8 @@ async function readOrigin(
 }
 
 function readOriginAddress(url: URL): RelationshipOriginAddress {
+  // The page number in it is of the events, not of the persons.
+  if (isOpenedFrom(url, "events")) return readEventsAddress(url)
   const view = readPersonsView(url)
   if (isOpenedFrom(url, "list")) return { kind: "list", view }
   return isOpenedFrom(url, "relationships")

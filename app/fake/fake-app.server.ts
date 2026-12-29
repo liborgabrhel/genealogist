@@ -206,7 +206,12 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
             href="${routes.persons.addEvent.href({ personId: "anna-novakova" })}"
             >with a birth and a death already</a
           >
-          · Correct ${drawEventLinks()} ·
+          · Correct ${drawEventLinks()},
+          <a
+            href="${routes.events.editEvent.href({ eventId: "svatba-novotnych" })}"
+            >one over all events</a
+          >
+          ·
           <a
             href="${routes.persons.askToDelete.href({ personId: "josef-novotny" })}"
             >Delete a person with everything</a

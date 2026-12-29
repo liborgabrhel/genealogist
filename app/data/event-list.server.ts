@@ -48,6 +48,9 @@ export type EventList = {
   eventCount: number
   /** In the whole archive. Without one no event can be written. */
   personCount: number
+  /** The events right before and right after those of the page, `null` at the ends. */
+  previousId: string | null
+  nextId: string | null
   /** The first and the last year of the events, `null` when none has a year. */
   years: DateSpan | null
 }
@@ -55,14 +58,51 @@ export type EventList = {
 export const EVENTS_ON_PAGE = 50
 
 /**
- * Reads one page of the events of the archive in the order they happened. All of them are read for it,
- * because the order depends on how much of a date is known, which SQLite cannot sort by (log 0010). The
- * persons are read only for the events of the page.
+ * Reads one page of the events of the archive in the order they happened. The persons are read only for the
+ * events of the page.
  */
 export async function findEventList(
   database: Database,
   view: EventListView
 ): Promise<EventList> {
+  const everything = await listEvents(database)
+  const shown = cutListPage(everything, view.page, EVENTS_ON_PAGE)
+  const people = await findEventPeople(
+    database,
+    shown.rows.map(({ id }) => id)
+  )
+  const start = (shown.page - 1) * EVENTS_ON_PAGE
+  return {
+    view: { ...view, page: shown.page },
+    rows: shown.rows.map((event) => ({ ...event, ...people(event.id) })),
+    pageCount: shown.pageCount,
+    eventCount: everything.length,
+    personCount: await database.query(persons).count(),
+    previousId: start === 0 ? null : everything[start - 1]!.id,
+    nextId: everything[start + EVENTS_ON_PAGE]?.id ?? null,
+    years: findYearRange(everything.map(({ date }) => date)),
+  }
+}
+
+/** On which page of how many the event is, `null` when it is not in the archive. */
+export async function findEventPage(
+  database: Database,
+  eventId: string
+): Promise<{ page: number; pageCount: number } | null> {
+  const everything = await listEvents(database)
+  const index = everything.findIndex(({ id }) => id === eventId)
+  if (index === -1) return null
+  return {
+    page: Math.floor(index / EVENTS_ON_PAGE) + 1,
+    pageCount: Math.ceil(everything.length / EVENTS_ON_PAGE),
+  }
+}
+
+/**
+ * All the events in the order they happened. It depends on how much of a date is known, which SQLite cannot
+ * sort by (log 0010).
+ */
+async function listEvents(database: Database): Promise<DatedEvent[]> {
   const rows = await database
     .query(events)
     .join(eventTypes, eq(events.type_id, eventTypes.id))
@@ -80,7 +120,7 @@ export async function findEventList(
       end_date_precision: events.end_date_precision,
     })
     .all()
-  const everything = rows
+  return rows
     .map((row): DatedEvent => ({
       id: row.id,
       name: row.name,
@@ -91,19 +131,6 @@ export async function findEventList(
       note: row.note,
     }))
     .toSorted(compareEvents)
-  const shown = cutListPage(everything, view.page, EVENTS_ON_PAGE)
-  const people = await findEventPeople(
-    database,
-    shown.rows.map(({ id }) => id)
-  )
-  return {
-    view: { ...view, page: shown.page },
-    rows: shown.rows.map((event) => ({ ...event, ...people(event.id) })),
-    pageCount: shown.pageCount,
-    eventCount: everything.length,
-    personCount: await database.query(persons).count(),
-    years: findYearRange(everything.map(({ date }) => date)),
-  }
 }
 
 /** Reads who is linked to the events, by the last name, as the form and the messages name them. */

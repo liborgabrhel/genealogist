@@ -7,16 +7,28 @@ import { writeNumber } from "../../utils/public/count-text.ts"
 import { EventCard } from "./event-card.tsx"
 import { hrefToEvents } from "./events-view.ts"
 
+type Props = {
+  events: EventList
+  /** The event the address leads to. */
+  focusedId?: string
+}
+
 /** The events of one page along a line, and the way to the others (15p). */
-export function EventsTimeline(handle: Handle<{ events: EventList }>) {
+export function EventsTimeline(handle: Handle<Props>) {
   return () => {
-    const { eventCount, pageCount, rows, view } = handle.props.events
+    const { events, focusedId } = handle.props
+    const { eventCount, pageCount, rows, view } = events
     const first = (view.page - 1) * EVENTS_ON_PAGE + 1
     return (
       <>
         <Timeline hasCards>
           {rows.map((event) => (
-            <EventCard event={event} key={event.id} />
+            <EventCard
+              event={event}
+              isFocused={event.id === focusedId}
+              key={event.id}
+              view={view}
+            />
           ))}
         </Timeline>
         {pageCount > 1 && (

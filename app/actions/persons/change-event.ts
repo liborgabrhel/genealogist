@@ -11,7 +11,7 @@ import { type Message } from "../../utils/message.ts"
 import { refuseSave } from "../refuse-save.ts"
 import { checkEvent } from "./check-event.ts"
 import { describeCorrectedEvent } from "./corrected-event-message.ts"
-import { type EventForm } from "./saved-event-message.ts"
+import { type EventOriginAddress } from "./event-origin.tsx"
 
 type Correction = {
   correction: EventCorrection
@@ -37,12 +37,12 @@ export async function changeEvent(
   database: Database,
   eventId: string,
   correction: Correction,
-  form: EventForm
+  origin: EventOriginAddress
 ): Promise<Outcome> {
   let outcome: Outcome | undefined
   const reason = await refuseSave(() =>
     runTransaction(database, async (transaction) => {
-      outcome = await write(transaction, eventId, correction, form)
+      outcome = await write(transaction, eventId, correction, origin)
     })
   )
   return reason === undefined ? outcome! : { kind: "refused", reason }
@@ -52,7 +52,7 @@ async function write(
   transaction: Database,
   eventId: string,
   asked: Correction,
-  form: EventForm
+  origin: EventOriginAddress
 ): Promise<Outcome> {
   const recorded = await findEvent(transaction, eventId)
   if (recorded === undefined) return { kind: "missing" }
@@ -75,7 +75,7 @@ async function write(
   const message = await describeCorrectedEvent(
     transaction,
     { recorded, withoutDeathIds },
-    form
+    origin
   )
   return { kind: "saved", message }
 }

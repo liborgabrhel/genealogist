@@ -40,8 +40,8 @@ import { type LeftOutRow, undoChange } from "./undo-change.server.ts"
 
 /*
  * Deleting a person and bringing them back. With the person go their relationships and the events that
- * nobody else is linked to, because an event is reached through its persons alone. Everything else
- * stays and only loses the link (log 0012).
+ * nobody else is linked to, because without them it would say of nobody what happened.
+ * Everything else stays and only loses the link (log 0012).
  */
 
 export type PersonName = Pick<PersonRow, "first_name" | "last_name">

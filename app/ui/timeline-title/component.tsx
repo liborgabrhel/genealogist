@@ -19,6 +19,10 @@ const titleStyle = css({
     borderColor: "var(--text-faint)",
     borderStyle: "dashed",
   },
+  // For the `TimelineEditLink` in the corner of the card.
+  "@container (width >= 480px)": {
+    "[data-has-cards] > * > * > &": { paddingRight: "64px" },
+  },
 })
 
 /**

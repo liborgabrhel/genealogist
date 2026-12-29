@@ -1,7 +1,7 @@
 # 0018. A person has one page, and a dialog goes back where it was opened
 
 - Date: 2026-12-26
-- Later: 0019, 0020, 0023
+- Later: 0019, 0020, 0023, 0031
 - Issues: #32
 
 ## Context

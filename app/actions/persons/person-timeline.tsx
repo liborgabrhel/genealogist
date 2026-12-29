@@ -1,4 +1,4 @@
-import { css, type Handle, type RemixNode } from "remix/component"
+import { type Handle, type RemixNode } from "remix/component"
 
 import { type EventRole } from "../../data/event-columns.ts"
 import {
@@ -10,14 +10,15 @@ import { type PersonLife } from "../../data/person-lives.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { RecordCard } from "../../ui/record-card/component.tsx"
 import { TimelineDate } from "../../ui/timeline-date/component.tsx"
+import { TimelineEditLink } from "../../ui/timeline-edit-link/component.tsx"
 import { TimelineEntry } from "../../ui/timeline-entry/component.tsx"
 import { TimelineTexts } from "../../ui/timeline-texts/component.tsx"
 import { TimelineTitle } from "../../ui/timeline-title/component.tsx"
 import { Timeline } from "../../ui/timeline/component.tsx"
-import { describeDate } from "../../utils/describe-date.ts"
 import { hasYear, writeAgeInLife } from "../../utils/partial-date.ts"
 import { writeCount } from "../../utils/public/count-text.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import { toEventLinkId } from "./event-link-id.ts"
 import { isOwnBirthOrDeath, writeTimelineTitle } from "./event-title.ts"
 import { NewRecordLink } from "./new-record-link.tsx"
 import { hrefToEvent, hrefToPerson } from "./persons-view.ts"
@@ -35,9 +36,6 @@ type Props = {
 /** The link to the form of a new event, which is there also when an event has left the timeline. */
 export const NEW_EVENT_LINK_ID = "new-event-link"
 
-/** The way to the form of an event, which gets the focus when the event is brought back. */
-export const toEventLinkId = (eventId: string) => `event-link-${eventId}`
-
 /** What gets the focus once an event is gone: the one after it, or the one before the last (15n). */
 export function findNextEventLinkId(
   events: PersonEvent[],
@@ -48,25 +46,6 @@ export function findNextEventLinkId(
     index === -1 ? undefined : (events[index + 1] ?? events[index - 1])
   return next === undefined ? NEW_EVENT_LINK_ID : toEventLinkId(next.id)
 }
-
-const editStyle = css({
-  gridArea: "1 / 3",
-  alignSelf: "start",
-  position: "relative",
-  color: "var(--accent-hover)",
-  font: "var(--type-label)",
-  textDecoration: "none",
-  textUnderlineOffset: "3px",
-  whiteSpace: "nowrap",
-  "&:hover": { textDecoration: "underline" },
-  // As large as a finger needs, and more of it above, away from the links in the name under it.
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    inset: "-18px -12px -6px",
-  },
-  "@container (width >= 480px)": { gridArea: "1 / 4", marginTop: "1px" },
-})
 
 /** What happened in the life of a person and around it, in the order it happened (13e). */
 export function PersonTimeline(handle: Handle<Props>) {
@@ -97,35 +76,18 @@ export function PersonTimeline(handle: Handle<Props>) {
               event,
               life,
               view,
-              renderEditLink(event, personId, view)
+              <TimelineEditLink
+                date={event.date}
+                href={hrefToEvent(event.id, personId, view)}
+                id={toEventLinkId(event.id)}
+                title={writeTimelineTitle(event)}
+              />
             )
           )}
         </Timeline>
       </RecordCard>
     )
   }
-}
-
-function renderEditLink(
-  event: PersonEvent,
-  personId: string,
-  view: PersonListView
-): RemixNode {
-  const { spoken, text } = describeDate(event.date)
-  return (
-    <a
-      data-rmx-reset-scroll="manual"
-      href={hrefToEvent(event.id, personId, view)}
-      id={toEventLinkId(event.id)}
-      mix={editStyle}
-    >
-      Upravit
-      {/* Of several events of one type only the date tells which it is. */}
-      <span mix={hiddenTextStyle}>
-        {` událost: ${writeTimelineTitle(event)}, ${spoken ?? text}`}
-      </span>
-    </a>
-  )
 }
 
 function renderEvent(

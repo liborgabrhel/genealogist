@@ -64,7 +64,7 @@ export type EventRestoration = {
       /** Those it was linked to who are not in the archive. Of some, nobody knows the name any more. */
       missing: { count: number; names: string[] }
     }
-  /** None of those it was linked to is in the archive, so no page would lead to it. */
+  /** None of those it was linked to is in the archive. */
   | { outcome: "nobody" }
   /** What was written since is in the way. It can be corrected, and the event tried again. */
   | {
@@ -180,7 +180,10 @@ async function restore(
     .query(personEvents)
     .where({ event_id: eventId })
     .exists()
-  if (!isLinked) throw new RestorationRefused({ ...answer, outcome: "nobody" })
+  // One that had nobody comes back as it was.
+  if (!isLinked && deleted.links.length > 0) {
+    throw new RestorationRefused({ ...answer, outcome: "nobody" })
+  }
 
   const missingIds = leftOut
     .filter(

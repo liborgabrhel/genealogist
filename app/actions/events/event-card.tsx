@@ -1,17 +1,31 @@
 import { type Handle, type RemixNode } from "remix/component"
 
-import { type ListedEvent } from "../../data/event-list.server.ts"
+import {
+  type EventListView,
+  type ListedEvent,
+} from "../../data/event-list.server.ts"
 import { TimelineDate } from "../../ui/timeline-date/component.tsx"
+import { TimelineEditLink } from "../../ui/timeline-edit-link/component.tsx"
 import { TimelineEntry } from "../../ui/timeline-entry/component.tsx"
 import { TimelineTexts } from "../../ui/timeline-texts/component.tsx"
 import { TimelineTitle } from "../../ui/timeline-title/component.tsx"
+import { writePersonName } from "../../utils/public/person-name.ts"
+import { toEventLinkId } from "../persons/event-link-id.ts"
 import { NAMES_IN_TITLE, writeOtherNames } from "../persons/event-title.ts"
 import { EventPeople, renderNames } from "./event-people.tsx"
+import { hrefToArchiveEvent } from "./events-view.ts"
+
+type Props = {
+  event: ListedEvent
+  isFocused: boolean
+  /** The events it is one of, where its form leads back to. */
+  view: EventListView
+}
 
 /** One event of the archive: when, what, where and whose it is (15q). */
-export function EventCard(handle: Handle<{ event: ListedEvent }>) {
+export function EventCard(handle: Handle<Props>) {
   return () => {
-    const { event } = handle.props
+    const { event, isFocused, view } = handle.props
     const { date, description, id, name, note } = event
     const { owners, related, unplaced } = event
     const areOwnersInTitle = name === null && owners.length <= NAMES_IN_TITLE
@@ -39,6 +53,13 @@ export function EventCard(handle: Handle<{ event: ListedEvent }>) {
             </p>
           )}
         </TimelineTexts>
+        <TimelineEditLink
+          date={date}
+          href={hrefToArchiveEvent(id, view)}
+          id={toEventLinkId(id)}
+          isFocused={isFocused}
+          title={writeTitle(event)}
+        />
       </TimelineEntry>
     )
   }
@@ -54,6 +75,18 @@ function renderTitle({ name, owners, type }: ListedEvent): RemixNode {
       {writeOtherNames(owners.length)}
     </>
   )
+}
+
+/** The same title without the links. */
+function writeTitle({ name, owners, type }: ListedEvent): string {
+  if (name !== null) return name
+  if (owners.length === 0) return type.name
+  const names = owners
+    .slice(0, NAMES_IN_TITLE)
+    .map(({ first_name, last_name, role }) =>
+      writePersonName(first_name, last_name, role ?? undefined)
+    )
+  return `${type.name}: ${names.join(", ")}${writeOtherNames(owners.length)}`
 }
 
 /** The type unless the title begins with it, the place, and that nobody knows whose the event is. */

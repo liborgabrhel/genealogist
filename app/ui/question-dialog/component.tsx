@@ -12,9 +12,9 @@ type Props = {
   closeHref: string
   /**
    * The id of what gets the focus on the page after the answer, when the link that opened the question
-   * is gone from it. Without it that is the title of the page.
+   * is gone from it, or several, the first one that is there. Without it that is the title of the page.
    */
-  nextFocusId?: string
+  nextFocusId?: string | string[]
   /** The record it asks about. */
   recordId: string
 }

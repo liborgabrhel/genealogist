@@ -1,6 +1,7 @@
 # 0030. An event is deleted for everybody and comes back to everybody or to nobody
 
 - Date: 2026-12-28
+- Later: 0031
 - Issues: #34, #141
 
 ## Context

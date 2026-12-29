@@ -47,6 +47,12 @@ export const routes = route({
 
   events: {
     index: get("/events"),
+    // The same dialogs as over the page of a person, over the page of all events.
+    editEvent: get("/events/edit-event/:eventId"),
+    updateEvent: post("/events/edit-event/:eventId"),
+    askToDeleteEvent: get("/events/delete-event/:eventId"),
+    deleteEvent: post("/events/delete-event/:eventId"),
+    restoreEvent: post("/events/restore-event/:changeId"),
   },
 
   photos: {
