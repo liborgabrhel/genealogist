@@ -1,13 +1,6 @@
 import { css, type Handle, type RemixNode } from "remix/component"
 
-type Props = {
-  children: RemixNode
-  /**
-   * What the form is filled in from. Under another one its fields are new, empty but for what the page
-   * gives them, when the form stays open after a save.
-   */
-  entryKey?: string
-}
+import { DialogForm } from "../dialog-form/component.tsx"
 
 const bodyStyle = css({
   display: "grid",
@@ -20,13 +13,25 @@ const bodyStyle = css({
     borderTop: "1px solid var(--border-default)",
   },
   "@media (width < 48rem)": { paddingInline: "var(--space-4)" },
+  "[data-form-beside] &": {
+    paddingTop: "20px",
+    "@container (width >= 880px)": { paddingInline: "20px" },
+  },
 })
 
 /** What stands between the header and the footer of a `Dialog`, with a line between its parts. */
-export function DialogBody(handle: Handle<Props>) {
-  return () => (
-    <div data-rmx-key={handle.props.entryKey} mix={bodyStyle}>
-      {handle.props.children}
-    </div>
-  )
+export function DialogBody(handle: Handle<{ children: RemixNode }>) {
+  return () => {
+    const { draft, entryKey } = handle.context.get(DialogForm)
+    return (
+      <div
+        data-is-returned={draft === "returned" ? "" : undefined}
+        data-rmx-key={entryKey}
+        data-rmx-preserve-dom={draft === "kept" ? "" : undefined}
+        mix={bodyStyle}
+      >
+        {handle.props.children}
+      </div>
+    )
+  }
 }

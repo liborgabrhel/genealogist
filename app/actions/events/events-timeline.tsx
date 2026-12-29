@@ -1,12 +1,12 @@
 import { type Handle } from "remix/component"
 
-import { type EventList } from "../../data/event-list.server.ts"
 import { Timeline } from "../../ui/timeline/component.tsx"
 import { EventCard } from "./event-card.tsx"
 import { EventsPagination } from "./events-pagination.tsx"
+import { type ShownEvents } from "./events-view.ts"
 
 type Props = {
-  events: EventList
+  events: ShownEvents
   /** The event the address leads to. */
   focusedId?: string
   isFocusAtDate?: boolean

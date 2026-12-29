@@ -130,7 +130,8 @@ ale všude najednou.
   - Související událost, kterou v archivu nemá nikdo za vlastní, má na ose `neuvedeno, čí je to událost`.
   - Narození a úmrtí mají ve formuláři osoby svá pole. V oddílu `Další události` se tam jen vybírá z událostí,
     které v archivu už jsou.
-  - Nová se zapisuje v okně `Přidat událost`, které se otevírá z časové osy. Stačí typ a jedna osoba. Čí je,
+  - Nová se zapisuje v okně `Přidat událost`, které se otevírá z časové osy osoby, nebo na stránce `Události` ve
+    formuláři vedle osy. Stačí typ a jedna osoba. Čí je,
     říkají dvě pole: `Čí je to událost` a `S kým jen souvisí`. Nikdo nemůže být v obou, kdo se vybere v jednom, z
     druhého zmizí. V nabídce má `v druhém poli`.
   - Po uložení okno zůstane otevřené pro další zápis. Pruh nahoře řekne `Uloženo — Křest: Anna Nováková`
@@ -171,6 +172,14 @@ ale všude najednou.
     odpověď, která se uloží hned a bez otázky. Tlačítko `Označit k dohledání` na kartě ji vezme zpátky kdykoli.
     Hlášky jsou `Datum ponecháno neznámé — …` a `Datum označeno k dohledání — …`. Doplněné datum odpověď zruší.
     Štítek je i na stránce osoby, tlačítka ne.
+  - **zápis vedle osy**: `Přidat událost` v záhlaví otevře formulář vedle osy i seznamu, v úzkém okně nad nimi. Není
+    to okno: osa jde dál používat a filtr, strana ani oprava rozepsané neztratí. Po uložení zůstane otevřený a
+    vyplněný má typ a místo, osobu ne: `Vyplněné zůstaly typ a místo.` nebo `Vyplněný zůstal jen typ.` Pruh řekne i
+    kde událost je: `Událost je na téhle straně.`, `Událost je na straně 5 z 13.` nebo `Událost neodpovídá filtru.`
+  - **naposledy přidáno**: štítek události, kterou otevřený formulář uložil jako poslední.
+  - Odejít od rozepsaného zápisu znamená otázku `Zahodit rozepsanou událost?` s `Zpět do formuláře` a `Zahodit
+    změny`.
+  - Archiv s osobami a bez událostí řekne `Zatím tu nejsou žádné události` a `Stačí typ a jedna osoba.`
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne
   `místo neuvedeno, doplnit místo úmrtí`. Drobné údaje, které chybí, stojí v jednom řádku `Neuvedeno`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:

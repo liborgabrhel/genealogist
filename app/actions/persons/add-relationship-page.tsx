@@ -16,6 +16,7 @@ import { FieldLabel } from "../../ui/public/field-label/component.tsx"
 import { FieldTextArea } from "../../ui/public/field-text-area/component.tsx"
 import { Field } from "../../ui/public/field/component.tsx"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
+import { FORM_BESIDE_ID } from "../../ui/form-beside/component.tsx"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
@@ -323,9 +324,12 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
       isUnsaved={values !== undefined}
       lossNotice={`Vztah k osobě ${writePersonName(firstName, lastName)} ani vyplněné údaje se neuloží.`}
       nextFocusId={
-        origin.kind === "events" && origin.eventId !== undefined
-          ? toEventLinkId(origin.eventId)
-          : undefined
+        origin.kind !== "events"
+          ? undefined
+          : origin.eventId !== undefined
+            ? toEventLinkId(origin.eventId)
+            : // The strip of the form has led here, and offers nothing once it is saved (15f).
+              origin.view.entry && FORM_BESIDE_ID
       }
       recordId={id}
     >

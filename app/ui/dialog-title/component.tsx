@@ -13,6 +13,7 @@ const titleStyle = css({
   overflowWrap: "anywhere",
   // The focus is there to be read out, nothing can be done with it.
   "&:focus": { outline: "none" },
+  "[data-form-beside] &": { font: "var(--type-question)" },
 })
 
 /** The name of a `Dialog`. */

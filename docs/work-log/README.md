@@ -54,9 +54,10 @@ Code comments cite an entry by its number (`log 0001`).
 | [0024](0024-a-tree-is-zoomed-in-a-canvas-that-keeps-its-height.md) | A tree is zoomed in a canvas that keeps its height, and the wheel stays with the page | 2026-12-26 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) |
 | [0025](0025-an-empty-place-carries-the-role-and-the-tree-in-the-address.md) | An empty place in a tree carries the role and the tree in the address | 2026-12-28 | |
 | [0026](0026-a-tree-is-as-large-as-its-address-says-and-its-canvas-as-high-as-the-window.md) | A tree is as large as its address says, and its canvas is not higher than the window | 2026-12-28 | |
-| [0027](0027-the-form-of-an-event-stays-open-and-its-address-names-the-last-one.md) | The form of an event stays open, and its address names the last one | 2026-12-28 | |
+| [0027](0027-the-form-of-an-event-stays-open-and-its-address-names-the-last-one.md) | The form of an event stays open, and its address names the last one | 2026-12-28 | [0033](0033-a-form-beside-a-page-is-a-part-of-it-and-the-page-keeps-what-is-typed.md) |
 | [0028](0028-a-suggested-value-is-the-text-itself-and-a-typo-is-only-doubted.md) | A suggested value is the text itself, and a typo is only doubted | 2026-12-28 | |
 | [0029](0029-a-correction-of-an-event-decides-nothing-nobody-has-said.md) | A correction of an event decides nothing that nobody has said | 2026-12-28 | |
 | [0030](0030-an-event-comes-back-to-everybody-or-to-nobody.md) | An event is deleted for everybody and comes back to everybody or to nobody | 2026-12-28 | [0031](0031-a-dialog-of-an-event-lies-over-one-person-or-over-all-events.md) |
 | [0031](0031-a-dialog-of-an-event-lies-over-one-person-or-over-all-events.md) | A dialog of an event lies over one person or over all events, each with its own addresses | 2026-12-29 | |
 | [0032](0032-that-nobody-knows-a-date-is-an-answer-beside-it.md) | That nobody knows a date is an answer beside it, and any date ends it | 2026-12-29 | |
+| [0033](0033-a-form-beside-a-page-is-a-part-of-it-and-the-page-keeps-what-is-typed.md) | A form beside a page is a part of it, and the page keeps what is typed | 2026-12-29 | |

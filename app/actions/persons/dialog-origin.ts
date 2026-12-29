@@ -4,7 +4,7 @@ import { toTreeViewParams, type TreeView } from "../tree/tree-view.ts"
  * What a dialog about a person was opened from, when it was not from their page: the list of persons,
  * the form of the person, the overview of their relationships, the tree around them, or the page of all
  * events. `tree-form` is the form where it lies over the tree itself, so that the way out leads through it
- * back to the tree.
+ * back to the tree, and `events-form` the page of all events with the form of a new one open beside them.
  */
 type DialogOrigin =
   | "list"
@@ -13,6 +13,7 @@ type DialogOrigin =
   | "tree"
   | "tree-form"
   | "events"
+  | "events-form"
 
 const PARAMETER = "from"
 

@@ -35,10 +35,22 @@ export function focusInvalid(form: HTMLFormElement) {
 /**
  * Where the next record starts in a form that stays open after a save (15f). By touch it is the title,
  * because a field would bring out the keyboard over what was saved.
+ *
+ * @param fieldName The field, unless it is the one with `autofocus`.
  */
-export function focusNextEntry(title: HTMLElement, form: HTMLFormElement) {
+export function focusNextEntry(
+  title: HTMLElement,
+  form: HTMLFormElement,
+  fieldName?: string
+) {
   if (!matchMedia("(pointer: coarse)").matches) {
-    form.querySelector<HTMLElement>("input[autofocus]")?.focus()
+    form
+      .querySelector<HTMLElement>(
+        fieldName === undefined
+          ? "input[autofocus]"
+          : `input[name="${fieldName}"]`
+      )
+      ?.focus()
     return
   }
   title.tabIndex = -1

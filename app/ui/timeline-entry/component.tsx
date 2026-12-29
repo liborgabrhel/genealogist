@@ -13,6 +13,8 @@ type Props = {
   entryId: string
   /** Nobody looks for the date any more, so nothing about it is a warning (15r). */
   isLeftUndated?: boolean
+  /** It has just been written, and is looked for among the others (15w). */
+  isNew?: boolean
   /** Whose the event is, by the shape of the point; `null` when nobody has said. */
   role: EventRole | null
 }
@@ -76,7 +78,7 @@ const entryStyle = css({
 export function TimelineEntry(handle: Handle<Props>) {
   return () => {
     const { children, date, entryId, role } = handle.props
-    const { isLeftUndated = false } = handle.props
+    const { isLeftUndated = false, isNew = false } = handle.props
     const isUndated = !hasYear(date)
     const isDoubtful =
       !isLeftUndated && (isUndated || describeDate(date).doubt !== undefined)
@@ -85,6 +87,7 @@ export function TimelineEntry(handle: Handle<Props>) {
       <li
         data-is-date-missing={isDateMissing ? "" : undefined}
         data-is-doubtful={isDoubtful ? "" : undefined}
+        data-is-new={isNew ? "" : undefined}
         data-is-undated={isUndated ? "" : undefined}
         data-role={role ?? "unstated"}
         data-rmx-key={entryId}

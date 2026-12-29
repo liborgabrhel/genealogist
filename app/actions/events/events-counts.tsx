@@ -1,11 +1,11 @@
 import { css, type Handle } from "remix/component"
 
 import { isFiltered } from "../../data/event-filter.ts"
-import { type EventList } from "../../data/event-list.server.ts"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { writeCount, writeNumber } from "../../utils/public/count-text.ts"
 import { describeYearRange } from "../../utils/year-range.ts"
 import { ClearFilterLink } from "./clear-filter-link.tsx"
+import { type ShownEvents } from "./events-view.ts"
 
 const countsStyle = css({
   display: "grid",
@@ -31,7 +31,7 @@ const countsStyle = css({
 })
 
 /** How many events there are and how many of them the filter has found (15t). */
-export function EventsCounts(handle: Handle<{ events: EventList }>) {
+export function EventsCounts(handle: Handle<{ events: ShownEvents }>) {
   return () => {
     const { events } = handle.props
     const { choices, pageCount, view } = events
@@ -64,7 +64,7 @@ export function EventsCounts(handle: Handle<{ events: EventList }>) {
 const writeEvents = (count: number): string =>
   writeCount(count, ["událost", "události", "událostí"])
 
-function renderCounts({ eventCount, foundCount, view, years }: EventList) {
+function renderCounts({ eventCount, foundCount, view, years }: ShownEvents) {
   const everything = writeEvents(eventCount)
   // The years are of the whole archive.
   if (isFiltered(view)) {

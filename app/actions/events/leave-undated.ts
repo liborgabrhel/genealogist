@@ -1,11 +1,7 @@
 import { redirect } from "remix/response/redirect"
 import { createAction } from "remix/router"
 
-import {
-  type EventListView,
-  findEventList,
-  findEventPlace,
-} from "../../data/event-list.server.ts"
+import { findEventList, findEventPlace } from "../../data/event-list.server.ts"
 import {
   answerForDate,
   type UndatedOutcome,
@@ -21,7 +17,12 @@ import {
 import { tellEvent } from "../persons/event-title.ts"
 import { refuseSave } from "../refuse-save.ts"
 import { findNeighbourIds } from "./find-neighbour-ids.ts"
-import { hrefToEventDate, hrefToEvents, toEventsParams } from "./events-view.ts"
+import {
+  type EventsView,
+  hrefToEventDate,
+  hrefToEvents,
+  toEventsOriginParams,
+} from "./events-view.ts"
 
 /** Remembers that nobody knows the date of an event, and offers the way back (15r). */
 export const leaveUndated = createAction(
@@ -95,7 +96,7 @@ async function submitAnswer(
             label: "Označit k dohledání",
             path: routes.events.askForDate.href(
               { eventId },
-              { searchParams: toEventsParams(view) }
+              { searchParams: toEventsOriginParams(view) }
             ),
           },
           text: tellEvent("Datum ponecháno neznámé —", outcome.event),
@@ -111,9 +112,9 @@ async function submitAnswer(
 /** An event that is back among the missing dates may need a page more than there was without it. */
 async function findPageOf(
   database: AppContext["database"],
-  view: EventListView,
+  view: EventsView,
   eventId: string
-): Promise<EventListView> {
+): Promise<EventsView> {
   const place = await findEventPlace(database, eventId, view)
   return place.kind === "shown" ? { ...view, page: place.page } : view
 }
@@ -124,7 +125,7 @@ async function findPageOf(
  */
 async function findNextId(
   database: AppContext["database"],
-  view: EventListView,
+  view: EventsView,
   eventId: string
 ): Promise<string | undefined> {
   const events = await findEventList(database, view)

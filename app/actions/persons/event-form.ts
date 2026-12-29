@@ -50,21 +50,23 @@ export type EventValues = {
  * The form nobody has written in yet.
  *
  * @param known The type and the place it opens with, of the last event or of what led to it.
+ * @param personId The person whose page the form lies over, when it lies over one.
  */
 export function toPresetValues(
   { otherOwnerId, personRole }: EventPreset,
   known: { place?: string | null; typeName?: string },
-  personId: string
+  personId?: string
 ): EventValues {
   const others = otherOwnerId === undefined ? [] : [otherOwnerId]
+  const own = personId === undefined ? [] : [personId]
   return {
     type: known.typeName ?? "",
     name: "",
     date: "",
     place: known.place ?? "",
     note: "",
-    owners: personRole === "own" ? [personId, ...others] : others,
-    related: personRole === "related" ? [personId] : [],
+    owners: personRole === "own" ? [...own, ...others] : others,
+    related: personRole === "related" ? own : [],
   }
 }
 

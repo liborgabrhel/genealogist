@@ -47,6 +47,9 @@ export const routes = route({
 
   events: {
     index: get("/events"),
+    // The same page with the form of a new event beside it.
+    addEvent: get("/events/add-event"),
+    createEvent: post("/events/add-event"),
     // The same dialogs as over the page of a person, over the page of all events.
     editEvent: get("/events/edit-event/:eventId"),
     updateEvent: post("/events/edit-event/:eventId"),

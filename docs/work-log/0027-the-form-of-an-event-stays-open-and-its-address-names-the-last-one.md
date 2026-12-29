@@ -1,6 +1,7 @@
 # 0027. The form of an event stays open, and its address names the last one
 
 - Date: 2026-12-28
+- Later: 0033
 - Issues: #33, #133
 
 ## Context

@@ -29,6 +29,23 @@ const VIEWS: [searchParams: Record<string, string>, label: string][] = [
   [{ fromYear: "19" }, "of a year nobody can read"],
 ]
 
+const ENTRIES: [searchParams: Record<string, string>, label: string][] = [
+  [{}, "empty"],
+  [{ layout: "list" }, "beside the list"],
+  [{ after: "svatba-novotnych" }, "after a wedding"],
+  [{ after: "padl-na-fronte", fromYear: "1950" }, "after one the filter hides"],
+]
+
+/** The form of a new event beside the others, for the page of controls. */
+export const drawEntryLinks = () =>
+  ENTRIES.map(
+    ([searchParams, label], index) =>
+      html`${index > 0 ? ", " : ""}<a
+          href="${routes.events.addEvent.href(null, { searchParams })}"
+          >${label}</a
+        >`
+  )
+
 /** The page of all events narrowed down, for the page of controls. */
 export const drawEventViews = () =>
   VIEWS.map(

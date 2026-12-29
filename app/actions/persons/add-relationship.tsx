@@ -234,7 +234,9 @@ async function readOrigin(
 
 function readOriginAddress(url: URL): RelationshipOriginAddress {
   // The page number in it is of the events, not of the persons.
-  if (isOpenedFrom(url, "events")) return readEventsAddress(url)
+  if (isOpenedFrom(url, "events") || isOpenedFrom(url, "events-form")) {
+    return readEventsAddress(url)
+  }
   const view = readPersonsView(url)
   if (isOpenedFrom(url, "list")) return { kind: "list", view }
   return isOpenedFrom(url, "relationships")

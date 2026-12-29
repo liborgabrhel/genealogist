@@ -1,14 +1,14 @@
 import { type Handle } from "remix/component"
 
 import { type EventFilter, hasYearRange } from "../../data/event-filter.ts"
-import { type EventList } from "../../data/event-list.server.ts"
 import { EmptyNotice } from "../../ui/empty-notice/component.tsx"
 import { IconCalendar } from "../../ui/icon-calendar/component.tsx"
 import { CLEAR_FILTER_LINK_ID } from "../persons/event-link-id.ts"
 import { ClearFilterLink } from "./clear-filter-link.tsx"
+import { type ShownEvents } from "./events-view.ts"
 
 type Props = {
-  events: EventList
+  events: ShownEvents
   /** The last event has just left the filter. */
   isFocused?: boolean
 }

@@ -15,6 +15,8 @@ type Props = {
   children: RemixNode
   /** A `Dialog` over the page, which then only shows through. */
   dialog?: RemixNode
+  /** The page has a `FormBeside`, which says by itself what it has saved. */
+  hasForm?: boolean
   /** The page's own path, when a dialog over it has one in another part of the app. */
   path?: string
   /** The page's own name; the app's name precedes it. */
@@ -36,7 +38,8 @@ const RENDER_BLOCKING = { blocking: "render" }
 export function Document(handle: Handle<Props>) {
   return () => {
     const { request, url } = getContext()
-    const { children, dialog, path = url.pathname, title } = handle.props
+    const { children, dialog, hasForm = false, title } = handle.props
+    const { path = url.pathname } = handle.props
     const { scriptEntry, stylesheetHref } = getPageAssets()
     const theme = readTheme(request)
     const hasDialog = dialog !== undefined
@@ -83,7 +86,7 @@ export function Document(handle: Handle<Props>) {
         <body>
           <SkipLink inert={hasDialog} />
           {/* Early on, so that a keyboard reaches a message before it leaves. */}
-          <AppMessages isUnderDialog={hasDialog} />
+          <AppMessages hasForm={hasDialog || hasForm} />
           <AppPanel inert={hasDialog} path={path} />
           <AppBody inert={hasDialog}>{children}</AppBody>
           {dialog}

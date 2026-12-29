@@ -19,6 +19,10 @@ const titleStyle = css({
     borderColor: "var(--text-faint)",
     borderStyle: "dashed",
   },
+  "& > [data-is-new]": {
+    borderColor: "var(--accent-solid)",
+    color: "var(--accent-text)",
+  },
   // For the `TimelineEditLink` in the corner of the card.
   "@container (width >= 480px)": {
     "[data-has-cards] > * > * > &": { paddingRight: "64px" },
@@ -27,7 +31,7 @@ const titleStyle = css({
 
 /**
  * The heading of a `TimelineEntry` and the tags beside it, each a `<span>`, one about what the archive
- * does not have with `data-is-missing`.
+ * does not have with `data-is-missing` and that the entry is new with `data-is-new`.
  */
 export function TimelineTitle(handle: Handle<{ children: RemixNode }>) {
   return () => <div mix={titleStyle}>{handle.props.children}</div>

@@ -11,7 +11,6 @@ import { events, personEvents, persons } from "../../data/tables.ts"
 import { EMPTY_ARCHIVE, type FakeEvent } from "../../fake/fake-archive.ts"
 import { writeArchive } from "../../fake/write-archive.server.ts"
 import { readDateSpan } from "../../utils/public/date-text.ts"
-import { DEFAULT_VIEW } from "./persons-view.ts"
 import { saveEvent } from "./save-event.ts"
 
 const NAMES = { anna: "Anna", karel: "Karel", eva: "Eva" }
@@ -57,7 +56,7 @@ describe("saving an event", () => {
         type,
         ...more,
       },
-      { personId: "anna", view: DEFAULT_VIEW }
+      () => Promise.resolve({ text: "Uloženo", tone: "info" })
     )
 
   const readErrors = async (...event: Parameters<typeof save>) => {

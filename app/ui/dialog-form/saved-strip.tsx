@@ -26,6 +26,7 @@ const stripStyle = css({
     paddingTop: "10px",
     borderTop: "1px solid var(--info-line)",
   },
+  "& li + li": { marginTop: "10px" },
   "& a": {
     position: "relative",
     color: "inherit",
@@ -41,16 +42,22 @@ const stripStyle = css({
   },
 })
 
+type Props = {
+  message: Message
+  /** What tells one save from another. Two alike are saved with the same words, and only what is new is read. */
+  saveKey?: string
+}
+
 /** What a form that stays open has just saved, over the fields for the next record (15f). */
-export function SavedStrip(handle: Handle<{ message: Message }>) {
-  // Two records alike are saved with the same words, and a screen reader reads only what is new.
-  const key = crypto.randomUUID()
+export function SavedStrip(handle: Handle<Props>) {
+  const ownKey = crypto.randomUUID()
 
   return () => {
-    const { notes = [], text } = handle.props.message
+    const { message, saveKey = ownKey } = handle.props
+    const { notes = [], text } = message
     const offers = notes.filter(({ link }) => link !== undefined)
     return (
-      <div data-rmx-key={key} data-saved-strip="" mix={stripStyle}>
+      <div data-rmx-key={saveKey} data-saved-strip="" mix={stripStyle}>
         <ToneMark tone="info" />
         <div>
           <strong>{text}</strong>

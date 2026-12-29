@@ -9,6 +9,7 @@ import {
 } from "../persons/delete-event.tsx"
 import { openArchiveEvent, submitArchiveEvent } from "../persons/edit-event.tsx"
 import { submitArchiveEventRestoration } from "../persons/restore-event.ts"
+import { openEntry, submitEntry } from "./add-event.tsx"
 import { EventsPage } from "./events-page.tsx"
 import {
   dropEmptyParams,
@@ -34,6 +35,8 @@ export default createController(routes.events, {
         />
       )
     },
+    addEvent: openEntry,
+    createEvent: submitEntry,
     editEvent: openArchiveEvent,
     updateEvent: submitArchiveEvent,
     askToDeleteEvent: askToDeleteArchiveEvent,

@@ -18,6 +18,17 @@ const headerStyle = css({
   },
   "& code": { font: "var(--type-signature)" },
   "@media (width < 48rem)": { padding: "var(--space-3) var(--space-4)" },
+  "[data-form-beside] &": {
+    "@media (width >= 48rem)": { paddingBottom: "var(--space-3)" },
+    "@container (width >= 880px)": {
+      position: "sticky",
+      top: 0,
+      zIndex: 1,
+      paddingInline: "20px",
+      backgroundColor: "var(--bg-surface-raised)",
+      "@media (height < 480px)": { position: "static" },
+    },
+  },
 })
 
 const closeStyle = css({

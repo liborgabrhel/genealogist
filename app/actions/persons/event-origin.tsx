@@ -1,11 +1,7 @@
 import { type Handle, type RemixNode } from "remix/component"
 import { type Database } from "remix/data-table"
 
-import {
-  type EventList,
-  type EventListView,
-  findEventList,
-} from "../../data/event-list.server.ts"
+import { findEventList } from "../../data/event-list.server.ts"
 import { type PersonListView } from "../../data/person-list.server.ts"
 import {
   findPersonProfile,
@@ -13,13 +9,17 @@ import {
 } from "../../data/person-profile.server.ts"
 import { routes } from "../../routes.ts"
 import { type AppContext } from "../../router.ts"
+import { type EventEntry, readEventEntry } from "../events/event-entry.ts"
 import { EventsPage } from "../events/events-page.tsx"
 import { findNeighbourIds } from "../events/find-neighbour-ids.ts"
 import {
+  type EventsView,
   hrefToArchiveEvent,
   hrefToEvents,
   readEventsView,
   readShownEventId,
+  type ShownEvents,
+  toEventsOriginParams,
   toEventsParams,
 } from "../events/events-view.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
@@ -51,7 +51,7 @@ export type ArchiveOriginAddress = {
   /** The event that has led to a dialog about a person, and gets the focus after it. */
   eventId?: string
   kind: "events"
-  view: EventListView
+  view: EventsView
 }
 
 /** The page a dialog about an event lies over. */
@@ -62,7 +62,11 @@ type PersonEventOrigin = Extract<EventOriginAddress, { kind: "person" }> & {
 }
 
 /** A dialog about a person lies over that page too, when an event has led to it. */
-export type ArchiveEventOrigin = ArchiveOriginAddress & { events: EventList }
+export type ArchiveEventOrigin = ArchiveOriginAddress & {
+  /** The form of a new event, when it is open beside them. */
+  entry?: EventEntry
+  events: ShownEvents
+}
 
 export const readPersonAddress = (
   personId: string,
@@ -95,7 +99,12 @@ export async function readArchiveOrigin(
 ): Promise<ArchiveEventOrigin> {
   const events = await findEventList(database, view)
   // A page that is not there any more is the last one.
-  return { ...address, events, view: events.view }
+  return {
+    ...address,
+    entry: await readEventEntry(database, events.view),
+    events,
+    view: events.view,
+  }
 }
 
 /**
@@ -141,7 +150,7 @@ export const hrefToEventQuestion = (
   origin.kind === "events"
     ? routes.events.askToDeleteEvent.href(
         { eventId },
-        { searchParams: toEventsParams(origin.view) }
+        { searchParams: toEventsOriginParams(origin.view) }
       )
     : routes.persons.askToDeleteEvent.href(
         { eventId, personId: origin.personId },
@@ -156,7 +165,7 @@ export const hrefToEventRestoration = (
   origin.kind === "events"
     ? routes.events.restoreEvent.href(
         { changeId },
-        { searchParams: toEventsParams(origin.view) }
+        { searchParams: toEventsOriginParams(origin.view) }
       )
     : routes.persons.restoreEvent.href(
         { changeId, personId: origin.personId },
@@ -169,7 +178,7 @@ export const toEventOriginParams = (
 ): Record<string, string> =>
   origin.kind === "events"
     ? {
-        ...toOriginParams("events"),
+        ...toOriginParams(origin.view.entry ? "events-form" : "events"),
         ...toEventsParams(origin.view, origin.eventId),
       }
     : toSearchParams(origin.view)
@@ -220,7 +229,12 @@ export function EventOriginPage(handle: Handle<Props>) {
   return () => {
     const { dialog, origin, title } = handle.props
     return origin.kind === "events" ? (
-      <EventsPage dialog={dialog} events={origin.events} title={title} />
+      <EventsPage
+        dialog={dialog}
+        entry={origin.entry}
+        events={origin.events}
+        title={title}
+      />
     ) : (
       <PersonPage
         dialog={dialog}

@@ -21,6 +21,11 @@ const footerStyle = css({
   borderTop: "1px solid var(--border-default)",
   backgroundColor: "var(--bg-canvas)",
   "@media (width < 48rem)": { padding: "var(--space-3) var(--space-4)" },
+  "[data-form-beside] &": {
+    zIndex: 1,
+    paddingBlock: "var(--space-3)",
+    "@container (width >= 880px)": { paddingInline: "20px" },
+  },
   // Takes back the `scroll-padding-bottom` of the `Dialog`: a button here is always in view, and with
   // the focus it would scroll the form to its end.
   "& > *": { scrollMarginBottom: "-90px" },

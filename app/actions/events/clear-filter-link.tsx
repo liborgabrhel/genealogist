@@ -1,16 +1,15 @@
 import { type Handle } from "remix/component"
 
 import { NO_FILTER } from "../../data/event-filter.ts"
-import { type EventListView } from "../../data/event-list.server.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
-import { hrefToChangedEvents } from "./events-view.ts"
+import { type EventsView, hrefToChangedEvents } from "./events-view.ts"
 
 type Props = {
   /** Drawn as a button, the one way on from a filter that finds nothing. */
   isButton?: boolean
   isFocused?: boolean
   id?: string
-  view: EventListView
+  view: EventsView
 }
 
 /** Shows all the events again. The focus goes to the filter, because the link is gone with it (15s). */

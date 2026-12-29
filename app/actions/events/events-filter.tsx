@@ -1,18 +1,22 @@
 import { css, type Handle } from "remix/component"
 
 import { hasYearRange } from "../../data/event-filter.ts"
-import { type EventList } from "../../data/event-list.server.ts"
-import { routes } from "../../routes.ts"
 import { Button } from "../../ui/public/button/component.tsx"
 import { selectStyle } from "../../ui/public/field-control-style.ts"
 import { IconChevronDown } from "../../ui/public/icon-chevron-down/component.tsx"
 import { LiveFilter } from "../../ui/public/live-filter/component.tsx"
 import { writeNumber } from "../../utils/public/count-text.ts"
-import { toEventsParams, type UnreadYears } from "./events-view.ts"
+import {
+  DEFAULT_EVENTS_VIEW,
+  hrefToEvents,
+  type ShownEvents,
+  toEventsParams,
+  type UnreadYears,
+} from "./events-view.ts"
 import { YearRange } from "./year-range.tsx"
 
 type Props = {
-  events: EventList
+  events: ShownEvents
   /** A range that cannot be read, as it was written. */
   unreadYears?: UnreadYears
 }
@@ -120,10 +124,13 @@ export function EventsFilter(handle: Handle<Props>) {
       fromYear: unreadYears?.fromYear ?? String(view.fromYear ?? ""),
       toYear: unreadYears?.toYear ?? String(view.toYear ?? ""),
     }
-    const { layout, order, sort } = toEventsParams(view)
+    const { after, layout, order, sort } = toEventsParams(view)
     return (
       <form
-        action={routes.events.index.href()}
+        action={hrefToEvents({
+          ...DEFAULT_EVENTS_VIEW,
+          entry: view.entry && {},
+        })}
         aria-label="Filtr událostí"
         // A browser would write back into it what it held before the page was loaded again.
         autocomplete="off"
@@ -174,7 +181,7 @@ export function EventsFilter(handle: Handle<Props>) {
             Napiš rok čtyřmi číslicemi, třeba 1931.
           </p>
         )}
-        {Object.entries({ layout, order, sort }).map(
+        {Object.entries({ after, layout, order, sort }).map(
           ([name, value]) =>
             value !== undefined && (
               <input key={name} name={name} type="hidden" value={value} />
