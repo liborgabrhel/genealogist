@@ -1,11 +1,9 @@
 import { type Handle } from "remix/component"
 
-import { EVENTS_ON_PAGE, type EventList } from "../../data/event-list.server.ts"
-import { Pagination } from "../../ui/pagination/component.tsx"
+import { type EventList } from "../../data/event-list.server.ts"
 import { Timeline } from "../../ui/timeline/component.tsx"
-import { writeNumber } from "../../utils/public/count-text.ts"
 import { EventCard } from "./event-card.tsx"
-import { hrefToEvents } from "./events-view.ts"
+import { EventsPagination } from "./events-pagination.tsx"
 
 type Props = {
   events: EventList
@@ -18,8 +16,7 @@ type Props = {
 export function EventsTimeline(handle: Handle<Props>) {
   return () => {
     const { events, focusedId, isFocusAtDate = false } = handle.props
-    const { eventCount, pageCount, rows, view } = events
-    const first = (view.page - 1) * EVENTS_ON_PAGE + 1
+    const { rows, view } = events
     return (
       <>
         <Timeline hasCards>
@@ -38,18 +35,7 @@ export function EventsTimeline(handle: Handle<Props>) {
             />
           ))}
         </Timeline>
-        {pageCount > 1 && (
-          <Pagination
-            hrefToPage={(page) => hrefToEvents({ ...view, page })}
-            isFramed
-            label="Strany seznamu"
-            page={view.page}
-            pageCount={pageCount}
-          >
-            {writeNumber(first)}–{writeNumber(first + rows.length - 1)} z{" "}
-            {writeNumber(eventCount)}
-          </Pagination>
-        )}
+        <EventsPagination events={events} isFramed />
       </>
     )
   }

@@ -38,6 +38,23 @@ export function findYearRange(dates: DateSpan[]): DateSpan | null {
   return { start, end: start.year === end.year ? null : end }
 }
 
+/**
+ * Whether any year of what is known of the date, an estimate too, lies in the range, whose missing side is
+ * open. What lasted reaches into every year between its two sides, and what has no year into none.
+ */
+export function reachesInto(
+  { end, start }: DateSpan,
+  fromYear: number | null,
+  toYear: number | null
+): boolean {
+  const years = [start.year, end?.year].filter((year) => year !== undefined)
+  if (years.length === 0) return false
+  return (
+    Math.max(...years) >= (fromYear ?? -Infinity) &&
+    Math.min(...years) <= (toYear ?? Infinity)
+  )
+}
+
 /** Writes the range, _1849–2024_, with spaces around the dash once a year is not certain (15t). */
 export function describeYearRange(range: DateSpan): DateDescription {
   const { end, start } = range

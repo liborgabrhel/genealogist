@@ -1,34 +1,34 @@
 import { type Database, eq, inList } from "remix/data-table"
 
 import { cutListPage } from "../utils/list-page.ts"
-import { compareDateSpans } from "../utils/partial-date.ts"
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { findYearRange } from "../utils/year-range.ts"
-import { fromSpanColumns } from "./date-columns.ts"
-import { type EventRole, type EventTypeKey } from "./event-columns.ts"
+import {
+  type ArchiveEvent,
+  listArchiveEvents,
+} from "./archive-events.server.ts"
+import { type EventRole } from "./event-columns.ts"
+import {
+  countChoices,
+  type EventCounts,
+  type EventFilter,
+  matchesFilter,
+} from "./event-filter.ts"
+import { type EventOrder, sortEvents } from "./event-order.ts"
+import { listEventTypes } from "./event-types.server.ts"
 import { type EventPerson } from "./person-events.server.ts"
 import { compareNames } from "./person-order.ts"
 import { findPersonRoles } from "./person-roles.server.ts"
-import { events, eventTypes, personEvents, persons } from "./tables.ts"
+import { personEvents, persons } from "./tables.ts"
 
-/** What of the events of the archive is shown. */
-export type EventListView = {
-  /** From 1. One past the end shows the last. */
-  page: number
-}
-
-type DatedEvent = {
-  id: string
-  /** Its own name; the type and the owners stand in for a missing one. */
-  name: string | null
-  type: { key: EventTypeKey | null; name: string }
-  date: DateSpan
-  /** Somebody has said that nobody knows the date, and that it is not looked for (15r). */
-  isLeftUndated: boolean
-  place: string | null
-  description: string | null
-  note: string | null
-}
+/** What of the events of the archive is shown, and how. */
+export type EventListView = EventFilter &
+  EventOrder & {
+    /** Along a timeline, which is always from the oldest, or one on a row (15v). */
+    layout: "timeline" | "list"
+    /** From 1. One past the end shows the last. */
+    page: number
+  }
 
 type EventPeople = {
   /** Those whose event it is. */
@@ -39,36 +39,39 @@ type EventPeople = {
   unplaced: EventPerson[]
 }
 
-export type ListedEvent = DatedEvent & EventPeople
+export type ListedEvent = ArchiveEvent & EventPeople
 
 export type EventList = {
-  /** What was asked for, with the page that is shown. */
+  /** What was asked for, with the page that is shown, and without a type the archive has not. */
   view: EventListView
   /** The events of the page. */
   rows: ListedEvent[]
   pageCount: number
+  /** What the filter has found, on all pages. */
+  foundCount: number
+  /** In the whole archive, as the persons are. Without a person no event can be written. */
   eventCount: number
-  /** In the whole archive. Without one no event can be written. */
   personCount: number
+  choices: EventCounts
   /** The events right before and right after those of the page, `null` at the ends. */
   previousId: string | null
   nextId: string | null
-  /** The first and the last year of the events, `null` when none has a year. */
+  /** The first and the last year of all the events, `null` when none has a year. */
   years: DateSpan | null
 }
 
 export const EVENTS_ON_PAGE = 50
 
-/**
- * Reads one page of the events of the archive in the order they happened. The persons are read only for the
- * events of the page.
- */
+/** Reads one page of the events. The persons are read only for the events of the page. */
 export async function findEventList(
   database: Database,
-  view: EventListView
+  wantedView: EventListView
 ): Promise<EventList> {
-  const everything = await listEvents(database)
-  const shown = cutListPage(everything, view.page, EVENTS_ON_PAGE)
+  const { everything, found, types, view } = await findEvents(
+    database,
+    wantedView
+  )
+  const shown = cutListPage(found, view.page, EVENTS_ON_PAGE)
   const people = await findEventPeople(
     database,
     shown.rows.map(({ id }) => id)
@@ -78,63 +81,55 @@ export async function findEventList(
     view: { ...view, page: shown.page },
     rows: shown.rows.map((event) => ({ ...event, ...people(event.id) })),
     pageCount: shown.pageCount,
+    foundCount: found.length,
     eventCount: everything.length,
     personCount: await database.query(persons).count(),
-    previousId: start === 0 ? null : everything[start - 1]!.id,
-    nextId: everything[start + EVENTS_ON_PAGE]?.id ?? null,
+    choices: countChoices(everything, types, view),
+    previousId: start === 0 ? null : found[start - 1]!.id,
+    nextId: found[start + EVENTS_ON_PAGE]?.id ?? null,
     years: findYearRange(everything.map(({ date }) => date)),
   }
 }
 
-/** On which page of how many the event is, `null` when it is not in the archive. */
-export async function findEventPage(
+/** Where in a view an event is: `filtered` when the filter leaves it out, `gone` when the archive has it not. */
+export type EventPlace =
+  | { kind: "shown"; page: number; pageCount: number }
+  | { kind: "filtered" }
+  | { kind: "gone" }
+
+export async function findEventPlace(
   database: Database,
-  eventId: string
-): Promise<{ page: number; pageCount: number } | null> {
-  const everything = await listEvents(database)
-  const index = everything.findIndex(({ id }) => id === eventId)
-  if (index === -1) return null
+  eventId: string,
+  view: EventListView
+): Promise<EventPlace> {
+  const { everything, found } = await findEvents(database, view)
+  const index = found.findIndex(({ id }) => id === eventId)
+  if (index === -1) {
+    const isThere = everything.some(({ id }) => id === eventId)
+    return { kind: isThere ? "filtered" : "gone" }
+  }
   return {
+    kind: "shown",
     page: Math.floor(index / EVENTS_ON_PAGE) + 1,
-    pageCount: Math.ceil(everything.length / EVENTS_ON_PAGE),
+    pageCount: Math.ceil(found.length / EVENTS_ON_PAGE),
   }
 }
 
-/**
- * All the events in the order they happened. It depends on how much of a date is known, which SQLite cannot
- * sort by (log 0010).
- */
-async function listEvents(database: Database): Promise<DatedEvent[]> {
-  const rows = await database
-    .query(events)
-    .join(eventTypes, eq(events.type_id, eventTypes.id))
-    .select({
-      id: events.id,
-      name: events.name,
-      typeKey: eventTypes.key,
-      typeName: eventTypes.name,
-      description: events.description,
-      note: events.note,
-      place: events.place,
-      date: events.date,
-      date_precision: events.date_precision,
-      end_date: events.end_date,
-      end_date_precision: events.end_date_precision,
-      isLeftUndated: events.is_left_undated,
-    })
-    .all()
-  return rows
-    .map((row): DatedEvent => ({
-      id: row.id,
-      name: row.name,
-      type: { key: row.typeKey, name: row.typeName },
-      date: fromSpanColumns(row),
-      isLeftUndated: row.isLeftUndated,
-      place: row.place,
-      description: row.description,
-      note: row.note,
-    }))
-    .toSorted(compareEvents)
+/** Finds the events of a view, on all its pages, in its order. */
+async function findEvents(database: Database, view: EventListView) {
+  const everything = await listArchiveEvents(database)
+  const types = await listEventTypes(database)
+  const typeId = types.find(({ id }) => id === view.typeId)?.id ?? null
+  const filter = { ...view, typeId }
+  return {
+    everything,
+    found: sortEvents(
+      everything.filter((event) => matchesFilter(event, filter)),
+      view
+    ),
+    types,
+    view: filter,
+  }
 }
 
 /** Reads who is linked to the events, by the last name, as the form and the messages name them. */
@@ -181,26 +176,4 @@ async function findEventPeople(
       unplaced: pick(null),
     }
   }
-}
-
-const { compare: compareTexts } = new Intl.Collator("cs")
-
-/**
- * By the date; on the same one a birth before and a death after the rest, and then by the name. The id
- * decides what is left, so that no event is on two pages or on none.
- */
-function compareEvents(first: DatedEvent, second: DatedEvent): number {
-  return (
-    compareDateSpans(first.date, second.date) ||
-    rankInLife(first) - rankInLife(second) ||
-    compareTexts(
-      first.name ?? first.type.name,
-      second.name ?? second.type.name
-    ) ||
-    (first.id < second.id ? -1 : 1)
-  )
-}
-
-function rankInLife({ type }: DatedEvent): number {
-  return type.key === "birth" ? 0 : type.key === "death" ? 2 : 1
 }

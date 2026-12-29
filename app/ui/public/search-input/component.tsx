@@ -6,6 +6,8 @@ import {
   ref,
 } from "remix/component"
 
+import { canChangeInPlace } from "../changes-in-place.ts"
+
 type Props = {
   label: string
   name: string
@@ -38,14 +40,6 @@ const inputStyle = css({
 const PAUSE = 300
 
 /**
- * Whether a search changes the page in place. Elsewhere it would load a whole page and take the
- * focus from the field after each pause in the typing, so there it waits for Enter.
- */
-const canSearchWhileTyping = () =>
-  typeof NavigateEvent !== "undefined" &&
-  "sourceElement" in NavigateEvent.prototype
-
-/**
  * The text of a search, for its `SearchField`. It is searched for by itself after a pause in the
  * typing, and at once when it is emptied.
  *
@@ -70,7 +64,7 @@ export const SearchInput = clientEntry(
 
       function searchAfterPause() {
         clearTimeout(pause)
-        if (isOtherPageAwaited || !canSearchWhileTyping()) return
+        if (isOtherPageAwaited || !canChangeInPlace()) return
         if (input.value.trim() === "") search()
         else pause = setTimeout(search, PAUSE)
       }
