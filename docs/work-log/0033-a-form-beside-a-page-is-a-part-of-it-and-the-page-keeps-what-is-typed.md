@@ -39,6 +39,7 @@ leaves it out and whether the marriage is still missing. A cookie would say what
   its address from `events-view.ts` or from the origin of the dialog, or the person is asked about what they typed.
 - The persons and the types that an open form offers are those of the moment it was opened or last saved. Somebody
   added in another window is offered after the next save or a reload.
+- A page that fails on the server cannot draw the form its address promises, so what was typed is lost with it.
 - Without a script a filter loads the whole page and what was typed is gone, without a question.
 
 ## Turned down

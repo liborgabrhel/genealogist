@@ -219,9 +219,9 @@ export const getPersonsView = (
 
 /**
  * What gets the focus once the event is gone from that page: the one after it, or the one before the last
- * (15n, 15z), and when it was the only one the way out of the filter or to the first event. The one after the last of a page comes to
- * it from the next one, unless the event has gone to an earlier page, and then the one before it is still
- * there.
+ * (15n, 15z), and when it was the only one the way out of the filter or to the first event. The one after the
+ * last of a page comes to it from the next one, unless the event has gone to an earlier page, and then the
+ * one before it is still there.
  */
 export function findNeighbourLinkId(
   origin: EventOrigin,
