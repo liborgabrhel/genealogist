@@ -1,5 +1,6 @@
 import { css, type Handle } from "remix/component"
 
+import { FoldedText } from "../../ui/folded-text/component.tsx"
 import { IconChevronDown } from "../../ui/public/icon-chevron-down/component.tsx"
 import { NEW_PERSON_LABEL } from "./public/relative-sentences.ts"
 
@@ -15,39 +16,12 @@ type Props = {
 }
 
 const adviceStyle = css({
-  color: "var(--text-secondary)",
-  font: "var(--type-hint)",
-  overflowWrap: "anywhere",
-  "& > summary": {
-    position: "relative",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "5px",
-    borderRadius: "var(--space-1)",
-    color: "var(--accent-hover)",
-    font: "var(--type-label)",
-    cursor: "pointer",
-    listStyle: "none",
-    textUnderlineOffset: "3px",
-    "&::-webkit-details-marker": { display: "none" },
-    "&:hover": { textDecoration: "underline" },
-    // As high as a finger needs.
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      inset: "-12px calc(-1 * var(--space-2))",
-    },
-    "& > svg": { rotate: "-90deg" },
-  },
-  "&[open] > summary > svg": { rotate: "0deg" },
-  "& > div": {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr)",
-    gap: "var(--space-2)",
-    marginTop: "var(--space-2)",
-    paddingLeft: "10px",
-    borderLeft: "2px solid var(--border-strong)",
-  },
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "var(--space-2)",
+  marginTop: "var(--space-2)",
+  paddingLeft: "10px",
+  borderLeft: "2px solid var(--border-strong)",
   "& p": { margin: 0 },
   "& ul": {
     display: "grid",
@@ -67,12 +41,12 @@ export function StepSiblingAdvice(handle: Handle<Props>) {
     const { personName, relative } = handle.props
     const written = relative?.written
     return (
-      <details mix={adviceStyle}>
+      <FoldedText>
         <summary>
           <IconChevronDown size={14} />
           Je to nevlastní sourozenec?
         </summary>
-        <div>
+        <div mix={adviceStyle}>
           {relative === undefined ? (
             <>
               <p>
@@ -119,7 +93,7 @@ export function StepSiblingAdvice(handle: Handle<Props>) {
             Napiš to do poznámky u osoby {personName}.
           </p>
         </div>
-      </details>
+      </FoldedText>
     )
   }
 }

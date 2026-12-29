@@ -1,7 +1,7 @@
 ---
 name: app-events
 description: |
-  What a date may say and what turns it from a text into columns, and how a birth and a death are told from other events.
+  What a date may say and what turns it from a text into columns, how a birth and a death are told from other events, and the page of all events.
 
   Trigger for:
   - Reading, writing, sorting or showing a date of the archive
@@ -10,10 +10,12 @@ description: |
   DO NOT trigger for:
   - Moments the app writes by itself, such as when a row was created
 paths:
+  - "app/actions/events/**/*.{ts,tsx}"
   - "app/actions/persons/**/*.{ts,tsx}"
   - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives}*.ts"
   - "app/ui/public/date-field/**/*"
-  - "app/utils/{date-bounds,describe-date,form-date,partial-date}.ts"
+  - "app/ui/timeline*/**/*"
+  - "app/utils/{date-bounds,describe-date,form-date,partial-date,year-range}.ts"
   - "app/utils/public/{date-text,life-years}.ts"
 ---
 
@@ -29,6 +31,13 @@ paths:
   name. The link to a person says in `role` whether the event is their `own` or only `related` to them.
   Their birth, death and state come from `findLives()` in `app/data/person-lives.server.ts`, and no
   screen that shows them reads them another way (`log 0008`).
+- **The events of the whole archive** are on `/events`, a page of 50 at a time in the order they happened,
+  those without a year at the end. `findEventList()` in `app/data/event-list.server.ts` reads them all and
+  the persons only of the page. `app/actions/events/events-view.ts` alone reads and writes its address. A card
+  names everybody by what they are to the event and is no link itself, because each name is one (15p, 15q).
+- **A timeline**, there and on the page of a person, is a `Timeline` of `TimelineEntry`s, each with its
+  `TimelineDate`, `TimelineTexts` and `TimelineTitle`, all in `app/ui/`. The shape of the point says whose the
+  event is and its colour that the date is not certain, and both are said in a word too.
 - **The form of a person** writes the birth and the death as fields, so it reads the whole events with
   `findLifeEvents()` and saves them with `saveLifeEvent()`, both in `app/data/life-events.server.ts`
   (`log 0009`). Any other event can only be chosen there from those that exist.

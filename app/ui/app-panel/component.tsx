@@ -2,6 +2,7 @@ import { css, type Handle } from "remix/component"
 
 import { getRecordCounts } from "../../middleware/count-for-panel.ts"
 import { routes } from "../../routes.ts"
+import { IconCalendar } from "../icon-calendar/component.tsx"
 import { IconHouse } from "../icon-house/component.tsx"
 import { IconImage } from "../icon-image/component.tsx"
 import { IconTree } from "../icon-tree/component.tsx"
@@ -67,6 +68,14 @@ export function AppPanel(handle: Handle<Props>) {
             >
               <IconUsers />
               Osoby
+            </PanelItem>
+            <PanelItem
+              count={counts?.events}
+              href={routes.events.index.href()}
+              path={path}
+            >
+              <IconCalendar />
+              Události
             </PanelItem>
           </PanelGroup>
           <PanelGroup label="Materiál">

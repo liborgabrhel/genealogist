@@ -1,5 +1,6 @@
 import { type PersonListView } from "../../data/person-list.server.ts"
 import { routes } from "../../routes.ts"
+import { readPageNumber } from "../../utils/list-page.ts"
 
 /** The list as it is opened: everybody, by name from A. */
 export const DEFAULT_VIEW: PersonListView = {
@@ -11,12 +12,11 @@ export const DEFAULT_VIEW: PersonListView = {
 
 /** Reads the view of the list from the address. What makes no sense there is the default. */
 export function readPersonsView({ searchParams }: URL): PersonListView {
-  const page = searchParams.get("page") ?? ""
   return {
     search: (searchParams.get("search") ?? "").trim(),
     sort: searchParams.get("sort") === "birth" ? "birth" : "name",
     isDescending: searchParams.get("order") === "descending",
-    page: /^[1-9]\d{0,8}$/.test(page) ? Number(page) : 1,
+    page: readPageNumber(searchParams),
   }
 }
 

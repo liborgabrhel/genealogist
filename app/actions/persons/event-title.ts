@@ -7,7 +7,7 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 
 /** The title has the date after them, so the first three have to do. */
-const MAX_NAMES = 3
+export const NAMES_IN_TITLE = 3
 
 /**
  * What the form of an event is about: its own name, or the type and everybody whose it is, the person it
@@ -24,10 +24,16 @@ export function writeEventTitle(
       writePersonName(firstName, lastName, role ?? undefined)
     )
   if (names.length === 0) return type.name
-  const others = names.length - MAX_NAMES
-  const rest =
-    others > 0 ? ` a ${writeCount(others, ["další", "další", "dalších"])}` : ""
-  return `${type.name}: ${names.slice(0, MAX_NAMES).join(", ")}${rest}`
+  const shown = names.slice(0, NAMES_IN_TITLE).join(", ")
+  return `${type.name}: ${shown}${writeOtherNames(names.length)}`
+}
+
+/** What a title says of the persons past the last one it names, _ a 2 další_. */
+export function writeOtherNames(nameCount: number): string {
+  const others = nameCount - NAMES_IN_TITLE
+  return others > 0
+    ? ` a ${writeCount(others, ["další", "další", "dalších"])}`
+    : ""
 }
 
 /**

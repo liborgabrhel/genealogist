@@ -29,6 +29,7 @@ describe("the pages", () => {
     ["/persons/add-person", "Osoby"],
     ["/persons/anna-novakova", "Anna Nováková"],
     ["/persons/edit-person/anna-novakova", "Anna Nováková"],
+    ["/events", "Události"],
     ["/photos", "Fotky"],
     ["/photos/add-photo", "Nahrát fotku"],
     ["/photos/edit-photo/anna-svatebni-portret", "Upravit fotku"],

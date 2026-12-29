@@ -1,8 +1,8 @@
 import { type Database } from "remix/data-table"
 
-import { compareDateSpans } from "../utils/partial-date.ts"
+import { cutListPage } from "../utils/list-page.ts"
+import { compareDateSpans, hasYear } from "../utils/partial-date.ts"
 import { writePersonRole } from "../utils/person-role.ts"
-import { type DateSpan } from "../utils/public/date-text.ts"
 import { hasWords, readSearchWords } from "../utils/public/search-words.ts"
 import { findLives, type PersonLife } from "./person-lives.server.ts"
 import { birthOf, compareNames } from "./person-order.ts"
@@ -72,15 +72,14 @@ export async function findPersonList(
       hasWords([first_name, last_name, birth_last_name], words)
     )
     .toSorted((first, second) => comparePersons(first, second, view))
-  const pageCount = Math.max(1, Math.ceil(found.length / PERSONS_ON_PAGE))
-  const page = Math.min(view.page, pageCount)
-  const shown = found.slice(
-    (page - 1) * PERSONS_ON_PAGE,
-    page * PERSONS_ON_PAGE
+  const { page, pageCount, rows } = cutListPage(
+    found,
+    view.page,
+    PERSONS_ON_PAGE
   )
   return {
     view: { ...view, page },
-    rows: await addRelatives(database, shown),
+    rows: await addRelatives(database, rows),
     pageCount,
     foundCount: found.length,
     personCount: everybody.length,
@@ -125,8 +124,4 @@ function comparePersons(
     direction * compareDateSpans(birthOf(first), birthOf(second)) ||
     compareNames(first, second)
   )
-}
-
-function hasYear({ end, start }: DateSpan): boolean {
-  return start.year !== undefined || end?.year !== undefined
 }
