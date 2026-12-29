@@ -1,4 +1,3 @@
-import * as assert from "remix/assert"
 import { createTestServer } from "remix/node-fetch-server/test"
 import { describe, it, type TestContext } from "remix/test"
 
@@ -105,7 +104,8 @@ describe("the focus after a dialog over all events", () => {
 
     await page.getByRole("button", { name: "Vrátit" }).click()
     await waitForFocus(page, last)
-    assert.equal(new URL(page.url()).pathname, "/events")
+    // The address follows the page that came with the redirect.
+    await page.waitForURL(({ pathname }) => pathname === "/events")
 
     await page.goto("/events?page=999", { waitUntil: "networkidle" })
     const ids = await listEventIds(page)
