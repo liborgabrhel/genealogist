@@ -9,14 +9,19 @@ import {
 import { openArchiveEvent, submitArchiveEvent } from "../persons/edit-event.tsx"
 import { submitArchiveEventRestoration } from "../persons/restore-event.ts"
 import { EventsPage } from "./events-page.tsx"
-import { readEventsView, readShownEventId } from "./events-view.ts"
+import { isAtDate, readEventsView, readShownEventId } from "./events-view.ts"
+import { askForDate, leaveUndated } from "./leave-undated.ts"
 
 export default createController(routes.events, {
   actions: {
     async index({ database, render, url }) {
       const events = await findEventList(database, readEventsView(url))
       return render(
-        <EventsPage events={events} focusedId={readShownEventId(url)} />
+        <EventsPage
+          events={events}
+          focusedId={readShownEventId(url)}
+          isFocusAtDate={isAtDate(url)}
+        />
       )
     },
     editEvent: openArchiveEvent,
@@ -24,5 +29,7 @@ export default createController(routes.events, {
     askToDeleteEvent: askToDeleteArchiveEvent,
     deleteEvent: submitArchiveEventDeletion,
     restoreEvent: submitArchiveEventRestoration,
+    leaveUndated,
+    askForDate,
   },
 })

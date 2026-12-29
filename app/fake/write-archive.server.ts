@@ -67,6 +67,7 @@ export async function writeArchive(
       name: event.name ?? null,
       type_id: idOf(eventTypeIds, event.type),
       ...toSpanColumns(readDate(event.date)),
+      is_left_undated: event.isLeftUndated ?? false,
       description: event.description ?? null,
       place: event.place ?? null,
       note: event.note ?? null,

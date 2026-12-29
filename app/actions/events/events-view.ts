@@ -36,6 +36,28 @@ export function hrefToEvents(view: EventListView, eventId?: string): string {
 export const readShownEventId = ({ searchParams }: URL): string | undefined =>
   searchParams.get(SHOWN_EVENT) ?? undefined
 
+const FOCUS = "focus"
+
+/**
+ * The address of the events where the focus goes to what can be done about the date of the event, and not to
+ * its form (15r).
+ */
+export const hrefToEventDate = (view: EventListView, eventId: string): string =>
+  routes.events.index.href(null, {
+    searchParams: { ...toEventsParams(view, eventId), [FOCUS]: "date" },
+  })
+
+/** Whether the address leads to the date of its event: to that of a card, or to the field of the form. */
+export const isAtDate = ({ searchParams }: URL): boolean =>
+  searchParams.get(FOCUS) === "date"
+
+/** The address of the form of an event, opened to fill in the date. */
+export const hrefToDateField = (eventId: string, view: EventListView): string =>
+  routes.events.editEvent.href(
+    { eventId },
+    { searchParams: { ...toEventsParams(view), [FOCUS]: "date" } }
+  )
+
 /** The address of the form of an event over those events. */
 export function hrefToArchiveEvent(
   eventId: string,

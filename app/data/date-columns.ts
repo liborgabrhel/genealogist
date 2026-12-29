@@ -1,3 +1,4 @@
+import { isDateUnknown } from "../utils/partial-date.ts"
 import {
   type DatePrecision,
   type DateSpan,
@@ -47,6 +48,13 @@ export function toSpanColumns({ start, end }: DateSpan): SpanColumns {
     end_date_precision: to?.precision ?? null,
   }
 }
+
+/**
+ * What a new date of an event changes beside itself: once some of it is known, nobody has left the event
+ * without one (15r). An answer about a date that is still not known stays.
+ */
+export const endAnswerByDate = (date: DateSpan) =>
+  isDateUnknown(date) ? {} : { is_left_undated: false }
 
 export function fromSpanColumns(row: SpanColumns): DateSpan {
   return {

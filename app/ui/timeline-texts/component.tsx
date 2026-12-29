@@ -33,6 +33,10 @@ const textsStyle = css({
     borderRadius: "var(--radius-card)",
     backgroundColor: "var(--bg-surface)",
   },
+  "[data-has-cards] > [data-is-date-missing] > &": {
+    borderColor: "var(--warning-line)",
+    backgroundColor: "var(--warning-tint)",
+  },
   "@container (width >= 480px)": {
     gridArea: "1 / 3",
     "[data-has-cards] > * > &": {

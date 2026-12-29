@@ -32,6 +32,14 @@ export function hasYear({ end, start }: DateSpan): boolean {
   return start.year !== undefined || end?.year !== undefined
 }
 
+/** Whether no side of it is known, though there may be an estimate: `1938?` and `?–?` too. */
+export function isDateUnknown({ end, start }: DateSpan): boolean {
+  return (
+    start.precision === "unknown" &&
+    (end === null || end.precision === "unknown")
+  )
+}
+
 /**
  * Sorts by the start: in one year the days and months first, a month at its beginning, then the year
  * alone, `okolo` and an estimate (15b). What has no year at all goes last.

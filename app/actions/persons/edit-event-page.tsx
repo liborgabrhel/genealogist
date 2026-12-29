@@ -35,6 +35,8 @@ type Props = {
   event: EventRecord
   /** What is offered as the type. */
   eventTypes: Suggestion[]
+  /** The form was opened to fill in the date (15r). */
+  isAtDate?: boolean
   /** The form comes back with what was written in it. */
   isUnsaved?: boolean
   /** The page under the dialog, which every way out of it leads to. */
@@ -48,7 +50,8 @@ type Props = {
 export function EditEventPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, event, eventTypes } = handle.props
-    const { isUnsaved = false, origin, persons, values } = handle.props
+    const { isAtDate = false, isUnsaved = false, origin } = handle.props
+    const { persons, values } = handle.props
     const { id, ownerIds, relatedIds, unplacedIds } = event
     const date = describeDate(event.date)
     const title = "Upravit událost"
@@ -68,7 +71,9 @@ export function EditEventPage(handle: Handle<Props>) {
             recordId={id}
           >
             <DialogHeader>
-              <DialogTitle isFocused={!isUnsaved}>{title}</DialogTitle>
+              <DialogTitle isFocused={!isUnsaved && !isAtDate}>
+                {title}
+              </DialogTitle>
               <p>
                 {writeEventTitle(event, persons)}
                 {" · "}
@@ -85,6 +90,7 @@ export function EditEventPage(handle: Handle<Props>) {
                 <EventFields
                   errors={errors}
                   eventTypes={eventTypes}
+                  focused={isAtDate && !isUnsaved ? "date" : undefined}
                   isShared={
                     ownerIds.length + relatedIds.length + unplacedIds.length > 1
                   }

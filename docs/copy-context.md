@@ -156,6 +156,12 @@ ale všude najednou.
     Smazat a vrátit jde taky.
   - Když oprava data událost přesune na jinou stranu, hláška řekne `Teď je na straně 7 z 13.` a nabídne `Ukázat
     událost`. U vrácené události, která je jinde, stojí `Je na straně 7 z 13.`
+  - **datum k dohledání**: datum, u kterého se nezná ani jedna strana, i s odhadem (`1938?`). Známý rok, `okolo`
+    ani `1940–?` k dohledání nejsou. Karta je jantarová a má tlačítka `Doplnit datum` a `Ponechat datum neznámé`.
+  - **datum ponecháno neznámé**: štítek události, u které správce řekl, že datum nikdo nezná. Je to platná
+    odpověď, která se uloží hned a bez otázky. Tlačítko `Označit k dohledání` na kartě ji vezme zpátky kdykoli.
+    Hlášky jsou `Datum ponecháno neznámé — …` a `Datum označeno k dohledání — …`. Doplněné datum odpověď zruší.
+    Štítek je i na stránce osoby, tlačítka ne.
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne
   `místo neuvedeno, doplnit místo úmrtí`. Drobné údaje, které chybí, stojí v jednom řádku `Neuvedeno`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:

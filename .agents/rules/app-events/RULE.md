@@ -12,7 +12,7 @@ description: |
 paths:
   - "app/actions/events/**/*.{ts,tsx}"
   - "app/actions/persons/**/*.{ts,tsx}"
-  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives}*.ts"
+  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives,undated-events}*.ts"
   - "app/ui/public/date-field/**/*"
   - "app/ui/timeline*/**/*"
   - "app/utils/{date-bounds,describe-date,form-date,partial-date,year-range}.ts"
@@ -27,6 +27,10 @@ paths:
   columns. Where a doubt has to be said in a word, `describeDate()` in `app/utils/describe-date.ts` says
   it, also for a screen reader, which skips a question mark. `Temporal` stays out of `public/`, because
   not every browser has it (`log 0006`).
+- **A date nobody knows** is one with no side known, `isDateUnknown()`, an estimate included. On `/events` its
+  card asks for it with `DateActions`, and `answerForDate()` in `app/data/undated-events.server.ts` remembers in
+  `is_left_undated` that it is not to be looked for. Whatever writes the date of an event writes
+  `endAnswerByDate()` too, because the database refuses the answer beside a known date (15r, `log 0032`).
 - **An event** has a type, and the app tells a birth from other events by the type's `key`, never by its
   name. The link to a person says in `role` whether the event is their `own` or only `related` to them.
   Their birth, death and state come from `findLives()` in `app/data/person-lives.server.ts`, and no
@@ -36,8 +40,9 @@ paths:
   the persons only of the page. `app/actions/events/events-view.ts` alone reads and writes its address. A card
   names everybody by what they are to the event and is no link itself, because each name is one (15p, 15q).
 - **A timeline**, there and on the page of a person, is a `Timeline` of `TimelineEntry`s, each with its
-  `TimelineDate`, `TimelineTexts` and `TimelineTitle`, all in `app/ui/`. The shape of the point says whose the
-  event is and its colour that the date is not certain, and both are said in a word too.
+  `TimelineDate`, `TimelineTexts` and `TimelineTitle`, and `TimelineActions` for what can be done with it at
+  once, all in `app/ui/`. The shape of the point says whose the event is and its colour that the date is not
+  certain, and both are said in a word too.
 - **The form of a person** writes the birth and the death as fields, so it reads the whole events with
   `findLifeEvents()` and saves them with `saveLifeEvent()`, both in `app/data/life-events.server.ts`
   (`log 0009`). Any other event can only be chosen there from those that exist.

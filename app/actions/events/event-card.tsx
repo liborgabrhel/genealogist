@@ -9,15 +9,18 @@ import { TimelineEditLink } from "../../ui/timeline-edit-link/component.tsx"
 import { TimelineEntry } from "../../ui/timeline-entry/component.tsx"
 import { TimelineTexts } from "../../ui/timeline-texts/component.tsx"
 import { TimelineTitle } from "../../ui/timeline-title/component.tsx"
+import { isDateUnknown } from "../../utils/partial-date.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { toEventLinkId } from "../persons/event-link-id.ts"
 import { NAMES_IN_TITLE, writeOtherNames } from "../persons/event-title.ts"
+import { DateActions } from "./date-actions.tsx"
 import { EventPeople, renderNames } from "./event-people.tsx"
 import { hrefToArchiveEvent } from "./events-view.ts"
 
 type Props = {
   event: ListedEvent
-  isFocused: boolean
+  /** What on it the address leads to. The date of an event that has one is only in its form. */
+  focused?: "form" | "date"
   /** The events it is one of, where its form leads back to. */
   view: EventListView
 }
@@ -25,20 +28,23 @@ type Props = {
 /** One event of the archive: when, what, where and whose it is (15q). */
 export function EventCard(handle: Handle<Props>) {
   return () => {
-    const { event, isFocused, view } = handle.props
-    const { date, description, id, name, note } = event
+    const { event, focused, view } = handle.props
+    const { date, description, id, isLeftUndated, name, note } = event
+    const isUnknown = isDateUnknown(date)
     const { owners, related, unplaced } = event
     const areOwnersInTitle = name === null && owners.length <= NAMES_IN_TITLE
     return (
       <TimelineEntry
         date={date}
         entryId={id}
+        isLeftUndated={isLeftUndated}
         role={owners.length > 0 ? "own" : related.length > 0 ? "related" : null}
       >
         <TimelineDate date={date} />
         <TimelineTexts>
           <TimelineTitle>
             <h2>{renderTitle(event)}</h2>
+            {isLeftUndated && <span>datum ponecháno neznámé</span>}
           </TimelineTitle>
           <p data-is-detail="">{writeDetails(event)}</p>
           {!areOwnersInTitle && (
@@ -52,12 +58,20 @@ export function EventCard(handle: Handle<Props>) {
               <span data-is-label="">Poznámka:</span> {note}
             </p>
           )}
+          {isUnknown && (
+            <DateActions
+              event={event}
+              isFocused={focused === "date"}
+              title={writeTitle(event)}
+              view={view}
+            />
+          )}
         </TimelineTexts>
         <TimelineEditLink
           date={date}
           href={hrefToArchiveEvent(id, view)}
           id={toEventLinkId(id)}
-          isFocused={isFocused}
+          isFocused={focused === "form" || (focused === "date" && !isUnknown)}
           title={writeTitle(event)}
         />
       </TimelineEntry>

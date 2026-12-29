@@ -3,9 +3,9 @@ import { css, type Handle, type RemixNode } from "remix/component"
 import { type MessageNote } from "../../utils/message.ts"
 
 type Props = {
-  /** What the message offers to do, under the notes that say when. */
+  /** What the message offers to do, under everything else. */
   children?: RemixNode
-  notes: MessageNote[]
+  notes?: MessageNote[]
   /** What was done, which the notes follow from. */
   text: string
 }
@@ -29,29 +29,31 @@ const notesStyle = css({
   },
 })
 
-/** What was done and what follows from it, each on a line of its own (14m). */
+/** What was done, what follows from it, each on a line of its own (14m), and what can be done about it. */
 export function MessageNotes(handle: Handle<Props>) {
   return () => {
-    const { children, notes, text } = handle.props
+    const { children, notes = [], text } = handle.props
     return (
       <div mix={notesStyle}>
         <p>{text}</p>
         {/* Safari takes a list without marks for no list. */}
-        <ul role="list">
-          {notes.map(({ link, text: note }) => (
-            <li key={note}>
-              {note}
-              {link !== undefined && (
-                <>
-                  {" "}
-                  <a aria-label={link.spokenLabel} href={link.path}>
-                    {link.label}
-                  </a>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        {notes.length > 0 && (
+          <ul role="list">
+            {notes.map(({ link, text: note }) => (
+              <li key={note}>
+                {note}
+                {link !== undefined && (
+                  <>
+                    {" "}
+                    <a aria-label={link.spokenLabel} href={link.path}>
+                      {link.label}
+                    </a>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {children}
       </div>
     )

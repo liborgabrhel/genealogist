@@ -140,6 +140,7 @@ export const events = table({
     end_date: column.text().nullable(),
     end_date_precision: column.enum(DATE_PRECISIONS).nullable(),
     type_id: column.text(),
+    is_left_undated: column.boolean(),
   },
 })
 

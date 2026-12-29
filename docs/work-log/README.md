@@ -59,3 +59,4 @@ Code comments cite an entry by its number (`log 0001`).
 | [0029](0029-a-correction-of-an-event-decides-nothing-nobody-has-said.md) | A correction of an event decides nothing that nobody has said | 2026-12-28 | |
 | [0030](0030-an-event-comes-back-to-everybody-or-to-nobody.md) | An event is deleted for everybody and comes back to everybody or to nobody | 2026-12-28 | [0031](0031-a-dialog-of-an-event-lies-over-one-person-or-over-all-events.md) |
 | [0031](0031-a-dialog-of-an-event-lies-over-one-person-or-over-all-events.md) | A dialog of an event lies over one person or over all events, each with its own addresses | 2026-12-29 | |
+| [0032](0032-that-nobody-knows-a-date-is-an-answer-beside-it.md) | That nobody knows a date is an answer beside it, and any date ends it | 2026-12-29 | |

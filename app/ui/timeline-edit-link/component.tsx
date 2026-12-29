@@ -47,6 +47,8 @@ export function TimelineEditLink(handle: Handle<Props>) {
     return (
       <a
         autofocus={isFocused}
+        // The card may have another link to the form, and a save changes the text of this one.
+        data-next-focus={id}
         data-rmx-reset-scroll="manual"
         href={href}
         id={id}
