@@ -10,12 +10,12 @@ import { TimelineEntry } from "../../ui/timeline-entry/component.tsx"
 import { TimelineTexts } from "../../ui/timeline-texts/component.tsx"
 import { TimelineTitle } from "../../ui/timeline-title/component.tsx"
 import { isDateUnknown } from "../../utils/partial-date.ts"
-import { writePersonName } from "../../utils/public/person-name.ts"
 import { toEventLinkId } from "../persons/event-link-id.ts"
 import { NAMES_IN_TITLE, writeOtherNames } from "../persons/event-title.ts"
 import { DateActions } from "./date-actions.tsx"
 import { EventPeople, renderNames } from "./event-people.tsx"
 import { hrefToArchiveEvent } from "./events-view.ts"
+import { writeListedTitle } from "./listed-event-title.ts"
 
 type Props = {
   event: ListedEvent
@@ -62,7 +62,7 @@ export function EventCard(handle: Handle<Props>) {
             <DateActions
               event={event}
               isFocused={focused === "date"}
-              title={writeTitle(event)}
+              title={writeListedTitle(event)}
               view={view}
             />
           )}
@@ -72,7 +72,7 @@ export function EventCard(handle: Handle<Props>) {
           href={hrefToArchiveEvent(id, view)}
           id={toEventLinkId(id)}
           isFocused={focused === "form" || (focused === "date" && !isUnknown)}
-          title={writeTitle(event)}
+          title={writeListedTitle(event)}
         />
       </TimelineEntry>
     )
@@ -89,18 +89,6 @@ function renderTitle({ name, owners, type }: ListedEvent): RemixNode {
       {writeOtherNames(owners.length)}
     </>
   )
-}
-
-/** The same title without the links. */
-function writeTitle({ name, owners, type }: ListedEvent): string {
-  if (name !== null) return name
-  if (owners.length === 0) return type.name
-  const names = owners
-    .slice(0, NAMES_IN_TITLE)
-    .map(({ first_name, last_name, role }) =>
-      writePersonName(first_name, last_name, role ?? undefined)
-    )
-  return `${type.name}: ${names.join(", ")}${writeOtherNames(owners.length)}`
 }
 
 /** The type unless the title begins with it, the place, and that nobody knows whose the event is. */

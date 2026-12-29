@@ -20,3 +20,21 @@ export const drawEventLinks = () =>
           >${label}</a
         >`
   )
+
+const VIEWS: [searchParams: Record<string, string>, label: string][] = [
+  [{ layout: "list" }, "in a list"],
+  [{ dates: "missing" }, "with a date to look for"],
+  [{ fromYear: "1900", toYear: "1940" }, "of a range of years"],
+  [{ dates: "missing", toYear: "1800" }, "none at all"],
+  [{ fromYear: "19" }, "of a year nobody can read"],
+]
+
+/** The page of all events narrowed down, for the page of controls. */
+export const drawEventViews = () =>
+  VIEWS.map(
+    ([searchParams, label], index) =>
+      html`${index > 0 ? ", " : ""}<a
+          href="${routes.events.index.href(null, { searchParams })}"
+          >${label}</a
+        >`
+  )

@@ -2,7 +2,11 @@ import {
   writeDeletedEvent,
   writeEventRestoration,
 } from "../actions/persons/event-deletion-sentences.ts"
-import { writeEventPage } from "../actions/persons/event-page-note.ts"
+import { DEFAULT_EVENTS_VIEW } from "../actions/events/events-view.ts"
+import {
+  writeEventPage,
+  writeFilteredEvent,
+} from "../actions/persons/event-page-note.ts"
 import { describeLostDeaths } from "../actions/persons/lost-death-notes.ts"
 import {
   DEFAULT_VIEW,
@@ -154,7 +158,23 @@ export const MESSAGES = [
           "slavnost",
           { name: "Slavnost", owners: [], typeName: "Sraz" },
           { page: 7, pageCount: 13 },
-          { page: 1 },
+          DEFAULT_EVENTS_VIEW,
+          "Teď je"
+        ),
+      ],
+      text: "Uloženo — Slavnost",
+      tone: "info",
+    },
+  },
+  {
+    key: "event-filtered",
+    label: "Corrected, an event the filter leaves out now",
+    message: {
+      notes: [
+        writeFilteredEvent(
+          "slavnost",
+          { name: "Slavnost", owners: [], typeName: "Sraz" },
+          DEFAULT_EVENTS_VIEW,
           "Teď je"
         ),
       ],

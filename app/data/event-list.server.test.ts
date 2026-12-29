@@ -13,11 +13,21 @@ import {
   openDatabase,
   type OpenDatabase,
 } from "./database.server.ts"
+import { NO_FILTER } from "./event-filter.ts"
 import {
   EVENTS_ON_PAGE,
   findEventList,
-  findEventPage,
+  type EventListView,
+  findEventPlace,
 } from "./event-list.server.ts"
+
+const ALL: EventListView = {
+  ...NO_FILTER,
+  layout: "timeline",
+  sort: "date",
+  isDescending: false,
+  page: 1,
+}
 
 function person(key: string, firstName?: string): FakePerson {
   return { key, firstName, isAlive: false, lastName: "Zkušební", parents: [] }
@@ -35,7 +45,8 @@ describe("the events of the archive", () => {
 
   const write = (events: FakeEvent[], persons: FakePerson[] = []) =>
     writeArchive(connection.database, { ...EMPTY_ARCHIVE, events, persons })
-  const find = (page = 1) => findEventList(connection.database, { page })
+  const find = (page = 1, change: Partial<EventListView> = {}) =>
+    findEventList(connection.database, { ...ALL, ...change, page })
   const event = (date: string, type = "Setkání"): FakeEvent => ({
     date,
     persons: [],
@@ -135,13 +146,19 @@ describe("the events of the archive", () => {
     assert.deepEqual([first.previousId, second.nextId], [null, null])
     assert.equal(first.nextId, second.rows[0]!.id)
     assert.equal(second.previousId, first.rows.at(-1)!.id)
-    const findPage = (id: string) => findEventPage(connection.database, id)
-    assert.deepEqual(await findPage(second.previousId!), {
+    const findPlace = (id: string) =>
+      findEventPlace(connection.database, id, ALL)
+    assert.deepEqual(await findPlace(second.previousId!), {
+      kind: "shown",
       page: 1,
       pageCount: 2,
     })
-    assert.deepEqual(await findPage(first.nextId!), { page: 2, pageCount: 2 })
-    assert.equal(await findPage("nic"), null)
+    assert.deepEqual(await findPlace(first.nextId!), {
+      kind: "shown",
+      page: 2,
+      pageCount: 2,
+    })
+    assert.deepEqual(await findPlace("nic"), { kind: "gone" })
   })
 
   it("have no years when nobody knows any, and none at all in an empty archive", async () => {

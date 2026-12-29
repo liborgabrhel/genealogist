@@ -46,7 +46,10 @@ describe("the page of the events", () => {
 
   /** The whole card with the text, from the start of its entry to the end. */
   const readCard = (page: string, text: string) =>
-    page.split(/(?=<li)/).find((card) => readText(card).includes(text))!
+    page
+      .split(/(?=<li)/)
+      .slice(1)
+      .find((card) => readText(card).includes(text))!
 
   it("says when, what, where and whose each event was", async () => {
     const text = readText(await readFamily())

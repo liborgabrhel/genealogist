@@ -14,6 +14,7 @@ import {
 import { routes } from "../../routes.ts"
 import { type AppContext } from "../../router.ts"
 import { EventsPage } from "../events/events-page.tsx"
+import { findNeighbourIds } from "../events/find-neighbour-ids.ts"
 import {
   hrefToArchiveEvent,
   hrefToEvents,
@@ -23,7 +24,11 @@ import {
 } from "../events/events-view.ts"
 import { renderMissingRecord } from "../missing-record.tsx"
 import { toOriginParams } from "./dialog-origin.ts"
-import { toEventLinkId } from "./event-link-id.ts"
+import {
+  CLEAR_FILTER_LINK_ID,
+  toDateActionId,
+  toEventLinkId,
+} from "./event-link-id.ts"
 import { PersonPage } from "./person-page.tsx"
 import { findNextEventLinkId } from "./person-timeline.tsx"
 import {
@@ -181,7 +186,7 @@ export const getPersonsView = (
 
 /**
  * What gets the focus once the event is gone from that page: the one after it, or the one before the last
- * (15n, 15z). The one after the last of a page comes to it from the next one, unless the event has gone to
+ * (15n, 15z), and the way out of the filter when it was the only one. The one after the last of a page comes to it from the next one, unless the event has gone to
  * an earlier page, and then the one before it is still there.
  */
 export function findNeighbourLinkId(
@@ -191,13 +196,14 @@ export function findNeighbourLinkId(
   if (origin.kind === "person") {
     return findNextEventLinkId(origin.profile.events, eventId)
   }
-  const { nextId, previousId, rows } = origin.events
-  const ids = [previousId, ...rows.map(({ id }) => id), nextId]
-  const index = ids.indexOf(eventId)
-  if (index === -1) return undefined
-  return [ids[index + 1], ids[index - 1]]
-    .filter((id) => typeof id === "string")
-    .map(toEventLinkId)
+  const { isDateMissing, layout } = origin.view
+  const isAtDates = isDateMissing && layout === "timeline"
+  return [
+    ...findNeighbourIds(origin.events, eventId).map(
+      isAtDates ? toDateActionId : toEventLinkId
+    ),
+    CLEAR_FILTER_LINK_ID,
+  ]
 }
 
 type Props = {

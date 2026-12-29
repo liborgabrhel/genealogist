@@ -6,7 +6,7 @@ import { type Genealogist } from "../genealogist.server.ts"
 import { routes } from "../routes.ts"
 import { redirectWithMessage } from "../utils/message.ts"
 import { drawControlsPage } from "./controls-page.ts"
-import { drawEventLinks } from "./event-links.ts"
+import { drawEventLinks, drawEventViews } from "./event-links.ts"
 import { EMPTY_ARCHIVE, type FakeArchive } from "./fake-archive.ts"
 import {
   createFakeGenealogist,
@@ -247,7 +247,8 @@ function drawControls(archiveKey: ArchiveKey, trouble: Trouble): Response {
           >
           · ${drawTreeLinks()} ·
           <a href="${routes.events.index.href()}">Events</a>, on the most pages
-          and with the fullest cards in the archive of 248 persons ·
+          and with the fullest cards in the archive of 248 persons,
+          ${drawEventViews()} ·
           <a href="${routes.photos.index.href()}">Photos</a> ·
           <a href="${routes.photos.add.href()}">Add a photo</a>
         </p>

@@ -156,6 +156,15 @@ ale všude najednou.
     Smazat a vrátit jde taky.
   - Když oprava data událost přesune na jinou stranu, hláška řekne `Teď je na straně 7 z 13.` a nabídne `Ukázat
     událost`. U vrácené události, která je jinde, stojí `Je na straně 7 z 13.`
+  - Přepínač v záhlaví nabízí `Časová osa` a `Seznam`. Seznam má tytéž události na řádcích a sloupce `Datum`,
+    `Typ`, `Název a osoby` a `Místo`. Řadit jde podle všech kromě názvu a osob.
+  - **filtr**: typ (`Všechny typy`, `Sňatek (184)`), `Jen s datem k dohledání` a rozsah `Roky od … do …`, kde
+    stačí jeden rok. Výběr typu a zaškrtnutí platí hned, roky až po `Použít`. Nad událostmi pak stojí `Nalezeno
+    184 · celkem 612 událostí` a `Zrušit filtr`. Rozsah bere i odhad a událost, která do něj jen zasahuje.
+    Událost bez roku v žádném není a stránka to řekne: `5 událostí je bez roku, rozsah let je proto vynechává.`
+  - Když oprava událost z filtru vyřadí, hláška řekne `Událost už neodpovídá filtru.` a nabídne `Zrušit filtr a
+    ukázat událost`. U vrácené události stojí `Událost neodpovídá filtru.` Po doplnění data, které se dohledávalo,
+    hláška nic takového neříká.
   - **datum k dohledání**: datum, u kterého se nezná ani jedna strana, i s odhadem (`1938?`). Známý rok, `okolo`
     ani `1940–?` k dohledání nejsou. Karta je jantarová a má tlačítka `Doplnit datum` a `Ponechat datum neznámé`.
   - **datum ponecháno neznámé**: štítek události, u které správce řekl, že datum nikdo nezná. Je to platná

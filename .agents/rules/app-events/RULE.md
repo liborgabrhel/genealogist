@@ -12,7 +12,7 @@ description: |
 paths:
   - "app/actions/events/**/*.{ts,tsx}"
   - "app/actions/persons/**/*.{ts,tsx}"
-  - "app/data/{date-columns,event-*,events,life-events,new-event,person-events,person-lives,undated-events}*.ts"
+  - "app/data/{archive-events,date-columns,event-*,events,life-events,new-event,person-events,person-lives,undated-events}*.ts"
   - "app/ui/public/date-field/**/*"
   - "app/ui/timeline*/**/*"
   - "app/utils/{date-bounds,describe-date,form-date,partial-date,year-range}.ts"
@@ -37,8 +37,18 @@ paths:
   screen that shows them reads them another way (`log 0008`).
 - **The events of the whole archive** are on `/events`, a page of 50 at a time in the order they happened,
   those without a year at the end. `findEventList()` in `app/data/event-list.server.ts` reads them all and
-  the persons only of the page. `app/actions/events/events-view.ts` alone reads and writes its address. A card
+  the persons only of the page. `app/actions/events/events-view.ts` alone reads and writes its address, whose
+  filter, layout and order every dialog, message and way back carries on. A card
   names everybody by what they are to the event and is no link itself, because each name is one (15p, 15q).
+- **They are narrowed down** by a type, a range of years and to the dates to look for, `EventFilter` in
+  `app/data/event-filter.ts`, which also counts what each choice would find. `reachesInto()` in
+  `app/utils/year-range.ts` says whether a date is in a range: an estimate counts, and what has no year is in
+  none, so the page says how many such events there are (15s, 15t). `LiveFilter` in `app/ui/public/` sends the
+  form at once when something is chosen. An event the filter leaves out after a correction or a return is not on
+  the page, and `describeEventPage()` says so.
+- **The list** beside the timeline, `layout=list`, has the same events, one on a row that leads to its form
+  (15v). Only the list can be sorted, by `sortEvents()` in `app/data/event-order.ts`: what has no year or no
+  place is last in both directions, and the timeline is always from the oldest.
 - **A timeline**, there and on the page of a person, is a `Timeline` of `TimelineEntry`s, each with its
   `TimelineDate`, `TimelineTexts` and `TimelineTitle`, and `TimelineActions` for what can be done with it at
   once, all in `app/ui/`. The shape of the point says whose the event is and its colour that the date is not

@@ -9,12 +9,15 @@ import { PageBody } from "../../ui/page-body/component.tsx"
 import { PageHeader } from "../../ui/page-header/component.tsx"
 import { PageTitle } from "../../ui/page-title/component.tsx"
 import { Page } from "../../ui/page/component.tsx"
-import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { IconPlus } from "../../ui/public/icon-plus/component.tsx"
-import { writeCount, writeNumber } from "../../utils/public/count-text.ts"
-import { describeYearRange } from "../../utils/year-range.ts"
 import { Document } from "../document.tsx"
+import { EventsCounts } from "./events-counts.tsx"
+import { EventsFilter } from "./events-filter.tsx"
+import { EventsTable } from "./events-table.tsx"
 import { EventsTimeline } from "./events-timeline.tsx"
+import { type UnreadYears } from "./events-view.ts"
+import { LayoutSwitch } from "./layout-switch.tsx"
+import { NothingFound } from "./nothing-found.tsx"
 
 type Props = {
   /** A `Dialog` over the page. */
@@ -26,6 +29,8 @@ type Props = {
   isFocusAtDate?: boolean
   /** The name of the dialog, which is the page then. */
   title?: string
+  /** A range the address has, and nobody can read. */
+  unreadYears?: UnreadYears
 }
 
 const contentStyle = css({
@@ -37,27 +42,18 @@ const contentStyle = css({
   width: "100%",
 })
 
-const countsStyle = css({
-  display: "flex",
-  flexWrap: "wrap",
-  justifyContent: "space-between",
-  gap: "2px var(--space-4)",
-  margin: 0,
-  color: "var(--text-muted)",
-  font: "var(--type-hint)",
-})
-
-/** Everything that happened in the archive, in the order it happened (15p). */
+/** What happened in the archive, along a timeline (15p) or in a list (15v), narrowed down by a filter (15s). */
 export function EventsPage(handle: Handle<Props>) {
   return () => {
     const { dialog, events, focusedId, title = "Události" } = handle.props
-    const { isFocusAtDate } = handle.props
-    const { eventCount, pageCount, personCount, view } = events
+    const { isFocusAtDate, unreadYears } = handle.props
+    const { eventCount, foundCount, personCount, view } = events
     return (
       <Document dialog={dialog} path={routes.events.index.href()} title={title}>
         <Page>
           <PageHeader>
             <PageTitle>Události</PageTitle>
+            {eventCount > 0 && <LayoutSwitch view={view} />}
           </PageHeader>
           <PageBody>
             {eventCount === 0 ? (
@@ -79,19 +75,19 @@ export function EventsPage(handle: Handle<Props>) {
               </EmptyNotice>
             ) : (
               <div mix={contentStyle}>
-                <p mix={countsStyle}>
-                  <span>{renderCounts(events)}</span>
-                  {pageCount > 1 && (
-                    <span>
-                      Strana {writeNumber(view.page)} z {writeNumber(pageCount)}
-                    </span>
-                  )}
-                </p>
-                <EventsTimeline
-                  events={events}
-                  focusedId={focusedId}
-                  isFocusAtDate={isFocusAtDate}
-                />
+                <EventsFilter events={events} unreadYears={unreadYears} />
+                <EventsCounts events={events} />
+                {foundCount === 0 ? (
+                  <NothingFound events={events} isFocused={isFocusAtDate} />
+                ) : view.layout === "list" ? (
+                  <EventsTable events={events} focusedId={focusedId} />
+                ) : (
+                  <EventsTimeline
+                    events={events}
+                    focusedId={focusedId}
+                    isFocusAtDate={isFocusAtDate}
+                  />
+                )}
               </div>
             )}
           </PageBody>
@@ -99,24 +95,4 @@ export function EventsPage(handle: Handle<Props>) {
       </Document>
     )
   }
-}
-
-/** How many there are and between which years. */
-function renderCounts({ eventCount, years }: EventList) {
-  const count = writeCount(eventCount, ["událost", "události", "událostí"])
-  if (years === null) return count
-  const { spoken, text } = describeYearRange(years)
-  return (
-    <>
-      {count} ·{" "}
-      {spoken === undefined ? (
-        text
-      ) : (
-        <>
-          <span aria-hidden="true">{text}</span>
-          <span mix={hiddenTextStyle}>{spoken}</span>
-        </>
-      )}
-    </>
-  )
 }
