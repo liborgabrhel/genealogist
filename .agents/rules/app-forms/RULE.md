@@ -11,7 +11,7 @@ description: |
   - How a date is typed and read, which is `app-events`
   - Choosing a person, which is `app-persons`
 paths:
-  - "app/actions/{persons,photos}/**/*.{ts,tsx}"
+  - "app/actions/{events,persons,photos}/**/*.{ts,tsx}"
   - "app/actions/refuse-save.ts"
   - "app/middleware/**/*"
   - "app/ui/{button-link,dialog*,field*,form*,question-dialog*}/**/*"
@@ -64,7 +64,8 @@ and makes the rest `inert`.
 - **The page under it** is the one it was opened from: a dialog of a person lies over their page, one that
   corrects a relationship over the overview of their relationships, and one that is opened elsewhere too
   carries `from` in its address, which only `app/actions/persons/dialog-origin.ts` reads and writes
-  (`log 0018`). `PersonOriginPage` draws the page of the person or their tree under it (`log 0023`).
+  (`log 0018`). `PersonOriginPage` draws the page of the person or their tree under it (`log 0023`), and
+  `EventOriginPage` the page of the person or that of all events under a dialog of an event (`app-events`).
   A page in another part of the app than the address of the dialog gives `Document` its own `path`, by
   which the app panel marks the part.
 - **What has to be read before the form is sent again**, and takes more than a sentence, is a

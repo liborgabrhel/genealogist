@@ -237,6 +237,16 @@ describe("a deleted event", () => {
     assert.deepEqual(await readLinks(), [["jan", null]])
   })
 
+  it("comes back when it had nobody", async () => {
+    await write({ ...REUNION, persons: [], related: [], unrecorded: [] })
+    const before = await readAll()
+    const { changeId } = await remove()
+    const restoration = await restore(changeId)
+    assert.equal(restoration!.outcome, "returned")
+    assert.deepEqual(restoration!.linkedIds, [])
+    assert.deepEqual(await readAll(), before)
+  })
+
   it("asks about those who were deleted before it too", async () => {
     await write(BIRTH)
     const eva = await removePerson("eva")

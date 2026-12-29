@@ -9,7 +9,7 @@ import { writeBoundCount } from "../../utils/public/count-text.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { tellEvent } from "./event-title.ts"
-import { toEventLinkId } from "./person-timeline.tsx"
+import { toEventLinkId } from "./event-link-id.ts"
 
 /*
  * What the question before an event is deleted says of the persons and of the texts (15m), and the

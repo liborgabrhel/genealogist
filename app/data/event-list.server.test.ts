@@ -13,7 +13,11 @@ import {
   openDatabase,
   type OpenDatabase,
 } from "./database.server.ts"
-import { EVENTS_ON_PAGE, findEventList } from "./event-list.server.ts"
+import {
+  EVENTS_ON_PAGE,
+  findEventList,
+  findEventPage,
+} from "./event-list.server.ts"
 
 function person(key: string, firstName?: string): FakePerson {
   return { key, firstName, isAlive: false, lastName: "Zkušební", parents: [] }
@@ -127,6 +131,17 @@ describe("the events of the archive", () => {
       count
     )
     assert.deepEqual(await find(9), second)
+
+    assert.deepEqual([first.previousId, second.nextId], [null, null])
+    assert.equal(first.nextId, second.rows[0]!.id)
+    assert.equal(second.previousId, first.rows.at(-1)!.id)
+    const findPage = (id: string) => findEventPage(connection.database, id)
+    assert.deepEqual(await findPage(second.previousId!), {
+      page: 1,
+      pageCount: 2,
+    })
+    assert.deepEqual(await findPage(first.nextId!), { page: 2, pageCount: 2 })
+    assert.equal(await findPage("nic"), null)
   })
 
   it("have no years when nobody knows any, and none at all in an empty archive", async () => {

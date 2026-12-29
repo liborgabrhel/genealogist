@@ -1,9 +1,6 @@
 import { type Handle } from "remix/component"
 
 import { type EventRecord } from "../../data/event-record.server.ts"
-import { type PersonListView } from "../../data/person-list.server.ts"
-import { type PersonProfile } from "../../data/person-profile.server.ts"
-import { routes } from "../../routes.ts"
 import { ButtonLink } from "../../ui/button-link/component.tsx"
 import { DialogBody } from "../../ui/dialog-body/component.tsx"
 import { DialogFooter } from "../../ui/dialog-footer/component.tsx"
@@ -19,10 +16,16 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { type Suggestion } from "../../utils/public/suggestions.ts"
 import { EventFields } from "./event-fields.tsx"
 import { type EventValues } from "./event-form.ts"
+import {
+  type EventOrigin,
+  EventOriginPage,
+  findNeighbourLinkId,
+  hrefToEventForm,
+  hrefToEventOrigin,
+  hrefToEventQuestion,
+} from "./event-origin.tsx"
 import { writeEventTitle } from "./event-title.ts"
-import { PersonPage } from "./person-page.tsx"
 import { NEW_EVENT_LINK_ID } from "./person-timeline.tsx"
-import { hrefToPerson, toSearchParams } from "./persons-view.ts"
 
 type Props = {
   /** The database refused the event, not the form. */
@@ -34,33 +37,34 @@ type Props = {
   eventTypes: Suggestion[]
   /** The form comes back with what was written in it. */
   isUnsaved?: boolean
+  /** The page under the dialog, which every way out of it leads to. */
+  origin: EventOrigin
   /** Everybody in the archive. */
   persons: PersonChoice[]
-  /** Whose page lies under the dialog. */
-  profile: PersonProfile
   values: EventValues
-  /** The list on the way to which the page is. */
-  view: PersonListView
 }
 
-/** The form of an event that is in the archive, over the page of the person it was opened from (15j). */
+/** The form of an event that is in the archive, over the page it was opened from (15j). */
 export function EditEventPage(handle: Handle<Props>) {
   return () => {
     const { canRetry, errors = {}, event, eventTypes } = handle.props
-    const { isUnsaved = false, persons, profile, values, view } = handle.props
+    const { isUnsaved = false, origin, persons, values } = handle.props
     const { id, ownerIds, relatedIds, unplacedIds } = event
-    const { id: personId } = profile.person
     const date = describeDate(event.date)
     const title = "Upravit událost"
     return (
-      <PersonPage
+      <EventOriginPage
         dialog={
           <Dialog
-            closeHref={hrefToPerson(personId, view)}
+            closeHref={hrefToEventOrigin(origin)}
             isUnsaved={isUnsaved}
             lossNotice="Změny v téhle události se neuloží."
-            // The event may leave the timeline with the save.
-            nextFocusId={NEW_EVENT_LINK_ID}
+            // The event may leave the timeline with the save, or the page of it.
+            nextFocusId={
+              origin.kind === "person"
+                ? NEW_EVENT_LINK_ID
+                : findNeighbourLinkId(origin, id)
+            }
             recordId={id}
           >
             <DialogHeader>
@@ -73,10 +77,7 @@ export function EditEventPage(handle: Handle<Props>) {
               </p>
             </DialogHeader>
             <DialogForm
-              action={routes.persons.updateEvent.href(
-                { eventId: id, personId },
-                { searchParams: toSearchParams(view) }
-              )}
+              action={hrefToEventForm(origin, id)}
               canRetry={canRetry}
               errors={errors[""]}
             >
@@ -93,10 +94,7 @@ export function EditEventPage(handle: Handle<Props>) {
                 <div>
                   <ButtonLink
                     data-rmx-reset-scroll="manual"
-                    href={routes.persons.askToDeleteEvent.href(
-                      { eventId: id, personId },
-                      { searchParams: toSearchParams(view) }
-                    )}
+                    href={hrefToEventQuestion(origin, id)}
                     variant="danger"
                   >
                     Smazat událost
@@ -109,9 +107,8 @@ export function EditEventPage(handle: Handle<Props>) {
             </DialogForm>
           </Dialog>
         }
-        profile={profile}
+        origin={origin}
         title={title}
-        view={view}
       />
     )
   }

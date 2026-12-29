@@ -21,6 +21,13 @@ import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
 import { type RelationshipWarning } from "../../utils/relationship-warnings.ts"
 import { toOriginParams, toTreeOriginParams } from "./dialog-origin.ts"
+import {
+  type ArchiveEventOrigin,
+  type ArchiveOriginAddress,
+  EventOriginPage,
+  hrefToEventOrigin,
+  toEventOriginParams,
+} from "./event-origin.tsx"
 import { type PersonValues } from "./person-form.ts"
 import {
   hrefToPersonOrigin,
@@ -30,6 +37,7 @@ import {
 } from "./person-origin.tsx"
 import { PersonsPage } from "./persons-page.tsx"
 import {
+  DEFAULT_VIEW,
   hrefToList,
   hrefToRelationships,
   toSearchParams,
@@ -59,18 +67,20 @@ import { selectAnswers } from "./warned-answers.ts"
 
 /**
  * What the form was opened from: a row of the list, the overview of the relationships of the person,
- * their page, or the tree around them.
+ * their page, the tree around them, or the page of all events, when their wedding was corrected there.
  */
 export type RelationshipOrigin =
   | { kind: "list"; persons: PersonList; view: PersonListView }
   | { kind: "relationships"; profile: PersonProfile; view: PersonListView }
   | PersonOrigin
+  | ArchiveEventOrigin
 
 /** What the address of the form says about that page. */
 export type RelationshipOriginAddress =
   | { kind: "list"; view: PersonListView }
   | { kind: "relationships"; view: PersonListView }
   | PersonOriginAddress
+  | ArchiveOriginAddress
 
 type Props = {
   /** The database refused the relationship, not the form. */
@@ -138,9 +148,8 @@ export function AddRelationshipPage(handle: Handle<Props>) {
     const isUnsaved = handle.props.values !== undefined
     const values = handle.props.values ?? toPresetValues(handle.props)
     const validFor = isWarned(handle.props) ? selectAnswers(values) : undefined
-    const { view } = origin
+    const view = getPersonsView(origin)
     const searchParams = {
-      ...toSearchParams(view),
       ...writeOrigin(origin, person.id),
       ...(preset !== undefined && toRelationshipPresetParams(preset)),
     }
@@ -248,11 +257,20 @@ export function AddRelationshipPage(handle: Handle<Props>) {
 const isWarned = ({ warnings = [] }: Props) => warnings.length > 0
 
 function writeOrigin(origin: RelationshipOrigin, personId: string) {
-  if (origin.kind === "person") return {}
+  if (origin.kind === "events") return toEventOriginParams(origin)
+  const list = toSearchParams(origin.view)
+  if (origin.kind === "person") return list
   return origin.kind === "tree"
-    ? toTreeOriginParams(origin.tree.anchor.id, personId, origin.treeView)
-    : toOriginParams(origin.kind)
+    ? {
+        ...list,
+        ...toTreeOriginParams(origin.tree.anchor.id, personId, origin.treeView),
+      }
+    : { ...list, ...toOriginParams(origin.kind) }
 }
+
+/** The list of persons that the links of the form lead back to. */
+const getPersonsView = (origin: RelationshipOrigin): PersonListView =>
+  origin.kind === "events" ? DEFAULT_VIEW : origin.view
 
 const toTypedPerson = (values: PersonValues): TypedPerson => ({
   birth: { date: values.birth.date },
@@ -280,7 +298,7 @@ function renderNotice(props: Props, validFor: string | undefined) {
         <RelationshipsLink
           personId={person.id}
           personName={writePersonName(person.firstName, person.lastName)}
-          view={props.origin.view}
+          view={getPersonsView(props.origin)}
         />
       </RelationshipCircle>
     )
@@ -313,6 +331,9 @@ function renderOver({ origin, person, values }: Props, content: RemixNode) {
       {content}
     </Dialog>
   )
+  if (origin.kind === "events") {
+    return <EventOriginPage dialog={dialog} origin={origin} title={title} />
+  }
   if (origin.kind === "list") {
     return (
       <PersonsPage dialog={dialog} persons={origin.persons} title={title} />
@@ -341,6 +362,7 @@ export function hrefToOrigin(
   origin: RelationshipOriginAddress,
   personId: string
 ): string {
+  if (origin.kind === "events") return hrefToEventOrigin(origin)
   if (origin.kind === "list") return hrefToList(origin.view)
   return origin.kind === "relationships"
     ? hrefToRelationships(personId, origin.view)

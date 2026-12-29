@@ -6,12 +6,10 @@ import {
   listEventTypeSuggestions,
 } from "../../data/event-types.server.ts"
 import { findPersonChoices } from "../../data/person-choices.server.ts"
-import { findPersonProfile } from "../../data/person-profile.server.ts"
 import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
-import { renderMissingRecord } from "../missing-record.tsx"
 import { changeEvent } from "./change-event.ts"
 import { EditEventPage } from "./edit-event-page.tsx"
 import {
@@ -21,77 +19,110 @@ import {
   readEventValues,
   toRecordedValues,
 } from "./event-form.ts"
+import {
+  type EventOriginAddress,
+  hrefToEventOrigin,
+  readEventOrigin,
+  readEventsAddress,
+  readPersonAddress,
+  renderMissingEvent,
+} from "./event-origin.tsx"
 import { describeEventRefusal } from "./event-refusal.ts"
-import { hrefToPerson, readPersonsView } from "./persons-view.ts"
-
-type Ids = { eventId: string; personId: string }
 
 /** The form as it comes back, and why. */
 type Unsaved = { canRetry?: boolean; errors: FieldErrors; values: EventValues }
 
-/** Shows the form of an event filled in with what the archive has (15j). */
-export const openEvent = createAction(routes.persons.editEvent, (context) =>
-  renderForm(context, context.params)
+/** Shows the form of an event over the page of a person, filled in with what the archive has (15j). */
+export const openPersonEvent = createAction(
+  routes.persons.editEvent,
+  (context) => {
+    const { eventId, personId } = context.params
+    return renderForm(
+      context,
+      readPersonAddress(personId, context.url),
+      eventId
+    )
+  }
+)
+
+/** The same form over the page of all events. */
+export const openArchiveEvent = createAction(
+  routes.events.editEvent,
+  (context) =>
+    renderForm(context, readEventsAddress(context.url), context.params.eventId)
+)
+
+export const submitPersonEvent = createAction(
+  routes.persons.updateEvent,
+  (context) => {
+    const { eventId, personId } = context.params
+    return submitForm(
+      context,
+      readPersonAddress(personId, context.url),
+      eventId
+    )
+  }
+)
+
+export const submitArchiveEvent = createAction(
+  routes.events.updateEvent,
+  (context) =>
+    submitForm(context, readEventsAddress(context.url), context.params.eventId)
 )
 
 /** Saves the correction and closes the form, or returns it with what is wrong with it. */
-export const submitEvent = createAction(
-  routes.persons.updateEvent,
-  async (context) => {
-    const { database, formData, params, url } = context
-    const { eventId, personId } = params
-    const recorded = await findEvent(database, eventId)
-    if (recorded === undefined) return renderForm(context, params)
+async function submitForm(
+  context: Pick<AppContext, "database" | "formData" | "render">,
+  address: EventOriginAddress,
+  eventId: string
+) {
+  const { database, formData } = context
+  const recorded = await findEvent(database, eventId)
+  if (recorded === undefined) return renderForm(context, address, eventId)
 
-    const values = readEventValues(formData)
-    const { correction, errors, placedIds } = parseEventCorrection(
-      formData,
-      await listEventTypes(database),
-      recorded
-    )
-    if (correction === undefined) {
-      return renderForm(context, params, { errors, values }, 400)
-    }
-
-    const view = readPersonsView(url)
-    const outcome = await changeEvent(
-      database,
-      eventId,
-      { correction, placedIds },
-      { personId, view }
-    )
-    if (outcome.kind === "saved") {
-      return redirectWithMessage(hrefToPerson(personId, view), outcome.message)
-    }
-    if (outcome.kind === "missing") return renderForm(context, params)
-    const canRetry = outcome.kind === "refused"
-    return renderForm(
-      context,
-      params,
-      { canRetry, errors: describeEventRefusal(outcome), values },
-      canRetry ? 503 : 400
-    )
+  const values = readEventValues(formData)
+  const { correction, errors, placedIds } = parseEventCorrection(
+    formData,
+    await listEventTypes(database),
+    recorded
+  )
+  if (correction === undefined) {
+    return renderForm(context, address, eventId, { errors, values }, 400)
   }
-)
 
-/** The form over the page of the person, unless one of the two is not in the archive any more. */
+  const outcome = await changeEvent(
+    database,
+    eventId,
+    { correction, placedIds },
+    address
+  )
+  if (outcome.kind === "saved") {
+    return redirectWithMessage(hrefToEventOrigin(address), outcome.message)
+  }
+  if (outcome.kind === "missing") return renderForm(context, address, eventId)
+  const canRetry = outcome.kind === "refused"
+  return renderForm(
+    context,
+    address,
+    eventId,
+    { canRetry, errors: describeEventRefusal(outcome), values },
+    canRetry ? 503 : 400
+  )
+}
+
+/** The form over the page it was opened from, unless one of the two is not in the archive any more. */
 async function renderForm(
-  { database, render, url }: Pick<AppContext, "database" | "render" | "url">,
-  { eventId, personId }: Ids,
+  context: Pick<AppContext, "database" | "render">,
+  address: EventOriginAddress,
+  eventId: string,
   unsaved?: Unsaved,
   status = 200
 ) {
-  const profile = await findPersonProfile(database, personId)
-  if (profile === null) {
-    return renderMissingRecord({ render }, { id: personId, kind: "person" })
-  }
-  const view = readPersonsView(url)
+  const { database, render } = context
+  const origin = await readEventOrigin(database, address)
   const event = await findEvent(database, eventId)
-  if (event === undefined) {
-    return renderMissingRecord(
-      { render },
-      { href: hrefToPerson(personId, view), id: eventId, kind: "event" }
-    )
+  if (origin === undefined || event === undefined) {
+    return renderMissingEvent(context, address, eventId, origin)
   }
   const persons = await findPersonChoices(database)
   return render(
@@ -101,14 +132,13 @@ async function renderForm(
       event={event}
       eventTypes={await listEventTypeSuggestions(database)}
       isUnsaved={unsaved !== undefined}
+      origin={origin}
       persons={persons}
-      profile={profile}
       values={
         unsaved === undefined
           ? toRecordedValues(event)
           : dropMissingPersons(withUnplaced(unsaved.values, event), persons)
       }
-      view={view}
     />,
     { status }
   )

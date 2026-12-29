@@ -136,8 +136,8 @@ ale všude najednou.
   - Po uložení okno zůstane otevřené pro další zápis. Pruh nahoře řekne `Uloženo — Křest: Anna Nováková`
     a `Vyplněné zůstaly typ, místo a osoba Anna Nováková.`, ostatní pole jsou prázdná a `Zrušit` se jmenuje
     `Zavřít`.
-  - Opravuje se v okně `Upravit událost`, které otevře odkaz `Upravit` u ní na časové ose. Změna se projeví u
-    všech připojených osob a okno se po uložení zavře.
+  - Opravuje se v okně `Upravit událost`, které otevře odkaz `Upravit` u ní na časové ose, u osoby i na stránce
+    `Události`. Odtud se dá i smazat. Změna se projeví u všech připojených osob a okno se po uložení zavře.
   - **bez zařazení**: oddíl toho okna s osobami, u kterých zařazení není uvedeno. U každé je volba `Nechat bez
     zařazení`, `Vlastní událost`, `Související událost` a `Odebrat z události`. Nechat je tak je platná odpověď.
   - Kdo opravou přijde o vlastní úmrtí, neoznačí se sám za žijícího, protože archiv neví, jestli jím předtím byl.
@@ -153,6 +153,9 @@ ale všude najednou.
   - Událost je tu karta. Kdo k ní patří, říkají řádky `Čí je to událost: …`, `S kým jen souvisí: …` a
     `Bez zařazení: …`. Čtvrtá a další osoba se schová pod `a 5 dalších`.
   - Událost bez jediné osoby má `bez připojených osob`. Pochází ze starších dat, nová se bez osoby neuloží.
+    Smazat a vrátit jde taky.
+  - Když oprava data událost přesune na jinou stranu, hláška řekne `Teď je na straně 7 z 13.` a nabídne `Ukázat
+    událost`. U vrácené události, která je jinde, stojí `Je na straně 7 z 13.`
 - **neuvedeno**: archiv ten údaj nemá. Na stránce osoby je to odkaz tam, kde se dá doplnit, čtečka řekne
   `místo neuvedeno, doplnit místo úmrtí`. Drobné údaje, které chybí, stojí v jednom řádku `Neuvedeno`.
 - **Přesnost data**: jak moc archiv datum zná. Je jich pět a jmenují se jako tlačítka pod polem:

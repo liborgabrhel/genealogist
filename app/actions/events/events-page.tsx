@@ -1,4 +1,4 @@
-import { css, type Handle } from "remix/component"
+import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type EventList } from "../../data/event-list.server.ts"
 import { routes } from "../../routes.ts"
@@ -15,6 +15,16 @@ import { writeCount, writeNumber } from "../../utils/public/count-text.ts"
 import { describeYearRange } from "../../utils/year-range.ts"
 import { Document } from "../document.tsx"
 import { EventsTimeline } from "./events-timeline.tsx"
+
+type Props = {
+  /** A `Dialog` over the page. */
+  dialog?: RemixNode
+  events: EventList
+  /** The event the address leads to. */
+  focusedId?: string
+  /** The name of the dialog, which is the page then. */
+  title?: string
+}
 
 const contentStyle = css({
   // For the `Pagination`, which shows as many pages as fit.
@@ -36,12 +46,12 @@ const countsStyle = css({
 })
 
 /** Everything that happened in the archive, in the order it happened (15p). */
-export function EventsPage(handle: Handle<{ events: EventList }>) {
+export function EventsPage(handle: Handle<Props>) {
   return () => {
-    const { events } = handle.props
+    const { dialog, events, focusedId, title = "Události" } = handle.props
     const { eventCount, pageCount, personCount, view } = events
     return (
-      <Document title="Události">
+      <Document dialog={dialog} path={routes.events.index.href()} title={title}>
         <Page>
           <PageHeader>
             <PageTitle>Události</PageTitle>
@@ -74,7 +84,7 @@ export function EventsPage(handle: Handle<{ events: EventList }>) {
                     </span>
                   )}
                 </p>
-                <EventsTimeline events={events} />
+                <EventsTimeline events={events} focusedId={focusedId} />
               </div>
             )}
           </PageBody>

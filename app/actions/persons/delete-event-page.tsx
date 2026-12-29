@@ -1,9 +1,6 @@
 import { css, type Handle } from "remix/component"
 
 import { type EventRecord } from "../../data/event-record.server.ts"
-import { type PersonListView } from "../../data/person-list.server.ts"
-import { type PersonProfile } from "../../data/person-profile.server.ts"
-import { routes } from "../../routes.ts"
 import { FormFailure } from "../../ui/form-failure/component.tsx"
 import { hiddenTextStyle } from "../../ui/public/hidden-text-style.ts"
 import { SubmitButton } from "../../ui/public/submit-button/component.tsx"
@@ -13,11 +10,15 @@ import { QuestionDialog } from "../../ui/question-dialog/component.tsx"
 import { describeDate } from "../../utils/describe-date.ts"
 import { type PersonChoice } from "../../utils/public/person-choice.ts"
 import { writeChanges, writeLinked } from "./event-deletion-sentences.ts"
+import {
+  type EventOrigin,
+  EventOriginPage,
+  findNeighbourLinkId,
+  hrefToEventForm,
+  hrefToEventQuestion,
+} from "./event-origin.tsx"
 import { writeEventTitle } from "./event-title.ts"
 import { ASKED_VERSION, writeEventVersion } from "./event-version.ts"
-import { PersonPage } from "./person-page.tsx"
-import { findNextEventLinkId } from "./person-timeline.tsx"
-import { hrefToEvent, toSearchParams } from "./persons-view.ts"
 import { sidesStyle } from "./public/relationship-side.tsx"
 import { noteStyle, tallyStyle } from "./question-styles.ts"
 
@@ -25,14 +26,12 @@ type Props = {
   event: EventRecord
   /** The event is not the one that was asked about before. */
   isChanged: boolean
+  /** The page under the question. */
+  origin: EventOrigin
   /** Everybody in the archive. */
   persons: PersonChoice[]
-  /** Whose page lies under the question. */
-  profile: PersonProfile
   /** Why the database did not delete the event. */
   refusal?: string
-  /** The list on the way to which the page is. */
-  view: PersonListView
 }
 
 const eventStyle = css({
@@ -46,27 +45,22 @@ const sentenceStyle = css({
   "& > strong": { color: "var(--text-primary)", fontWeight: 600 },
 })
 
-/** The question whether to delete an event, over the page of the person it was opened from (15m). */
+/** The question whether to delete an event, over the page it was opened from (15m). */
 export function DeleteEventPage(handle: Handle<Props>) {
   return () => {
-    const { event, isChanged, persons, profile } = handle.props
-    const { refusal, view } = handle.props
+    const { event, isChanged, origin, persons, refusal } = handle.props
     const { id, name, ownerIds, place, relatedIds, type, unplacedIds } = event
-    const { person } = profile
     const date = describeDate(event.date)
     const changes = writeChanges(event, persons)
     const count = ownerIds.length + relatedIds.length + unplacedIds.length
 
     return (
-      <PersonPage
+      <EventOriginPage
         dialog={
           <QuestionDialog
-            action={routes.persons.deleteEvent.href(
-              { eventId: id, personId: person.id },
-              { searchParams: toSearchParams(view) }
-            )}
-            closeHref={hrefToEvent(id, person.id, view)}
-            nextFocusId={findNextEventLinkId(profile.events, id)}
+            action={hrefToEventQuestion(origin, id)}
+            closeHref={hrefToEventForm(origin, id)}
+            nextFocusId={findNeighbourLinkId(origin, id)}
             recordId={id}
           >
             <QuestionDialogTitle>Smazat událost?</QuestionDialogTitle>
@@ -98,17 +92,19 @@ export function DeleteEventPage(handle: Handle<Props>) {
               </p>
             </div>
             <div mix={tallyStyle}>
-              <section>
-                <h3>Komu událost zmizí z časové osy</h3>
-                {/* Safari takes a list without marks for no list. */}
-                <ul role="list">
-                  {writeLinked(event, persons).map(({ label, names }) => (
-                    <li key={label}>
-                      <b>{label}:</b> {names}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              {count > 0 && (
+                <section>
+                  <h3>Komu událost zmizí z časové osy</h3>
+                  {/* Safari takes a list without marks for no list. */}
+                  <ul role="list">
+                    {writeLinked(event, persons).map(({ label, names }) => (
+                      <li key={label}>
+                        <b>{label}:</b> {names}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               {changes.length > 0 && (
                 <section>
                   <h3>Co se ještě změní</h3>
@@ -122,11 +118,13 @@ export function DeleteEventPage(handle: Handle<Props>) {
                 </section>
               )}
             </div>
-            <p mix={sentenceStyle}>
-              {count === 1
-                ? "Osoba v archivu zůstane."
-                : "Všechny osoby v archivu zůstanou."}
-            </p>
+            {count > 0 && (
+              <p mix={sentenceStyle}>
+                {count === 1
+                  ? "Osoba v archivu zůstane."
+                  : "Všechny osoby v archivu zůstanou."}
+              </p>
+            )}
             <p mix={noteStyle}>
               Po smazání se dole na 10 sekund objeví tlačítko Vrátit.
             </p>
@@ -137,9 +135,8 @@ export function DeleteEventPage(handle: Handle<Props>) {
             </QuestionDialogActions>
           </QuestionDialog>
         }
-        profile={profile}
+        origin={origin}
         title="Smazat událost"
-        view={view}
       />
     )
   }

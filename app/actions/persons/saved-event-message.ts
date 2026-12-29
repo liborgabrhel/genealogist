@@ -11,8 +11,11 @@ import { persons } from "../../data/tables.ts"
 import { routes } from "../../routes.ts"
 import { type Message, type MessageNote } from "../../utils/message.ts"
 import { writePersonName } from "../../utils/public/person-name.ts"
+import {
+  type EventOriginAddress,
+  toEventOriginParams,
+} from "./event-origin.tsx"
 import { tellEvent } from "./event-title.ts"
-import { toSearchParams } from "./persons-view.ts"
 import { toRelationshipPresetParams } from "./relationship-preset.ts"
 
 /** The form the event was written in. */
@@ -43,7 +46,11 @@ export async function describeSavedEvent(
           person && writePersonName(person.first_name, person.last_name)
         ),
       },
-      ...(await offerMarriage(transaction, summary, { personId, view })),
+      ...(await offerMarriage(transaction, summary, {
+        kind: "person",
+        personId,
+        view,
+      })),
     ],
     text: tellEvent("Uloženo —", summary),
     tone: "info",
@@ -52,12 +59,13 @@ export async function describeSavedEvent(
 
 /**
  * Leads from the wedding of two to their marriage, when the archive does not have them as partners, nor as
- * former ones. The form lies over the page of the person this one is about, when the wedding is theirs.
+ * former ones. The form is about the person of the page this one lies over, when the wedding is theirs, and
+ * leads back to that page.
  */
 export async function offerMarriage(
   transaction: Database,
   { owners, typeKey }: EventSummary,
-  { personId, view }: EventForm
+  origin: EventOriginAddress
 ): Promise<MessageNote[]> {
   const [first, second] = owners
   if (typeKey !== "marriage" || first === undefined || second === undefined) {
@@ -65,7 +73,9 @@ export async function offerMarriage(
   }
   if (owners.length > 2) return []
   const [person, relative] =
-    second.id === personId ? [second, first] : [first, second]
+    origin.kind === "person" && second.id === origin.personId
+      ? [second, first]
+      : [first, second]
   const refusal = await findRefusal(transaction, {
     personId: person.id,
     relativeId: relative.id,
@@ -81,7 +91,7 @@ export async function offerMarriage(
           { personId: person.id },
           {
             searchParams: {
-              ...toSearchParams(view),
+              ...toEventOriginParams(origin),
               ...toRelationshipPresetParams({
                 partnership: "spouse",
                 relativeId: relative.id,

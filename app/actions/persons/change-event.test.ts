@@ -73,7 +73,7 @@ describe("changing an event", () => {
         },
         placedIds,
       },
-      { personId, view: DEFAULT_VIEW }
+      { kind: "person", personId, view: DEFAULT_VIEW }
     )
   }
 
@@ -237,7 +237,7 @@ describe("changing an event", () => {
         },
         placedIds: [],
       },
-      { personId: "anna", view: DEFAULT_VIEW }
+      { kind: "person", personId: "anna", view: DEFAULT_VIEW }
     )
     assert.deepEqual(await outcome, { kind: "missing" })
   })

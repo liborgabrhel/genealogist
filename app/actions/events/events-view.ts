@@ -7,12 +7,43 @@ export function readEventsView({ searchParams }: URL): EventListView {
   return { page: readPageNumber(searchParams) }
 }
 
-/** The view as the parameters of an address, without what is the default. */
-function toSearchParams({ page }: EventListView): Record<string, string> {
+/**
+ * The view as the parameters of an address, without what is the default. The dialogs over the page carry
+ * them too, so that the way back leads to the same events.
+ */
+export function toEventsParams({
+  page,
+}: EventListView): Record<string, string> {
   return page === 1 ? {} : { page: String(page) }
 }
 
-/** The address of the events as the view has them. */
-export function hrefToEvents(view: EventListView): string {
-  return routes.events.index.href(null, { searchParams: toSearchParams(view) })
+const SHOWN_EVENT = "event"
+
+/**
+ * The address of the events as the view has them.
+ *
+ * @param eventId The event of that page that gets the focus (15z).
+ */
+export function hrefToEvents(view: EventListView, eventId?: string): string {
+  return routes.events.index.href(null, {
+    searchParams: {
+      ...toEventsParams(view),
+      ...(eventId !== undefined && { [SHOWN_EVENT]: eventId }),
+    },
+  })
+}
+
+/** Which event the address leads to, when it leads to one. */
+export const readShownEventId = ({ searchParams }: URL): string | undefined =>
+  searchParams.get(SHOWN_EVENT) ?? undefined
+
+/** The address of the form of an event over those events. */
+export function hrefToArchiveEvent(
+  eventId: string,
+  view: EventListView
+): string {
+  return routes.events.editEvent.href(
+    { eventId },
+    { searchParams: toEventsParams(view) }
+  )
 }
