@@ -59,6 +59,7 @@ export const LiveFilter = clientEntry(
 
       async function followPage(event: Event) {
         const { element, finished } = event as NavigationEvent
+        const focused = document.activeElement
         latest = finished
         isWrittenSince = false
         const isShown = await finished.then(
@@ -68,9 +69,12 @@ export const LiveFilter = clientEntry(
         )
         if (signal.aborted || latest !== finished || !isShown) return
         writeValues()
+        // Whoever has gone on meanwhile keeps the focus where they are.
+        const { activeElement, body } = document
+        if (activeElement !== focused && activeElement !== body) return
         const link = element?.closest<HTMLElement>("[data-filter-focus]")
         if (link) findControl(link.dataset.filterFocus!)?.focus()
-        if (element === form) {
+        if (element === form && !isWrittenSince) {
           form!.querySelector<Control>('[aria-invalid="true"]')?.focus()
         }
       }

@@ -69,6 +69,7 @@ const GRID = {
 }
 
 const headStyle = css({
+  position: "relative",
   display: "flex",
   alignItems: "center",
   gap: "0 14px",
@@ -85,13 +86,21 @@ const headStyle = css({
     letterSpacing: "normal",
     textTransform: "none",
   },
-  "& > th:not(:has(a))": { display: "none" },
+  // Out of sight and still there, so that each cell has its heading for a screen reader.
+  "@container (width < 720px)": {
+    "& > th:not(:has(a))": {
+      position: "absolute",
+      width: "1px",
+      height: "1px",
+      overflow: "hidden",
+      clipPath: "inset(50%)",
+    },
+  },
   "@container (width >= 720px)": {
     ...GRID,
     minHeight: "40px",
     padding: "0 18px",
     "& > td": { display: "none" },
-    "& > th:not(:has(a))": { display: "block" },
     "& > th:last-child": { textAlign: "center" },
   },
 })

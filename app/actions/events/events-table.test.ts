@@ -83,7 +83,9 @@ describe("the list of the events", () => {
     const { page } = await pages.get(
       "/events?layout=list&sort=type&toYear=1950&page=2"
     )
-    assert.match(page, /<th(?=[^>]*aria-sort="ascending")[^>]*>[\s\S]*?Typ/)
+    const [, sorted] =
+      /<th(?=[^>]*aria-sort="ascending")[^>]*>([\s\S]*?)<\/th>/.exec(page)!
+    assert.match(readText(sorted!), /Typ/)
     const hrefs = [...page.matchAll(/<th[^>]*>\s*<a[^>]*href="([^"]+)"/g)].map(
       ([, href]) => href!.replaceAll("&amp;", "&")
     )
@@ -107,6 +109,21 @@ describe("the list of the events", () => {
     assert.equal(
       (await read("layout=list&order=descending&page=2"))[0],
       "/events"
+    )
+  })
+
+  it("has its rows in the order of the address", async () => {
+    const rows = await readRows("&order=descending")
+    assert.match(readText(rows[0]!), /\|8\. 11\. 2019\|Pohřeb\|/)
+  })
+
+  it("keeps the filter on its other pages and counts what it has found", async () => {
+    const { page } = await pages.get("/events?layout=list&fromYear=1850")
+    const [, found] = /\|Nalezeno (\d+) ·/.exec(readText(page))!
+    assert.ok(readText(page).includes(`|1–50 z ${found}|`))
+    assert.equal(
+      findLink(page, "2"),
+      "/events?fromYear=1850&layout=list&page=2"
     )
   })
 

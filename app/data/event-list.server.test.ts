@@ -161,6 +161,28 @@ describe("the events of the archive", () => {
     assert.deepEqual(await findPlace("nic"), { kind: "gone" })
   })
 
+  it("are narrowed down and sorted before they are cut to pages", async () => {
+    const at = (place: string, date: string) => ({ ...event(date), place })
+    await write([
+      at("Kolín", "1900"),
+      at("Zdice", "1950"),
+      at("Zdice", "1940"),
+      at("Žatec", "1890"),
+      event("1960"),
+    ])
+    const { eventCount, foundCount, rows } = await find(1, {
+      fromYear: 1900,
+      isDescending: true,
+      layout: "list",
+      sort: "place",
+    })
+    assert.deepEqual(
+      rows.map(({ date }) => writeDateSpan(date)),
+      ["1940", "1950", "1900", "1960"]
+    )
+    assert.deepEqual([eventCount, foundCount], [5, 4])
+  })
+
   it("have no years when nobody knows any, and none at all in an empty archive", async () => {
     const empty = await find()
     assert.equal(empty.eventCount, 0)

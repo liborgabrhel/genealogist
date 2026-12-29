@@ -74,7 +74,12 @@ async function submitAnswer(
       const { page } = place
       return redirect(hrefToEvents({ ...view, page }, eventId), 303)
     }
-    return redirectWithMessage(hrefToEventDate(view, nextId), {
+    const otherId = await findNextId(database, view, eventId)
+    const path =
+      view.isDateMissing || otherId === undefined
+        ? hrefToEventDate(view, otherId)
+        : hrefToEvents(view, otherId)
+    return redirectWithMessage(path, {
       text: "Událost už neodpovídá filtru.",
       tone: "info",
     })
@@ -113,11 +118,18 @@ async function findPageOf(
   return place.kind === "shown" ? { ...view, page: place.page } : view
 }
 
-/** The filter of missing dates leaves the event out once it is answered, and the focus goes on (15r). */
+/**
+ * The filter of missing dates leaves the event out once it is answered, and the focus goes on (15r). An event
+ * that is out of it already, by an answer sent twice, has no neighbour there, and the first one stands in.
+ */
 async function findNextId(
   database: AppContext["database"],
   view: EventListView,
   eventId: string
 ): Promise<string | undefined> {
-  return findNeighbourIds(await findEventList(database, view), eventId)[0]
+  const events = await findEventList(database, view)
+  return (
+    findNeighbourIds(events, eventId)[0] ??
+    events.rows.find(({ id }) => id !== eventId)?.id
+  )
 }

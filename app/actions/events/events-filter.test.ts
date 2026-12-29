@@ -187,10 +187,17 @@ describe("the filter of the events", () => {
       "/events?layout=list&sort=place&order=descending&toYear=2000&page=2"
     )
     const [form] = /<form(?=[^>]*role="search")[\s\S]*?<\/form>/.exec(page)!
-    const hidden = [...form.matchAll(/<input(?=[^>]*type="hidden")[^>]*>/g)]
-      .map(([field]) => / name="([^"]+)"/.exec(field)![1])
-      .toSorted()
-    assert.deepEqual(hidden, ["layout", "order", "sort"])
+    const hidden = [
+      ...form.matchAll(/<input(?=[^>]*type="hidden")[^>]*>/g),
+    ].map(([field]) => [
+      / name="([^"]+)"/.exec(field)![1],
+      / value="([^"]+)"/.exec(field)![1],
+    ])
+    assert.deepEqual(Object.fromEntries(hidden), {
+      layout: "list",
+      order: "descending",
+      sort: "place",
+    })
     assert.equal(
       findLink(page, "Zrušit filtr"),
       "/events?layout=list&sort=place&order=descending"
@@ -300,9 +307,38 @@ describe("the filter of the events", () => {
     )
   })
 
+  it("goes to another missing date when the answer comes twice", async () => {
+    const { post } = await open()
+    const path = "/events/leave-undated/bez-roku?dates=missing"
+    await post(path)
+    assert.equal(
+      (await post(path)).location,
+      "/events?dates=missing&event=odhad&focus=date"
+    )
+  })
+
+  it("leads to the page a date asked for again is on", async () => {
+    const { post } = await open({
+      ...ARCHIVE,
+      events: Array.from({ length: 51 }, (_, index) =>
+        event(`e-${index + 10}`, "Sraz", "neznámé")
+      ),
+    })
+    const answer = (action: string) =>
+      post(`/events/${action}/e-60?dates=missing`)
+    await answer("leave-undated")
+    assert.equal(
+      (await answer("ask-for-date")).location,
+      "/events?dates=missing&page=2&event=e-60&focus=date"
+    )
+  })
+
   it("says that an event has got a date meanwhile", async () => {
     const { follow, post } = await open()
-    const { response } = await post("/events/leave-undated/treti?dates=missing")
+    const { location, response } = await post(
+      "/events/leave-undated/treti?dates=missing"
+    )
+    assert.equal(location, "/events?dates=missing&event=odhad&focus=date")
     assert.match(
       readText(await follow(response)),
       /\|Událost už neodpovídá filtru\.\|/

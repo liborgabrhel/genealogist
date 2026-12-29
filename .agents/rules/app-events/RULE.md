@@ -14,6 +14,7 @@ paths:
   - "app/actions/persons/**/*.{ts,tsx}"
   - "app/data/{archive-events,date-columns,event-*,events,life-events,new-event,person-events,person-lives,undated-events}*.ts"
   - "app/ui/public/date-field/**/*"
+  - "app/ui/public/{changes-in-place.ts,live-filter/**/*}"
   - "app/ui/timeline*/**/*"
   - "app/utils/{date-bounds,describe-date,form-date,partial-date,year-range}.ts"
   - "app/utils/public/{date-text,life-years}.ts"

@@ -97,7 +97,7 @@ const frameStyle = css({
 })
 
 const YEARS = [
-  { label: "Roky od", name: "fromYear", spokenLabel: "Rok od" },
+  { label: "Roky od", name: "fromYear", spokenLabel: undefined },
   { label: "do", name: "toYear", spokenLabel: "Rok do" },
 ] as const
 
