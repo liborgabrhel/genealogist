@@ -23,6 +23,8 @@ type DatedEvent = {
   name: string | null
   type: { key: EventTypeKey | null; name: string }
   date: DateSpan
+  /** Somebody has said that nobody knows the date, and that it is not looked for (15r). */
+  isLeftUndated: boolean
   place: string | null
   description: string | null
   note: string | null
@@ -118,6 +120,7 @@ async function listEvents(database: Database): Promise<DatedEvent[]> {
       date_precision: events.date_precision,
       end_date: events.end_date,
       end_date_precision: events.end_date_precision,
+      isLeftUndated: events.is_left_undated,
     })
     .all()
   return rows
@@ -126,6 +129,7 @@ async function listEvents(database: Database): Promise<DatedEvent[]> {
       name: row.name,
       type: { key: row.typeKey, name: row.typeName },
       date: fromSpanColumns(row),
+      isLeftUndated: row.isLeftUndated,
       place: row.place,
       description: row.description,
       note: row.note,

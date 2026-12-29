@@ -53,6 +53,9 @@ export const routes = route({
     askToDeleteEvent: get("/events/delete-event/:eventId"),
     deleteEvent: post("/events/delete-event/:eventId"),
     restoreEvent: post("/events/restore-event/:changeId"),
+    // That nobody knows the date of the event, and the way back from it.
+    leaveUndated: post("/events/leave-undated/:eventId"),
+    askForDate: post("/events/ask-for-date/:eventId"),
   },
 
   photos: {

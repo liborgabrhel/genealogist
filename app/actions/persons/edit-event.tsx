@@ -10,6 +10,7 @@ import { type AppContext } from "../../router.ts"
 import { routes } from "../../routes.ts"
 import { type FieldErrors } from "../../utils/form-values.ts"
 import { redirectWithMessage } from "../../utils/message.ts"
+import { isAtDate } from "../events/events-view.ts"
 import { changeEvent } from "./change-event.ts"
 import { EditEventPage } from "./edit-event-page.tsx"
 import {
@@ -32,6 +33,8 @@ import { describeEventRefusal } from "./event-refusal.ts"
 /** The form as it comes back, and why. */
 type Unsaved = { canRetry?: boolean; errors: FieldErrors; values: EventValues }
 
+type FormState = { isAtDate?: boolean; unsaved?: Unsaved }
+
 /** Shows the form of an event over the page of a person, filled in with what the archive has (15j). */
 export const openPersonEvent = createAction(
   routes.persons.editEvent,
@@ -49,7 +52,12 @@ export const openPersonEvent = createAction(
 export const openArchiveEvent = createAction(
   routes.events.editEvent,
   (context) =>
-    renderForm(context, readEventsAddress(context.url), context.params.eventId)
+    renderForm(
+      context,
+      readEventsAddress(context.url),
+      context.params.eventId,
+      { isAtDate: isAtDate(context.url) }
+    )
 )
 
 export const submitPersonEvent = createAction(
@@ -87,7 +95,8 @@ async function submitForm(
     recorded
   )
   if (correction === undefined) {
-    return renderForm(context, address, eventId, { errors, values }, 400)
+    const unsaved = { errors, values }
+    return renderForm(context, address, eventId, { unsaved }, 400)
   }
 
   const outcome = await changeEvent(
@@ -105,7 +114,7 @@ async function submitForm(
     context,
     address,
     eventId,
-    { canRetry, errors: describeEventRefusal(outcome), values },
+    { unsaved: { canRetry, errors: describeEventRefusal(outcome), values } },
     canRetry ? 503 : 400
   )
 }
@@ -115,7 +124,7 @@ async function renderForm(
   context: Pick<AppContext, "database" | "render">,
   address: EventOriginAddress,
   eventId: string,
-  unsaved?: Unsaved,
+  { isAtDate: isOpenedAtDate, unsaved }: FormState = {},
   status = 200
 ) {
   const { database, render } = context
@@ -131,6 +140,7 @@ async function renderForm(
       errors={unsaved?.errors}
       event={event}
       eventTypes={await listEventTypeSuggestions(database)}
+      isAtDate={isOpenedAtDate}
       isUnsaved={unsaved !== undefined}
       origin={origin}
       persons={persons}

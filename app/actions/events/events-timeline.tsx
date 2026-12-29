@@ -11,12 +11,13 @@ type Props = {
   events: EventList
   /** The event the address leads to. */
   focusedId?: string
+  isFocusAtDate?: boolean
 }
 
 /** The events of one page along a line, and the way to the others (15p). */
 export function EventsTimeline(handle: Handle<Props>) {
   return () => {
-    const { events, focusedId } = handle.props
+    const { events, focusedId, isFocusAtDate = false } = handle.props
     const { eventCount, pageCount, rows, view } = events
     const first = (view.page - 1) * EVENTS_ON_PAGE + 1
     return (
@@ -25,7 +26,13 @@ export function EventsTimeline(handle: Handle<Props>) {
           {rows.map((event) => (
             <EventCard
               event={event}
-              isFocused={event.id === focusedId}
+              focused={
+                event.id !== focusedId
+                  ? undefined
+                  : isFocusAtDate
+                    ? "date"
+                    : "form"
+              }
               key={event.id}
               view={view}
             />

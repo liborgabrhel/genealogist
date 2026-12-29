@@ -2,7 +2,7 @@ import { css, type Handle, type RemixNode } from "remix/component"
 
 import { type EventRole } from "../../data/event-columns.ts"
 import { describeDate } from "../../utils/describe-date.ts"
-import { hasYear } from "../../utils/partial-date.ts"
+import { hasYear, isDateUnknown } from "../../utils/partial-date.ts"
 import { type DateSpan } from "../../utils/public/date-text.ts"
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
   date: DateSpan
   /** By what the entry is told from the others when the page is drawn again. */
   entryId: string
+  /** Nobody looks for the date any more, so nothing about it is a warning (15r). */
+  isLeftUndated?: boolean
   /** Whose the event is, by the shape of the point; `null` when nobody has said. */
   role: EventRole | null
 }
@@ -74,10 +76,14 @@ const entryStyle = css({
 export function TimelineEntry(handle: Handle<Props>) {
   return () => {
     const { children, date, entryId, role } = handle.props
+    const { isLeftUndated = false } = handle.props
     const isUndated = !hasYear(date)
-    const isDoubtful = isUndated || describeDate(date).doubt !== undefined
+    const isDoubtful =
+      !isLeftUndated && (isUndated || describeDate(date).doubt !== undefined)
+    const isDateMissing = isDateUnknown(date) && !isLeftUndated
     return (
       <li
+        data-is-date-missing={isDateMissing ? "" : undefined}
         data-is-doubtful={isDoubtful ? "" : undefined}
         data-is-undated={isUndated ? "" : undefined}
         data-role={role ?? "unstated"}

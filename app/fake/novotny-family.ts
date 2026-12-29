@@ -130,12 +130,8 @@ export const NOVOTNY_FAMILY: FakeArchive = {
       parents: ["jiri-novak", "anna-novakova"],
     },
     {
-      key: "frantisek-novotny-ml",
-      firstName: "František",
-      lastName: "Novotný",
-      gender: "male",
+      ...child("frantisek-novotny-ml", "František", "male"),
       isAlive: true,
-      nationality: "česká",
       parents: ["frantisek-novotny"],
     },
     {
@@ -191,6 +187,7 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     },
     {
       date: "1938?",
+      key: "odchod-do-vidne",
       name: "Odchod do Vídně za prací",
       note: "Podle dopisu z rodinné korespondence, rok odhadnut z kontextu.",
       persons: ["josef-novotny"],
@@ -271,6 +268,8 @@ export const NOVOTNY_FAMILY: FakeArchive = {
     birth("bozena-novotna", "1. 12. 1939"),
     {
       date: "neznámé",
+      isLeftUndated: true,
+      key: "umrti-bozeny",
       note: "Rok úmrtí nikdo neví.",
       persons: ["bozena-novotna"],
       type: "death",

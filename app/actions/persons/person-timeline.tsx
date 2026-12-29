@@ -96,10 +96,16 @@ function renderEvent(
   view: PersonListView,
   editLink: RemixNode
 ) {
-  const { date, description, id, note, role } = event
+  const { date, description, id, isLeftUndated, note, role } = event
   const age = writeEventAge(event, life)
   return (
-    <TimelineEntry date={date} entryId={id} key={id} role={role}>
+    <TimelineEntry
+      date={date}
+      entryId={id}
+      isLeftUndated={isLeftUndated}
+      key={id}
+      role={role}
+    >
       <TimelineDate date={date}>
         {age !== undefined && <small>{age}</small>}
       </TimelineDate>
@@ -108,6 +114,7 @@ function renderEvent(
           <h3>{renderTitle(event, view)}</h3>
           {role === "related" && <span>související</span>}
           {role === null && <span data-is-missing="">zařazení neuvedeno</span>}
+          {isLeftUndated && <span>datum ponecháno neznámé</span>}
         </TimelineTitle>
         <p data-is-detail="">{renderDetails(event, view)}</p>
         {description !== null && <p>{description}</p>}

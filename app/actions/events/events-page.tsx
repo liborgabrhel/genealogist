@@ -22,6 +22,8 @@ type Props = {
   events: EventList
   /** The event the address leads to. */
   focusedId?: string
+  /** It leads to what can be done about the date of that event. */
+  isFocusAtDate?: boolean
   /** The name of the dialog, which is the page then. */
   title?: string
 }
@@ -49,6 +51,7 @@ const countsStyle = css({
 export function EventsPage(handle: Handle<Props>) {
   return () => {
     const { dialog, events, focusedId, title = "Události" } = handle.props
+    const { isFocusAtDate } = handle.props
     const { eventCount, pageCount, personCount, view } = events
     return (
       <Document dialog={dialog} path={routes.events.index.href()} title={title}>
@@ -84,7 +87,11 @@ export function EventsPage(handle: Handle<Props>) {
                     </span>
                   )}
                 </p>
-                <EventsTimeline events={events} focusedId={focusedId} />
+                <EventsTimeline
+                  events={events}
+                  focusedId={focusedId}
+                  isFocusAtDate={isFocusAtDate}
+                />
               </div>
             )}
           </PageBody>

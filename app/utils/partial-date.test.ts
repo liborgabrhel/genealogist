@@ -3,6 +3,7 @@ import { describe, it } from "remix/test"
 
 import {
   compareDateSpans,
+  isDateUnknown,
   isDeathBeforeBirth,
   isInCalendar,
   isReversed,
@@ -19,6 +20,15 @@ describe("dates that are not whole", () => {
     assert.equal(isInCalendar(read("29. 2. 1923").start), false)
     assert.equal(isInCalendar(read("31. 4. 1923").start), false)
     assert.equal(isInCalendar(read("2. 1923").start), true)
+  })
+
+  it("are unknown only when no side of them is known", () => {
+    for (const text of ["neznámé", "1938?", "1938?–1940?", "1938?–?"]) {
+      assert.equal(isDateUnknown(read(text)), true, text)
+    }
+    for (const text of ["1931", "okolo 1931", "1940–?", "?–1940", "9. 1940"]) {
+      assert.equal(isDateUnknown(read(text)), false, text)
+    }
   })
 
   it("have a death before a birth only when all of it is", () => {

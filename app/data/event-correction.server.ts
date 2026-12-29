@@ -1,6 +1,6 @@
 import { type Database, inList } from "remix/data-table"
 
-import { toSpanColumns } from "./date-columns.ts"
+import { endAnswerByDate, toSpanColumns } from "./date-columns.ts"
 import { type EventRole } from "./event-columns.ts"
 import { type EventRecord } from "./event-record.server.ts"
 import { saveEventTypes } from "./event-types.server.ts"
@@ -34,6 +34,7 @@ export async function correctEvent(
     name,
     type_id: typeId,
     ...toSpanColumns(date),
+    ...endAnswerByDate(date),
     place,
     note,
     ...(description !== undefined && { description }),

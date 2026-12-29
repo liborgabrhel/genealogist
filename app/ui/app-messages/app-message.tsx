@@ -39,7 +39,7 @@ const messageStyle = css({
   },
 
   // The mark and the way out belong to the first sentence.
-  "&[data-notes]": { alignItems: "flex-start" },
+  "&[data-is-action-under]": { alignItems: "flex-start" },
 
   '&[data-stay="short"]': {
     animation: "message-leave var(--motion-long) var(--ease-leave) 4s both",
@@ -65,6 +65,8 @@ const messageStyle = css({
 })
 
 const textStyle = css({ minWidth: 0 })
+
+const LONGEST_LABEL_BESIDE = 15
 
 /* For the eye alone: read out, it would interrupt the message with every second. */
 const secondsStyle = css({
@@ -104,6 +106,10 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
       if (action !== undefined) stay = "long"
       else stay = notes === undefined ? "short" : "notes"
     }
+    // A longer label would leave the sentence too little room beside it (15r).
+    const isActionUnder =
+      notes !== undefined ||
+      (action !== undefined && action.label.length > LONGEST_LABEL_BESIDE)
     const actionButton = action !== undefined && (
       <MessageAction
         focusId={PAGE_TITLE_ID}
@@ -116,6 +122,7 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
     return (
       <div
         data-message=""
+        data-is-action-under={isActionUnder ? "" : undefined}
         data-notes={notes?.length}
         data-rmx-key={key}
         data-stay={stay}
@@ -123,14 +130,14 @@ export function AppMessage(handle: Handle<{ message: Message }>) {
         mix={messageStyle}
       >
         <ToneMark tone={tone} />
-        {notes === undefined ? (
+        {!isActionUnder ? (
           <span mix={textStyle}>{text}</span>
         ) : (
           <MessageNotes notes={notes} text={text}>
             {actionButton}
           </MessageNotes>
         )}
-        {notes === undefined && actionButton}
+        {!isActionUnder && actionButton}
         {stay === "long" ? (
           <span aria-hidden="true" mix={secondsStyle} />
         ) : (

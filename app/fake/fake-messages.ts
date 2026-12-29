@@ -134,6 +134,18 @@ export const MESSAGES = [
     },
   },
   {
+    key: "event-left-undated",
+    label: "Left an event without a date",
+    message: {
+      action: {
+        label: "Označit k dohledání",
+        path: routes.events.askForDate.href({ eventId: MISSING_ID }),
+      },
+      text: "Datum ponecháno neznámé — Odchod do Vídně za prací",
+      tone: "info",
+    },
+  },
+  {
     key: "event-moved",
     label: "Corrected, an event that is on another page of the events now",
     message: {

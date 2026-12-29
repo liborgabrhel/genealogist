@@ -2,7 +2,11 @@ import { and, type Database, eq, inList } from "remix/data-table"
 
 import { type DateSpan } from "../utils/public/date-text.ts"
 import { writePersonName } from "../utils/public/person-name.ts"
-import { fromSpanColumns, toSpanColumns } from "./date-columns.ts"
+import {
+  endAnswerByDate,
+  fromSpanColumns,
+  toSpanColumns,
+} from "./date-columns.ts"
 import { type EventRole } from "./event-columns.ts"
 import { newRow } from "./new-row.ts"
 import { findPersonRoles } from "./person-roles.server.ts"
@@ -147,9 +151,12 @@ export async function saveLifeEvent(
       return
     }
   }
+  const { date = UNKNOWN_DATE } = facts ?? {}
   await transaction.update(events, recorded.id, {
-    ...(change.date !== undefined &&
-      toSpanColumns(change.date ?? UNKNOWN_DATE)),
+    ...(change.date !== undefined && {
+      ...toSpanColumns(date),
+      ...endAnswerByDate(date),
+    }),
     ...(change.place !== undefined && { place: change.place }),
     updated_at: new Date().toISOString(),
   })

@@ -92,6 +92,10 @@ export const buttonStyle = css({
     '[data-form-notice][data-tone="warning"] &:not(:hover)': {
       "--button-line": "var(--warning-line)",
     },
+    '[data-timeline-actions][data-tone="warning"] &:not(:hover)': {
+      "--button-line": "var(--warning-line)",
+      "--button-text": "var(--warning-text)",
+    },
   },
   '&[data-variant="quiet"]': {
     "--button-fill": "transparent",
@@ -110,6 +114,17 @@ export const buttonStyle = css({
     '&[aria-busy="true"]': {
       "--button-fill": "transparent",
       "--button-text": "var(--text-muted)",
+    },
+    // On the tint of a card that waits for something, where only the line under it says it is a button.
+    '[data-timeline-actions][data-tone="warning"] &': {
+      "--button-text": "var(--warning-text)",
+      paddingInline: "var(--space-1)",
+      textDecoration: "underline",
+      textUnderlineOffset: "3px",
+      "&:hover": {
+        "--button-fill": "transparent",
+        "--button-text": "var(--text-primary)",
+      },
     },
   },
   '&[data-variant="danger"]': {
@@ -146,9 +161,10 @@ export const buttonStyle = css({
   },
 
   // Beside a field that is as high (12n), and as high as a finger needs among sentences (14n) and at
-  // the foot of a record (13h), in the panel beside a tree (11m) and over the tree (02j).
+  // the foot of a record (13h), in the panel beside a tree (11m), over the tree (02j) and on a card of a
+  // timeline (15r).
   "@media (width < 48rem)": {
-    ":is([data-page-actions], [data-form-notice], [data-record-foot], [data-side-panel], [data-tree-controls]) &":
+    ":is([data-page-actions], [data-form-notice], [data-record-foot], [data-side-panel], [data-tree-controls], [data-timeline-actions]) &":
       {
         minHeight: "44px",
       },
